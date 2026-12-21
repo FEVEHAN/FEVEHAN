@@ -182,10 +182,11 @@ class AdminPanelProvider extends PanelProvider
             ->brandName(fn (): string => (string) config('shop.brand'))
             ->favicon(asset('favicon.ico'))
             ->viteTheme('resources/css/filament/admin/theme.css')
-            ->plugins([
-                SharpThemePlugin::make(),
-                CompactThemePlugin::make(),
-            ])
+            // The paid themes are not in the public repository: the panel runs without them until they are uploaded.
+            ->plugins(array_map(
+                fn (string $plugin) => $plugin::make(),
+                array_values(array_filter([SharpThemePlugin::class, CompactThemePlugin::class], class_exists(...))),
+            ))
             ->login()
             ->passwordReset()
             ->profile(isSimple: false)

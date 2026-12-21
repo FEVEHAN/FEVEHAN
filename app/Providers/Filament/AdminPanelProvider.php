@@ -8,6 +8,7 @@ use App\Filament\Support\LocalAvatarProvider;
 use App\Filament\Support\PageHelp;
 use App\Http\Middleware\SetAdminLocale;
 use App\Support\Localization\Locales;
+use App\Support\PaidThemes;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -174,6 +175,7 @@ class AdminPanelProvider extends PanelProvider
     public function panel(Panel $panel): Panel
     {
         ShopSettings::apply();
+        PaidThemes::unpack();
 
         return $panel
             ->default()
@@ -182,7 +184,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName(fn (): string => (string) config('shop.brand'))
             ->favicon(asset('favicon.ico'))
             ->viteTheme('resources/css/filament/admin/theme.css')
-            // The paid themes are not in the public repository: the panel runs without them until they are uploaded.
+            // The paid themes arrive encrypted (PaidThemes): the panel runs without them if they cannot be unpacked.
             ->plugins(array_map(
                 fn (string $plugin) => $plugin::make(),
                 array_values(array_filter([SharpThemePlugin::class, CompactThemePlugin::class], class_exists(...))),

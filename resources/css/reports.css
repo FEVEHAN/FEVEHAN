@@ -1,0 +1,188 @@
+/* Reports: charts for the admin panel's report pages and monthly reports.
+   Not in the storefront bundle (css/index.css): a store page never draws a
+   chart, so it never downloads this. Laravel: a separate Vite entry
+   (resources/css/reports.css) loaded only by report views; the styleguide
+   links it. Same layer as the components, so the cascade is the same. It
+   needs the main bundle first: the tokens (--chart-*, --space-*, --text-*)
+   and the layer order come from design-system.css. */
+@layer components {
+  /* ---- Charts: reports in the admin and the styleguide ---------------------
+     Series colours come from --chart-* in their fixed order and never carry
+     text: labels, values and the legend use text tokens. Every chart has a
+     legend and a table, so identity and value never depend on colour alone. */
+  .chart {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .chart__title {
+    font-size: var(--title-sm-size);
+    font-weight: var(--weight-semibold);
+    line-height: var(--title-sm-line);
+  }
+
+  .chart__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    padding: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs-size);
+    line-height: var(--text-xs-line);
+    list-style: none;
+  }
+
+  .chart__legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+  }
+
+  .chart__key {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--chart-other);
+  }
+
+  .chart__plot {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-1);
+    border-inline-start: var(--border-width) solid var(--chart-axis);
+  }
+
+  .chart__row {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    padding-inline-start: var(--space-2);
+    font-size: var(--text-xs-size);
+    line-height: var(--text-xs-line);
+  }
+
+  .chart__label {
+    color: var(--color-text-secondary);
+  }
+
+  .chart__total {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Gridlines at quarters behind the bars; hairlines, recessive. */
+  .chart__bar {
+    display: block;
+    width: 100%;
+    height: 1rem;
+    background: linear-gradient(to right, transparent calc(25% - 1px), var(--chart-grid) 0, var(--chart-grid) 25%, transparent 0) 0 0 / 25% 100%;
+    overflow: visible;
+  }
+
+  .chart__seg {
+    fill: var(--chart-other);
+    stroke: var(--color-surface);
+    stroke-width: var(--chart-gap);
+    vector-effect: non-scaling-stroke;
+  }
+
+  @media (hover: hover) {
+    .chart__seg:hover {
+      opacity: 0.85;
+    }
+  }
+
+  .chart__key[data-series="1"], .chart__seg[data-series="1"] { background: var(--chart-1); fill: var(--chart-1); }
+  .chart__key[data-series="2"], .chart__seg[data-series="2"] { background: var(--chart-2); fill: var(--chart-2); }
+  .chart__key[data-series="3"], .chart__seg[data-series="3"] { background: var(--chart-3); fill: var(--chart-3); }
+  .chart__key[data-series="4"], .chart__seg[data-series="4"] { background: var(--chart-4); fill: var(--chart-4); }
+  .chart__key[data-series="5"], .chart__seg[data-series="5"] { background: var(--chart-5); fill: var(--chart-5); }
+  .chart__key[data-series="6"], .chart__seg[data-series="6"] { background: var(--chart-6); fill: var(--chart-6); }
+
+  .chart__data > summary {
+    width: fit-content;
+    min-height: var(--target-size-min);
+    padding-block: calc((var(--target-size-min) - var(--text-sm-line)) / 2);
+    color: var(--color-link);
+    font-size: var(--text-sm-size);
+    line-height: var(--text-sm-line);
+    cursor: pointer;
+  }
+
+  .chart__data[open] > summary {
+    margin-block-end: var(--space-2);
+  }
+
+  /* Heatmap: one hue, light to dark; the number stays in every cell. */
+  .heatmap {
+    border-collapse: separate;
+    border-spacing: var(--chart-gap);
+    font-size: var(--text-xs-size);
+    line-height: var(--text-xs-line);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .heatmap th {
+    padding: var(--space-1);
+    color: var(--color-text-secondary);
+    font-weight: var(--weight-regular);
+  }
+
+  .heatmap__cell {
+    min-width: 2.25rem;
+    padding: var(--space-1-5) var(--space-1);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    text-align: center;
+  }
+
+  .heatmap__cell[data-level="1"] { background: var(--chart-seq-1); }
+  .heatmap__cell[data-level="2"] { background: var(--chart-seq-2); }
+  .heatmap__cell[data-level="3"] { background: var(--chart-seq-3); }
+  .heatmap__cell[data-level="4"] { background: var(--chart-seq-4); color: var(--color-on-accent); }
+  .heatmap__cell[data-level="5"] { background: var(--chart-seq-5); color: var(--color-on-accent); }
+
+  .chart-scale {
+    display: grid;
+    grid-template-columns: auto minmax(0, 12rem) auto;
+    align-items: center;
+    gap: var(--space-2);
+    width: fit-content;
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs-size);
+    line-height: var(--text-xs-line);
+  }
+
+  .chart-scale__bar {
+    grid-row: 1;
+    grid-column: 2;
+    height: 0.5rem;
+    border-radius: var(--radius-full);
+    background: linear-gradient(to right, var(--chart-seq-1), var(--chart-seq-2), var(--chart-seq-3), var(--chart-seq-4), var(--chart-seq-5));
+  }
+
+  .chart-scale--diverging .chart-scale__bar {
+    background: linear-gradient(to right, var(--chart-div-negative), var(--chart-div-neutral), var(--chart-div-positive));
+  }
+
+  .chart-scale__label {
+    white-space: nowrap;
+  }
+
+  .chart-scale__mid {
+    grid-row: 2;
+    grid-column: 2;
+    text-align: center;
+  }
+
+  @media (forced-colors: active) {
+    .chart__seg {
+      stroke: CanvasText;
+    }
+
+    .heatmap__cell {
+      border: var(--border-width) solid CanvasText;
+    }
+  }
+}

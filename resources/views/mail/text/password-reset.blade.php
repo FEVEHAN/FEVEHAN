@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.password-reset', get_defined_vars()) }}

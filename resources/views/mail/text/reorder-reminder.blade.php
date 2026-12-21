@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.reorder-reminder', get_defined_vars()) }}

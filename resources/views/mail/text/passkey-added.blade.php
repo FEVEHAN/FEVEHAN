@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.passkey-added', get_defined_vars()) }}

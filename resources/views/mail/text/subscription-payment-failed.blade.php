@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.subscription-payment-failed', get_defined_vars()) }}

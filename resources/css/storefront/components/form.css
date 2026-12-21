@@ -1,0 +1,1760 @@
+/* ==========================================================================
+   Forms: field, input, select, textarea, input group, code (OTP) input,
+   file input, character counter, error summary, form layout
+   Text fields carry a floating label (decision 0107); choices, file and code
+   inputs keep it above. A placeholder is an example, never the label.
+   Validation: on blur and on submit, never while typing.
+   ========================================================================== */
+
+/* ---- Field: label + hint + control + message ----------------------------- */
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* Label with a help icon (field tip): the icon sits on the label's first
+   line (decision 0086: centred on it, also when a long label wraps on a
+   narrow screen) and its larger hit area does not push the field down. */
+.field__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.field__head .toggletip {
+  display: flex;
+}
+
+.field__head .toggletip__trigger {
+  margin-block: calc((var(--target-size-min) - var(--text-sm-line)) / -2);
+  margin-inline-start: calc((var(--icon-size-sm) - var(--target-size-min)) / 2);
+}
+
+.field__label {
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-weight: var(--weight-medium);
+}
+
+/* Required marker: an asterisk after the label (aria-hidden; the input's
+   required attribute is what assistive technology announces). */
+.field__required {
+  color: var(--color-danger);
+}
+
+.field__optional {
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-regular);
+}
+
+.field__hint,
+.field__message,
+.field__counter {
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+/* Hint and counter under the control share one row: the hint at the
+   start, "0 / 24" at the end. */
+.field:has(> .field__hint + .field__counter) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+}
+
+.field:has(> .field__hint + .field__counter) > * {
+  grid-column: 1 / -1;
+}
+
+.field:has(> .field__hint + .field__counter) > .field__hint {
+  grid-column: 1;
+}
+
+.field:has(> .field__hint + .field__counter) > .field__counter {
+  grid-column: 2;
+}
+
+.field__hint,
+.field__counter {
+  color: var(--color-text-secondary);
+}
+
+.field__counter {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.field__message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.field__message .icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  margin-top: 0;
+}
+
+.field__message--error { color: var(--color-danger); }
+.field__message--success { color: var(--color-success); }
+
+/* ---- Floating label (decision 0107) ---------------------------------------
+   The label sits in the control like a placeholder and moves up, smaller,
+   when the control has focus or a value. It stays a real <label> (screen
+   readers, clicks); the asterisk and "(isteğe bağlı)" stay in it. The
+   label and the control share one grid cell (.field__box), so it lines up
+   with the text wherever the control starts, also beside a country picker.
+   field() builds it for text inputs, textareas and selects; choices, file
+   and code inputs keep the label above. A native select and a date field
+   always have something to show, so their label is always up. Hint,
+   message and counter sit under the control; the tip at its end. */
+.field--float {
+  --float-height: var(--control-height-lg);
+  --float-rest: calc((var(--float-height) - var(--text-md-line)) / 2);
+  --float-up: var(--space-1);       /* 4px above the raised label (48px field, decision 0113) */
+  --float-scale: 0.8572;   /* 14px -> 12px */
+}
+
+.field__box {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.field__box > *,
+.field__box > .input-group > .field__label,
+.field__box > .input-group > .input {
+  grid-row: 1;
+  grid-column: -2 / -1;
+}
+
+/* An input group carries the label on its input's column: the last one
+   (after a country picker or a code select). */
+.field__box > .input-group:has(> .field__label) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.field__box > .phone-input:has(> .field__label) {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.field__box > .phone-input > :not(.field__label, .input) {
+  grid-row: 1;
+}
+
+.field--float .field__label {
+  z-index: var(--layer-raised);
+  align-self: start;
+  justify-self: start;
+  max-width: calc(100% - var(--space-3) - var(--label-room, var(--space-3)));
+  margin-block-start: var(--float-rest);
+  margin-inline-start: calc(var(--space-3) + var(--border-width));
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--text-md-size);
+  font-weight: var(--weight-regular);
+  line-height: var(--text-md-line);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  transform-origin: left top;
+  transition: transform var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+
+/* Up: focus, a value, a select, a date. */
+.field__box:has(.input:focus, .input:not(:placeholder-shown), .textarea:focus, .textarea:not(:placeholder-shown),
+  select.select:not([hidden]), .input[type="date"], .input[type="time"], .input[type="datetime-local"], .input[type="month"]) .field__label {
+  max-width: calc((100% - 2 * var(--space-3)) / var(--float-scale));
+  font-weight: var(--weight-medium);
+  transform: translateY(calc(var(--float-up) - var(--float-rest))) scale(var(--float-scale));
+}
+
+/* Autofill: the browser shows a value before any input event, and Chrome
+   still counts the field as :placeholder-shown while it offers one. A rule
+   of its own: a browser without the selector drops only this rule. */
+.field__box:has(.input:-webkit-autofill) .field__label {
+  max-width: calc((100% - 2 * var(--space-3)) / var(--float-scale));
+  font-weight: var(--weight-medium);
+  transform: translateY(calc(var(--float-up) - var(--float-rest))) scale(var(--float-scale));
+}
+
+.field__box:has(.input:focus, .textarea:focus, .select:focus) .field__label {
+  color: var(--color-text);
+}
+
+.field__box:has([aria-invalid="true"]) .field__label {
+  color: var(--color-danger);
+}
+
+.field__box:has(.input:disabled, .select:not([hidden]):disabled, .textarea:disabled) .field__label {
+  color: var(--color-text-disabled);
+}
+
+/* A real placeholder (an example) shows only once the label is up. */
+.field--float .input:not(:focus)::placeholder,
+.field--float .textarea:not(:focus)::placeholder {
+  color: transparent;
+}
+
+/* The control is taller; its text sits under the raised label. */
+.field--float .input,
+.field--float .select,
+.field--float .country-picker__button,
+.field--float .phone-input__country {
+  min-height: var(--float-height);
+}
+
+.field--float .input,
+.field--float .select {
+  padding-block: calc(var(--float-up) + var(--text-md-line) * var(--float-scale)) var(--space-1);
+}
+
+/* Textarea: at rest the label sits on the first line, where the text
+   starts once typed. */
+.field--float .textarea {
+  padding-block-start: calc(var(--float-up) + var(--text-md-line) * var(--float-scale));
+}
+
+.field__box:has(> .textarea) {
+  --float-rest: calc(var(--float-up) + var(--text-md-line) * var(--float-scale) + var(--border-width));
+}
+
+/* The country select (no script) keeps its value centred. */
+.field--float .phone-input__country {
+  padding-block: 0;
+}
+
+/* Short values no longer limit the width: the label needs the room. */
+.field--float .input--2ch,
+.field--float .input--5ch,
+.field--float .input--10ch,
+.field--float .input--20ch {
+  max-width: none;
+}
+
+/* A leading icon moves the label past it. */
+.field__box .input-group:has(.input-group__icon) > .field__label {
+  margin-inline-start: calc(var(--space-3) + var(--icon-size) + var(--space-2));
+}
+
+/* Tip: at the control's end, centred; before a select's chevron. */
+.field__box > .toggletip {
+  z-index: var(--layer-raised);
+  align-self: center;
+  justify-self: end;
+  margin-inline-end: var(--space-1);
+}
+
+/* The label never runs under the tip: it ends where the tip's room starts. */
+.field__box:has(> .toggletip) {
+  --label-room: calc(var(--target-size-min) + var(--space-1));
+}
+
+.field__box:has(> .toggletip):has(.select, .input[type="date"]) {
+  --label-room: calc(var(--space-8) + var(--target-size-min));
+}
+
+.field__box:has(> .toggletip) .input,
+.field__box:has(> .toggletip) .textarea {
+  padding-inline-end: calc(var(--target-size-min) + var(--space-1));
+}
+
+.field__box:has(> .toggletip):has(.select, .input[type="date"]) > .toggletip {
+  margin-inline-end: var(--space-8);
+}
+
+.field__box:has(> .toggletip):has(.select, .input[type="date"]) :is(.select, .input) {
+  padding-inline-end: calc(var(--space-8) + var(--target-size-min));
+}
+
+.field__box:has(> .textarea) > .toggletip {
+  align-self: start;
+  margin-block-start: var(--space-1);
+}
+
+/* ---- Text controls -------------------------------------------------------- */
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-md-size);
+  line-height: var(--text-md-line);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+/* iOS Safari zooms the page when a field with text under 16px gets focus.
+   Only there (the only engine with -webkit-touch-callout), fields use 16px.
+   The field height stays the same; nothing else changes. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--color-text-placeholder);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .input:hover,
+  .select:hover,
+  .textarea:hover {
+    border-color: var(--color-border-control-hover);
+  }
+}
+
+.input:focus-visible,
+.select:focus-visible,
+.textarea:focus-visible,
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--color-focus);
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: -1px;
+}
+
+.textarea {
+  min-height: 5.5rem;
+  padding-block: var(--space-2);
+}
+
+/* One-line textarea (street address): as tall as an input; where the
+   browser can, it grows with the text, so a long address stays in view. */
+.textarea--line {
+  min-height: var(--control-height);
+  field-sizing: content;
+}
+
+.field--float .textarea--line {
+  min-height: var(--float-height);
+  padding-block-end: var(--space-1);
+}
+
+@supports (field-sizing: content) {
+  .textarea--line {
+    resize: none;
+  }
+}
+
+.input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.input[type="number"]::-webkit-outer-spin-button,
+.input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+.input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 6 12 12M18 6 6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+  cursor: pointer;
+}
+
+/* Native select with a chevron drawn in currentColor (no hard-coded color). */
+.select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: var(--space-10);
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - var(--space-4) - 4px) 50%,
+    calc(100% - var(--space-4)) 50%;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+
+/* States */
+.input[aria-invalid="true"],
+.select[aria-invalid="true"],
+.textarea[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-danger);
+}
+
+.input[aria-invalid="true"]:focus,
+.select[aria-invalid="true"]:focus,
+.textarea[aria-invalid="true"]:focus {
+  outline-color: var(--color-danger);
+}
+
+.input:disabled,
+.select:disabled,
+.textarea:disabled {
+  border-color: var(--color-border);
+  background-color: var(--color-surface-sunken);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.input:read-only:not(:disabled):not([type="button"]),
+.textarea:read-only:not(:disabled) {
+  border-style: dashed;
+  background-color: var(--color-bg-subtle);
+}
+
+/* Width helpers for short, predictable values (postcode, CVC, expiry). */
+.input--2ch { max-width: calc(2ch + var(--space-6) + 2px); }
+.input--5ch { max-width: calc(5ch + var(--space-8)); }
+.input--10ch { max-width: calc(10ch + var(--space-8)); }
+.input--20ch { max-width: calc(20ch + var(--space-8)); }
+
+.input--mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Input group: icon, prefix, suffix, trailing button ------------------- */
+.input-group {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.input-group > .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.input-group__icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+  z-index: var(--layer-raised);
+  color: var(--color-text-secondary);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.input-group__icon ~ .input {
+  padding-left: calc(var(--space-3) + var(--icon-size) + var(--space-2));
+}
+
+.input-group__addon {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border-control);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.input-group__addon:first-child {
+  border-right: 0;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.input-group__addon:last-child {
+  border-left: 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.input-group__addon:first-child + .input {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.input-group > .input:has(+ .input-group__addon) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* Trailing action inside the field (show password, clear, apply). */
+.input-group__action {
+  position: absolute;
+  top: 50%;
+  right: var(--space-1);
+  z-index: var(--layer-raised);
+  transform: translateY(-50%);
+}
+
+/* Clear (data-clear): only while there is something to clear. */
+.input-group:has(> .input:placeholder-shown) > [data-clear] {
+  display: none;
+}
+
+.input-group:has(.input-group__action) > .input {
+  padding-right: calc(var(--control-height-sm) + var(--space-2));
+}
+
+.input-group:has(.input-group__action--text) > .input {
+  padding-right: 5.5rem;
+}
+
+/* Brand mark inside a card-number field. */
+.input-group__brand {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.input-group:has(.input-group__brand) > .input {
+  padding-right: 4.5rem;
+}
+
+/* ---- One-time code: a single field. Paste and autofill always work. ------- */
+.code-input {
+  width: 100%;
+  max-width: 16rem;
+  font-family: var(--font-mono);
+  font-size: var(--title-md-size);
+  line-height: var(--title-md-line);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* ---- File input -------------------------------------------------------
+   A dashed area around the native file input (it accepts dropped files in
+   every browser). Livewire: wire:model on the input; progress in file-list. */
+.file-input {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-6) var(--space-4);
+  border: var(--border-width) dashed var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.file-input__icon {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+}
+
+.file-input__text {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+@media (hover: hover) {
+  .file-input:hover {
+    border-color: var(--color-border-control-hover);
+  }
+}
+
+.file-input:has(input:focus-visible) {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.file-input__control {
+  max-width: 100%;
+  min-width: 0;
+  font-size: var(--text-sm-size);
+}
+
+.file-input:has([aria-invalid="true"]) {
+  border-color: var(--color-danger);
+}
+
+/* Sort list: the mark inside the select, before its text. */
+.sort-select {
+  position: relative;
+  display: block;
+}
+
+.sort-select__icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-3);
+  color: var(--color-text-secondary);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.sort-select > .select {
+  padding-inline-start: calc(var(--space-3) + var(--icon-size-sm) + var(--space-2));
+}
+
+/* Chosen files: name, size or progress, remove. */
+.file-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+/* Uploading: the meta line shows the percentage, the bar below it. */
+.file-list__item--uploading .file-list__name {
+  color: var(--color-text-secondary);
+}
+
+.file-list__item--error {
+  border-color: var(--color-danger);
+}
+
+/* Marker rule (decision 0125): on the file name's line. The body is padded
+   (space-1-5) so the name lines up with the remove button; the icon takes
+   the same padding, then the usual half of (line height - icon). */
+.file-list__icon {
+  flex: none;
+  margin-block-start: calc(var(--space-1-5) + (1lh - var(--icon-box)) / 2);
+  color: var(--color-text-secondary);
+}
+
+/* A chosen picture: its own thumbnail in place of the icon. */
+.file-list__thumb {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.file-input + .file-list {
+  margin-top: var(--space-2);
+}
+
+.file-list__body {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-block: var(--space-1-5);
+}
+
+.file-list__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--weight-medium);
+}
+
+.file-list__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.file-list__progress {
+  width: 100%;
+}
+
+.file-list__remove {
+  flex: none;
+}
+
+.file-input__control::file-selector-button {
+  margin-inline-end: var(--space-3);
+  padding: var(--space-1-5) var(--space-3);
+  border: var(--border-width) solid var(--color-border-selected);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+/* ---- Form layout ---------------------------------------------------------- */
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.form-row {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Three columns only when there is room; phones stack them. */
+.form-row--3 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 640px) {
+  .form-row--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.form-row--1-2 {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+/* A phone field (country code and number) needs the whole row on a phone;
+   so does a field whose label carries "(isteğe bağlı)" or a help button
+   (toggletip): a floating label stays on one line and would be cut in half
+   a phone's width ("T.C. Kimlik Nu…"). A row of short labels that fit side
+   by side down to 320px opts out with .form-row--keep (card expiry + CVC). */
+@media (max-width: 639.98px) {
+  .form-row:has(.phone-input),
+  .form-row:not(.form-row--keep):has(.field__optional),
+  .form-row:not(.form-row--keep):has(.field__box > .toggletip) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.form-section {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Title on the left, an optional action ("Giriş yapın", "Değiştir") on the right.
+   A description paragraph wraps onto its own line. */
+.form-section__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+/* "Zaten hesabınız var mı? Giriş Yapın" next to the contact heading. */
+.checkout-login {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.form-section__header > p {
+  flex-basis: 100%;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.form-section__title {
+  font-size: var(--title-md-size);
+  line-height: var(--title-md-line);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Block: on phones each button takes the full width (one main action in a
+   centred column); from 640px the buttons keep their own width. */
+@media (max-width: 639.98px) {
+  .form-actions--block > .button {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---- Fieldset and legend ------------------------------------------------- */
+.fieldset {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.fieldset__legend {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-weight: var(--weight-medium);
+}
+
+.fieldset__legend--title {
+  font-size: var(--title-md-size);
+  line-height: var(--title-md-line);
+  font-weight: var(--weight-semibold);
+}
+
+/* ---- Error summary: on submit, focused, links to each field ---------------- */
+.error-summary {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--border-width-selected) solid var(--color-danger);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.error-summary:focus-visible {
+  outline-offset: var(--focus-offset);
+}
+
+.error-summary__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-danger);
+  font-size: var(--title-sm-size);
+  line-height: var(--title-sm-line);
+}
+
+.error-summary__list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-8);
+}
+
+/* Each error is its own target: at least 24px tall (WCAG 2.5.8). */
+.error-summary__list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size-min);
+  color: var(--color-danger);
+  font-weight: var(--weight-medium);
+}
+
+/* Inline suggestion (e.g. "gmail.com mu demek istediniz?"). */
+.field__suggestion {
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  color: var(--color-text-secondary);
+}
+
+.field__suggestion button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font-weight: var(--link-weight);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .field__suggestion button:hover {
+    color: var(--color-link-hover);
+  }
+}
+
+/* ---- Date and time --------------------------------------------------------
+   Native pickers (date, time, datetime-local, month): the phone's own wheel,
+   the browser's own format, an ISO value (2026-12-17). Only the box is
+   ours: same height as every field, the calendar icon in the text colour.
+   iOS Safari draws an empty date field with no height and centred text. */
+/* A fixed height: Safari's date and time parts are a pixel taller than the
+   line, which would make the field 49px beside 48px fields. One line only,
+   so nothing can be cut. */
+.input--date {
+  height: var(--control-height);
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.field--float .input--date {
+  height: var(--float-height);
+}
+
+.input--date::-webkit-date-and-time-value {
+  min-height: var(--text-md-line);
+  text-align: start;
+}
+
+.input--date::-webkit-datetime-edit {
+  padding: 0;
+}
+
+.input--date::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
+.input--date::-webkit-calendar-picker-indicator {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  margin: 0;
+  padding: 0;
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .input--date::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+}
+
+.input--date:disabled::-webkit-calendar-picker-indicator {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+/* ---- Price range -------------------------------------------------------------
+   Two number fields carry the value (they work without JS). enhance.js shows
+   a two-thumb slider above them: two native range inputs on one track, so
+   keyboard, touch and screen readers work as usual; the thumbs alone catch
+   the pointer, so the lower one stays reachable under the upper one. */
+.range {
+  --range-thumb: 1.5rem;                 /* 24: WCAG 2.5.8 target */
+  --range-from: 0%;
+  --range-to: 100%;
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.range__slider {
+  position: relative;
+  height: var(--target-size);
+}
+
+.range__track {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--range-thumb) / 2);
+  left: calc(var(--range-thumb) / 2);
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+  transform: translateY(-50%);
+}
+
+.range__fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--range-from);
+  right: calc(100% - var(--range-to));
+  border-radius: inherit;
+  background: var(--color-action);
+}
+
+.range__thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  appearance: none;
+  -webkit-appearance: none;
+  pointer-events: none;
+}
+
+.range__thumb::-webkit-slider-runnable-track {
+  height: var(--target-size);
+  background: none;
+}
+
+.range__thumb::-moz-range-track {
+  background: none;
+}
+
+.range__thumb::-webkit-slider-thumb {
+  width: var(--range-thumb);
+  height: var(--range-thumb);
+  margin-top: calc((var(--target-size) - var(--range-thumb)) / 2);
+  border: var(--border-width-thick) solid var(--color-action);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-thumb);
+  appearance: none;
+  -webkit-appearance: none;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.range__thumb::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--range-thumb);
+  height: var(--range-thumb);
+  border: var(--border-width-thick) solid var(--color-action);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-thumb);
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.range__thumb:active::-webkit-slider-thumb { cursor: grabbing; }
+.range__thumb:active::-moz-range-thumb { cursor: grabbing; }
+
+.range__thumb:focus-visible {
+  outline: none;
+}
+
+.range__thumb:focus-visible::-webkit-slider-thumb {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.range__thumb:focus-visible::-moz-range-thumb {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* The thumb last moved stays on top (two thumbs on one value). */
+.range__thumb[data-range-top] {
+  z-index: var(--layer-raised);
+}
+
+.range__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.range__field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.range__label {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.range__separator {
+  display: flex;
+  align-items: center;
+  height: var(--control-height);
+  color: var(--color-text-secondary);
+}
+
+.range:disabled .range__fill {
+  background: var(--color-text-disabled);
+}
+
+.range:disabled .range__thumb::-webkit-slider-thumb {
+  border-color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.range:disabled .range__thumb::-moz-range-thumb {
+  border-color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+/* ---- Gift note with ready messages -------------------------------------------
+   Quick picks under the note, every occasion in a dialog. A pick fills the
+   note; the customer edits it there. */
+.gift-note {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.gift-note__ideas {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.gift-note__label {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.gift-note__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip--action {
+  border-style: dashed;
+}
+
+/* ---- Ready messages dialog (decision 0108) ----------------------------
+   The occasions sit in the bar and follow the scroll (aria-current); the
+   messages read as cards, two side by side from 640px; the one already on
+   the note card carries a check. */
+.gift-ideas__nav .chip-list {
+  margin-block-end: calc(var(--space-1) * -1);
+}
+
+.chip[aria-current="location"] {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.gift-ideas__group {
+  display: grid;
+  gap: var(--space-3);
+  scroll-margin-top: var(--space-4);
+}
+
+.gift-ideas__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.gift-ideas__title {
+  font-size: var(--title-sm-size);
+  line-height: var(--title-sm-line);
+  font-weight: var(--weight-semibold);
+}
+
+.gift-ideas__title:focus {
+  outline: none;
+}
+
+.gift-ideas__list {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .gift-ideas__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A message reads as the card will: the text, then an arrow to choose it. */
+.gift-idea {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  height: 100%;
+  min-height: var(--target-size-min);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .gift-idea:hover {
+    border-color: var(--color-border-control-hover);
+    background: var(--color-bg-subtle);
+  }
+
+  .gift-idea:hover .gift-idea__go {
+    color: var(--color-text);
+  }
+}
+
+.gift-idea:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.gift-idea .icon {
+  flex: none;
+  margin-block-start: calc((var(--text-md-line) - var(--icon-size-sm)) / 2);
+  color: var(--color-text-secondary);
+}
+
+.gift-idea__check,
+.gift-idea[aria-current="true"] .gift-idea__go {
+  display: none;
+}
+
+.gift-idea[aria-current="true"] {
+  border-color: var(--color-action);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-action);
+}
+
+.gift-idea[aria-current="true"] .gift-idea__check {
+  display: block;
+  color: var(--color-text);
+}
+
+.gift-idea__message {
+  font-size: var(--text-md-size);
+  line-height: var(--text-md-line);
+  text-wrap: pretty;
+}
+
+/* ---- Combobox (enhance.js: select[data-combobox]) ----------------------
+   A long select (district, neighbourhood) becomes a field the customer can
+   type into; the list under it filters as they type. The select stays in
+   the form, hidden, and carries the value. */
+.combobox {
+  position: relative;
+}
+
+.combobox__input {
+  cursor: text;
+}
+
+.combobox__list {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + var(--space-1));
+  z-index: var(--layer-dropdown);
+  max-height: min(18rem, 50dvh);
+  margin: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.combobox__option,
+.combobox__empty {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm-size);
+}
+
+.combobox__option {
+  display: flex;
+  align-items: center;
+  min-height: var(--row-height);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .combobox__option:hover {
+    background: var(--color-surface-hover);
+  }
+}
+
+/* The keyboard's option (aria-activedescendant): a fill and a ring. */
+.combobox__option[data-active] {
+  background: var(--color-surface-pressed);
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+.combobox__option[aria-selected="true"] {
+  font-weight: var(--weight-semibold);
+}
+
+.combobox__empty {
+  color: var(--color-text-secondary);
+}
+
+/* ---- Address group: province, district, place and its postal code ------ */
+.address {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* "Konumumu Kullan": the button and what it does (then what it found, or
+   why it could not) on one line. */
+.address__locate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.address__locate-status {
+  flex: 1 1 14rem;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.address__locate-status[data-state="done"] {
+  color: var(--color-success);
+}
+
+.address__locate-status[data-state="error"] {
+  color: var(--color-danger);
+}
+
+.address__postal {
+  font-size: var(--text-sm-size);
+  color: var(--color-text-secondary);
+}
+
+.address__postal strong {
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Password strength ------------------------------------------------
+   Three bars under a new password; length matters most (NIST 800-63B).
+   Colour is never the only signal: the text says it too. */
+.password-strength {
+  display: grid;
+  gap: var(--space-1);
+  margin-block-start: calc(-1 * var(--space-2));
+}
+
+.password-strength__bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+}
+
+.password-strength__bar > i {
+  height: 0.25rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.password-strength[data-score="1"] .password-strength__bar > i:first-child {
+  background: var(--color-danger);
+}
+
+.password-strength[data-score="2"] .password-strength__bar > i:nth-child(-n + 2) {
+  background: var(--color-warning);
+}
+
+.password-strength[data-score="3"] .password-strength__bar > i {
+  background: var(--color-success);
+}
+
+.password-strength__text {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* ---- Phone with country code: one field (decision 0124) ------------------
+   The country and the number are one input to the eye: the group draws
+   the border, the hover, the focus ring and the error; the country (the
+   picker's button, or the plain select without script) and the number sit
+   inside it with no border of their own, a short hairline between them.
+   The inner parts are as tall as an input minus the group's border, so
+   the field is exactly as tall as every other field. */
+.phone-input {
+  --phone-inner: calc(var(--control-height) - 2 * var(--border-width));
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.field--float .phone-input {
+  --phone-inner: calc(var(--float-height) - 2 * var(--border-width));
+}
+
+@media (hover: hover) {
+  .phone-input:hover {
+    border-color: var(--color-border-control-hover);
+  }
+}
+
+.phone-input:focus-within {
+  border-color: var(--color-focus);
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: -1px;
+}
+
+.phone-input:has([aria-invalid="true"]) {
+  border-color: var(--color-danger);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-danger);
+}
+
+.phone-input:has([aria-invalid="true"]):focus-within {
+  outline-color: var(--color-danger);
+}
+
+.phone-input:has(.input:disabled) {
+  border-color: var(--color-border);
+  background-color: var(--color-surface-sunken);
+}
+
+/* The parts: no border, no ground, no ring of their own. */
+.phone-input > .input,
+.phone-input > .phone-input__country,
+.phone-input .country-picker__button {
+  min-height: var(--phone-inner);
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  outline: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.phone-input > .phone-input__country {
+  flex: none;
+  width: auto;
+  max-width: 7.5rem;
+  border-inline-end: var(--border-width) solid var(--color-border);
+}
+
+.field--float .phone-input > .phone-input__country {
+  padding-block: 0;
+}
+
+/* The floating label sits inside the group's border, not an input's. */
+.phone-input > .field__label {
+  margin-block-start: calc(var(--float-rest) - var(--border-width));
+  margin-inline-start: var(--space-3);
+}
+
+/* ---- Country picker: the flag and the code, a searchable list ----------
+   js/fields.js turns the country select of a phone field into a button
+   (flag, +90) that opens a list of countries with their flags, names (in
+   the page's language) and codes; typing filters by name or code. The
+   select stays in the form, hidden, so the value still posts and the page
+   works without JavaScript (a plain "TR +90" select). Pasting "+49 151…"
+   into the number picks the country itself. Decision 0103. */
+.flag {
+  flex: none;
+  width: var(--icon-size);
+  height: calc(var(--icon-size) * 0.75);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 var(--border-width) var(--color-border);
+  overflow: hidden;
+}
+
+/* The list hangs from the whole phone field (.input-group is the anchor),
+   so it never runs past the field's edge on a 320px screen. */
+.country-picker {
+  display: flex;
+  flex: none;
+}
+
+.country-picker__button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  padding-inline: var(--space-3) var(--space-2);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The hairline between the country and the number. */
+.country-picker__button::after {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-2);
+  inset-inline-end: 0;
+  border-inline-end: var(--border-width) solid var(--color-border);
+}
+
+.country-picker__button > .icon {
+  color: var(--color-text-secondary);
+  transition: transform var(--motion-move);
+}
+
+.country-picker__button[aria-expanded="true"] > .icon {
+  transform: rotate(180deg);
+}
+
+/* Inside the one field, the part under the pointer or the keyboard shows
+   as a light ground; the ring belongs to the whole field. */
+@media (hover: hover) {
+  .phone-input .country-picker__button:hover {
+    background-color: var(--color-surface-hover);
+  }
+}
+
+.phone-input .country-picker__button:focus-visible {
+  background-color: var(--color-surface-hover);
+}
+
+.country-picker__panel {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-start: 0;
+  z-index: var(--layer-dropdown);
+  display: grid;
+  gap: var(--space-2);
+  width: min(20rem, 100%);
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.country-picker__panel[hidden] {
+  display: none;
+}
+
+/* The search box is a plain 40px field: the floating-label sizes and the
+   room for a tip belong to the phone field around it, not to this box. */
+.country-picker__panel .input,
+.field__box .country-picker__panel .input {
+  min-height: var(--control-height);
+  padding-block: 0;
+  padding-inline: var(--space-3);
+}
+
+.field--float .country-picker__panel .input::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+.country-picker__list {
+  display: grid;
+  max-height: 18rem;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.country-picker__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-size);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.country-picker__option[data-active] {
+  background: var(--color-bg-subtle);
+}
+
+.country-picker__option[aria-selected="true"] {
+  font-weight: var(--weight-semibold);
+}
+
+.country-picker__name {
+  flex: 1;
+  min-width: 0;
+}
+
+.country-picker__code {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.country-picker__option[aria-selected="true"] .country-picker__code {
+  color: var(--color-text);
+}
+
+/* The often used countries end in a hairline; the rest follow A to Z. */
+.country-picker__divider {
+  margin-block: var(--space-1);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.country-picker__empty {
+  padding: var(--space-3) var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* ---- Alternative path under a form (decision 0103) -----------------------
+   "Hesabınız yok mu? Hesap Oluşturun", "Kod gelmedi mi? Yeniden Gönder":
+   a short question and the other way, always centred under the form,
+   small and quiet; the link or button keeps the link colour. Never inside
+   a paragraph of running text. check.py finds such lines without it. */
+.form-alt {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  text-align: center;
+}
+
+/* ---- Day picker: delivery day as a row of choices (no calendar) --------
+   Seven equal columns on every screen, never scrolling sideways (decision
+   0105); closed days stay in place with the reason in their tip. */
+.day-picker {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+@media (min-width: 640px) {
+  .day-picker {
+    gap: var(--space-2);
+  }
+}
+
+.day {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+/* The radio covers the card (still a real radio for keyboard and screen
+   readers); the card next to it shows the state. */
+.day__input {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-raised);
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* A calendar sheet: short weekday, the date large, short month. A choice
+   that is not a date (En Erken, Başka Gün) shows an icon and its label. */
+.day__body {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: 100%;
+  min-height: var(--target-size);
+  padding: var(--space-2) var(--space-0-5);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-align: center;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .day:hover .day__body {
+    border-color: var(--color-border-control-hover);
+  }
+}
+
+.day__top,
+.day__bottom {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.day__date {
+  font-size: var(--title-md-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--title-md-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.day__icon {
+  display: flex;
+  margin-block-end: var(--space-1);
+  color: var(--color-text-secondary);
+}
+
+/* A word is never cut (“Erke-n”): the label card gives its text the whole
+   width, and where its longest word (“Başka”, “Other”, 36px) no longer
+   fits a seventh of the row with a little air on each side (phones under
+   360px, a narrow column) the card shows its icon alone; the label stays
+   the radio's name and the tip still opens on tap. The card's own width
+   decides, not the screen's. */
+.day:has(.day__label) .day__body {
+  padding-inline: 0;
+  container: day-label / inline-size;
+}
+
+.day__label {
+  font-size: var(--text-xs-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--text-xs-line);
+}
+
+@container day-label (max-width: 2.5rem) {
+  .day__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .day__icon {
+    margin-block-end: 0;
+  }
+}
+
+.day__input:checked + .day__body .day__icon {
+  color: var(--color-text);
+}
+
+.day__input:checked + .day__body {
+  border-color: var(--color-border-selected);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border-selected);
+}
+
+.day__input:focus-visible + .day__body {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* A closed day lets the pointer through to the card, so its tip still
+   shows on hover and tap. */
+.day__input:disabled {
+  pointer-events: none;
+}
+
+.day:has(.day__input:disabled) {
+  cursor: not-allowed;
+}
+
+.day__input:disabled + .day__body {
+  border-style: dashed;
+  border-color: var(--color-border);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+}
+
+.day__input:disabled + .day__body .day__date {
+  color: var(--color-text-secondary);
+  text-decoration: line-through;
+}
+
+@media (forced-colors: active) {
+  .day__input:checked:not(:focus-visible) + .day__body {
+    outline: var(--border-width-thick) solid Highlight;
+    outline-offset: calc(-1 * var(--border-width-thick));
+  }
+}
+
+/* "Başka Gün" opens the date field; without :has the field is always there. */
+@supports selector(:has(*)) {
+  .day-picker__other {
+    display: none;
+  }
+
+  .fieldset:has(.day__input[value="other"]:checked) + .day-picker__other {
+    display: block;
+  }
+}
+
+/* ---- File input while files are dragged over it ----------------------- */
+.file-input[data-dragging] {
+  border-style: solid;
+  border-color: var(--color-border-selected);
+  background: var(--color-surface);
+  color: var(--color-text);
+}

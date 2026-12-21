@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.review-reminder', get_defined_vars()) }}

@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.order-confirmation', get_defined_vars()) }}

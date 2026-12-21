@@ -1,0 +1,2 @@
+{{-- The blog's topic chips under the band (pages_content.py › blog_nav): “Tümü” and each topic; active: the topic shown, null on the journal and the tag and author pages. --}}
+<nav aria-label="{{ __('Konular') }}"><ul class="chip-list chip-list--scroll" role="list"><li><x-chip :href="route('journal')" :current="$active === 'all'">{{ __('Tümü') }}</x-chip></li>@foreach ($topics as $topic)<li><x-chip :href="route('blog', $topic)" :current="$active !== null && $active === $topic->getKey()">{{ $topic->name }}</x-chip></li>@endforeach</ul></nav>

@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.event-tickets', get_defined_vars()) }}

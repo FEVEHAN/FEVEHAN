@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.safety-notice', get_defined_vars()) }}

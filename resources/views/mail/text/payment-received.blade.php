@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.payment-received', get_defined_vars()) }}

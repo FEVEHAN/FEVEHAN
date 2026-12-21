@@ -1,0 +1,138 @@
+/* ==========================================================================
+   Reset: predictable defaults across browsers
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+  scroll-padding-block: var(--scroll-offset-top) var(--scroll-offset-bottom);
+  accent-color: var(--color-action); /* native date pickers, range, progress */
+  caret-color: var(--color-caret);
+  scrollbar-color: var(--color-scrollbar) transparent;
+}
+
+/* The catalog toolbar is sticky below the top bar on phones and tablets. */
+@media (max-width: 1023.98px) {
+  html:has(.toolbar--sticky) {
+    --scroll-offset-top: calc(var(--top-bar-height) + var(--sticky-toolbar-height) + var(--space-4));
+  }
+}
+
+body,
+h1, h2, h3, h4, h5, h6,
+p, figure, blockquote, dl, dd, ul, ol, pre {
+  margin: 0;
+}
+
+ul[role="list"],
+ol[role="list"] {
+  list-style: none;
+  padding: 0;
+}
+
+img,
+svg,
+video,
+canvas,
+picture {
+  display: block;
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+svg:not(:root) {
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button,
+[type="button"],
+[type="submit"],
+[type="reset"],
+summary {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+textarea {
+  resize: vertical;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+dialog {
+  padding: 0;
+  border: 0;
+  color: inherit;
+}
+
+[hidden]:not([hidden="until-found"]) {
+  display: none !important;
+}
+
+/* Alpine.js: hide x-cloak elements until Alpine has initialised them. */
+[x-cloak] {
+  display: none !important;
+}
+
+/* Scroll lock while a modal is open. No JS needed. */
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

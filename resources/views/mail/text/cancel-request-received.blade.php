@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.cancel-request-received', get_defined_vars()) }}

@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.return-label', get_defined_vars()) }}

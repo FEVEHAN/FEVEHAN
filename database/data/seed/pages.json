@@ -1,0 +1,1233 @@
+[
+  {
+    "key": "legal",
+    "title": {
+      "tr": "Mesafeli Satış Sözleşmesi",
+      "en": "Distance Sales Agreement"
+    },
+    "description": {
+      "tr": "Mesafeli satış sözleşmesi: taraflar, ürün ve ödeme, teslimat, abonelik, cayma hakkı ve istisnaları (taslak).",
+      "en": "Distance sales agreement: parties, product and payment, delivery, subscription, right of withdrawal and its exceptions (draft)."
+    },
+    "lead": {
+      "tr": "Sipariş verdiğinizde aramızda kurulan sözleşme: ürün, ödeme, teslimat ve cayma hakkınız.",
+      "en": "The agreement between us when you place an order: product, payment, delivery and your right of withdrawal."
+    },
+    "summary": {
+      "tr": [
+        {
+          "icon": "return",
+          "title": "14 Gün Cayma Hakkı",
+          "text": "Teslimden itibaren 14 gün içinde gerekçe göstermeden cayabilirsiniz."
+        },
+        {
+          "icon": "truck",
+          "title": "İade Kargosu Bizden",
+          "text": "Geri gönderim ücretsizdir; iade kodunuzla kargoya verirsiniz."
+        },
+        {
+          "icon": "card",
+          "title": "14 Günde Para İadesi",
+          "text": "Ürün bedeli ve teslimat ücreti ödeme aracınıza iade edilir."
+        },
+        {
+          "icon": "calendar",
+          "title": "En Geç 30 Günde Teslim",
+          "text": "Tahmini teslim tarihi sipariş sırasında gösterilir."
+        }
+      ],
+      "en": [
+        {
+          "icon": "return",
+          "title": "14-Day Right of Withdrawal",
+          "text": "You can withdraw within 14 days of delivery without giving a reason."
+        },
+        {
+          "icon": "truck",
+          "title": "Return Shipping on Us",
+          "text": "Return shipping is free; hand the parcel to the carrier with your return code."
+        },
+        {
+          "icon": "card",
+          "title": "Refund Within 14 Days",
+          "text": "The price and delivery fee are refunded to your payment method."
+        },
+        {
+          "icon": "calendar",
+          "title": "Delivery Within 30 Days",
+          "text": "The estimated delivery date is shown when you order."
+        }
+      ]
+    },
+    "body": {
+      "tr": "<h2 id=\"m1\">1. Taraflar</h2><p><strong>Satıcı:</strong> [[company.legal]], [[company.address]]. MERSİS: [[company.mersis]]. [[company.tax]]. Telefon: [[company.phone]]. E-posta: [[company.email]]. KEP: [[company.kep]].</p><p><strong>Alıcı:</strong> Siparişi veren ve bilgileri ödeme sayfasında yer alan kişi.</p><h2 id=\"m2\">2. Sözleşmenin Konusu</h2><p>Bu sözleşme, Alıcı’nın Satıcı’ya ait internet sitesinden elektronik ortamda sipariş verdiği ürünlerin satışı ve teslimi ile ilgili olarak 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümleri gereğince tarafların hak ve yükümlülüklerini düzenler.</p><h2 id=\"m3\">3. Ürün, Fiyat ve Ödeme</h2><p>Ürünlerin türü, miktarı, KDV dâhil satış fiyatı, ödeme şekli ve teslimat bilgileri sipariş özetinde ve <a href=\"/on-bilgilendirme-formu/\">ön bilgilendirme formunda</a> yer alır. Taksitli ödemelerde bankanın uyguladığı vade farkı Alıcı’ya aittir.</p><h2 id=\"m4\">4. Teslimat</h2><p>Ürünler, ödemenin onaylanmasından itibaren en geç 30 gün içinde Alıcı’nın belirttiği adrese teslim edilir. Tahmini teslim tarihi sipariş sırasında gösterilir. Ön siparişli ürünlerde teslim tarihi ürün sayfasında ve sipariş özetinde yazar.</p><h2 id=\"m5\">5. Abonelikli Siparişler</h2><p>Abonelikle satın alınan ürünler, Alıcı’nın seçtiği aralıkla yeniden gönderilir ve kayıtlı karttan tahsil edilir. Her gönderimden en az 3 gün önce Alıcı’ya e-posta gönderilir; Alıcı gönderimi atlayabilir, erteleyebilir ya da aboneliği hesap sayfasından ücretsiz ve gerekçesiz iptal edebilir. Her gönderim ayrı bir satıştır; cayma hakkı her teslimat için ayrıca doğar.</p><h2 id=\"m6\">6. Cayma Hakkı</h2><p>Alıcı, ürünü teslim aldığı tarihten itibaren 14 gün içinde hiçbir gerekçe göstermeden ve cezai şart ödemeden sözleşmeden cayabilir. Cayma bildirimi hesap sayfasından, e-posta veya KEP ile yapılabilir.</p><p>Satıcı, cayma bildiriminin ulaşmasından itibaren 14 gün içinde ürün bedelini ve teslimat masraflarını Alıcı’nın ödeme aracına iade eder.</p><p>Ürünün Satıcı’ya geri gönderilmesinin masrafı Satıcı’ya aittir; Alıcı, Satıcı’nın anlaşmalı kargo firmasıyla ve iade koduyla ücret ödemeden gönderir.</p><h2 id=\"m7\">7. Cayma Hakkının İstisnaları</h2><ul><li>Alıcı’nın istekleri doğrultusunda kişiselleştirilen ürünler (etiketine isim yazdırılan ürünler).</li><li>Teslimden sonra ambalajı açılmış, sağlık ve hijyen açısından iadesi uygun olmayan ürünler (oda spreyleri).</li></ul><h2 id=\"m8\">8. Uyuşmazlıkların Çözümü</h2><p>Uyuşmazlıklarda, Ticaret Bakanlığınca her yıl ilan edilen parasal sınırlar dâhilinde Alıcı’nın yerleşim yerindeki veya işlemin yapıldığı yerdeki Tüketici Hakem Heyetleri, bu sınırların üzerindeki uyuşmazlıklarda Tüketici Mahkemeleri yetkilidir. Tüketici Mahkemesine başvurmadan önce arabulucuya başvurulması dava şartıdır; Tüketici Hakem Heyetine başvuru için bu şart aranmaz. Başvurular e-Devlet’teki Tüketici Bilgi Sistemi (TÜBİS) üzerinden de yapılabilir.</p>",
+      "en": "<h2 id=\"m1\">1. Parties</h2><p><strong>Seller:</strong> [[company.legal]], [[company.address]]. MERSİS: [[company.mersis]]. [[company.tax]]. Phone: [[company.phone]]. Email: [[company.email]]. Registered email (KEP): [[company.kep]].</p><p><strong>Buyer:</strong> The person who places the order and whose details appear on the checkout page.</p><h2 id=\"m2\">2. Subject of the Agreement</h2><p>This agreement sets out the rights and obligations of the parties in relation to the sale and delivery of products ordered by the Buyer electronically from the Seller’s website, in accordance with Law No. 6502 on Consumer Protection and the Distance Contracts Regulation.</p><h2 id=\"m3\">3. Product, Price and Payment</h2><p>The type and quantity of the products, the sale price including VAT, the payment method and the delivery details are set out in the order summary and the <a href=\"/en/pre-information-form/\">preliminary information form</a>. For instalment payments, any interest charged by the bank is borne by the Buyer.</p><h2 id=\"m4\">4. Delivery</h2><p>Products are delivered to the address given by the Buyer no later than 30 days after payment is confirmed. The estimated delivery date is shown when the order is placed. For pre-order products, the delivery date is stated on the product page and in the order summary.</p><h2 id=\"m5\">5. Subscription Orders</h2><p>Products bought by subscription are sent again at the interval chosen by the Buyer and charged to the saved card. An email is sent to the Buyer at least 3 days before each delivery; the Buyer may skip or postpone the delivery, or cancel the subscription from the account page free of charge and without giving a reason. Each delivery is a separate sale; the right of withdrawal arises separately for each delivery.</p><h2 id=\"m6\">6. Right of Withdrawal</h2><p>The Buyer may withdraw from the agreement within 14 days of receiving the product, without giving any reason and without paying a penalty. Notice of withdrawal may be given from the account page, by email or by KEP.</p><p>The Seller refunds the price of the product and the delivery costs to the Buyer’s payment method within 14 days of receiving the notice of withdrawal.</p><p>The cost of returning the product to the Seller is borne by the Seller; the Buyer sends it free of charge with the Seller’s contracted carrier and the return code.</p><h2 id=\"m7\">7. Exceptions to the Right of Withdrawal</h2><ul><li>Products personalised to the Buyer’s requests (products with a name printed on the label).</li><li>Products whose packaging has been opened after delivery and which are not suitable for return on health and hygiene grounds (room sprays).</li></ul><h2 id=\"m8\">8. Resolution of Disputes</h2><p>Within the monetary limits announced each year by the Ministry of Trade, disputes are heard by the Consumer Arbitration Committee where the Buyer lives or where the transaction took place; above those limits, by the Consumer Courts. Mediation is required before applying to a Consumer Court; it is not required for the Consumer Arbitration Committee. Applications can also be made through the Consumer Information System (TÜBİS) on e-Devlet.</p>"
+    },
+    "updated_label": {
+      "tr": "16 Aralık 2026",
+      "en": "16 December 2026"
+    },
+    "version": "0.1",
+    "history": [
+      {
+        "version": "0.1",
+        "date": "16 Aralık 2026",
+        "note": "İlk taslak",
+        "date_en": "16 December 2026",
+        "note_en": "First draft"
+      }
+    ]
+  },
+  {
+    "key": "pre-information",
+    "title": {
+      "tr": "Ön Bilgilendirme Formu",
+      "en": "Preliminary Information Form"
+    },
+    "description": {
+      "tr": "Sipariş öncesi ön bilgilendirme formu: satıcı, ürün ve fiyat, ödeme, teslimat, cayma hakkı ve cayma formu (taslak).",
+      "en": "Preliminary information form provided before you order: seller, product and price, payment, delivery, right of withdrawal and withdrawal form (draft)."
+    },
+    "lead": {
+      "tr": "Siparişinizi onaylamadan önce okumanız gereken bilgiler. Ödeme adımında siparişinize özel hâli gösterilir ve onay e-postasına eklenir.",
+      "en": "The information you need to read before confirming your order. At checkout, a version specific to your order is shown, and it is attached to the confirmation email."
+    },
+    "summary": {
+      "tr": [
+        {
+          "icon": "store",
+          "title": "Satıcı Bilgileri",
+          "text": "Unvanımız, adresimiz, MERSİS numaramız ve iletişim bilgilerimiz."
+        },
+        {
+          "icon": "tag",
+          "title": "Fiyat ve Ödeme",
+          "text": "KDV dâhil fiyat; kart, havale ya da kapıda ödeme."
+        },
+        {
+          "icon": "return",
+          "title": "Cayma Hakkı",
+          "text": "14 gün, geri gönderim bizden. Cayma formu metnin sonunda."
+        },
+        {
+          "icon": "help",
+          "title": "Şikâyet ve Başvuru",
+          "text": "E-posta, telefon ve KEP; Tüketici Hakem Heyeti ve TÜBİS."
+        }
+      ],
+      "en": [
+        {
+          "icon": "store",
+          "title": "Seller Details",
+          "text": "Our trade name, address, MERSİS number and contact details."
+        },
+        {
+          "icon": "tag",
+          "title": "Price and Payment",
+          "text": "Prices include VAT; card, bank transfer or cash on delivery."
+        },
+        {
+          "icon": "return",
+          "title": "Right of Withdrawal",
+          "text": "14 days, return shipping on us. The withdrawal form is at the end of the text."
+        },
+        {
+          "icon": "help",
+          "title": "Complaints and Requests",
+          "text": "Email, phone and KEP; the Consumer Arbitration Committee and the Consumer Information System (TÜBİS)."
+        }
+      ]
+    },
+    "body": {
+      "tr": "<h2 id=\"m1\">1. Satıcı Bilgileri</h2><p><strong>Satıcı:</strong> [[company.legal]], [[company.address]]. MERSİS: [[company.mersis]]. [[company.tax]]. Telefon: [[company.phone]]. E-posta: [[company.email]]. KEP: [[company.kep]].</p><h2 id=\"m2\">2. Ürünlerin Temel Nitelikleri ve Fiyatı</h2><p>Siparişinizdeki ürünlerin adı, türü, boyutu, adedi ve KDV dâhil satış fiyatı sipariş özetinde yer alır. Kargo ücreti, hediye paketi ve uygulanan indirimler ayrı satırlarda gösterilir. Fiyatlar sipariş tamamlanana kadar geçerlidir.</p><h2 id=\"m3\">3. Ödeme Yöntemleri</h2><p>Kredi kartı, banka kartı, havale/EFT ve kapıda ödeme ile ödeme yapılabilir. Kart ödemeleri lisanslı ödeme kuruluşu tarafından 3D Secure ile alınır; kart bilgileri Satıcı’nın sistemlerinde saklanmaz. Havale ile ödemelerde ödeme süresi 3 iş günüdür; süre içinde ödeme gelmezse sipariş iptal edilir. Kapıda ödemede 29,90 TL hizmet bedeli eklenir; kişiye özel ürünlerde ve 5.000 TL üzeri siparişlerde kapıda ödeme yapılamaz.</p><h2 id=\"m4\">4. Teslimat</h2><p>Ürünler anlaşmalı kargo firmasıyla, ödeme onayından itibaren en geç 30 gün içinde teslim edilir. Hafta içi saat 14:00’e kadar verilen siparişler genellikle aynı gün kargoya verilir. Ön siparişli ürünler ürün sayfasında yazan tarihte gönderilir.</p><h2 id=\"m5\">5. Cayma Hakkı</h2><p>Teslimden itibaren 14 gün içinde gerekçe göstermeden cayabilirsiniz. Cayma süresi, birden fazla ürünün ayrı teslim edildiği siparişlerde son ürünün teslim tarihinden başlar. Cayma bildirimi için hesabınızdan iade talebi oluşturabilir, e-posta gönderebilir ya da aşağıdaki formu kullanabilirsiniz. Geri gönderim masrafı bize aittir: iade kodunuzla anlaşmalı kargo firmamıza ücret ödemeden verirsiniz.</p><h2 id=\"m6\">6. Cayma Hakkının Kullanılamadığı Durumlar</h2><ul><li>Etiketine isim yazdırılan, kişiye özel üretilen ürünler.</li><li>Teslimden sonra ambalajı açılmış oda spreyleri (sağlık ve hijyen).</li></ul><h2 id=\"m7\">7. Şikâyet ve İtiraz</h2><p>Şikâyetlerinizi [[company.email]] adresine, [[company.phone]] numaralı telefona ya da KEP adresimize iletebilirsiniz. Tüketici Hakem Heyetine ve Tüketici Mahkemesine başvuru hakkınız saklıdır. Tüketici Mahkemesine başvurmadan önce arabulucuya başvurmanız gerekir; başvurularınızı e-Devlet üzerinden TÜBİS ile de yapabilirsiniz.</p>",
+      "en": "<h2 id=\"m1\">1. Seller Details</h2><p><strong>Seller:</strong> [[company.legal]], [[company.address]]. MERSİS: [[company.mersis]]. [[company.tax]]. Phone: [[company.phone]]. Email: [[company.email]]. Registered email (KEP): [[company.kep]].</p><h2 id=\"m2\">2. Main Characteristics and Price of the Products</h2><p>The name, type, size, quantity and sale price including VAT of the products in your order are set out in the order summary. The shipping fee, gift wrap and any discounts applied are shown on separate lines. Prices are valid until the order is completed.</p><h2 id=\"m3\">3. Payment Methods</h2><p>Payment can be made by credit card, debit card, bank transfer or cash on delivery. Card payments are taken with 3D Secure by a licensed payment institution; card details are not stored on the Seller’s systems. For payments by bank transfer, the payment period is 3 working days; if payment is not received within this period, the order is cancelled. Cash on delivery adds a service fee of TRY 29.90; it is not available for personalised products or orders over TRY 5,000.</p><h2 id=\"m4\">4. Delivery</h2><p>Products are delivered by our contracted shipping company no later than 30 days after payment is confirmed. Orders placed by 14:00 on weekdays are usually shipped the same day. Pre-order products are shipped on the date stated on the product page.</p><h2 id=\"m5\">5. Right of Withdrawal</h2><p>You can withdraw within 14 days of delivery without giving a reason. If items arrive separately, the period starts when the last one is delivered. To withdraw, create a return request in your account, send us an email or use the form below. We pay for the return shipping: hand the parcel to our contracted carrier with your return code at no cost.</p><h2 id=\"m6\">6. Cases Where the Right of Withdrawal Does Not Apply</h2><ul><li>Personalised products with a name printed on the label.</li><li>Room sprays whose packaging has been opened after delivery (health and hygiene).</li></ul><h2 id=\"m7\">7. Complaints and Objections</h2><p>Send complaints to [[company.email]], call [[company.phone]] or use our registered email (KEP). You keep the right to apply to the Consumer Arbitration Committee and the Consumer Court. Mediation is required before applying to a Consumer Court; you can also apply through the Consumer Information System (TÜBİS) on e-Devlet.</p>"
+    },
+    "updated_label": {
+      "tr": "16 Aralık 2026",
+      "en": "16 December 2026"
+    },
+    "version": "0.1",
+    "history": [
+      {
+        "version": "0.1",
+        "date": "16 Aralık 2026",
+        "note": "İlk taslak",
+        "date_en": "16 December 2026",
+        "note_en": "First draft"
+      }
+    ]
+  },
+  {
+    "key": "membership-agreement",
+    "title": {
+      "tr": "Üyelik Sözleşmesi",
+      "en": "Membership Agreement"
+    },
+    "description": {
+      "tr": "Üyelik sözleşmesi: hesap güvenliği, üyenin yükümlülükleri, kişisel veriler, fesih ve değişiklikler (taslak).",
+      "en": "Membership agreement: account security, the member’s obligations, personal data, termination and changes (draft)."
+    },
+    "lead": {
+      "tr": "Üye olurken kabul ettiğiniz koşullar: hesap güvenliği, haklarınız ve üyeliğin sona ermesi.",
+      "en": "The terms you accept when you sign up: account security, your rights and ending your membership."
+    },
+    "summary": {
+      "tr": [
+        {
+          "icon": "user",
+          "title": "18 Yaş ve Doğru Bilgi",
+          "text": "Üyelik için gerekir; şifrenizin güvenliği sizdedir."
+        },
+        {
+          "icon": "trash",
+          "title": "Hesabınızı Siz Kapatırsınız",
+          "text": "İstediğiniz an, Hesap Bilgilerim sayfasından."
+        },
+        {
+          "icon": "bell",
+          "title": "Değişiklikler 15 Gün Önce",
+          "text": "Yürürlükten önce e-postayla bildirilir."
+        },
+        {
+          "icon": "mail",
+          "title": "Ticari İleti Ayrı Onayla",
+          "text": "Kampanya e-postaları yalnızca izin verirseniz gelir."
+        }
+      ],
+      "en": [
+        {
+          "icon": "user",
+          "title": "18+ and Accurate Details",
+          "text": "Required to join; keeping your password safe is up to you."
+        },
+        {
+          "icon": "trash",
+          "title": "You Can Close Your Account",
+          "text": "Any time, from the My Account Details page."
+        },
+        {
+          "icon": "bell",
+          "title": "Changes 15 Days Ahead",
+          "text": "You are notified by email before they take effect."
+        },
+        {
+          "icon": "mail",
+          "title": "Marketing Needs Separate Consent",
+          "text": "You get promotional emails only if you agree."
+        }
+      ]
+    },
+    "body": {
+      "tr": "<h2 id=\"m1\">1. Taraflar</h2><p><strong>Satıcı:</strong> [[company.legal]], [[company.address]]. MERSİS: [[company.mersis]]. [[company.tax]]. Telefon: [[company.phone]]. E-posta: [[company.email]]. KEP: [[company.kep]].</p><p><strong>Üye:</strong> Siteye üye olan ve bu sözleşmeyi elektronik ortamda kabul eden gerçek kişi.</p><h2 id=\"m2\">2. Konu</h2><p>Bu sözleşme, üyelik hesabının açılması, kullanılması ve kapatılmasına ilişkin koşulları düzenler. Satın alma işlemleri ayrıca mesafeli satış sözleşmesine tabidir.</p><h2 id=\"m3\">3. Üyelik ve Hesap Güvenliği</h2><p>Üyelik için 18 yaşını doldurmuş olmak ve doğru bilgi vermek gerekir. Şifrenin ve e-posta hesabının güvenliğinden Üye sorumludur. Hesabın izinsiz kullanıldığından şüphelenirseniz şifrenizi değiştirin ve bize hemen bildirin.</p><h2 id=\"m4\">4. Üyenin Yükümlülükleri</h2><ul><li>Siteyi hukuka ve bu sözleşmeye uygun kullanmak.</li><li>Değerlendirme ve sorularda başkalarının haklarına saygı göstermek; reklam, hakaret ve kişisel veri içeren içerik paylaşmamak.</li><li>Kampanya ve indirim kodlarını kötüye kullanmamak.</li></ul><h2 id=\"m5\">5. Kişisel Veriler</h2><p>Üyelik kapsamında işlenen kişisel veriler <a href=\"/kvkk-aydinlatma-metni/\">KVKK aydınlatma metninde</a> açıklanmıştır. Ticari elektronik ileti gönderimi yalnızca <a href=\"/ticari-ileti-izni/\">ayrı onayınızla</a> yapılır.</p><h2 id=\"m6\">6. Süre ve Fesih</h2><p>Sözleşme süresizdir. Üye, hesabını Hesap Bilgilerim sayfasından istediği zaman silebilir. Satıcı, sözleşmeye aykırı kullanım hâlinde üyeliği gerekçesini bildirerek askıya alabilir ya da sona erdirebilir. Yasal saklama süresi olan kayıtlar süre sonuna kadar saklanır.</p><h2 id=\"m7\">7. Değişiklikler</h2><p>Sözleşmede yapılan değişiklikler yürürlükten en az 15 gün önce Üye’ye e-postayla bildirilir. Üye, değişikliği kabul etmezse hesabını kapatabilir.</p><h2 id=\"m8\">8. Uyuşmazlıklar</h2><p>Bu sözleşmeden doğan uyuşmazlıklarda Türk hukuku uygulanır; tüketici işlemlerinde Tüketici Hakem Heyetleri ve Tüketici Mahkemeleri yetkilidir.</p>",
+      "en": "<h2 id=\"m1\">1. Parties</h2><p><strong>Seller:</strong> [[company.legal]], [[company.address]]. MERSİS: [[company.mersis]]. [[company.tax]]. Phone: [[company.phone]]. Email: [[company.email]]. Registered email (KEP): [[company.kep]].</p><p><strong>Member:</strong> The natural person who registers on the site and accepts this agreement electronically.</p><h2 id=\"m2\">2. Subject</h2><p>This agreement sets out the terms for opening, using and closing a membership account. Purchases are also subject to the distance sales agreement.</p><h2 id=\"m3\">3. Membership and Account Security</h2><p>To become a member, you must be at least 18 years old and provide accurate information. The Member is responsible for the security of their password and email account. If you suspect that your account has been used without permission, change your password and let us know immediately.</p><h2 id=\"m4\">4. The Member’s Obligations</h2><ul><li>Using the site in accordance with the law and this agreement.</li><li>Respecting the rights of others in reviews and questions; not sharing content that contains advertising, insults or personal data.</li><li>Not misusing offers or discount codes.</li></ul><h2 id=\"m5\">5. Personal Data</h2><p>The personal data processed as part of your membership is explained in the <a href=\"/en/privacy-notice/\">privacy notice (KVKK)</a>. Commercial electronic messages are sent only with your <a href=\"/en/marketing-consent/\">separate consent</a>.</p><h2 id=\"m6\">6. Term and Termination</h2><p>This agreement is for an indefinite term. The Member may delete their account at any time from the My Account Details page. In the event of use in breach of the agreement, the Seller may suspend or terminate the membership, stating its reasons. Records subject to a legal retention period are kept until the end of that period.</p><h2 id=\"m7\">7. Changes</h2><p>The Member is notified by email of changes to the agreement at least 15 days before they take effect. If the Member does not accept a change, they may close their account.</p><h2 id=\"m8\">8. Disputes</h2><p>Turkish law applies to disputes arising from this agreement; for consumer transactions, the Consumer Arbitration Committees and Consumer Courts have jurisdiction.</p>"
+    },
+    "updated_label": {
+      "tr": "16 Aralık 2026",
+      "en": "16 December 2026"
+    },
+    "version": "0.1",
+    "history": [
+      {
+        "version": "0.1",
+        "date": "16 Aralık 2026",
+        "note": "İlk taslak",
+        "date_en": "16 December 2026",
+        "note_en": "First draft"
+      }
+    ]
+  },
+  {
+    "key": "terms",
+    "title": {
+      "tr": "Kullanım Koşulları",
+      "en": "Terms of Use"
+    },
+    "description": {
+      "tr": "Sitenin kullanım koşulları: içerik ve fikrî mülkiyet, fiyat hataları, değerlendirmeler, bağlantılar (taslak).",
+      "en": "The site’s terms of use: content and intellectual property, pricing errors, reviews, links (draft)."
+    },
+    "lead": {
+      "tr": "Siteyi kullanırken geçerli kurallar: içerik, fiyat hataları, değerlendirmeler ve bağlantılar.",
+      "en": "The rules for using the site: content, pricing errors, reviews and links."
+    },
+    "summary": {
+      "tr": [
+        {
+          "icon": "image",
+          "title": "İçerik Bize Ait",
+          "text": "Metin ve fotoğraflar izinsiz kopyalanamaz."
+        },
+        {
+          "icon": "tag",
+          "title": "Fiyat Hatası",
+          "text": "Açık bir hatada sipariş iptal edilir, ödemenin tamamı iade edilir."
+        },
+        {
+          "icon": "star",
+          "title": "Değerlendirmeler Düzenlenmez",
+          "text": "Yalnızca kurallara aykırı içerik yayınlanmaz."
+        },
+        {
+          "icon": "external-link",
+          "title": "Dış Bağlantılar",
+          "text": "Kargo ve ödeme sitelerinden kendi sahipleri sorumludur."
+        }
+      ],
+      "en": [
+        {
+          "icon": "image",
+          "title": "Our Content",
+          "text": "Text and photos may not be copied without permission."
+        },
+        {
+          "icon": "tag",
+          "title": "Pricing Errors",
+          "text": "If there is an obvious error, the order is cancelled and refunded in full."
+        },
+        {
+          "icon": "star",
+          "title": "Reviews Are Not Edited",
+          "text": "Only content that breaks the rules is not published."
+        },
+        {
+          "icon": "external-link",
+          "title": "External Links",
+          "text": "Carrier and payment sites are their owners’ responsibility."
+        }
+      ]
+    },
+    "body": {
+      "tr": "<h2 id=\"m1\">1. Kapsam</h2><p>Bu koşullar siteyi ziyaret eden herkes için geçerlidir. Siteyi kullanarak bu koşulları kabul etmiş olursunuz.</p><h2 id=\"m2\">2. İçerik ve Fikrî Mülkiyet</h2><p>Sitedeki metin, fotoğraf, logo, ürün adları ve tasarımlar Satıcı’ya aittir ya da lisanslıdır. Kişisel ve ticari olmayan kullanım dışında izin almadan kopyalanamaz, çoğaltılamaz.</p><h2 id=\"m3\">3. Fiyat ve Stok Bilgisi</h2><p>Fiyatlar KDV dâhildir. Açık bir yazım ya da sistem hatasıyla gösterilen fiyat üzerinden verilen siparişlerde Satıcı, Alıcı’yı bilgilendirerek siparişi iptal edebilir ve ödemenin tamamını iade eder.</p><h2 id=\"m4\">4. Değerlendirmeler ve Sorular</h2><p>Yalnızca ürünü satın alan müşteriler değerlendirme yazabilir. Değerlendirmeler düzenlenmeden yayınlanır; hakaret, reklam, kişisel veri ya da ürünle ilgisi olmayan içerik yayınlanmaz ve gerekçesi yazana bildirilir.</p><h2 id=\"m5\">5. Bağlantılar</h2><p>Sitede kargo firması ya da ödeme kuruluşu gibi üçüncü taraf sitelere bağlantılar bulunabilir. Bu sitelerin içeriğinden ve gizlilik uygulamalarından kendi sahipleri sorumludur.</p><h2 id=\"m6\">6. Sorumluluk</h2><p>Site kesintisiz çalışacak şekilde işletilir; bakım ve olağanüstü durumlarda kısa süreli kesintiler olabilir. Tüketicinin kanundan doğan hakları saklıdır.</p><h2 id=\"m7\">7. Değişiklikler</h2><p>Koşullar güncellendiğinde bu sayfada yayınlanır; sayfanın başındaki tarih son güncellemeyi gösterir.</p>",
+      "en": "<h2 id=\"m1\">1. Scope</h2><p>These terms apply to everyone who visits the site. By using the site, you accept these terms.</p><h2 id=\"m2\">2. Content and Intellectual Property</h2><p>The text, photos, logos, product names and designs on the site belong to or are licensed to the Seller. Except for personal, non-commercial use, they may not be copied or reproduced without permission.</p><h2 id=\"m3\">3. Price and Stock Information</h2><p>Prices include VAT. For orders placed at a price shown as a result of an obvious typing or system error, the Seller may cancel the order after informing the Buyer and will refund the payment in full.</p><h2 id=\"m4\">4. Reviews and Questions</h2><p>Only customers who have bought the product can write a review. Reviews are published unedited; content that is insulting, promotional, contains personal data or is unrelated to the product is not published, and the reason is given to the author.</p><h2 id=\"m5\">5. Links</h2><p>The site may contain links to third-party sites, such as those of the shipping company or payment institution. The owners of those sites are responsible for their content and privacy practices.</p><h2 id=\"m6\">6. Liability</h2><p>The site is operated with the aim of running without interruption; brief interruptions may occur during maintenance and in exceptional circumstances. The consumer’s statutory rights are reserved.</p><h2 id=\"m7\">7. Changes</h2><p>When the terms are updated, the changes are published on this page; the date at the top of the page shows the last update.</p>"
+    },
+    "updated_label": {
+      "tr": "16 Aralık 2026",
+      "en": "16 December 2026"
+    },
+    "version": "0.1",
+    "history": [
+      {
+        "version": "0.1",
+        "date": "16 Aralık 2026",
+        "note": "İlk taslak",
+        "date_en": "16 December 2026",
+        "note_en": "First draft"
+      }
+    ]
+  },
+  {
+    "key": "privacy-policy",
+    "title": {
+      "tr": "Gizlilik Politikası",
+      "en": "Privacy Policy"
+    },
+    "description": {
+      "tr": "Sitede hangi bilgileri topladığımız, neden kullandığımız, kimlerle paylaştığımız ve nasıl koruduğumuz (taslak).",
+      "en": "What we collect on this site, why we use it, who we share it with and how we protect it (draft)."
+    },
+    "lead": {
+      "tr": "Bilgilerinizi nasıl topladığımızı, kullandığımızı ve koruduğumuzu sade bir dille anlatır.",
+      "en": "How we collect, use and protect your information, in plain words."
+    },
+    "summary": {
+      "tr": [
+        {
+          "icon": "user",
+          "title": "Yalnız Gerekeni",
+          "text": "Siparişiniz ve hesabınız için gereken bilgileri isteriz."
+        },
+        {
+          "icon": "lock",
+          "title": "Kart Bilgisi",
+          "text": "Kart bilgileriniz sistemlerimizde saklanmaz."
+        },
+        {
+          "icon": "layers",
+          "title": "Onayınızla",
+          "text": "Analiz ve pazarlama yalnız onay verirseniz çalışır."
+        },
+        {
+          "icon": "settings",
+          "title": "Kontrol Sizde",
+          "text": "Bilgilerinizi düzeltebilir, silinmesini isteyebilirsiniz."
+        }
+      ],
+      "en": [
+        {
+          "icon": "user",
+          "title": "Only What Is Needed",
+          "text": "We ask for what your order and account need."
+        },
+        {
+          "icon": "lock",
+          "title": "Card Details",
+          "text": "Your card details are not stored on our systems."
+        },
+        {
+          "icon": "layers",
+          "title": "With Your Consent",
+          "text": "Analytics and marketing run only if you agree."
+        },
+        {
+          "icon": "settings",
+          "title": "You Are in Control",
+          "text": "You can correct your data or ask for it to be deleted."
+        }
+      ]
+    },
+    "body": {
+      "tr": "<h2 id=\"m1\">1. Kapsam</h2><p>Bu politika [[company.legal]] tarafından işletilen site ve uygulama için geçerlidir. Kişisel verilerin işlenmesine ilişkin yasal bilgilendirme <a href=\"/kvkk-aydinlatma-metni/\">KVKK aydınlatma metnindedir</a>.</p><h2 id=\"m2\">2. Topladığımız Bilgiler</h2><ul><li>Hesap ve sipariş: ad, soyad, e-posta, telefon, teslimat ve fatura adresi.</li><li>Alışveriş: sipariş, iade, abonelik ve destek kayıtları.</li><li>Güvenlik: IP adresi ve oturum kayıtları.</li><li>Tercihler: ileti izinleri ve çerez tercihiniz.</li></ul><h2 id=\"m3\">3. Bilgileri Neden Kullanıyoruz</h2><p>Siparişinizi hazırlayıp teslim etmek, fatura kesmek, sorularınızı yanıtlamak, hesabınızı ve ödemenizi korumak ve yasal yükümlülüklerimizi yerine getirmek için. Kampanya iletilerini yalnız <a href=\"/ticari-ileti-izni/\">izin verdiyseniz</a> göndeririz.</p><h2 id=\"m4\">4. Kimlerle Paylaşıyoruz</h2><p>Yalnız hizmetin gerektirdiği ölçüde kargo firmalarıyla, ödeme kuruluşuyla, e-Fatura entegratörüyle ve yetkili kamu kurumlarıyla paylaşırız. Bilgilerinizi satmayız.</p><h2 id=\"m5\">5. Ödeme Güvenliği</h2><p>Ödemeler 3D Secure ile alınır. Kart bilgileriniz ödeme kuruluşu tarafından işlenir; bizim sistemlerimizde saklanmaz.</p><h2 id=\"m6\">6. Çerezler</h2><p>Zorunlu çerezler sitenin çalışması için kullanılır. Analiz ve pazarlama çerezleri yalnız onay verirseniz etkinleşir. Seçiminizi <a href=\"/cerez-tercihleri/\">çerez tercihleri</a> sayfasından değiştirebilirsiniz; ayrıntılar <a href=\"/cerez-politikasi/\">çerez politikasındadır</a>.</p><h2 id=\"m7\">7. Haklarınız ve İletişim</h2><p>Verilerinizi öğrenme, düzeltilmesini ve silinmesini isteme haklarınız vardır. Başvurunuzu <a href=\"/kvkk-basvuru-formu/\">KVKK başvuru formuyla</a> ya da [[company.email]] adresine iletebilirsiniz.</p>",
+      "en": "<h2 id=\"m1\">1. Scope</h2><p>This policy applies to the site and app run by [[company.legal]]. The statutory notice on the processing of personal data is the <a href=\"/en/privacy-notice/\">KVKK privacy notice</a>.</p><h2 id=\"m2\">2. What We Collect</h2><ul><li>Account and orders: name, email, phone, delivery and billing address.</li><li>Shopping: order, return, subscription and support records.</li><li>Security: IP address and session records.</li><li>Preferences: message permissions and your cookie choice.</li></ul><h2 id=\"m3\">3. Why We Use It</h2><p>To prepare and deliver your order, invoice it, answer your questions, protect your account and payment and meet our legal obligations. We send promotional messages only if you have <a href=\"/en/marketing-consent/\">given permission</a>.</p><h2 id=\"m4\">4. Who We Share It With</h2><p>Only as far as the service requires: shipping companies, the payment provider, the e-Invoice integrator and authorised public bodies. We do not sell your data.</p><h2 id=\"m5\">5. Payment Security</h2><p>Payments are taken with 3D Secure. Your card details are processed by the payment provider and are not stored on our systems.</p><h2 id=\"m6\">6. Cookies</h2><p>Essential cookies make the site work. Analytics and marketing cookies are activated only if you agree. You can change your choice on the <a href=\"/en/cookie-preferences/\">cookie preferences</a> page; details are in the <a href=\"/en/cookie-policy/\">cookie policy</a>.</p><h2 id=\"m7\">7. Your Rights and Contact</h2><p>You may find out what we hold, and ask for it to be corrected or deleted. Send your request with the <a href=\"/en/data-request-form/\">KVKK application form</a> or to [[company.email]].</p>"
+    },
+    "updated_label": {
+      "tr": "21 Aralık 2026",
+      "en": "21 December 2026"
+    },
+    "version": "0.1",
+    "history": [
+      {
+        "version": "0.1",
+        "date": "21 Aralık 2026",
+        "note": "İlk taslak",
+        "date_en": "21 December 2026",
+        "note_en": "First draft"
+      }
+    ]
+  },
+  {
+    "key": "privacy",
+    "title": {
+      "tr": "KVKK Aydınlatma Metni",
+      "en": "Privacy Notice (KVKK)"
+    },
+    "description": {
+      "tr": "Kişisel verilerin işlenmesine ilişkin aydınlatma metni: amaçlar, hukuki sebepler, aktarım ve haklarınız (taslak).",
+      "en": "Privacy notice on the processing of personal data: purposes, legal grounds, transfers and your rights (draft)."
+    },
+    "lead": {
+      "tr": "Kişisel verilerinizi hangi amaçla işlediğimizi, kimlere aktardığımızı ve haklarınızı açıklar.",
+      "en": "Why we process your personal data, who we share it with and what your rights are."
+    },
+    "summary": {
+      "tr": [
+        {
+          "icon": "user",
+          "title": "Ne İşliyoruz",
+          "text": "Kimlik, iletişim, sipariş ve güvenlik kayıtları."
+        },
+        {
+          "icon": "lock",
+          "title": "Kart Bilgisi Bizde Yok",
+          "text": "Kartınızı lisanslı ödeme kuruluşu işler."
+        },
+        {
+          "icon": "share",
+          "title": "Kimlere Aktarıyoruz",
+          "text": "Kargo, ödeme, e-Fatura ve yetkili kurumlar; yalnızca gerektiği kadar."
+        },
+        {
+          "icon": "shield",
+          "title": "Haklarınız",
+          "text": "Öğrenme, düzeltme, silme ve itiraz; 30 gün içinde ücretsiz yanıt."
+        }
+      ],
+      "en": [
+        {
+          "icon": "user",
+          "title": "What We Process",
+          "text": "Identity, contact, order and security records."
+        },
+        {
+          "icon": "lock",
+          "title": "We Never Hold Your Card",
+          "text": "Your card is processed by a licensed payment institution."
+        },
+        {
+          "icon": "share",
+          "title": "Who We Share It With",
+          "text": "Carriers, payment, e-invoicing and authorities; only as much as needed."
+        },
+        {
+          "icon": "shield",
+          "title": "Your Rights",
+          "text": "Access, correction, deletion and objection; a free reply within 30 days."
+        }
+      ]
+    },
+    "body": {
+      "tr": "<h2 id=\"m1\">1. Veri Sorumlusu</h2><p>Kişisel verileriniz, 6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca veri sorumlusu sıfatıyla [[company.legal]] ([[company.address]]) tarafından işlenir.</p><h2 id=\"m2\">2. İşlenen Kişisel Veriler</h2><ul><li>Kimlik: ad, soyad, T.C. kimlik numarası (yalnızca fatura için, isteğe bağlı)</li><li>İletişim: e-posta, telefon, teslimat ve fatura adresi</li><li>Müşteri işlem: sipariş, iade, abonelik ve talep kayıtları</li><li>İşlem güvenliği: IP adresi, oturum kayıtları</li><li>Pazarlama: yalnızca izin verdiyseniz iletişim tercihleri</li></ul><p>Kart bilgileriniz ödeme kuruluşu tarafından işlenir; bizim sistemlerimizde saklanmaz.</p><h2 id=\"m3\">3. İşleme Amaçları ve Hukuki Sebepler</h2><p>Verileriniz sözleşmenin kurulması ve ifası (sipariş, teslimat, fatura), hukuki yükümlülüklerin yerine getirilmesi (vergi mevzuatı, 5651 sayılı Kanun) ve meşru menfaat (dolandırıcılığın önlenmesi) hukuki sebeplerine dayanılarak işlenir. Ticari elektronik ileti gönderimi yalnızca <a href=\"/ticari-ileti-izni/\">açık izninizle</a> yapılır.</p><h2 id=\"m4\">4. Aktarım</h2><p>Verileriniz yalnızca hizmetin gerektirdiği ölçüde kargo firmalarına, ödeme kuruluşuna, e-Fatura entegratörüne ve yetkili kamu kurumlarına aktarılır.</p><h2 id=\"m5\">5. Haklarınız</h2><p>KVKK 11. madde kapsamında verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini ve silinmesini isteme, itiraz etme ve zararın giderilmesini talep etme haklarına sahipsiniz. Başvurunuzu <a href=\"/kvkk-basvuru-formu/\">KVKK başvuru formuyla</a>, [[company.email]] adresine ya da KEP ile iletebilirsiniz.</p><h2 id=\"m6\">6. Çerezler</h2><p>Sitenin çalışması için zorunlu çerezler her zaman kullanılır. Analiz ve pazarlama çerezleri yalnızca onay verirseniz etkinleşir. Ayrıntılar <a href=\"/cerez-politikasi/\">çerez politikasında</a>.</p>",
+      "en": "<h2 id=\"m1\">1. Data Controller</h2><p>Your personal data is processed by [[company.legal]] ([[company.address]]) as data controller, in accordance with the Personal Data Protection Law No. 6698 (KVKK).</p><h2 id=\"m2\">2. Personal Data Processed</h2><ul><li>Identity: first name, last name, Turkish ID number (for invoicing only, optional)</li><li>Contact: email, phone, delivery and billing address</li><li>Customer transactions: order, return, subscription and request records</li><li>Transaction security: IP address, session records</li><li>Marketing: contact preferences, only if you have given permission</li></ul><p>Your card details are processed by the payment provider. They are not stored on our systems.</p><h2 id=\"m3\">3. Purposes of Processing and Legal Grounds</h2><p>Your data is processed on the legal grounds of establishing and performing the contract (order, delivery, invoicing), meeting legal obligations (tax legislation, Law No. 5651) and legitimate interest (fraud prevention). Commercial electronic messages are sent only with your <a href=\"/en/marketing-consent/\">explicit consent</a>.</p><h2 id=\"m4\">4. Transfers</h2><p>Your data is shared with shipping companies, the payment provider, the e-Invoice integrator and authorised public bodies, and only as far as the service requires.</p><h2 id=\"m5\">5. Your Rights</h2><p>Under Article 11 of the KVKK, you have the right to find out whether your data is being processed, to ask for it to be corrected or deleted, to object, and to claim compensation for any harm. You can send your request using the <a href=\"/en/data-request-form/\">KVKK Application Form</a>, to [[company.email]] or by registered email (KEP).</p><h2 id=\"m6\">6. Cookies</h2><p>Cookies essential for the site to work are always used. Analytics and marketing cookies are only activated if you consent. Details are in the <a href=\"/en/cookie-policy/\">cookie policy</a>.</p>"
+    },
+    "updated_label": {
+      "tr": "16 Aralık 2026",
+      "en": "16 December 2026"
+    },
+    "version": "0.1",
+    "history": [
+      {
+        "version": "0.1",
+        "date": "16 Aralık 2026",
+        "note": "İlk taslak",
+        "date_en": "16 December 2026",
+        "note_en": "First draft"
+      }
+    ]
+  },
+  {
+    "key": "kvkk-request",
+    "title": {
+      "tr": "KVKK Başvuru Formu",
+      "en": "KVKK Application Form"
+    },
+    "description": {
+      "tr": "KVKK 11. madde kapsamındaki haklarınız için başvuru formu; 30 gün içinde ücretsiz yanıt.",
+      "en": "Application form for your rights under Article 11 of the KVKK; free reply within 30 days."
+    },
+    "lead": {
+      "tr": "Kişisel verilerinizle ilgili haklarınızı kullanmak için bu formu doldurun. Başvurunuzu en geç 30 gün içinde, ücretsiz yanıtlarız; yanıt ek bir maliyet gerektirirse Kurulun belirlediği tarife uygulanır.",
+      "en": "Fill in this form to exercise your rights regarding your personal data. We respond to your application free of charge within 30 days at the latest; if the response involves an additional cost, the fee schedule set by the Personal Data Protection Board applies."
+    },
+    "summary": null,
+    "body": null,
+    "updated_label": null,
+    "version": null,
+    "history": []
+  },
+  {
+    "key": "cookie-policy",
+    "title": {
+      "tr": "Çerez Politikası",
+      "en": "Cookie Policy"
+    },
+    "description": {
+      "tr": "Hangi çerezleri, hangi amaçla ve ne kadar süreyle kullandığımız; tercihlerinizi nasıl değiştireceğiniz (taslak).",
+      "en": "Which cookies we use, for what purpose and for how long; how to change your preferences (draft)."
+    },
+    "lead": {
+      "tr": "Hangi çerezleri, ne amaçla ve ne kadar süreyle kullandığımızı; tercihlerinizi nasıl değiştireceğinizi açıklar.",
+      "en": "Which cookies we use, why and for how long, and how to change your preferences."
+    },
+    "summary": {
+      "tr": [
+        {
+          "icon": "lock",
+          "title": "Zorunlu Çerezler",
+          "text": "Sepet, oturum ve güvenlik için; kapatılamaz."
+        },
+        {
+          "icon": "layers",
+          "title": "Analiz ve Pazarlama",
+          "text": "Yalnızca onay verirseniz yüklenir."
+        },
+        {
+          "icon": "settings",
+          "title": "Tercih Sizde",
+          "text": "Onayınızı istediğiniz an değiştirir ya da geri alırsınız."
+        },
+        {
+          "icon": "device",
+          "title": "Cihazınızda Kalanlar",
+          "text": "Çerez tercihiniz, son aramalar ve favoriler cihazınızdan dışarı gönderilmez."
+        }
+      ],
+      "en": [
+        {
+          "icon": "lock",
+          "title": "Essential Cookies",
+          "text": "For your cart, session and security; cannot be turned off."
+        },
+        {
+          "icon": "layers",
+          "title": "Analytics and Marketing",
+          "text": "Loaded only if you agree."
+        },
+        {
+          "icon": "settings",
+          "title": "Your Choice",
+          "text": "Change or withdraw your consent at any time."
+        },
+        {
+          "icon": "device",
+          "title": "What Stays on Your Device",
+          "text": "Your cookie choice, recent searches and favourites never leave your device."
+        }
+      ]
+    },
+    "body": {
+      "tr": "<h2 id=\"m1\">1. Çerez Nedir?</h2><p>Çerezler, ziyaret ettiğiniz sitenin tarayıcınıza kaydettiği küçük metin dosyalarıdır. Sepetinizin korunması, oturumunuzun açık kalması ve sitenin nasıl kullanıldığının ölçülmesi için kullanılır.</p><h2 id=\"m2\">2. Kullandığımız Çerezler</h2><div class=\"table-wrap\"><table class=\"table table--stack\" role=\"table\"><caption id=\"cookie-table-caption\" class=\"visually-hidden\">Kullandığımız Çerezler</caption><thead role=\"rowgroup\"><tr role=\"row\"><th scope=\"col\" role=\"columnheader\">Çerez</th><th scope=\"col\" role=\"columnheader\">Tür</th><th scope=\"col\" role=\"columnheader\">Amaç</th><th scope=\"col\" role=\"columnheader\">Sağlayıcı</th><th scope=\"col\" role=\"columnheader\">Süre</th></tr></thead><tbody role=\"rowgroup\"><tr role=\"row\"><th scope=\"row\" role=\"rowheader\"><code translate=\"no\">fevehan_session</code></th><td role=\"cell\" data-label=\"Tür\"><span class=\"badge badge--outline\">Zorunlu</span></td><td role=\"cell\" data-label=\"Amaç\">Oturum, sepet ve güvenlik (CSRF)</td><td role=\"cell\" data-label=\"Sağlayıcı\">Biz</td><td role=\"cell\" data-label=\"Süre\">2 saat</td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\"><code translate=\"no\">XSRF-TOKEN</code></th><td role=\"cell\" data-label=\"Tür\"><span class=\"badge badge--outline\">Zorunlu</span></td><td role=\"cell\" data-label=\"Amaç\">Form güvenliği</td><td role=\"cell\" data-label=\"Sağlayıcı\">Biz</td><td role=\"cell\" data-label=\"Süre\">2 saat</td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\"><code translate=\"no\">remember_web_*</code></th><td role=\"cell\" data-label=\"Tür\"><span class=\"badge badge--outline\">Zorunlu</span></td><td role=\"cell\" data-label=\"Amaç\">“Beni hatırla” seçildiğinde oturumu açık tutmak</td><td role=\"cell\" data-label=\"Sağlayıcı\">Biz</td><td role=\"cell\" data-label=\"Süre\">400 gün</td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\"><code translate=\"no\">device</code></th><td role=\"cell\" data-label=\"Tür\"><span class=\"badge badge--outline\">Zorunlu</span></td><td role=\"cell\" data-label=\"Amaç\">Yeni bir cihazdan girişi fark edip size bildirmek (hesap güvenliği)</td><td role=\"cell\" data-label=\"Sağlayıcı\">Biz</td><td role=\"cell\" data-label=\"Süre\">1 yıl</td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\"><code translate=\"no\">referral</code></th><td role=\"cell\" data-label=\"Tür\"><span class=\"badge badge--outline\">Zorunlu</span></td><td role=\"cell\" data-label=\"Amaç\">Davet bağlantısıyla gelen arkadaşa ilk sipariş indirimini tanımak</td><td role=\"cell\" data-label=\"Sağlayıcı\">Biz</td><td role=\"cell\" data-label=\"Süre\">30 gün</td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\"><code translate=\"no\">_ga, _ga_*</code></th><td role=\"cell\" data-label=\"Tür\"><span class=\"badge badge--info\">Analiz</span></td><td role=\"cell\" data-label=\"Amaç\">Hangi sayfaların kullanıldığını anonim ölçmek</td><td role=\"cell\" data-label=\"Sağlayıcı\">Google</td><td role=\"cell\" data-label=\"Süre\">13 ay</td></tr></tbody></table></div><p>Zorunlu çerezler sitenin çalışması için gereklidir ve kapatılamaz. Analiz ve pazarlama çerezleri yalnızca onay verirseniz yüklenir.</p><h2 id=\"m3\">3. Cihazınızda Saklanan Diğer Bilgiler</h2><div class=\"table-wrap\"><table class=\"table table--stack\" role=\"table\"><caption id=\"storage-table-caption\" class=\"visually-hidden\">Cihazınızda Saklanan Bilgiler</caption><thead role=\"rowgroup\"><tr role=\"row\"><th scope=\"col\" role=\"columnheader\">Bilgi</th><th scope=\"col\" role=\"columnheader\">Amaç</th><th scope=\"col\" role=\"columnheader\">Süre</th></tr></thead><tbody role=\"rowgroup\"><tr role=\"row\"><th scope=\"row\" role=\"rowheader\">Çerez Tercihiniz (<code translate=\"no\">cookie-consent</code>)</th><td role=\"cell\" data-label=\"Amaç\">Çerez bandını yeniden göstermemek; analiz ve pazarlama çerezlerinin yüklenip yüklenmeyeceğini hatırlamak</td><td role=\"cell\" data-label=\"Süre\">Siz değiştirene ya da silene kadar</td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\">Son Aramalarınız (<code translate=\"no\">search:recent</code>)</th><td role=\"cell\" data-label=\"Amaç\">Arama kutusunda son 5 aramanızı göstermek</td><td role=\"cell\" data-label=\"Süre\">Siz silene kadar; “Son aramaları temizle” ile silinir</td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\">Favorileriniz (Üye Değilseniz)</th><td role=\"cell\" data-label=\"Amaç\">Favori ürünlerinizi bu cihazda saklamak</td><td role=\"cell\" data-label=\"Süre\">Siz silene kadar</td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\">Uygulama Önbelleği</th><td role=\"cell\" data-label=\"Amaç\">Gezdiğiniz sayfaların bağlantı olmadan da açılması</td><td role=\"cell\" data-label=\"Süre\">Yeni sürüm yayınlanınca yenilenir</td></tr></tbody></table></div><p>Bu bilgiler cihazınızdan dışarı gönderilmez; tarayıcı ayarlarından da silebilirsiniz.</p><h2 id=\"m4\">4. Tercihlerinizi Yönetme</h2><p>Onayınızı istediğiniz zaman değiştirebilir ya da geri alabilirsiniz. Tercihiniz çerez olarak değil, tarayıcınızın yerel depolamasında (<code class=\"text-nowrap\" translate=\"no\">cookie-consent</code>) bu cihazda tutulur; siz değiştirene ya da silene kadar kalır.</p><p><button class=\"button\" type=\"button\" command=\"show-modal\" commandfor=\"cookie-settings\" aria-haspopup=\"dialog\">Çerez Ayarlarını Aç</button></p><h2 id=\"m5\">5. Kişisel Veriler</h2><p>Çerezlerle işlenen kişisel veriler <a href=\"/kvkk-aydinlatma-metni/\">KVKK Aydınlatma Metni</a> kapsamındadır.</p>",
+      "en": "<h2 id=\"m1\">1. What Is a Cookie?</h2><p>Cookies are small text files that a website you visit saves in your browser. They are used to keep your cart, keep you signed in and measure how the site is used.</p><h2 id=\"m2\">2. Cookies We Use</h2><div class=\"table-wrap\"><table class=\"table table--stack\" role=\"table\"><caption id=\"cookie-table-caption\" class=\"visually-hidden\">Cookies We Use</caption><thead role=\"rowgroup\"><tr role=\"row\"><th scope=\"col\" role=\"columnheader\">Cookie</th><th scope=\"col\" role=\"columnheader\">Type</th><th scope=\"col\" role=\"columnheader\">Purpose</th><th scope=\"col\" role=\"columnheader\">Provider</th><th scope=\"col\" role=\"columnheader\">Duration</th></tr></thead><tbody role=\"rowgroup\"><tr role=\"row\"><th scope=\"row\" role=\"rowheader\"><code translate=\"no\">fevehan_session</code></th><td role=\"cell\" data-label=\"Type\"><span class=\"badge badge--outline\">Essential</span></td><td role=\"cell\" data-label=\"Purpose\">Session, cart and security (CSRF)</td><td role=\"cell\" data-label=\"Provider\">Us</td><td role=\"cell\" data-label=\"Duration\">2 hours</td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\"><code translate=\"no\">XSRF-TOKEN</code></th><td role=\"cell\" data-label=\"Type\"><span class=\"badge badge--outline\">Essential</span></td><td role=\"cell\" data-label=\"Purpose\">Form security</td><td role=\"cell\" data-label=\"Provider\">Us</td><td role=\"cell\" data-label=\"Duration\">2 hours</td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\"><code translate=\"no\">remember_web_*</code></th><td role=\"cell\" data-label=\"Type\"><span class=\"badge badge--outline\">Essential</span></td><td role=\"cell\" data-label=\"Purpose\">Keeping you signed in when “Remember me” is chosen</td><td role=\"cell\" data-label=\"Provider\">Us</td><td role=\"cell\" data-label=\"Duration\">400 days</td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\"><code translate=\"no\">device</code></th><td role=\"cell\" data-label=\"Type\"><span class=\"badge badge--outline\">Essential</span></td><td role=\"cell\" data-label=\"Purpose\">Noticing a sign-in from a new device and telling you (account security)</td><td role=\"cell\" data-label=\"Provider\">Us</td><td role=\"cell\" data-label=\"Duration\">1 year</td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\"><code translate=\"no\">referral</code></th><td role=\"cell\" data-label=\"Type\"><span class=\"badge badge--outline\">Essential</span></td><td role=\"cell\" data-label=\"Purpose\">Giving a friend who came through an invitation link the first-order discount</td><td role=\"cell\" data-label=\"Provider\">Us</td><td role=\"cell\" data-label=\"Duration\">30 days</td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\"><code translate=\"no\">_ga, _ga_*</code></th><td role=\"cell\" data-label=\"Type\"><span class=\"badge badge--info\">Analytics</span></td><td role=\"cell\" data-label=\"Purpose\">Anonymously measuring which pages are used</td><td role=\"cell\" data-label=\"Provider\">Google</td><td role=\"cell\" data-label=\"Duration\">13 months</td></tr></tbody></table></div><p>Essential cookies are needed for the site to work and cannot be switched off. Analytics and marketing cookies are only loaded if you consent.</p><h2 id=\"m3\">3. Other Information Stored on Your Device</h2><div class=\"table-wrap\"><table class=\"table table--stack\" role=\"table\"><caption id=\"storage-table-caption\" class=\"visually-hidden\">Information Stored on Your Device</caption><thead role=\"rowgroup\"><tr role=\"row\"><th scope=\"col\" role=\"columnheader\">Information</th><th scope=\"col\" role=\"columnheader\">Purpose</th><th scope=\"col\" role=\"columnheader\">Duration</th></tr></thead><tbody role=\"rowgroup\"><tr role=\"row\"><th scope=\"row\" role=\"rowheader\">Your Cookie Choice (<code translate=\"no\">cookie-consent</code>)</th><td role=\"cell\" data-label=\"Purpose\">To stop showing the cookie banner and to remember whether analytics and marketing cookies may load</td><td role=\"cell\" data-label=\"Duration\">Until you change or delete it</td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\">Your Recent Searches (<code translate=\"no\">search:recent</code>)</th><td role=\"cell\" data-label=\"Purpose\">Showing your last 5 searches in the search box</td><td role=\"cell\" data-label=\"Duration\">Until you delete them; cleared with “Clear recent searches”</td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\">Your Favourites (If You Don’t Have an Account)</th><td role=\"cell\" data-label=\"Purpose\">Saving your favourite products on this device</td><td role=\"cell\" data-label=\"Duration\">Until you delete it</td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\">App Cache</th><td role=\"cell\" data-label=\"Purpose\">Opening pages you’ve visited even without a connection</td><td role=\"cell\" data-label=\"Duration\">Renewed when a new version is released</td></tr></tbody></table></div><p>This information is never sent off your device; you can also delete it in your browser settings.</p><h2 id=\"m4\">4. Managing Your Preferences</h2><p>You can change or withdraw your consent whenever you like. Your choice is kept on this device in your browser’s local storage (<code class=\"text-nowrap\" translate=\"no\">cookie-consent</code>), not in a cookie, until you change or delete it.</p><p><button class=\"button\" type=\"button\" command=\"show-modal\" commandfor=\"cookie-settings\" aria-haspopup=\"dialog\">Open Cookie Settings</button></p><h2 id=\"m5\">5. Personal Data</h2><p>Personal data processed through cookies is covered by the <a href=\"/en/privacy-notice/\">privacy notice (KVKK)</a>.</p>"
+    },
+    "updated_label": {
+      "tr": "16 Aralık 2026",
+      "en": "16 December 2026"
+    },
+    "version": "0.1",
+    "history": [
+      {
+        "version": "0.1",
+        "date": "16 Aralık 2026",
+        "note": "İlk taslak",
+        "date_en": "16 December 2026",
+        "note_en": "First draft"
+      }
+    ]
+  },
+  {
+    "key": "cookie-preferences",
+    "title": {
+      "tr": "Çerez Tercihleri",
+      "en": "Cookie Preferences"
+    },
+    "description": {
+      "tr": "Analiz ve pazarlama çerezleri için izninizi verin, değiştirin ya da geri alın (taslak).",
+      "en": "Give, change or withdraw your consent for analytics and marketing cookies (draft)."
+    },
+    "lead": {
+      "tr": "Hangi çerezlere izin verdiğinizi buradan seçin; seçiminizi istediğiniz an değiştirebilirsiniz.",
+      "en": "Choose which cookies you allow; you can change your choice at any time."
+    },
+    "summary": {
+      "tr": [],
+      "en": []
+    },
+    "body": {
+      "tr": "<h2 id=\"m1\">1. Seçiminiz Nasıl Saklanır</h2><p>Seçiminiz yalnız bu tarayıcıda saklanır. Başka bir cihazda ya da tarayıcıda yeniden seçmeniz gerekir. Hangi çerezleri ne kadar süreyle kullandığımız <a href=\"/cerez-politikasi/\">çerez politikasındadır</a>.</p>",
+      "en": "<h2 id=\"m1\">1. How Your Choice Is Kept</h2><p>Your choice is kept in this browser only. On another device or browser you choose again. Which cookies we use, and for how long, is in the <a href=\"/en/cookie-policy/\">cookie policy</a>.</p>"
+    },
+    "updated_label": {
+      "tr": "21 Aralık 2026",
+      "en": "21 December 2026"
+    },
+    "version": "0.1",
+    "history": [
+      {
+        "version": "0.1",
+        "date": "21 Aralık 2026",
+        "note": "İlk taslak",
+        "date_en": "21 December 2026",
+        "note_en": "First draft"
+      }
+    ]
+  },
+  {
+    "key": "marketing-consent",
+    "title": {
+      "tr": "Ticari Elektronik İleti İzni",
+      "en": "Consent to Commercial Electronic Messages"
+    },
+    "description": {
+      "tr": "Ticari elektronik ileti (İYS) açık rıza metni: hangi iletiler, hangi kanallar, onayın geri alınması (taslak).",
+      "en": "Explicit consent text for commercial electronic messages (İYS): which messages, which channels and how to withdraw consent (draft)."
+    },
+    "lead": {
+      "tr": "Size kampanya ve yenilik iletileri göndermemiz için verdiğiniz izni ve bu izni nasıl geri alacağınızı açıklar.",
+      "en": "The permission you give us to send you offers and news, and how to withdraw it."
+    },
+    "summary": {
+      "tr": [
+        {
+          "icon": "mail",
+          "title": "Kampanya ve Yenilikler",
+          "text": "Ayda en fazla iki e-posta."
+        },
+        {
+          "icon": "message",
+          "title": "Her Kanal Ayrı",
+          "text": "E-posta, SMS ve telefon için ayrı onay verirsiniz."
+        },
+        {
+          "icon": "close",
+          "title": "Ücretsiz Ret",
+          "text": "Her e-postadaki bağlantıyla ya da hesabınızdan; 3 iş gününde uygulanır."
+        },
+        {
+          "icon": "verified",
+          "title": "İYS Kaydı",
+          "text": "Onay ve retleriniz İleti Yönetim Sistemine kaydedilir."
+        }
+      ],
+      "en": [
+        {
+          "icon": "mail",
+          "title": "Offers and News",
+          "text": "At most two emails a month."
+        },
+        {
+          "icon": "message",
+          "title": "Each Channel Separately",
+          "text": "You give separate consent for email, SMS and phone."
+        },
+        {
+          "icon": "close",
+          "title": "Opt Out for Free",
+          "text": "Through the link in every email or from your account; applied within 3 working days."
+        },
+        {
+          "icon": "verified",
+          "title": "İYS Record",
+          "text": "Your consents and refusals are recorded in the Message Management System (İYS)."
+        }
+      ]
+    },
+    "body": {
+      "tr": "<h2 id=\"m1\">1. Kapsam</h2><p>Bu metin, 6563 sayılı Elektronik Ticaretin Düzenlenmesi Hakkında Kanun ve Ticari İletişim ve Ticari Elektronik İletiler Hakkında Yönetmelik uyarınca size ticari elektronik ileti gönderilmesine ilişkin onayınızın kapsamını açıklar.</p><h2 id=\"m2\">2. Gönderilecek İletiler</h2><p>Yeni ürünler, kampanyalar, size özel indirimler ve etkinlik duyuruları. Sipariş, kargo, iade ve hesap güvenliği bildirimleri ticari ileti değildir; onayınızdan bağımsız olarak gönderilir.</p><h2 id=\"m3\">3. Kanallar</h2><p>Onay verdiğiniz kanallar: e-posta, SMS ve telefon araması. Her kanal için ayrı onay verebilir ya da geri alabilirsiniz. E-postalar ayda en fazla iki kez gönderilir.</p><h2 id=\"m4\">4. İleti Yönetim Sistemi (İYS)</h2><p>Onayınız ve ret bildiriminiz 3 iş günü içinde İleti Yönetim Sistemine kaydedilir. Onaylarınızı iys.org.tr adresinden ya da İYS mobil uygulamasından da yönetebilirsiniz.</p><h2 id=\"m5\">5. Ret Hakkı</h2><p>Onayınızı her zaman, ücretsiz ve gerekçe göstermeden geri alabilirsiniz: her e-postanın altındaki “Abonelikten çıkın” bağlantısıyla, <a href=\"/hesabim/iletisim-tercihleri/\">İletişim Tercihlerim</a> sayfasından ya da bize e-posta göndererek. Ret bildiriminiz 3 iş günü içinde uygulanır.</p><h2 id=\"m6\">6. Kişisel Veriler</h2><p>İletişim bilgileriniz yalnızca bu amaçla ve <a href=\"/kvkk-aydinlatma-metni/\">KVKK Aydınlatma Metni</a> kapsamında işlenir.</p>",
+      "en": "<h2 id=\"m1\">1. Scope</h2><p>This text explains the scope of your consent to receive commercial electronic messages under Law No. 6563 on the Regulation of Electronic Commerce and the Regulation on Commercial Communication and Commercial Electronic Messages.</p><h2 id=\"m2\">2. Messages We Send</h2><p>New products, offers, discounts just for you and event announcements. Order, shipping, return and account security notifications are not commercial messages; they are sent regardless of your consent.</p><h2 id=\"m3\">3. Channels</h2><p>Channels you have consented to: email, SMS and phone calls. You can give or withdraw consent separately for each channel. Emails are sent no more than twice a month.</p><h2 id=\"m4\">4. Message Management System (İYS)</h2><p>Your consent and any opt-out notice are recorded in the Message Management System (İYS) within 3 working days. You can also manage your consents at iys.org.tr or in the İYS mobile app.</p><h2 id=\"m5\">5. Right to Opt Out</h2><p>You can withdraw your consent at any time, free of charge and without giving a reason: using the “Unsubscribe” link at the bottom of every email, on the <a href=\"/en/account/communication/\">My Contact Preferences</a> page or by emailing us. Your opt-out is applied within 3 working days.</p><h2 id=\"m6\">6. Personal Data</h2><p>Your contact details are processed only for this purpose and under the <a href=\"/en/privacy-notice/\">privacy notice (KVKK)</a>.</p>"
+    },
+    "updated_label": {
+      "tr": "16 Aralık 2026",
+      "en": "16 December 2026"
+    },
+    "version": "0.1",
+    "history": [
+      {
+        "version": "0.1",
+        "date": "16 Aralık 2026",
+        "note": "İlk taslak",
+        "date_en": "16 December 2026",
+        "note_en": "First draft"
+      }
+    ]
+  },
+  {
+    "key": "campaign-terms",
+    "title": {
+      "tr": "Kampanya Katılım Koşulları",
+      "en": "Offer Terms and Conditions"
+    },
+    "description": {
+      "tr": "Kampanya ve indirim kodu koşulları: tek kullanım, birleşmeme, ücretsiz kargo, hediye ürün, iade (taslak).",
+      "en": "Offer and discount code terms: single use, no combining, free shipping, free gifts, returns (draft)."
+    },
+    "lead": {
+      "tr": "İndirim kodu ve kampanyalarda geçerli koşulları açıklar: kullanım sayısı, birlikte kullanım ve iade.",
+      "en": "The terms for discount codes and offers: how many times they can be used, combining them and returns."
+    },
+    "summary": {
+      "tr": [
+        {
+          "icon": "tag",
+          "title": "Sipariş Başına Bir Kod",
+          "text": "İndirim kodları birleştirilemez."
+        },
+        {
+          "icon": "truck",
+          "title": "1.500 TL Üzeri Ücretsiz Kargo",
+          "text": "İndirimden sonraki tutara göre hesaplanır."
+        },
+        {
+          "icon": "gift",
+          "title": "Hediyeler Stokla Sınırlı",
+          "text": "Hediye ürünler nakde çevrilemez."
+        },
+        {
+          "icon": "return",
+          "title": "İadede İndirim Payı Düşülür",
+          "text": "İade tutarı ürüne düşen indirime göre hesaplanır."
+        }
+      ],
+      "en": [
+        {
+          "icon": "tag",
+          "title": "One Code per Order",
+          "text": "Discount codes cannot be combined."
+        },
+        {
+          "icon": "truck",
+          "title": "Free Shipping Over TRY 1,500",
+          "text": "Based on the total after discounts."
+        },
+        {
+          "icon": "gift",
+          "title": "Gifts While Stocks Last",
+          "text": "Free gifts cannot be exchanged for cash."
+        },
+        {
+          "icon": "return",
+          "title": "Discounts Count on Returns",
+          "text": "The refund reflects the discount applied to the item."
+        }
+      ]
+    },
+    "body": {
+      "tr": "<h2 id=\"m1\">1. Genel</h2><p>Bu koşullar sitedeki tüm kampanyalar için geçerlidir. Her kampanyanın süresi, tutarı ve kapsamı kampanya sayfasında ayrıca yazar; çelişki hâlinde kampanya sayfasındaki bilgi esas alınır.</p><h2 id=\"m2\">2. İndirim Kodları</h2><ul><li>Her kod sipariş başına bir kez kullanılır; aynı siparişte birden fazla kod birleştirilemez.</li><li>Kişiye özel kodlar (hoş geldin, doğum günü) yalnızca tanımlandığı hesapta geçerlidir ve devredilemez.</li><li>Kodlar hediye kartı alımında ve abonelik indirimiyle birlikte kullanılamaz.</li><li>Kodun alt sepet tutarı, indirim ve kargo hariç ürün toplamına göre hesaplanır.</li></ul><h2 id=\"m3\">3. Ücretsiz Kargo</h2><p>1.500,00 TL ve üzeri siparişlerde kargo ücretsizdir. İndirimden sonra tutar bu sınırın altına düşerse kargo ücreti uygulanır.</p><h2 id=\"m4\">4. Hediye Ürünler</h2><p>Kampanya kapsamında verilen hediye ürünler stokla sınırlıdır ve nakde çevrilemez. Hediye ürün bittiğinde kampanya sayfasında duyurulur.</p><h2 id=\"m5\">5. İade ve Kampanya</h2><p>Kampanyalı siparişte bir ürün iade edilirse iade tutarı, ürüne düşen indirim payı düşülerek hesaplanır. İade sonrası kampanya koşulu sağlanmıyorsa hediye ürünün de iadesi istenebilir.</p><h2 id=\"m6\">6. Kötüye Kullanım</h2><p>Birden fazla hesapla aynı kişiye özel kodun kullanılması gibi kötüye kullanım hâllerinde indirim siparişten çıkarılır ve müşteri bilgilendirilir.</p><h2 id=\"m7\">7. Değişiklik</h2><p>Satıcı, kampanyayı süresi dolmadan sona erdirebilir ya da koşullarını değiştirebilir; kampanya sona ermeden verilmiş siparişler etkilenmez.</p>",
+      "en": "<h2 id=\"m1\">1. General</h2><p>These terms apply to all offers on the site. The duration, amount and scope of each offer are also set out on its offer page; in the event of a conflict, the information on the offer page prevails.</p><h2 id=\"m2\">2. Discount Codes</h2><ul><li>Each code can be used once per order; more than one code cannot be combined in the same order.</li><li>Personal codes (welcome, birthday) are valid only on the account they were issued to and cannot be transferred.</li><li>Codes cannot be used to buy gift cards or combined with the subscription discount.</li><li>A code’s minimum cart amount is calculated on the product total, excluding discounts and shipping.</li></ul><h2 id=\"m3\">3. Free Shipping</h2><p>Shipping is free on orders of TRY 1,500.00 and over. If the amount falls below this threshold after the discount, a shipping fee applies.</p><h2 id=\"m4\">4. Free Gifts</h2><p>Free gifts given as part of an offer are subject to stock availability and cannot be exchanged for cash. When a free gift runs out, this is announced on the offer page.</p><h2 id=\"m5\">5. Returns and Offers</h2><p>If a product from an order placed under an offer is returned, the refund is calculated after deducting the share of the discount applied to that product. If the offer conditions are no longer met after the return, we may also ask for the free gift to be returned.</p><h2 id=\"m6\">6. Misuse</h2><p>In cases of misuse, such as the same personal code being used with more than one account, the discount is removed from the order and the customer is informed.</p><h2 id=\"m7\">7. Changes</h2><p>The Seller may end an offer before it expires or change its terms; orders placed before the offer ends are not affected.</p>"
+    },
+    "updated_label": {
+      "tr": "16 Aralık 2026",
+      "en": "16 December 2026"
+    },
+    "version": "0.1",
+    "history": [
+      {
+        "version": "0.1",
+        "date": "16 Aralık 2026",
+        "note": "İlk taslak",
+        "date_en": "16 December 2026",
+        "note_en": "First draft"
+      }
+    ]
+  },
+  {
+    "key": "gift-card-terms",
+    "title": {
+      "tr": "Hediye Kartı Kullanım Koşulları",
+      "en": "Gift Card Terms of Use"
+    },
+    "description": {
+      "tr": "Dijital hediye kartı koşulları: geçerlilik süresi, bakiye kullanımı, iade, kayıp ve çalıntı (taslak).",
+      "en": "Digital gift card terms: validity period, using the balance, refunds, loss and theft (draft)."
+    },
+    "lead": {
+      "tr": "Hediye kartının geçerlilik süresini, bakiye kullanımını ve kartı kaybettiğinizde ne yapacağınızı açıklar.",
+      "en": "How long a gift card is valid, how the balance is used and what to do if you lose the card."
+    },
+    "summary": {
+      "tr": [
+        {
+          "icon": "calendar",
+          "title": "2 Yıl Geçerli",
+          "text": "Son kullanma tarihi kartta yazar."
+        },
+        {
+          "icon": "wallet",
+          "title": "Bakiye Kalır",
+          "text": "Kalan tutarı sonraki siparişlerinizde kullanırsınız."
+        },
+        {
+          "icon": "return",
+          "title": "14 Günde İade",
+          "text": "Hiç kullanılmamış kartın bedeli iade edilir."
+        },
+        {
+          "icon": "lock",
+          "title": "Kayıpta Yeni Kod",
+          "text": "Kullanılmamış bakiye yeni bir koda aktarılır."
+        }
+      ],
+      "en": [
+        {
+          "icon": "calendar",
+          "title": "Valid for 2 Years",
+          "text": "The expiry date is on the card."
+        },
+        {
+          "icon": "wallet",
+          "title": "Your Balance Stays",
+          "text": "You can use what remains on later orders."
+        },
+        {
+          "icon": "return",
+          "title": "Refund Within 14 Days",
+          "text": "An unused card is refunded in full."
+        },
+        {
+          "icon": "lock",
+          "title": "A New Code If Lost",
+          "text": "The unused balance is moved to a new code."
+        }
+      ]
+    },
+    "body": {
+      "tr": "<h2 id=\"m1\">1. Satın Alma ve Gönderim</h2><p>Dijital hediye kartları 500,00 TL ile 5.000,00 TL arasında satın alınır ve alıcıya seçtiğiniz tarihte e-postayla gönderilir. Gönderim tarihine kadar alıcı bilgilerini hesabınızdan değiştirebilirsiniz.</p><h2 id=\"m2\">2. Geçerlilik</h2><p>Hediye kartı, gönderildiği tarihten itibaren 2 yıl geçerlidir. Son kullanma tarihi kartta ve hediye kartı sayfasında yazar.</p><h2 id=\"m3\">3. Kullanım</h2><ul><li>Kart, ödeme adımında kod girilerek kullanılır; sipariş tutarı karttan düşülür, kalan bakiye sonraki siparişlerde kullanılabilir.</li><li>Sipariş tutarı bakiyeden fazlaysa farkı başka bir ödeme yöntemiyle ödersiniz.</li><li>Hediye kartıyla başka bir hediye kartı satın alınamaz.</li><li>Bakiyenizi <a href=\"/hediye-karti-bakiye/\">bakiye sorgulama</a> sayfasından öğrenebilirsiniz.</li></ul><h2 id=\"m4\">4. Nakde Çevirme ve İade</h2><p>Hediye kartı nakde çevrilemez. Hiç kullanılmamış kartın bedeli, satın alma tarihinden itibaren 14 gün içinde iade edilir. Hediye kartıyla ödenen bir sipariş iade edilirse tutar karta geri yüklenir.</p><h2 id=\"m5\">5. Kayıp ve Çalıntı</h2><p>Kod, sahibi tarafından korunmalıdır. Kodunuzun başkası tarafından kullanıldığından şüphelenirseniz bize hemen yazın; kullanılmamış bakiye yeni bir koda aktarılır.</p>",
+      "en": "<h2 id=\"m1\">1. Purchase and Delivery</h2><p>Digital gift cards can be bought for between TRY 500.00 and TRY 5,000.00 and are sent to the recipient by email on the date you choose. You can change the recipient’s details from your account until the send date.</p><h2 id=\"m2\">2. Validity</h2><p>The gift card is valid for 2 years from the date it is sent. The expiry date is shown on the card and on the gift card page.</p><h2 id=\"m3\">3. Use</h2><ul><li>The card is used by entering its code at checkout; the order total is deducted from the card, and any remaining balance can be used on later orders.</li><li>If the order total is more than the balance, you pay the difference with another payment method.</li><li>A gift card cannot be used to buy another gift card.</li><li>You can check your balance on the <a href=\"/en/gift-card-balance/\">balance check</a> page.</li></ul><h2 id=\"m4\">4. Cash Exchange and Refunds</h2><p>The gift card cannot be exchanged for cash. The value of a card that has never been used is refunded within 14 days of the purchase date. If an order paid for with a gift card is returned, the amount is credited back to the card.</p><h2 id=\"m5\">5. Loss and Theft</h2><p>The code must be kept safe by its owner. If you suspect that someone else has used your code, write to us straight away; any unused balance will be transferred to a new code.</p>"
+    },
+    "updated_label": {
+      "tr": "16 Aralık 2026",
+      "en": "16 December 2026"
+    },
+    "version": "0.1",
+    "history": [
+      {
+        "version": "0.1",
+        "date": "16 Aralık 2026",
+        "note": "İlk taslak",
+        "date_en": "16 December 2026",
+        "note_en": "First draft"
+      }
+    ]
+  },
+  {
+    "key": "giveaway-terms",
+    "title": {
+      "tr": "Çekiliş Katılım Koşulları",
+      "en": "Giveaway Terms"
+    },
+    "description": {
+      "tr": "Çekilişlere katılım koşulları: izin, katılım şartları, noter huzurunda çekiliş, ilan ve ödüller (taslak).",
+      "en": "Terms for entering giveaways: permit, eligibility, draw before a notary, announcement and prizes (draft)."
+    },
+    "lead": {
+      "tr": "Çekilişe kimlerin katılabileceğini, çekilişin nasıl yapıldığını ve ödülün nasıl teslim edildiğini açıklar.",
+      "en": "Who can enter a giveaway, how the draw is held and how the prize is delivered."
+    },
+    "summary": {
+      "tr": [
+        {
+          "icon": "verified",
+          "title": "Millî Piyango İzniyle",
+          "text": "İzin tarihi ve sayısı çekiliş duyurusunda yazar."
+        },
+        {
+          "icon": "bag",
+          "title": "Alışveriş Şart Değil",
+          "text": "Alışveriş yapmadan katılım yolu duyuruda yazar."
+        },
+        {
+          "icon": "award",
+          "title": "Noter Huzurunda Çekiliş",
+          "text": "Talihliler 7 gün içinde ilan edilir."
+        },
+        {
+          "icon": "user",
+          "title": "Kişi Başına Bir Katılım",
+          "text": "18 yaşını doldurmuş ve Türkiye’de yaşıyor olmak gerekir."
+        }
+      ],
+      "en": [
+        {
+          "icon": "verified",
+          "title": "Permitted by the National Lottery",
+          "text": "The permit date and number are in the giveaway announcement."
+        },
+        {
+          "icon": "bag",
+          "title": "No Purchase Necessary",
+          "text": "The announcement explains how to enter without buying."
+        },
+        {
+          "icon": "award",
+          "title": "Drawn Before a Notary",
+          "text": "Winners are announced within 7 days."
+        },
+        {
+          "icon": "user",
+          "title": "One Entry per Person",
+          "text": "You must be 18 or over and live in Türkiye."
+        }
+      ]
+    },
+    "body": {
+      "tr": "<h2 id=\"m1\">1. Düzenleyen</h2><p><strong>Düzenleyen:</strong> [[company.legal]], [[company.address]]. MERSİS: [[company.mersis]]. [[company.tax]]. Telefon: [[company.phone]]. E-posta: [[company.email]]. KEP: [[company.kep]].</p><h2 id=\"m2\">2. İzin</h2><p>Çekiliş, 7258 sayılı Kanun ve Millî Piyango İdaresinin izniyle düzenlenir. İzin tarihi ve sayısı çekiliş duyurusunda yazar; izin alınmadan çekiliş başlatılmaz.</p><h2 id=\"m3\">3. Katılım</h2><ul><li>18 yaşını doldurmuş ve Türkiye’de yaşayan herkes katılabilir. Şirket çalışanları ve birinci derece yakınları katılamaz.</li><li>Katılım için alışveriş yapmak zorunlu değildir; alışveriş yapmadan katılım yolu duyuruda yazar.</li><li>Her kişi bir kez katılır; birden fazla hesapla katılım geçersizdir.</li></ul><h2 id=\"m4\">4. Çekiliş ve İlan</h2><p>Çekiliş noter huzurunda yapılır. Asil ve yedek talihliler çekilişten sonra 7 gün içinde bu sayfada ve sosyal medya hesaplarımızda adlarının baş harfleriyle ilan edilir; talihlilere ayrıca e-postayla ulaşılır.</p><h2 id=\"m5\">5. Ödüller</h2><p>Ödüller nakde çevrilemez ve başkasına devredilemez. Talihliye 15 gün içinde ulaşılamazsa ödül yedek talihliye verilir. Ödülle ilgili vergiler düzenleyene aittir.</p><h2 id=\"m6\">6. Kişisel Veriler</h2><p>Katılımcı verileri yalnızca çekilişin yürütülmesi için işlenir ve çekilişten 6 ay sonra silinir. <a href=\"/kvkk-aydinlatma-metni/\">KVKK Aydınlatma Metni</a></p>",
+      "en": "<h2 id=\"m1\">1. Organiser</h2><p><strong>Organiser:</strong> [[company.legal]], [[company.address]]. MERSİS: [[company.mersis]]. [[company.tax]]. Phone: [[company.phone]]. Email: [[company.email]]. Registered email (KEP): [[company.kep]].</p><h2 id=\"m2\">2. Permit</h2><p>The draw is held under Law No. 7258 with the permission of the National Lottery Administration. The permit date and number are given in the announcement; no draw starts without a permit.</p><h2 id=\"m3\">3. Taking Part</h2><ul><li>Anyone aged 18 or over living in Türkiye can take part. Employees of the company and their immediate family cannot.</li><li>No purchase is necessary; the announcement explains how to enter without buying.</li><li>Each person can enter once; entries from more than one account are void.</li></ul><h2 id=\"m4\">4. Draw and Announcement</h2><p>The draw takes place before a notary. Winners and reserves are announced by their initials on this page and our social media accounts within 7 days of the draw; winners are also contacted by email.</p><h2 id=\"m5\">5. Prizes</h2><p>Prizes cannot be exchanged for cash or transferred. If a winner cannot be reached within 15 days, the prize goes to a reserve. Any taxes on prizes are paid by the organiser.</p><h2 id=\"m6\">6. Personal Data</h2><p>Entrants’ data is processed only to run the draw and is deleted 6 months after it. <a href=\"/en/privacy-notice/\">Privacy notice</a></p>"
+    },
+    "updated_label": {
+      "tr": "16 Aralık 2026",
+      "en": "16 December 2026"
+    },
+    "version": "0.1",
+    "history": [
+      {
+        "version": "0.1",
+        "date": "16 Aralık 2026",
+        "note": "İlk taslak",
+        "date_en": "16 December 2026",
+        "note_en": "First draft"
+      }
+    ]
+  },
+  {
+    "key": "review-rules",
+    "title": {
+      "tr": "Değerlendirme ve Yorum Kuralları",
+      "en": "Review Guidelines"
+    },
+    "description": {
+      "tr": "Kimlerin değerlendirme yazabildiği, hangi yorumların yayınlandığı ve yayınlanmadığı, mağaza yanıtları ve itiraz (taslak).",
+      "en": "Who can write a review, which reviews are and aren’t published, shop replies and appeals (draft)."
+    },
+    "lead": {
+      "tr": "Tüm değerlendirmeler, olumlu ya da olumsuz, düzenlenmeden yayınlanır.",
+      "en": "All reviews, positive or negative, are published unedited."
+    },
+    "summary": {
+      "tr": [
+        {
+          "icon": "verified",
+          "title": "Yalnızca Doğrulanmış Alıcılar",
+          "text": "Ürünü satın alıp teslim alan müşteriler yazar."
+        },
+        {
+          "icon": "star",
+          "title": "Hepsi Yayınlanır",
+          "text": "Olumlu ya da olumsuz, düzenlenmeden."
+        },
+        {
+          "icon": "gift",
+          "title": "Ödül Yıldıza Bağlı Değil",
+          "text": "Olumlu ya da olumsuz, yayınlanan her değerlendirme ödül alır."
+        },
+        {
+          "icon": "message",
+          "title": "Ret Gerekçeli",
+          "text": "Yayınlanmayan değerlendirmenin gerekçesi size yazılır."
+        }
+      ],
+      "en": [
+        {
+          "icon": "verified",
+          "title": "Verified Buyers Only",
+          "text": "Written by customers who bought and received the product."
+        },
+        {
+          "icon": "star",
+          "title": "All Are Published",
+          "text": "Positive or negative, unedited."
+        },
+        {
+          "icon": "gift",
+          "title": "Reward Not Tied to Stars",
+          "text": "Positive or negative, every published review earns a reward."
+        },
+        {
+          "icon": "message",
+          "title": "Refusals Explained",
+          "text": "If a review is not published, we tell you why."
+        }
+      ]
+    },
+    "body": {
+      "tr": "<h2 id=\"m1\">1. Kimler Değerlendirme Yazabilir</h2><p>Yalnızca ürünü sitemizden satın alan ve teslim alan müşteriler değerlendirme yazabilir. Her değerlendirmede “Doğrulanmış alıcı” etiketi ve satın alma tarihi görünür. Bir sipariş için her ürüne bir değerlendirme yazılır.</p><h2 id=\"m2\">2. Ne Yayınlanır</h2><ul><li>Olumlu ya da olumsuz tüm değerlendirmeler, puanı ne olursa olsun yayınlanır.</li><li>Değerlendirmeler düzenlenmez, kısaltılmaz ve sıralamada olumsuzlar alta itilmez. Varsayılan sıralama en yeniden eskiye doğrudur.</li><li>Ortalama puan, yayınlanan tüm değerlendirmelerden hesaplanır; puan dağılımı ürün sayfasında gösterilir.</li><li>Değerlendirmeler en geç 1 iş günü içinde incelenir ve yayınlanır.</li></ul><h2 id=\"m3\">3. Ne Yayınlanmaz</h2><p>Aşağıdaki içerikler yayınlanmaz. Yayınlanmayan değerlendirmenin sahibine gerekçesi e-postayla bildirilir ve düzenleyip yeniden gönderme imkânı tanınır.</p><ul><li>Hakaret, küfür, nefret söylemi, ayrımcılık</li><li>Kişisel veri (telefon, adres, başka bir kişinin adı)</li><li>Ürünle ilgisi olmayan içerik, reklam, başka bir siteye bağlantı</li><li>Sağlık iddiası (“uykusuzluğumu geçirdi”, “baş ağrısına iyi geliyor”): ürünlerimiz tıbbi ürün değildir.</li><li>Yasaya aykırı ya da başkasının haklarını ihlal eden içerik</li></ul><h2 id=\"m4\">4. Değerlendirme Ödülü</h2><p>Yayınlanan her değerlendirmeye 25 puan, fotoğraflı değerlendirmeye 50 puan verilir; bir siparişin ilk yayınlanan değerlendirmesine ayrıca %10 indirim kuponu gelir. Ödül, verdiğiniz yıldıza ve yorumun olumlu ya da olumsuz olmasına bağlı değildir; ayda en çok 5 değerlendirme ödüllendirilir. Ürünü ücretsiz deneme amacıyla alan kişilerin değerlendirmeleri yayınlanırsa “Ücretsiz deneme ürünü” etiketiyle gösterilir ve ortalama puana dâhil edilmez.</p><h2 id=\"m5\">5. Mağaza Yanıtları</h2><p>Her değerlendirmeye mağaza ekibi yanıt verebilir; yanıt değerlendirmenin altında “Mağaza yanıtı” başlığıyla görünür. Yanıt vermek, değerlendirmenin yayınlanmasının ya da sıralamasının koşulu değildir.</p><h2 id=\"m6\">6. Bildirme ve İtiraz</h2><p>Kurallara aykırı olduğunu düşündüğünüz bir değerlendirmeyi, altındaki “Bildir” bağlantısıyla bize iletebilirsiniz. Değerlendirmenizin yayınlanmamasına itiraz etmek için ret e-postasını yanıtlamanız yeterlidir; itirazlar 5 iş günü içinde sonuçlandırılır.</p><h2 id=\"m7\">7. Kişisel Veriler</h2><p>Değerlendirmede adınız ve soyadınızın ilk harfi gösterilir (“Elif D.”); isterseniz yalnızca baş harfleriniz görünür (“E. D.”). Ayrıntılar için <a href=\"/kvkk-aydinlatma-metni/\">KVKK aydınlatma metnine</a> bakın.</p>",
+      "en": "<h2 id=\"m1\">1. Who Can Write a Review</h2><p>Only customers who bought and received the product from our site can review it. Every review shows a “Verified buyer” label and the purchase date. Each product in an order can be reviewed once.</p><h2 id=\"m2\">2. What Is Published</h2><ul><li>All reviews, positive or negative, are published whatever the rating.</li><li>Reviews are not edited or shortened, and negative reviews are not pushed down. The default order is newest first.</li><li>The average rating is calculated from all published reviews; the rating breakdown is shown on the product page.</li><li>Reviews are checked and published within 1 working day.</li></ul><h2 id=\"m3\">3. What Is Not Published</h2><p>The following is not published. The author of a review that is not published is told the reason by email and can edit and resubmit it.</p><ul><li>Insults, swearing, hate speech, discrimination</li><li>Personal data (phone, address, another person’s name)</li><li>Content unrelated to the product, advertising, links to other sites</li><li>Health claims (“it cured my insomnia”, “it helps with headaches”): our products are not medical products.</li><li>Unlawful content or content that infringes others’ rights</li></ul><h2 id=\"m4\">4. Review Reward</h2><p>Every published review earns 25 points, and a review with a photo earns 50; an order’s first published review also brings a 10% discount coupon. The reward does not depend on the stars you give or on whether the review is positive or negative; at most 5 reviews a month are rewarded. If a review from someone who received the product as a free trial is published, it is labelled “Free trial product” and left out of the average rating.</p><h2 id=\"m5\">5. Shop Replies</h2><p>The shop team can reply to any review; the reply appears below it under “Shop reply”. A reply is never a condition for publishing or ranking a review.</p><h2 id=\"m6\">6. Reporting and Appeals</h2><p>If you think a review breaks these rules, use the “Report” link below it. To appeal against a review not being published, just reply to the email; appeals are decided within 5 working days.</p><h2 id=\"m7\">7. Personal Data</h2><p>Your review shows your first name and the initial of your surname (“Elif D.”); if you prefer, only your initials are shown (“E. D.”). For details, see the <a href=\"/en/privacy-notice/\">privacy notice</a>.</p>"
+    },
+    "updated_label": {
+      "tr": "16 Aralık 2026",
+      "en": "16 December 2026"
+    },
+    "version": "0.1",
+    "history": [
+      {
+        "version": "0.1",
+        "date": "16 Aralık 2026",
+        "note": "İlk taslak",
+        "date_en": "16 December 2026",
+        "note_en": "First draft"
+      }
+    ]
+  },
+  {
+    "key": "information-society",
+    "title": {
+      "tr": "Bilgi Toplumu Hizmetleri",
+      "en": "Company Information"
+    },
+    "description": {
+      "tr": "Ticaret unvanı, MERSİS, ticaret sicili, sermaye, vergi ve iletişim bilgileri (TTK 1524).",
+      "en": "Trade name, MERSİS, trade registry, capital, tax and contact details (Turkish Commercial Code, Art. 1524)."
+    },
+    "lead": {
+      "tr": "Ticaret unvanımız, sicil ve vergi bilgilerimiz, resmî iletişim adreslerimiz. Fatura, sözleşme ya da resmî yazışma için gereken her bilgi burada.",
+      "en": "Our trade name, registry and tax details and official contact addresses. Everything you need for an invoice, a contract or official correspondence."
+    },
+    "summary": null,
+    "body": {
+      "tr": "<h2 id=\"m1\">1. Kimlik ve Sicil</h2><div class=\"table-wrap\"><table class=\"table\"><caption id=\"is-identity-caption\" class=\"visually-hidden\">Kimlik ve Sicil Bilgileri</caption><tbody><tr><th scope=\"row\">Ticaret Unvanı</th><td>[[company.legal]]</td></tr><tr><th scope=\"row\">MERSİS Numarası</th><td><span class=\"cluster cluster--xs cluster--nowrap\"><span translate=\"no\">[[company.mersis]]</span><button class=\"button button--tertiary button--sm js-only\" type=\"button\" data-copy=\"[[company.mersis]]\" aria-label=\"MERSİS numarasını kopyala\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#copy\"/></svg>Kopyala</button></span></td></tr><tr><th scope=\"row\">Ticaret Sicili</th><td>[[company.registry]]</td></tr><tr><th scope=\"row\">Vergi Dairesi ve Numarası</th><td><span class=\"cluster cluster--xs cluster--nowrap\"><span translate=\"no\">[[company.tax]]</span><button class=\"button button--tertiary button--sm js-only\" type=\"button\" data-copy=\"[[company.tax]]\" aria-label=\"Vergi bilgisini kopyala\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#copy\"/></svg>Kopyala</button></span></td></tr><tr><th scope=\"row\">Taahhüt Edilen ve Ödenen Sermaye</th><td>[[company.capital]]</td></tr><tr><th scope=\"row\">Yönetim</th><td>[[company.board]]</td></tr><tr><th scope=\"row\">Meslek Odası</th><td>İstanbul Ticaret Odası</td></tr><tr><th scope=\"row\">Elektronik Ticaret Bilgi Sistemi</th><td>[[company.etbis]]</td></tr></tbody></table></div><h2 id=\"m2\">2. Resmî İletişim</h2><div class=\"table-wrap\"><table class=\"table\"><caption id=\"is-contact-caption\" class=\"visually-hidden\">Resmî İletişim Bilgileri</caption><tbody><tr><th scope=\"row\">Merkez Adresi</th><td>[[company.address]]</td></tr><tr><th scope=\"row\">Telefon</th><td><a href=\"tel:[[company.phone_e164]]\">[[company.phone_nbsp]]</a></td></tr><tr><th scope=\"row\">E-posta</th><td><a href=\"mailto:[[company.email]]\">[[company.email]]</a></td></tr><tr><th scope=\"row\">KEP Adresi</th><td><span class=\"cluster cluster--xs cluster--nowrap\"><span translate=\"no\">[[company.kep]]</span><button class=\"button button--tertiary button--sm js-only\" type=\"button\" data-copy=\"[[company.kep]]\" aria-label=\"KEP adresini kopyala\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#copy\"/></svg>Kopyala</button></span></td></tr></tbody></table></div><p>Resmî yazışma ve tebligat için KEP adresimizi kullanın; sipariş ve iade soruları için <a href=\"/iletisim/\">iletişim sayfasındaki</a> kanallar daha hızlı yanıt verir.</p><h2 id=\"m3\">3. Yasal Yayınlar</h2><p>Genel kurul toplantılarına ilişkin duyurular, denetçi raporları ve kanunen ilan edilmesi gereken diğer belgeler burada yayımlanır ve en az 5 yıl erişilebilir kalır.</p><div class=\"table-wrap\"><table class=\"table table--stack\" role=\"table\"><caption id=\"is-filings-caption\" class=\"visually-hidden\">Yasal Yayınlar</caption><thead role=\"rowgroup\"><tr role=\"row\"><th scope=\"col\" role=\"columnheader\">Belge</th><th scope=\"col\" role=\"columnheader\">Yayın Tarihi</th><th scope=\"col\" role=\"columnheader\">Biçim</th></tr></thead><tbody role=\"rowgroup\"><tr role=\"row\"><th scope=\"row\" role=\"rowheader\">2025 Yılı Olağan Genel Kurul Toplantı Tutanağı</th><td role=\"cell\" data-label=\"Yayın Tarihi\">Yayına girişte eklenecek</td><td role=\"cell\" data-label=\"Biçim\">PDF</td></tr></tbody></table></div><h2 id=\"m4\">4. Bu Bilgiler Neden Burada</h2><p>6102 sayılı Türk Ticaret Kanunu’nun 1524. maddesi ve Bilgi Toplumu Hizmetleri Hakkında Yönetmelik gereğince internet sitesi olan sermaye şirketleri bu bilgileri yayımlar. Sicil kayıtlarındaki değişiklikler bu sayfaya 7 gün içinde işlenir.</p>",
+      "en": "<h2 id=\"m1\">1. Identity and Registry</h2><div class=\"table-wrap\"><table class=\"table\"><caption id=\"is-identity-caption\" class=\"visually-hidden\">Identity and Registry Details</caption><tbody><tr><th scope=\"row\">Trade Name</th><td>[[company.legal]]</td></tr><tr><th scope=\"row\">MERSİS Number</th><td><span class=\"cluster cluster--xs cluster--nowrap\"><span translate=\"no\">[[company.mersis]]</span><button class=\"button button--tertiary button--sm js-only\" type=\"button\" data-copy=\"[[company.mersis]]\" aria-label=\"Copy MERSİS number\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#copy\"/></svg>Copy</button></span></td></tr><tr><th scope=\"row\">Trade Registry</th><td>[[company.registry]]</td></tr><tr><th scope=\"row\">Tax Office and Number</th><td><span class=\"cluster cluster--xs cluster--nowrap\"><span translate=\"no\">[[company.tax]]</span><button class=\"button button--tertiary button--sm js-only\" type=\"button\" data-copy=\"[[company.tax]]\" aria-label=\"Copy tax details\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#copy\"/></svg>Copy</button></span></td></tr><tr><th scope=\"row\">Committed and Paid-in Capital</th><td>[[company.capital]]</td></tr><tr><th scope=\"row\">Management</th><td>[[company.board]]</td></tr><tr><th scope=\"row\">Chamber of Commerce</th><td>Istanbul Chamber of Commerce</td></tr><tr><th scope=\"row\">Electronic Trade Information System (ETBİS)</th><td>[[company.etbis]]</td></tr></tbody></table></div><h2 id=\"m2\">2. Official Contact</h2><div class=\"table-wrap\"><table class=\"table\"><caption id=\"is-contact-caption\" class=\"visually-hidden\">Official Contact Details</caption><tbody><tr><th scope=\"row\">Registered Address</th><td>[[company.address]]</td></tr><tr><th scope=\"row\">Phone</th><td><a href=\"tel:[[company.phone_e164]]\">[[company.phone_nbsp]]</a></td></tr><tr><th scope=\"row\">Email</th><td><a href=\"mailto:[[company.email]]\">[[company.email]]</a></td></tr><tr><th scope=\"row\">Registered Email (KEP)</th><td><span class=\"cluster cluster--xs cluster--nowrap\"><span translate=\"no\">[[company.kep]]</span><button class=\"button button--tertiary button--sm js-only\" type=\"button\" data-copy=\"[[company.kep]]\" aria-label=\"Copy KEP address\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#copy\"/></svg>Copy</button></span></td></tr></tbody></table></div><p>Use our KEP address for official correspondence and legal notices; for order and return questions, the channels on the <a href=\"/en/contact/\">contact page</a> reply faster.</p><h2 id=\"m3\">3. Statutory Notices</h2><p>General meeting notices, auditor reports and other documents that must be published by law appear here and stay available for at least 5 years.</p><div class=\"table-wrap\"><table class=\"table table--stack\" role=\"table\"><caption id=\"is-filings-caption\" class=\"visually-hidden\">Statutory Notices</caption><thead role=\"rowgroup\"><tr role=\"row\"><th scope=\"col\" role=\"columnheader\">Document</th><th scope=\"col\" role=\"columnheader\">Published</th><th scope=\"col\" role=\"columnheader\">Format</th></tr></thead><tbody role=\"rowgroup\"><tr role=\"row\"><th scope=\"row\" role=\"rowheader\">2025 Ordinary General Meeting Minutes</th><td role=\"cell\" data-label=\"Published\">Added at launch</td><td role=\"cell\" data-label=\"Format\">PDF</td></tr></tbody></table></div><h2 id=\"m4\">4. Why This Information Is Here</h2><p>Under Article 1524 of the Turkish Commercial Code (No. 6102) and the Information Society Services Regulation, capital companies with a website publish this information. Changes to the trade registry are added to this page within 7 days.</p>"
+    },
+    "updated_label": {
+      "tr": "16 Aralık 2026",
+      "en": "16 December 2026"
+    },
+    "version": "1.0",
+    "history": [
+      {
+        "version": "1.0",
+        "date": "16 Aralık 2026",
+        "note": "İlk yayın",
+        "date_en": "16 December 2026",
+        "note_en": "First release"
+      }
+    ]
+  },
+  {
+    "key": "accessibility-statement",
+    "title": {
+      "tr": "Erişilebilirlik Beyanı",
+      "en": "Accessibility Statement"
+    },
+    "description": {
+      "tr": "Sitenin WCAG 2.2 AA uygunluk durumu, bilinen sınırlamalar, desteklenen teknolojiler ve erişim sorunu bildirme yolu.",
+      "en": "The site’s WCAG 2.2 AA compliance status, known limitations, supported technologies and how to report an access problem."
+    },
+    "lead": {
+      "tr": "Sitenin WCAG 2.2 AA uygunluk durumunu, bilinen sınırlamaları ve erişim sorununu bize nasıl bildireceğinizi açıklar.",
+      "en": "How the site meets WCAG 2.2 AA, its known limitations and how to tell us about an access problem."
+    },
+    "summary": {
+      "tr": [
+        {
+          "icon": "accessibility",
+          "title": "WCAG 2.2 AA Hedefi",
+          "text": "Site şu an bu düzeyle kısmen uyumlu."
+        },
+        {
+          "icon": "check",
+          "title": "JavaScript Olmadan da",
+          "text": "Alışveriş baştan sona tamamlanabilir."
+        },
+        {
+          "icon": "device",
+          "title": "Yardımcı Teknolojiler",
+          "text": "Ekran okuyucu, klavye ve %200 yakınlaştırma desteklenir."
+        },
+        {
+          "icon": "mail",
+          "title": "5 İş Gününde Yanıt",
+          "text": "Erişim sorununu bildirin; içeriği size uygun biçimde sunarız."
+        }
+      ],
+      "en": [
+        {
+          "icon": "accessibility",
+          "title": "Aiming for WCAG 2.2 AA",
+          "text": "The site currently partly meets this level."
+        },
+        {
+          "icon": "check",
+          "title": "Works Without JavaScript",
+          "text": "You can shop from start to finish."
+        },
+        {
+          "icon": "device",
+          "title": "Assistive Technologies",
+          "text": "Screen readers, keyboard use and 200% zoom are supported."
+        },
+        {
+          "icon": "mail",
+          "title": "Reply Within 5 Working Days",
+          "text": "Tell us about an access problem; we will provide the content in a form that suits you."
+        }
+      ]
+    },
+    "body": {
+      "tr": "<h2 id=\"m1\">1. Taahhüdümüz</h2><p>Sitemizi engelli kullanıcılar dâhil herkesin kullanabilmesi için Web İçeriği Erişilebilirlik Yönergeleri (WCAG) 2.2 AA düzeyini hedefliyoruz. Bu beyan, Türkiye’de Erişilebilirlik Logosu ve Avrupa Erişilebilirlik Yasası (EAA) uygulamaları dikkate alınarak hazırlanmıştır.</p><h2 id=\"m2\">2. Uygunluk Durumu</h2><p>Site WCAG 2.2 AA ile <strong>kısmen uyumludur</strong>. Her sürümde otomatik erişilebilirlik testleri çalıştırılır; yılda bir kez öz değerlendirme yapılır.</p><h2 id=\"m3\">3. Bilinen Sınırlamalar</h2><ul><li>Eski blog yazılarındaki bazı görsellerin açıklamaları eksik olabilir; 2027 ilk çeyreğinde tamamlanacak.</li><li>Ürün videolarının bir kısmında alt yazı yoktur; yeni videolar alt yazılı yayınlanır.</li><li>Üçüncü taraf ödeme sayfalarındaki (3D Secure) erişilebilirlik bankanın sorumluluğundadır.</li></ul><h2 id=\"m4\">4. Teknik Özellikler</h2><p>Site HTML, CSS ve WAI-ARIA ile çalışır; JavaScript kapalıyken alışveriş tamamlanabilir. Ekran okuyucular (VoiceOver, TalkBack, NVDA), yalnızca klavye, %200 yakınlaştırma, yüksek kontrast modu ve azaltılmış hareket ayarı desteklenir.</p><h2 id=\"m5\">5. Klavye Kısayolları</h2><p>Arama penceresini Cmd+K (Windows’ta Ctrl+K) ya da tek başına “/” tuşu açar. Tek tuş kısayolu ekran okuyucu ve sesli komutla çakışabilir; aşağıdan kapatabilirsiniz. Tercihiniz bu cihazda saklanır; Cmd/Ctrl+K her zaman çalışır.</p><div data-shortcuts-toggle hidden><label class=\"switch\"><span class=\"switch__text\"><span>Tek tuş kısayolları</span><span class=\"choice__hint\">“/” tuşu aramayı açar. Ekran okuyucu ya da sesli komut kullanıyorsanız kapatabilirsiniz.</span></span><input class=\"switch__input\" type=\"checkbox\" role=\"switch\" name=\"shortcuts\" value=\"1\" id=\"a11y-shortcuts\" checked></label></div><h2 id=\"m6\">6. Geri Bildirim ve İletişim</h2><p>Erişim sorunu yaşadığınız içeriği <a href=\"mailto:[[company.accessibility]]\">[[company.accessibility]]</a> adresine ya da [[company.phone_nbsp]] numaralı telefona bildirebilirsiniz. 5 iş günü içinde yanıt veririz; içeriği size uygun biçimde (metin, telefonla sipariş) sunarız.</p><p>İletişim formunu tercih ederseniz <a href=\"/iletisim/?topic=accessibility\">“Erişilebilirlik Geri Bildirimi”</a> konusunu seçin.</p><h2 id=\"m7\">7. Beyanın Hazırlanması</h2><p>Bu beyan 16 Aralık 2026’da öz değerlendirmeyle hazırlanmıştır ve her yıl ya da büyük bir değişiklikten sonra güncellenir.</p>",
+      "en": "<h2 id=\"m1\">1. Our Commitment</h2><p>We aim for the Web Content Accessibility Guidelines (WCAG) 2.2 AA level so that everyone, including disabled people, can use our site. This statement takes into account Türkiye’s Accessibility Logo scheme and the European Accessibility Act (EAA).</p><h2 id=\"m2\">2. Compliance Status</h2><p>The site is <strong>partially compliant</strong> with WCAG 2.2 AA. Automated accessibility tests run on every release, and a self-assessment is carried out once a year.</p><h2 id=\"m3\">3. Known Limitations</h2><ul><li>Some images in older blog posts may lack descriptions; they will be completed in the first quarter of 2027.</li><li>Some product videos have no captions; new videos are published with captions.</li><li>Accessibility of third-party payment pages (3D Secure) is the bank’s responsibility.</li></ul><h2 id=\"m4\">4. Technical Details</h2><p>The site works with HTML, CSS and WAI-ARIA; you can complete a purchase with JavaScript turned off. Screen readers (VoiceOver, TalkBack, NVDA), keyboard only, 200% zoom, high contrast mode and reduced motion are supported.</p><h2 id=\"m5\">5. Keyboard Shortcuts</h2><p>Cmd+K (Ctrl+K on Windows) or the “/” key on its own opens search. A single-key shortcut can clash with screen readers and voice control, so you can turn it off below. Your choice is kept on this device; Cmd/Ctrl+K always works.</p><div data-shortcuts-toggle hidden><label class=\"switch\"><span class=\"switch__text\"><span>Single-key shortcuts</span><span class=\"choice__hint\">The “/” key opens search. If you use a screen reader or voice control, you can turn it off.</span></span><input class=\"switch__input\" type=\"checkbox\" role=\"switch\" name=\"shortcuts\" value=\"1\" id=\"a11y-shortcuts\" checked></label></div><h2 id=\"m6\">6. Feedback and Contact</h2><p>Tell us about content you can’t access at <a href=\"mailto:[[company.accessibility]]\">[[company.accessibility]]</a> or on [[company.phone_nbsp]]. We reply within 5 working days and provide the content in a form that suits you (text, ordering by phone).</p><p>If you prefer the contact form, choose the <a href=\"/en/contact/?topic=accessibility\">“Accessibility Feedback”</a> topic.</p><h2 id=\"m7\">7. How This Statement Was Prepared</h2><p>This statement was prepared by self-assessment on 16 December 2026 and is updated every year or after a major change.</p>"
+    },
+    "updated_label": {
+      "tr": "16 Aralık 2026",
+      "en": "16 December 2026"
+    },
+    "version": "1.0",
+    "history": [
+      {
+        "version": "1.0",
+        "date": "16 Aralık 2026",
+        "note": "İlk yayın",
+        "date_en": "16 December 2026",
+        "note_en": "First release"
+      }
+    ]
+  },
+  {
+    "key": "candidate-privacy",
+    "title": {
+      "tr": "Çalışan Adayı Aydınlatma Metni",
+      "en": "Job Applicant Privacy Notice"
+    },
+    "description": {
+      "tr": "İş başvurusu yapan adayların kişisel verilerinin işlenmesine ilişkin KVKK aydınlatma metni (taslak).",
+      "en": "Privacy notice (KVKK) on how we process the personal data of job applicants (draft)."
+    },
+    "lead": {
+      "tr": "İş başvurunuzda paylaştığınız kişisel verileri nasıl işlediğimizi ve haklarınızı açıklar.",
+      "en": "How we process the personal data in your job application and what your rights are."
+    },
+    "summary": {
+      "tr": [
+        {
+          "icon": "user",
+          "title": "Başvuru Bilgileriniz",
+          "text": "Özgeçmişiniz, iletişim bilgileriniz ve deneyiminiz."
+        },
+        {
+          "icon": "calendar",
+          "title": "1 Yıl Saklanır",
+          "text": "Başvuru olumsuz sonuçlanırsa süre sonunda silinir."
+        },
+        {
+          "icon": "lock",
+          "title": "Yalnızca İşe Alım Ekibi",
+          "text": "Verileriniz yalnızca süreçte görev alanlarla paylaşılır."
+        },
+        {
+          "icon": "shield",
+          "title": "Haklarınız",
+          "text": "KVKK başvuru formuyla kullanabilirsiniz."
+        }
+      ],
+      "en": [
+        {
+          "icon": "user",
+          "title": "Your Application Details",
+          "text": "Your CV, contact details and experience."
+        },
+        {
+          "icon": "calendar",
+          "title": "Kept for 1 Year",
+          "text": "If the application is unsuccessful, it is deleted at the end of this period."
+        },
+        {
+          "icon": "lock",
+          "title": "Hiring Team Only",
+          "text": "Your data is shared only with those involved in the process."
+        },
+        {
+          "icon": "shield",
+          "title": "Your Rights",
+          "text": "Use them through the KVKK application form."
+        }
+      ]
+    },
+    "body": {
+      "tr": "<h2 id=\"m1\">1. Veri Sorumlusu</h2><p><strong>Veri Sorumlusu:</strong> [[company.legal]], [[company.address]]. MERSİS: [[company.mersis]]. [[company.tax]]. Telefon: [[company.phone]]. E-posta: [[company.email]]. KEP: [[company.kep]].</p><h2 id=\"m2\">2. İşlenen Veriler</h2><p>Ad soyad, iletişim bilgileri, özgeçmiş, eğitim ve iş deneyimi, başvuru formunda ve görüşmelerde paylaştığınız bilgiler. Özgeçmişinize sağlık, din, dernek üyeliği gibi özel nitelikli veri eklememenizi rica ederiz; eklenirse silinir.</p><h2 id=\"m3\">3. İşleme Amaçları ve Hukuki Sebep</h2><p>Başvurunuzu değerlendirmek, sizinle iletişime geçmek ve işe alım sürecini yürütmek amacıyla, KVKK madde 5/2-c (sözleşmenin kurulması) ve 5/2-f (meşru menfaat) kapsamında işlenir.</p><h2 id=\"m4\">4. Saklama Süresi</h2><p>Başvurunuz olumsuz sonuçlanırsa verileriniz 1 yıl saklanır ve sonra silinir. Daha uzun süre değerlendirilmek isterseniz açık rızanız alınır.</p><h2 id=\"m5\">5. Aktarım</h2><p>Verileriniz yalnızca işe alım sürecinde görev alan çalışanlarımızla ve barındırma hizmeti aldığımız yurt içindeki sağlayıcıyla paylaşılır.</p><h2 id=\"m6\">6. Haklarınız</h2><p>KVKK madde 11 kapsamındaki haklarınızı <a href=\"/kvkk-basvuru-formu/\">KVKK başvuru formuyla</a> kullanabilirsiniz.</p>",
+      "en": "<h2 id=\"m1\">1. Data Controller</h2><p><strong>Data Controller:</strong> [[company.legal]], [[company.address]]. MERSİS: [[company.mersis]]. [[company.tax]]. Phone: [[company.phone]]. Email: [[company.email]]. Registered email (KEP): [[company.kep]].</p><h2 id=\"m2\">2. Data Processed</h2><p>Your name, contact details, CV, education and work experience, and what you share in the application form and interviews. We ask you not to include special category data such as health, religion or association membership in your CV; if included, it is deleted.</p><h2 id=\"m3\">3. Purposes and Legal Basis</h2><p>To assess your application, contact you and run the recruitment process, under Article 5/2-c (entering into a contract) and Article 5/2-f (legitimate interest) of the KVKK.</p><h2 id=\"m4\">4. Retention Period</h2><p>If your application is unsuccessful, your data is kept for 1 year and then deleted. If you’d like to be considered for longer, we ask for your explicit consent.</p><h2 id=\"m5\">5. Transfers</h2><p>Your data is shared only with employees involved in recruitment and with our hosting provider in Türkiye.</p><h2 id=\"m6\">6. Your Rights</h2><p>You can exercise your rights under Article 11 of the KVKK with the <a href=\"/en/data-request-form/\">KVKK application form</a>.</p>"
+    },
+    "updated_label": {
+      "tr": "16 Aralık 2026",
+      "en": "16 December 2026"
+    },
+    "version": "0.1",
+    "history": [
+      {
+        "version": "0.1",
+        "date": "16 Aralık 2026",
+        "note": "İlk taslak",
+        "date_en": "16 December 2026",
+        "note_en": "First draft"
+      }
+    ]
+  },
+  {
+    "key": "product-safety",
+    "title": {
+      "tr": "Ürün Güvenliği",
+      "en": "Product Safety"
+    },
+    "description": {
+      "tr": "Mum, oda kokusu ve tütsünün güvenli kullanımı, uyarı işaretleri, güvenlik bilgi formları, geri çağırma duyuruları ve güvenlik sorunu bildirimi.",
+      "en": "Safe use of candles, room fragrance and incense, warning symbols, safety data sheets, recall notices and reporting a safety problem."
+    },
+    "lead": {
+      "tr": "Güvenli kullanım, acil durumda ne yapacağınız, güvenlik bilgi formları ve geri çağırma duyuruları.",
+      "en": "Safe use, what to do in an emergency, safety data sheets and recall notices."
+    },
+    "summary": null,
+    "body": {
+      "tr": "<h2 id=\"m1\">1. Güvenli Kullanım</h2><ul class=\"safety-list\" role=\"list\"><li class=\"safety-item\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#flame\"/></svg><span><strong>Yanan Mumu Gözetimsiz Bırakmayın</strong><span class=\"text-sm text-secondary\">Çocuklardan ve evcil hayvanlardan uzak tutun; yanıcı nesnelerden en az 30 cm uzağa koyun.</span></span></li><li class=\"safety-item\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#alert\"/></svg><span><strong>Hava Akımından Uzak Tutun</strong><span class=\"text-sm text-secondary\">Pencere, klima ve vantilatör alevi büyütür, is yapar.</span></span></li><li class=\"safety-item\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#clock\"/></svg><span><strong>En Fazla 4 Saat Yakın</strong><span class=\"text-sm text-secondary\">Fitil 5 mm’den uzunsa söndürüp kısaltın; son 1 cm mumu yakmayın.</span></span></li><li class=\"safety-item\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#drop\"/></svg><span><strong>Oda Kokusunu Yutmayın, Göze Kaçırmayın</strong><span class=\"text-sm text-secondary\">Göze temasta bol suyla yıkayın; yutulursa kusturmayın, 114’ü arayın.</span></span></li></ul><h2 id=\"m2\">2. Etiket ve Uyarı İşaretleri</h2><p>Kokulu ürünlerimizin etiketinde CLP/SEA yönetmeliğine göre tehlike piktogramları, uyarı ifadeleri (H) ve önlem ifadeleri (P), alerjen koku bileşenleri ve imalatçı bilgisi yer alır. Ürün sayfasında “Güvenlik ve Alerjenler” bölümünde aynı bilgiler yazar.</p><h2 id=\"m3\">3. Güvenlik Bilgi Formları (GBF)</h2><div class=\"table-wrap\"><table class=\"table table--stack\" role=\"table\"><caption id=\"sds-table-caption\" class=\"visually-hidden\">Güvenlik Bilgi Formları</caption><thead role=\"rowgroup\"><tr role=\"row\"><th scope=\"col\" role=\"columnheader\">Ürün</th><th scope=\"col\" role=\"columnheader\">Sürüm</th><th scope=\"col\" role=\"columnheader\">Tarih</th><th scope=\"col\" role=\"columnheader\">Belge</th></tr></thead><tbody role=\"rowgroup\"><tr role=\"row\"><th scope=\"row\" role=\"rowheader\">Oda Kokuları (Tüm Kokular ve Boyutlar)</th><td role=\"cell\" data-label=\"Sürüm\">3</td><td role=\"cell\" data-label=\"Tarih\">Kasım 2026</td><td role=\"cell\" data-label=\"Belge\"><a class=\"button button--tertiary button--sm\" href=\"/urun-guvenligi/?gbf=oda-kokusu\" download><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#download\"/></svg>PDF İndir<span class=\"visually-hidden\">: Oda Kokuları (Tüm Kokular ve Boyutlar)</span></a></td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\">Kokulu Mumlar</th><td role=\"cell\" data-label=\"Sürüm\">2</td><td role=\"cell\" data-label=\"Tarih\">Ekim 2026</td><td role=\"cell\" data-label=\"Belge\"><a class=\"button button--tertiary button--sm\" href=\"/urun-guvenligi/?gbf=mum\" download><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#download\"/></svg>PDF İndir<span class=\"visually-hidden\">: Kokulu Mumlar</span></a></td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\">Tütsüler</th><td role=\"cell\" data-label=\"Sürüm\">2</td><td role=\"cell\" data-label=\"Tarih\">Ekim 2026</td><td role=\"cell\" data-label=\"Belge\"><a class=\"button button--tertiary button--sm\" href=\"/urun-guvenligi/?gbf=tutsu\" download><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#download\"/></svg>PDF İndir<span class=\"visually-hidden\">: Tütsüler</span></a></td></tr></tbody></table></div><h2 id=\"m4\">4. Geri Çağırma ve Duyurular</h2><div class=\"alert alert--success\"><svg class=\"icon alert__icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#success\"/></svg><div class=\"alert__body\"><strong class=\"alert__title\">Geri Çağrılan Ürün Yok</strong><span>Son kontrol: 16 Aralık 2026.</span></div></div><p>Bir ürünü geri çağırırsak burada, ürün sayfasında ve satın alan müşterilere e-postayla duyururuz; duyurular en az 2 yıl bu sayfada kalır.</p><h2 id=\"m5\">5. Güvenlik Sorunu Bildirin</h2><div class=\"card stack stack--sm\"><p>Ürünlerimizle ilgili bir güvenlik sorununu bize bildirin; bildiriminiz 24 saat içinde incelenir. Ticaret Bakanlığının <span translate=\"no\">ÜGDS</span> sistemine de doğrudan bildirebilirsiniz.</p><div class=\"cluster cluster--fill\"><a class=\"button button--primary\" href=\"mailto:[[company.recall]]\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#mail\"/></svg>E-postayla Bildir</a><a class=\"button\" href=\"tel:[[company.phone_e164]]\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#phone\"/></svg>[[company.phone_nbsp]]</a></div></div><h2 id=\"m6\">6. İmalatçı ve Sorumlu Kişi</h2><div class=\"table-wrap\"><table class=\"table\"><caption id=\"maker-table-caption\" class=\"visually-hidden\">İmalatçı ve Sorumlu Kişi</caption><tbody><tr><th scope=\"row\">İmalatçı</th><td>[[company.legal]]</td></tr><tr><th scope=\"row\">Adres</th><td>[[company.address]]</td></tr><tr><th scope=\"row\">Güvenlik İletişimi</th><td><a href=\"mailto:[[company.recall]]\">[[company.recall]]</a></td></tr><tr><th scope=\"row\">Üretim Yeri</th><td>Türkiye</td></tr><tr><th scope=\"row\">Parti Numarası</th><td>Ürünün altında yazar</td></tr></tbody></table></div>",
+      "en": "<h2 id=\"m1\">1. Safe Use</h2><ul class=\"safety-list\" role=\"list\"><li class=\"safety-item\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#flame\"/></svg><span><strong>Never Leave a Burning Candle Unattended</strong><span class=\"text-sm text-secondary\">Keep away from children and pets; place at least 30 cm from anything flammable.</span></span></li><li class=\"safety-item\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#alert\"/></svg><span><strong>Keep Away from Draughts</strong><span class=\"text-sm text-secondary\">Windows, air conditioning and fans make the flame larger and increase soot.</span></span></li><li class=\"safety-item\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#clock\"/></svg><span><strong>Burn for No More Than 4 Hours</strong><span class=\"text-sm text-secondary\">If the wick is longer than 5 mm, put it out and trim it; don’t burn the last 1 cm of wax.</span></span></li><li class=\"safety-item\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#drop\"/></svg><span><strong>Don’t Swallow Room Fragrance or Get It in Your Eyes</strong><span class=\"text-sm text-secondary\">If it gets in the eyes, rinse with plenty of water; if swallowed, do not induce vomiting and call 114.</span></span></li></ul><h2 id=\"m2\">2. Labels and Warning Symbols</h2><p>Under the CLP regulation, the labels of our scented products show hazard pictograms, hazard (H) and precautionary (P) statements, fragrance allergens and manufacturer details. The product page shows the same information under “Safety and Allergens”.</p><h2 id=\"m3\">3. Safety Data Sheets (SDS)</h2><div class=\"table-wrap\"><table class=\"table table--stack\" role=\"table\"><caption id=\"sds-table-caption\" class=\"visually-hidden\">Safety Data Sheets</caption><thead role=\"rowgroup\"><tr role=\"row\"><th scope=\"col\" role=\"columnheader\">Product</th><th scope=\"col\" role=\"columnheader\">Version</th><th scope=\"col\" role=\"columnheader\">Date</th><th scope=\"col\" role=\"columnheader\">Document</th></tr></thead><tbody role=\"rowgroup\"><tr role=\"row\"><th scope=\"row\" role=\"rowheader\">Room Fragrances (All Scents and Sizes)</th><td role=\"cell\" data-label=\"Version\">3</td><td role=\"cell\" data-label=\"Date\">November 2026</td><td role=\"cell\" data-label=\"Document\"><a class=\"button button--tertiary button--sm\" href=\"/en/product-safety/?gbf=oda-kokusu\" download><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#download\"/></svg>Download PDF<span class=\"visually-hidden\">: Room Fragrances (All Scents and Sizes)</span></a></td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\">Scented Candles</th><td role=\"cell\" data-label=\"Version\">2</td><td role=\"cell\" data-label=\"Date\">October 2026</td><td role=\"cell\" data-label=\"Document\"><a class=\"button button--tertiary button--sm\" href=\"/en/product-safety/?gbf=mum\" download><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#download\"/></svg>Download PDF<span class=\"visually-hidden\">: Scented Candles</span></a></td></tr><tr role=\"row\"><th scope=\"row\" role=\"rowheader\">Incense</th><td role=\"cell\" data-label=\"Version\">2</td><td role=\"cell\" data-label=\"Date\">October 2026</td><td role=\"cell\" data-label=\"Document\"><a class=\"button button--tertiary button--sm\" href=\"/en/product-safety/?gbf=tutsu\" download><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#download\"/></svg>Download PDF<span class=\"visually-hidden\">: Incense</span></a></td></tr></tbody></table></div><h2 id=\"m4\">4. Recalls and Notices</h2><div class=\"alert alert--success\"><svg class=\"icon alert__icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#success\"/></svg><div class=\"alert__body\"><strong class=\"alert__title\">No Products Recalled</strong><span>Last checked: 16 December 2026.</span></div></div><p>If we recall a product, we announce it here, on the product page and by email to customers who bought it; notices stay on this page for at least 2 years.</p><h2 id=\"m5\">5. Report a Safety Problem</h2><div class=\"card stack stack--sm\"><p>Report a safety problem with our products to us; we review it within 24 hours. You can also report it directly to the Ministry of Trade’s product safety reporting system (<span translate=\"no\">ÜGDS</span>).</p><div class=\"cluster cluster--fill\"><a class=\"button button--primary\" href=\"mailto:[[company.recall]]\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#mail\"/></svg>Report by Email</a><a class=\"button\" href=\"tel:[[company.phone_e164]]\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#phone\"/></svg>[[company.phone_nbsp]]</a></div></div><h2 id=\"m6\">6. Manufacturer and Responsible Person</h2><div class=\"table-wrap\"><table class=\"table\"><caption id=\"maker-table-caption\" class=\"visually-hidden\">Manufacturer and Responsible Person</caption><tbody><tr><th scope=\"row\">Manufacturer</th><td>[[company.legal]]</td></tr><tr><th scope=\"row\">Address</th><td>[[company.address]]</td></tr><tr><th scope=\"row\">Safety Contact</th><td><a href=\"mailto:[[company.recall]]\">[[company.recall]]</a></td></tr><tr><th scope=\"row\">Place of Manufacture</th><td>Türkiye</td></tr><tr><th scope=\"row\">Batch Number</th><td>Printed on the base</td></tr></tbody></table></div>"
+    },
+    "updated_label": {
+      "tr": "16 Aralık 2026",
+      "en": "16 December 2026"
+    },
+    "version": "1.0",
+    "history": [
+      {
+        "version": "1.0",
+        "date": "16 Aralık 2026",
+        "note": "İlk yayın",
+        "date_en": "16 December 2026",
+        "note_en": "First release"
+      }
+    ]
+  }
+]

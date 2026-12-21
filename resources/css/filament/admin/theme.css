@@ -1,0 +1,189 @@
+/*
+ * Admin panel theme (docs/20-architecture/10-stack.md › Panel teması):
+ * Filament with the Sharp and Compact themes, as they come. layers.css
+ * (the same file in both packages) comes before Filament's CSS; the two
+ * themes after it, in either order. The storefront CSS never enters the
+ * panel.
+ */
+@import '../../../../vendor/filament/sharp-theme/resources/css/layers.css';
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import '../../../../vendor/filament/sharp-theme/resources/css/theme.css';
+@import '../../../../vendor/filament/compact-theme/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/* The sub-navigation of a cluster (Ayarlar, Raporlar) sits on a card, like the sections beside it. */
+.fi-page-sub-navigation-sidebar-ctn {
+    @apply rounded-xl bg-white p-4 ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
+}
+
+/*
+ * A record page (infolist) and the windows that show a record: every field
+ * is a tile with its own border and a quiet ground, the label small and
+ * muted above, the value larger and heavier, so a page reads at a glance.
+ * Only the fields that sit directly in a grid (not lists or tables inside
+ * a field) become tiles.
+ */
+.fi-sc > .fi-grid-col > .fi-sc-component > .fi-in-entry:not(:has(.fi-in-repeatable, .fi-in-key-value, .fi-in-table-repeatable)) {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--sharp-theme-radius, 0);
+    background-color: var(--gray-50);
+}
+
+.dark .fi-sc > .fi-grid-col > .fi-sc-component > .fi-in-entry:not(:has(.fi-in-repeatable, .fi-in-key-value, .fi-in-table-repeatable)) {
+    border-color: rgb(255 255 255 / 0.1);
+    background-color: rgb(255 255 255 / 0.05);
+}
+
+.fi-sc > .fi-grid-col > .fi-sc-component > .fi-in-entry:not(:has(.fi-in-repeatable, .fi-in-key-value, .fi-in-table-repeatable)) .fi-in-entry-label {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    color: var(--gray-500);
+}
+
+.fi-sc > .fi-grid-col > .fi-sc-component > .fi-in-entry:not(:has(.fi-in-repeatable, .fi-in-key-value, .fi-in-table-repeatable)) .fi-in-text-item {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 500;
+}
+
+/* Session timeout warning (components/admin/session-timeout.blade.php). */
+.fi-session-timeout {
+    margin: auto;
+    max-width: 28rem;
+    padding: 1.5rem;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--sharp-theme-radius, 0);
+    background: #fff;
+}
+
+.fi-session-timeout::backdrop {
+    background: rgb(0 0 0 / 0.4);
+}
+
+.fi-session-timeout__title {
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.fi-session-timeout__text {
+    margin-bottom: 1rem;
+}
+
+/*
+ * Table filters: every filter sits side by side in one tidy row (it wraps
+ * to a next row only when the window is too narrow), each the same width.
+ * The advanced query builder and the date ranges keep a place of their own.
+ */
+.fi-ta-filters > .fi-sc.fi-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.fi-ta-filters > .fi-sc.fi-grid > .fi-grid-col {
+    flex: 1 1 13rem;
+    min-width: 0;
+    grid-column: auto;
+}
+
+.fi-ta-filters > .fi-sc.fi-grid > .fi-grid-col:has(.fi-fo-builder) {
+    flex-basis: 100%;
+}
+
+.fi-ta-filters > .fi-sc.fi-grid > .fi-grid-col:has(.fi-fo-date-time-picker) {
+    flex-basis: 26rem;
+}
+
+/*
+ * The bar above every table has ONE order, whichever way the table was
+ * built (filters in a window or in a panel, with or without grouping):
+ *
+ *   left   bulk actions, grouping
+ *   right  search, export, then the two icons fixed at the far right:
+ *          filters, columns
+ *
+ * The three wrappers Filament nests here only group items, so they melt
+ * away (display: contents) and every item is placed by its own order. The
+ * open filter panel and a table heading take a row of their own.
+ */
+.fi-ta-ctn .fi-ta-header-ctn {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding: 0.75rem 1.5rem;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.dark .fi-ta-ctn .fi-ta-header-ctn {
+    border-color: rgb(255 255 255 / 0.1);
+}
+
+/* The spacer that pushes the right-hand group to the far right. */
+.fi-ta-ctn .fi-ta-header-ctn::before {
+    content: '';
+    order: 1;
+    margin-inline-start: auto;
+}
+
+.fi-ta-ctn .fi-ta-header-ctn > .fi-ta-header-toolbar,
+.fi-ta-ctn .fi-ta-header-ctn > .fi-ta-header-toolbar > :nth-child(2),
+.fi-ta-ctn .fi-ta-header-ctn > .fi-ta-filters-above-content-ctn {
+    display: contents;
+}
+
+.fi-ta-ctn .fi-ta-header-ctn > .fi-ta-header {
+    order: 3;
+    padding: 0;
+    border: 0;
+}
+
+.fi-ta-ctn .fi-ta-header-ctn > .fi-ta-header:has(.fi-ta-header-heading) {
+    order: -1;
+    flex-basis: 100%;
+}
+
+/* Left: bulk actions, then grouping. */
+.fi-ta-ctn .fi-ta-header-toolbar > .fi-ta-actions,
+.fi-ta-ctn .fi-ta-header-toolbar .fi-ta-grouping-settings {
+    order: 0;
+}
+
+/* Right: search, export, then filters and columns, always the last two. */
+.fi-ta-ctn .fi-ta-header-toolbar > :nth-child(2) > .fi-ta-search-field {
+    order: 2;
+}
+
+.fi-ta-ctn .fi-ta-header-ctn .fi-ta-filters-dropdown,
+.fi-ta-ctn .fi-ta-header-ctn .fi-ta-filters-trigger-action-ctn {
+    order: 4;
+    margin: 0;
+}
+
+.fi-ta-ctn .fi-ta-header-toolbar .fi-ta-col-manager-dropdown {
+    order: 5;
+}
+
+.fi-ta-ctn .fi-ta-header-ctn > .fi-ta-filters-above-content-ctn > .fi-ta-filters {
+    order: 9;
+    flex-basis: 100%;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--gray-200);
+}
+
+.dark .fi-ta-ctn .fi-ta-header-ctn > .fi-ta-filters-above-content-ctn > .fi-ta-filters {
+    border-color: rgb(255 255 255 / 0.1);
+}
+
+/* The sentence under a page heading (PageHelp) takes the width left of the header buttons, not a new row. */
+@media (min-width: 640px) {
+    .fi-header:has([data-page-help]) > div:first-child {
+        flex: 1 1 0%;
+        min-width: 0;
+    }
+}

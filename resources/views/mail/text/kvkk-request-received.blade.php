@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.kvkk-request-received', get_defined_vars()) }}

@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.transfer-reminder', get_defined_vars()) }}

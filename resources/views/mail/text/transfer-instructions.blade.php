@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.transfer-instructions', get_defined_vars()) }}

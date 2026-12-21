@@ -1,0 +1,19 @@
+/* ==========================================================================
+   Accent
+   One accent: Orman (forest), #1F3A2E. Components never read --forest-*;
+   they read the accent roles in semantic.css, which read --accent-* here.
+   Changing the brand accent later means changing this mapping only.
+   Neutrals, action (ink) and status colors are independent of the accent.
+   ========================================================================== */
+
+:root {
+  --accent-50: var(--forest-50);
+  --accent-100: var(--forest-100);
+  --accent-200: var(--forest-200);
+  --accent-300: var(--forest-300);
+  --accent-400: var(--forest-400);
+  --accent-500: var(--forest-500);
+  --accent-600: var(--forest-600);
+  --accent-700: var(--forest-700);
+  --accent-800: var(--forest-800);
+}

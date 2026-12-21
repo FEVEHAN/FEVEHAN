@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.back-in-stock', get_defined_vars()) }}

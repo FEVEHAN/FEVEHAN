@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.message-received', get_defined_vars()) }}

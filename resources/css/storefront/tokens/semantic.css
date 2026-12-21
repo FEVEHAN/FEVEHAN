@@ -1,0 +1,365 @@
+/* ==========================================================================
+   Semantic tokens (tier 2)
+   Named by role, not by value. Components use these.
+   Rebranding = changing the accent in themes.css, nothing else.
+   ========================================================================== */
+
+:root {
+  color-scheme: only light;
+
+  /* ---- Background and surfaces ---------------------------------------- */
+  --color-bg: var(--stone-0);                 /* page */
+  --color-bg-subtle: var(--stone-50);         /* page bands, panels, image wells */
+  --color-surface: var(--stone-0);            /* cards, inputs, overlays */
+  --color-surface-hover: var(--stone-50);
+  --color-surface-pressed: var(--stone-100);
+  --color-surface-sunken: var(--stone-100);   /* wells, skeleton base, disabled */
+  --color-surface-inverse: var(--stone-950);  /* announcement bar, toast */
+  --color-bg-translucent: rgb(255 255 255 / 0.76);  /* frosted bars: content scrolls under, blurred */
+  --color-surface-overlay: rgb(255 255 255 / 0.85); /* icon buttons over photos */
+  --color-scrim: rgb(19 18 17 / 0.74);       /* text over a photo: the dark end */
+  --color-scrim-soft: rgb(19 18 17 / 0.36);  /* text over a photo: the fade */
+  --color-backdrop: rgb(19 18 17 / 0.5);      /* behind dialogs and drawers */
+  --color-edge: rgb(19 18 17 / 0.14);         /* hairline that separates a light swatch or photo from white */
+  --color-inverse-hover: rgb(255 255 255 / 0.1);
+  --color-inverse-pressed: rgb(255 255 255 / 0.16);
+
+  /* Placeholder product art (.mockup) until photography exists: a light from
+     above, a sheen on glass, a darker edge, a printed label, two shadows. */
+  --color-placeholder: var(--stone-50);
+  --mock-glow: rgb(255 255 255 / 0.9);
+  --mock-sheen: rgb(255 255 255 / 0.3);
+  --mock-label: rgb(255 255 255 / 0.65);
+  --mock-edge: rgb(0 0 0 / 0.07);
+  --mock-floor: rgb(19 18 17 / 0.16);
+  --mock-drop: rgb(19 18 17 / 0.4);
+
+  /* ---- Text ------------------------------------------------------------ */
+  --color-text: var(--stone-900);
+  --color-text-secondary: var(--stone-600);   /* 7.06:1 on white, 5.94:1 on stone-100 */
+  --color-text-placeholder: var(--stone-500); /* 4.57:1 on white */
+  --color-text-disabled: var(--stone-400);    /* disabled controls are exempt from 1.4.3 */
+  --color-text-inverse: var(--stone-0);
+  --color-text-inverse-secondary: var(--stone-300);
+  --color-text-inverse-disabled: var(--stone-500); /* disabled control on a dark surface */
+
+  --color-link: var(--accent-400);           /* running-text links: 5.56:1 on white, 3.09:1 to body text */
+  --color-link-hover: var(--accent-700);
+
+  /* ---- Borders ---------------------------------------------------------- */
+  --color-border: var(--stone-200);           /* dividers, card outlines (decorative) */
+  --color-border-strong: var(--stone-300);
+  --color-border-control: var(--stone-500);   /* inputs, 3:1+ (WCAG 1.4.11) */
+  --color-border-control-hover: var(--stone-800);
+  --color-border-selected: var(--stone-950);
+
+  /* ---- Action: primary buttons and selected states ---------------------- */
+  --color-action: var(--stone-950);
+  --color-action-hover: var(--stone-800);
+  --color-action-pressed: var(--stone-700);
+  --color-on-action: var(--stone-0);
+
+  /* ---- Accent: brand attention. Counts, sale, "new", progress. ----------- */
+  --color-accent: var(--accent-600);          /* fills, white text on it */
+  --color-accent-strong: var(--accent-700);   /* accent-colored text */
+  --color-accent-subtle: var(--accent-100);
+  --color-accent-faint: var(--accent-50);
+  --color-accent-pressed: var(--accent-800);  /* accent buttons, pressed */
+  --color-on-accent: var(--stone-0);
+
+  /* ---- Scent families: swatch fallback when a family has no colour -------- */
+  --color-swatch-fallback: var(--stone-300);
+
+  /* ---- Commerce ------------------------------------------------------- */
+  --color-sale: var(--accent-700);
+  /* Text selection: the accent's faint tint, body text stays legible. */
+  --color-selection: var(--color-accent-subtle);
+  --color-on-selection: var(--color-text);
+  /* The writing caret is the accent; scrollbars keep to the neutrals. */
+  --color-caret: var(--color-accent);
+  --color-scrollbar: var(--stone-400);
+  --color-rating: var(--gold-500);
+  --color-rating-empty: var(--stone-300);
+
+  /* ---- Season -------------------------------------------------------------
+     One surface changes with the season, the announcement bar; controls,
+     links and the accent never do. <html data-season="newyear | love">
+     (the store setting) picks the theme below; without it the bar is ink. */
+  --color-season: var(--color-surface-inverse);
+  --color-on-season: var(--color-text-inverse);
+
+  /* ---- Status ---------------------------------------------------------- */
+  --color-success: var(--green-700);
+  --color-success-subtle: var(--green-50);
+  --color-danger: var(--red-700);
+  --color-danger-subtle: var(--red-50);
+  --color-warning: var(--yellow-700);
+  --color-warning-subtle: var(--yellow-50);
+  --color-info: var(--blue-700);
+  --color-info-subtle: var(--blue-50);
+
+  /* ---- Focus: ink ring, 2px, offset. Visible on every surface. ----------- */
+  --color-focus: var(--stone-950);
+  --color-focus-inverse: var(--stone-0);
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --link-weight: var(--weight-semibold);  /* the cue that is not colour (WCAG 1.4.1) */
+  --link-underline-offset: 0.2em;
+
+  /* ---- Typography: six fixed roles, same on every screen ---------------- */
+  --font-sans: var(--font-family-sans);
+  --font-mono: var(--font-family-mono);
+
+  --text-xs-size: var(--font-size-12);     --text-xs-line: var(--line-height-16);
+  --text-sm-size: var(--font-size-13);     --text-sm-line: var(--line-height-18);
+  --text-md-size: var(--font-size-14);     --text-md-line: var(--line-height-20);
+  --title-sm-size: var(--font-size-15);    --title-sm-line: var(--line-height-20);
+  --title-md-size: var(--font-size-17);    --title-md-line: var(--line-height-24);
+  --title-lg-size: var(--font-size-20);    --title-lg-line: var(--line-height-28);
+
+  /* Legal documents only: "en az 12 punto" (Mesafeli Sözleşmeler Yönetmeliği). */
+  --legal-size: var(--font-size-16);       --legal-line: var(--line-height-24);
+
+  --weight-regular: var(--font-weight-400);
+  --weight-medium: var(--font-weight-500);
+  --weight-semibold: var(--font-weight-600);
+
+  /* ---- Size and density ------------------------------------------------
+     Visual sizes are fixed. Only the invisible hit area grows on touch. */
+  --control-height-sm: 2rem;      /* 32 */
+  --control-height: 2.5rem;       /* 40 */
+  --control-height-lg: 3rem;      /* 48: floating-label fields and the button beside them (decision 0113) */
+  --target-size: 2.5rem;          /* 40 with a mouse */
+  --target-size-min: 1.5rem;      /* 24: stand-alone text links (WCAG 2.5.8) */
+  --row-height: 2.5rem;           /* list rows, menu items, choices */
+  --choice-size: 1.25rem;         /* 20: checkbox and radio box */
+  --icon-size-xs: 0.75rem;        /* 12: inside badges, timeline markers, small notes */
+  --icon-size-sm: 1rem;           /* 16 */
+  --icon-size: 1.25rem;           /* 20 */
+  --icon-size-lg: 1.5rem;         /* 24 */
+  --icon-stroke: 1.5;             /* every sprite icon */
+  --icon-stroke-strong: 2;        /* current page in the tab bar and rail; 12px icons */
+
+  /* ---- Shape ----------------------------------------------------------- */
+  --radius-sm: var(--radius-2);   /* badges, thumbnails */
+  --radius-md: var(--radius-4);   /* controls, cards, media */
+  --radius-lg: var(--radius-10);  /* dialogs, sheets */
+  --radius-full: 999px;           /* pills, avatars, dots */
+  --border-width: 1px;
+  --border-width-thick: 2px;      /* spinners, check marks, timeline, emphasis */
+  --border-width-selected: var(--border-width-thick);
+
+  /* ---- Opacity: only for disabled or unavailable things (text inside is
+     exempt from contrast rules only when the control is disabled). ---------- */
+  --opacity-disabled: 0.4;
+  --opacity-unavailable: 0.6;     /* sold-out product photos */
+
+  /* ---- Elevation: only for things that float ----------------------------- */
+  --shadow-raised: 0 1px 2px rgb(19 18 17 / 0.06), 0 4px 12px rgb(19 18 17 / 0.06);
+  --shadow-overlay: 0 16px 40px rgb(19 18 17 / 0.18), 0 2px 6px rgb(19 18 17 / 0.08);
+  --shadow-thumb: 0 1px 2px rgb(19 18 17 / 0.16);   /* switch knob, selected segment */
+  /* Frosted glass (top bar and tab bar, decision 0140): a soft blur that
+     keeps the colours of what passes under it, a light edge on the glass and
+     a shadow that only shows once the page has scrolled. */
+  --filter-frosted: saturate(1.8) blur(20px);
+  --shadow-frosted: inset 0 -1px 0 rgb(255 255 255 / 0.5), 0 10px 30px -18px rgb(19 18 17 / 0.28);
+  --shadow-frosted-up: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 -10px 30px -18px rgb(19 18 17 / 0.28);
+
+  /* ---- Motion -------------------------------------------------------- */
+  --duration-fast: var(--duration-100);
+  --duration-base: var(--duration-180);
+  --duration-slow: var(--duration-260);
+  /* Repeating indicators (stop under prefers-reduced-motion). */
+  --duration-spin: 700ms;         /* loading ring: one turn */
+  --duration-busy: 1.2s;          /* busy bar: one sweep */
+  --duration-shimmer: 1.6s;       /* skeleton: one pulse */
+  --duration-slide: 7s;           /* hero slider: one slide's turn (slider.js reads it) */
+  --ease-standard: var(--easing-standard);
+  --ease-enter: var(--easing-enter);
+  --ease-exit: var(--easing-exit);
+  /* Choreography: what enters takes longer and decelerates; what leaves is
+     faster and accelerates. Items of one group enter one step apart, never
+     more than six steps (a list of 20 does not take 20 steps). */
+  --motion-enter: var(--duration-base) var(--ease-enter);
+  --motion-exit: var(--duration-fast) var(--ease-exit);
+  --motion-move: var(--duration-slow) var(--ease-standard);
+  --stagger-step: 40ms;
+  /* The further something travels, the longer it takes: a nudge in place, a
+     panel's worth, the whole edge of the screen. */
+  --duration-near: var(--duration-180);
+  --duration-panel: var(--duration-260);
+  --duration-edge: var(--duration-340);
+  --delay-hint: 400ms;            /* a tooltip waits: the pointer is only passing by */
+
+  /* ---- Layers ----------------------------------------------------------
+     raised / raised-top stack parts inside one component (badge over photo);
+     the rest are page-level layers, lowest to highest. */
+  --layer-raised: 1;
+  --layer-raised-top: 2;
+  --layer-sticky: 100;
+  --layer-header: 200;
+  --layer-dropdown: 300;
+  --layer-toast: 600;
+  --layer-skip: 700;
+
+  /* ---- Breakpoints -------------------------------------------------------
+     Custom properties cannot be used inside @media, so the CSS writes the
+     same values literally (640px, 768px, 1024px, 1280px; max-width one step below:
+     639.98px). These tokens are the record: the token export carries them
+     and tools/check.py allows no other width in @media; enhance.js writes the
+     same media queries literally. */
+  --breakpoint-sm: 40rem;         /* 640: two columns, side by side */
+  --breakpoint-md: 48rem;         /* 768: tablet portrait */
+  --breakpoint-lg: 64rem;         /* 1024: header menu, sidebars */
+  --breakpoint-xl: 80rem;         /* 1280: header menu at full width */
+
+  /* ---- Container widths ----------------------------------------------------
+     Where a component changes with its own box, not with the screen. As with
+     breakpoints the CSS writes the values literally in @container
+     (max-width 0.02rem below); tools/check.py allows no other width. */
+  --container-3xs: 11rem;         /* 176: a tile among four on a phone */
+  --container-2xs: 15rem;         /* 240: a small picture card */
+  --container-xs: 18.25rem;       /* 292: a card on a small phone */
+  --container-sm: 21rem;          /* 336: two buttons side by side */
+  --container-md: 28rem;          /* 448: the buy box in two columns */
+  --container-lg: 30rem;          /* 480: text and action side by side */
+
+  /* ---- Aspect ratios: product and editorial photos ------------------------ */
+  --aspect-square: 1 / 1;         /* thumbnails, search and mega menu pictures */
+  --aspect-portrait: 4 / 5;       /* product photos */
+  --aspect-landscape: 4 / 3;
+  --aspect-photo: 3 / 2;          /* editorial */
+  --aspect-video: 16 / 9;
+  --aspect-wide: 2 / 1;           /* banners */
+  --aspect-featured: 10 / 7;      /* the featured collection beside two cards */
+  --aspect-card: 85.6 / 53.98;    /* a payment card's own shape (ISO/IEC 7810 ID-1) */
+
+  /* ---- Data visualisation ----------------------------------------------
+     Categorical: assigned in this order and never cycled; a seventh series
+     goes into “Diğer”. Sequential: one hue, light to dark. Diverging: two
+     poles and a neutral midpoint. Status keeps the interface colours (with
+     icon and label, never colour alone). Labels and values use text tokens,
+     never the series colour. */
+  --chart-1: var(--viz-green);
+  --chart-2: var(--viz-blue);
+  --chart-3: var(--viz-orange);
+  --chart-4: var(--viz-violet);
+  --chart-5: var(--viz-olive);
+  --chart-6: var(--viz-rose);
+  --chart-other: var(--stone-500);  /* 4.6:1 on white: “Diğer” stays a visible mark */
+  --chart-seq-1: var(--accent-100);
+  --chart-seq-2: var(--accent-200);
+  --chart-seq-3: var(--accent-300);
+  --chart-seq-4: var(--accent-500);
+  --chart-seq-5: var(--accent-700);
+  --chart-div-negative: var(--viz-orange);
+  --chart-div-neutral: var(--stone-200);
+  --chart-div-positive: var(--viz-blue);
+  --chart-grid: var(--stone-100);
+  --chart-axis: var(--stone-300);
+  --chart-gap: 2px;               /* surface gap between stacked fills */
+
+  /* ---- Layout and chrome ------------------------------------------------ */
+  --page-max-width: 85.375rem;    /* 1366, gutters included: content 1318 */
+  --page-gutter: var(--space-4);
+  --grid-gap-x: var(--space-3);
+  --grid-gap-y: var(--space-6);
+  --section-gap: var(--space-8);
+  --overlay-width: 30rem;         /* 480: dialog, sheet on tablet and up */
+  --overlay-width-wide: 48rem;    /* 768: contract, size guide */
+  --overlay-width-product: 64rem; /* 1024: quick view (picture beside the buy box) */
+  --drawer-width: 26rem;          /* 416: cart, filters, menu */
+
+  --announcement-height: 2rem;    /* 32 */
+  --top-bar-height: 3.5rem;       /* 56 */
+  --tab-bar-height: 3.5rem;       /* 56, plus the home indicator area */
+
+  /* Dock: where bottom messages sit (cookie and offline banners, sticky buy
+     bar, toasts). Above the tab bar on phones, beside the rail on tablets. */
+  --dock-bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + var(--space-2));
+  --dock-left: calc(var(--safe-left) + var(--space-2));
+  --dock-right: calc(var(--safe-right) + var(--space-2));
+  --dock-height: 0px;             /* enhance.js sets it on <html> from the dock's size */
+  --side-rail-width: 4.5rem;      /* 72 */
+  --sticky-toolbar-height: 6rem;  /* catalog toolbar below 1024 (two rows at most) */
+
+  /* Scroll offsets: focus and anchor jumps stop clear of fixed and sticky bars
+     (WCAG 2.4.11). Pages with extra sticky bars raise them (see reset.css).
+     The bottom one clears the dock (cookie and offline banners, sticky buy
+     bar) and, on phones, the tab bar: --dock-bottom already holds it. */
+  --scroll-offset-top: calc(var(--top-bar-height) + var(--space-4));
+  --scroll-offset-bottom: calc(var(--dock-bottom) + var(--dock-height) + var(--space-4));
+
+  /* ---- Safe areas (notch, home indicator) -------------------------------- */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+/* Season themes (store setting; see --color-season). */
+:root[data-season="newyear"] {
+  --color-season: var(--accent-700);
+}
+
+:root[data-season="love"] {
+  --color-season: var(--wine-700);
+}
+
+/* Tablet: no tab bar; the dock starts after the side rail. Desktop: no rail. */
+@media (min-width: 640px) {
+  :root {
+    --dock-bottom: calc(var(--safe-bottom) + var(--space-4));
+    --dock-left: calc(var(--side-rail-width) + var(--safe-left) + var(--space-4));
+    --dock-right: calc(var(--safe-right) + var(--space-4));
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --dock-left: calc(var(--safe-left) + var(--space-6));
+    --dock-right: calc(var(--safe-right) + var(--space-6));
+  }
+}
+
+/* Focused pages (checkout) have neither tab bar nor rail. */
+:root:has(.app-shell--focused) {
+  --dock-bottom: calc(var(--safe-bottom) + var(--space-3));
+  --dock-left: calc(var(--safe-left) + var(--space-3));
+  --dock-right: calc(var(--safe-right) + var(--space-3));
+}
+
+/* Users who ask for more contrast: stronger borders and secondary text. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-text-secondary: var(--stone-700);
+    --color-text-placeholder: var(--stone-600);
+    --color-border: var(--stone-400);
+    --color-border-strong: var(--stone-500);
+    --color-border-control: var(--stone-700);
+  }
+}
+
+/* Touch screens: same look, larger hit areas (44px, Apple HIG / WCAG 2.5.5). */
+@media (pointer: coarse) {
+  :root {
+    --target-size: 2.75rem;
+    --target-size-min: 2rem;
+    --row-height: 2.75rem;
+  }
+}
+
+@media (min-width: 640px) {
+  :root {
+    --grid-gap-x: var(--space-4);
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --page-gutter: var(--space-6);
+    --grid-gap-x: var(--space-6);
+    --grid-gap-y: var(--space-8);
+    --section-gap: var(--space-12);
+  }
+}

@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.subscription-cancelled', get_defined_vars()) }}

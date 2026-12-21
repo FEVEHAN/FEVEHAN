@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.assistant-transcript', get_defined_vars()) }}

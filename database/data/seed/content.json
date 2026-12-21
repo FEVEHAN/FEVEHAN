@@ -1,0 +1,729 @@
+{
+    "categories": [
+        {
+            "name": {
+                "tr": "Bakım",
+                "en": "Care"
+            },
+            "slug": {
+                "tr": "bakim",
+                "en": "care"
+            },
+            "description": {
+                "tr": "Mumun, difüzörün ve tütsünün daha uzun ve temiz kullanılması.",
+                "en": "Making candles, diffusers and incense last longer and burn cleaner."
+            },
+            "icon": "flame",
+            "sort": 0
+        },
+        {
+            "name": {
+                "tr": "Rehber",
+                "en": "Guides"
+            },
+            "slug": {
+                "tr": "rehber",
+                "en": "guides"
+            },
+            "description": {
+                "tr": "Doğru ürünü, doğru odayı ve doğru kullanımı seçmek.",
+                "en": "Choosing the right product, room and use."
+            },
+            "icon": "compass",
+            "sort": 1
+        },
+        {
+            "name": {
+                "tr": "Koku",
+                "en": "Scent"
+            },
+            "slug": {
+                "tr": "koku",
+                "en": "scent"
+            },
+            "description": {
+                "tr": "Notalar, aileler ve bir kokunun zamanla nasıl açıldığı.",
+                "en": "Notes, families and how a scent opens over time."
+            },
+            "icon": "drop",
+            "sort": 2
+        },
+        {
+            "name": {
+                "tr": "Hediye",
+                "en": "Gifts"
+            },
+            "slug": {
+                "tr": "hediye",
+                "en": "gifts"
+            },
+            "description": {
+                "tr": "Karşınızdakinin zevkini bilmeden doğru kokuyu seçmek.",
+                "en": "Choosing the right scent without knowing their taste."
+            },
+            "icon": "gift",
+            "sort": 3
+        },
+        {
+            "name": {
+                "tr": "Sürdürülebilirlik",
+                "en": "Sustainability"
+            },
+            "slug": {
+                "tr": "surdurulebilirlik",
+                "en": "sustainability"
+            },
+            "description": {
+                "tr": "Dolum, geri dönüşüm ve atölyede daha az atık.",
+                "en": "Refills, recycling and less waste in the workshop."
+            },
+            "icon": "leaf",
+            "sort": 4
+        }
+    ],
+    "author": {
+        "name": {
+            "tr": "Atölye Ekibi",
+            "en": "Workshop Team"
+        },
+        "slug": {
+            "tr": "atolye-ekibi",
+            "en": "workshop-team"
+        },
+        "role": {
+            "tr": "Kokuları tasarlayan, mumları döken ve paketleyen ekip",
+            "en": "The team who design the scents, pour the candles and pack them"
+        },
+        "bio": {
+            "tr": "Kokuları tasarlayan, mumları döken ve paketleyen beş kişilik ekibiz. Yazılarımızda atölyede her gün denediklerimizi ve müşterilerimizin en çok sorduklarını anlatıyoruz.",
+            "en": "We are a team of five who design the scents, pour the candles and pack them. In our articles, we write about what we try out in the workshop every day and what our customers ask us most often."
+        },
+        "members": {
+            "tr": [
+                {
+                    "name": "Deniz Aydın",
+                    "role": "Kurucu, Koku Tasarımı",
+                    "text": "Her kokuyu aylarca dener; formülü o onaylar."
+                },
+                {
+                    "name": "Ece Yılmaz",
+                    "role": "Döküm ve Üretim",
+                    "text": "Haftalık partileri elle döker, fitili ortalar."
+                },
+                {
+                    "name": "Kerem Şahin",
+                    "role": "Kalite ve Güvenlik",
+                    "text": "Her partiden test yakışı yapar, etiketleri denetler."
+                },
+                {
+                    "name": "Selin Kaya",
+                    "role": "Müşteri Deneyimi",
+                    "text": "Sorularınızı yanıtlar; canlı destekte o karşılar."
+                },
+                {
+                    "name": "Mert Arslan",
+                    "role": "Paketleme ve Kargo",
+                    "text": "Siparişleri saat 14:00’e kadar kargoya hazırlar."
+                }
+            ],
+            "en": [
+                {
+                    "name": "Deniz Aydın",
+                    "role": "Founder, Scent Design",
+                    "text": "Tests every scent for months; she approves the formula."
+                },
+                {
+                    "name": "Ece Yılmaz",
+                    "role": "Pouring and Production",
+                    "text": "Pours the weekly batches by hand and centres the wicks."
+                },
+                {
+                    "name": "Kerem Şahin",
+                    "role": "Quality and Safety",
+                    "text": "Test-burns every batch and checks the labels."
+                },
+                {
+                    "name": "Selin Kaya",
+                    "role": "Customer Experience",
+                    "text": "Answers your questions; she greets you on live support."
+                },
+                {
+                    "name": "Mert Arslan",
+                    "role": "Packing and Shipping",
+                    "text": "Gets orders ready to ship by 14:00."
+                }
+            ]
+        },
+        "seo_description": {
+            "tr": "Atölye ekibinin yazıları: mum bakımı, koku notaları ve hediye önerileri.",
+            "en": "Posts by the workshop team: candle care, scent notes and gift ideas."
+        }
+    },
+    "posts": [
+        {
+            "title": {
+                "tr": "Mumunuz neden tünel yapıyor?",
+                "en": "Why is your candle tunnelling?"
+            },
+            "slug": {
+                "tr": "mumunuz-neden-tunel-yapiyor",
+                "en": "why-your-candle-tunnels"
+            },
+            "excerpt": {
+                "tr": "İlk yakışta yapılan küçük bir hata, mumun yarısının hiç yanmamasına yol açar. Bunu önlemenin yolu basit: sabır ve bir makas.",
+                "en": "A small mistake on the first burn can leave half the candle unburnt. The fix is simple: patience and a pair of scissors."
+            },
+            "category": "Bakım",
+            "reading_minutes": 4,
+            "shape": "jar",
+            "tone": "wax",
+            "published_at": "2026-12-02 09:00:00",
+            "is_featured": true,
+            "view_count": 1680,
+            "body": {
+                "tr": "<h2 id=\"neden\">Tünel Neden Oluşur?</h2><p>Mum ilk yakıldığında yüzeyde bir “hafıza” oluşur. Yüzeyin tamamı erimeden söndürülen mum, sonraki yakışlarda yalnızca aynı çapta erir ve fitilin çevresinde bir çukur açılır. Kenarlarda kalan mum hiç yanmaz; koku da daha zayıf yayılır.</p><h2 id=\"ilk-yakis\">İlk Yakış</h2><p>İlk yakışta mumu, eriyen tabaka kabın kenarına ulaşana kadar yakın. 220 g’lık bir mum için bu yaklaşık 2 saattir.</p><aside class=\"callout callout--tip\" aria-label=\"İpucu\"><svg class=\"icon callout__icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#sparkle\"/></svg><div class=\"callout__body\"><p class=\"callout__title\">İpucu</p><p>Mumu yakmadan önce bir saat buzdolabında bekletmeyin; soğuk mum çatlar ve düzensiz erir.</p></div></aside><h2 id=\"fitil\">Fitil Bakımı</h2><ul><li>Her yakıştan önce fitili 5 mm kalacak şekilde kesin.</li><li>Fitil kesiklerini mumun içinde bırakmayın.</li><li>Bir seferde en fazla 4 saat yakın; uzun süre yanan fitil mantar gibi şişer ve is yapar.</li></ul><aside class=\"callout callout--warning\" aria-label=\"Güvenlik\"><svg class=\"icon callout__icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#alert\"/></svg><div class=\"callout__body\"><p class=\"callout__title\">Güvenlik</p><p>Yanan mumu gözetimsiz bırakmayın; çocuklardan, evcil hayvanlardan ve perdeden uzak tutun.</p></div></aside><h2 id=\"kurtarma\">Tünel Olmuş Mumu Kurtarmak</h2><p>Kabın ağzını alüminyum folyoyla, ortası açık kalacak şekilde sarın. Folyo ısıyı kenarlara yansıtır; bir saat içinde yüzey düzleşir.</p><p>Sorunuz mu var? <a href=\"/iletisim/\">Bize yazın</a> ya da <a href=\"/sikca-sorulanlar/\">sıkça sorulanlara</a> bakın.</p>",
+                "en": "<h2 id=\"neden\">Why Does Tunnelling Happen?</h2><p>When a candle is first lit, a “memory” forms on its surface. If you put it out before the whole surface has melted, on later burns it will only melt to the same width, and a well forms around the wick. The wax left at the edges never burns, and the scent spreads more weakly.</p><h2 id=\"ilk-yakis\">First Burn</h2><p>On the first burn, let the candle burn until the melted layer reaches the edge of the vessel. For a 220 g candle, this takes about 2 hours.</p><aside class=\"callout callout--tip\" aria-label=\"Tip\"><svg class=\"icon callout__icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#sparkle\"/></svg><div class=\"callout__body\"><p class=\"callout__title\">Tip</p><p>Don’t chill a candle in the fridge before lighting it; cold wax cracks and melts unevenly.</p></div></aside><h2 id=\"fitil\">Wick Care</h2><ul><li>Trim the wick to 5 mm before every burn.</li><li>Don’t leave wick trimmings in the candle.</li><li>Burn it for no more than 4 hours at a time; a wick that burns for too long mushrooms and soots.</li></ul><aside class=\"callout callout--warning\" aria-label=\"Safety\"><svg class=\"icon callout__icon\" aria-hidden=\"true\"><use href=\"/assets/icons.svg#alert\"/></svg><div class=\"callout__body\"><p class=\"callout__title\">Safety</p><p>Never leave a burning candle unattended; keep it away from children, pets and curtains.</p></div></aside><h2 id=\"kurtarma\">Rescuing a Tunnelled Candle</h2><p>Wrap aluminium foil around the rim of the vessel, leaving the centre open. The foil reflects heat to the edges, and the surface levels out within an hour.</p><p>Have a question? <a href=\"/en/contact/\">Write to us</a> or see the <a href=\"/en/faq/\">frequently asked questions</a>.</p>"
+            },
+            "summary": {
+                "tr": [
+                    "İlk yakışta mumu, yüzey kabın kenarına kadar eriyene dek yakın: 220 g için yaklaşık 2 saat.",
+                    "Her yakıştan önce fitili 5 mm’ye kesin; bir seferde en fazla 4 saat yakın.",
+                    "Tünel olduysa kabın ağzını folyoyla sarıp bir saat yakın; kenarlar düzleşir."
+                ],
+                "en": [
+                    "On the first burn, let the surface melt to the rim: about 2 hours for 220 g.",
+                    "Trim the wick to 5 mm before every burn; burn for no more than 4 hours at a time.",
+                    "If it has tunnelled, wrap foil around the rim and burn for an hour; the edges level out."
+                ]
+            },
+            "revised_at": "2026-12-10 09:00:00",
+            "lead": null,
+            "seo_description": {
+                "tr": "İlk yakışta 2 saat kuralı, fitil bakımı ve tünel olmuş mumu kurtarmak.",
+                "en": "The 2-hour rule for the first burn, wick care and rescuing a tunnelled candle."
+            }
+        },
+        {
+            "title": {
+                "tr": "Tütsü nasıl yakılır, nasıl söndürülür?",
+                "en": "How do you light and put out incense?"
+            },
+            "slug": {
+                "tr": "tutsu-nasil-yakilir-nasil-sondurulur",
+                "en": "how-do-you-light-and-put-out-incense"
+            },
+            "excerpt": {
+                "tr": "Güvenli kullanım, doğru tütsülük ve havalandırma.",
+                "en": "Safe use, the right incense holder and ventilation."
+            },
+            "category": "Rehber",
+            "reading_minutes": 6,
+            "shape": "sticks",
+            "tone": "clay",
+            "published_at": "2026-11-25 09:00:00",
+            "is_featured": false,
+            "view_count": 1540,
+            "body": {
+                "tr": "<p>Güvenli kullanım, doğru tütsülük ve havalandırma.</p>",
+                "en": "<p>Safe use, the right incense holder and ventilation.</p>"
+            },
+            "summary": null,
+            "revised_at": null,
+            "lead": null,
+            "seo_description": null
+        },
+        {
+            "title": {
+                "tr": "Hangi odaya hangi koku?",
+                "en": "Which scent for which room?"
+            },
+            "slug": {
+                "tr": "hangi-odaya-hangi-koku",
+                "en": "which-scent-for-which-room"
+            },
+            "excerpt": {
+                "tr": "Salon, yatak odası ve banyo için koku aileleri.",
+                "en": "Scent families for the living room, bedroom and bathroom."
+            },
+            "category": "Rehber",
+            "reading_minutes": 3,
+            "shape": "diffuser",
+            "tone": "stone",
+            "published_at": "2026-11-18 09:00:00",
+            "is_featured": false,
+            "view_count": 1400,
+            "body": {
+                "tr": "<p>Salon, yatak odası ve banyo için koku aileleri.</p>",
+                "en": "<p>Scent families for the living room, bedroom and bathroom.</p>"
+            },
+            "summary": null,
+            "revised_at": null,
+            "lead": null,
+            "seo_description": null
+        },
+        {
+            "title": {
+                "tr": "Üst, orta ve alt notalar ne demek?",
+                "en": "What do top, heart and base notes mean?"
+            },
+            "slug": {
+                "tr": "ust-orta-ve-alt-notalar-ne-demek",
+                "en": "what-do-top-heart-and-base-notes-mean"
+            },
+            "excerpt": {
+                "tr": "Bir kokunun saat saat nasıl değiştiğini anlamak.",
+                "en": "Understanding how a scent changes hour by hour."
+            },
+            "category": "Koku",
+            "reading_minutes": 5,
+            "shape": "bottle",
+            "tone": "sage",
+            "published_at": "2026-11-11 09:00:00",
+            "is_featured": false,
+            "view_count": 1260,
+            "body": {
+                "tr": "<p>Bir kokunun saat saat nasıl değiştiğini anlamak.</p>",
+                "en": "<p>Understanding how a scent changes hour by hour.</p>"
+            },
+            "summary": null,
+            "revised_at": null,
+            "lead": null,
+            "seo_description": null
+        },
+        {
+            "title": {
+                "tr": "Koku Hediye Ederken 5 İpucu",
+                "en": "5 Tips for Giving Scent as a Gift"
+            },
+            "slug": {
+                "tr": "koku-hediye-ederken-5-ipucu",
+                "en": "5-tips-for-giving-scent-as-a-gift"
+            },
+            "excerpt": {
+                "tr": "Karşınızdakinin zevkini bilmeden doğru seçimi yapmak.",
+                "en": "Choosing well without knowing the recipient’s taste."
+            },
+            "category": "Hediye",
+            "reading_minutes": 3,
+            "shape": "box",
+            "tone": "clay",
+            "published_at": "2026-11-04 09:00:00",
+            "is_featured": false,
+            "view_count": 1120,
+            "body": {
+                "tr": "<p>Karşınızdakinin zevkini bilmeden doğru seçimi yapmak.</p>",
+                "en": "<p>Choosing well without knowing the recipient’s taste.</p>"
+            },
+            "summary": null,
+            "revised_at": null,
+            "lead": null,
+            "seo_description": null
+        },
+        {
+            "title": {
+                "tr": "Dolumla ne kadar ambalaj tasarruf edilir?",
+                "en": "How much packaging does a refill save?"
+            },
+            "slug": {
+                "tr": "dolumla-ne-kadar-ambalaj-tasarruf-edilir",
+                "en": "how-much-packaging-does-a-refill-save"
+            },
+            "excerpt": {
+                "tr": "Bir difüzör ömrü boyunca dolumun etkisi.",
+                "en": "The impact of refills over the life of a diffuser."
+            },
+            "category": "Sürdürülebilirlik",
+            "reading_minutes": 4,
+            "shape": "refill",
+            "tone": "wax",
+            "published_at": "2026-10-28 09:00:00",
+            "is_featured": false,
+            "view_count": 980,
+            "body": {
+                "tr": "<p>Bir difüzör ömrü boyunca dolumun etkisi.</p>",
+                "en": "<p>The impact of refills over the life of a diffuser.</p>"
+            },
+            "summary": null,
+            "revised_at": null,
+            "lead": null,
+            "seo_description": null
+        },
+        {
+            "title": {
+                "tr": "Mum kabı nasıl temizlenir?",
+                "en": "How do you clean a candle vessel?"
+            },
+            "slug": {
+                "tr": "mum-kabi-nasil-temizlenir",
+                "en": "how-do-you-clean-a-candle-vessel"
+            },
+            "excerpt": {
+                "tr": "Biten mumun camını yeniden kullanmak için üç adım.",
+                "en": "Three steps to reusing the glass from a finished candle."
+            },
+            "category": "Bakım",
+            "reading_minutes": 3,
+            "shape": "jar",
+            "tone": "stone",
+            "published_at": "2026-10-21 09:00:00",
+            "is_featured": false,
+            "view_count": 840,
+            "body": {
+                "tr": "<p>Biten mumun camını yeniden kullanmak için üç adım.</p>",
+                "en": "<p>Three steps to reusing the glass from a finished candle.</p>"
+            },
+            "summary": null,
+            "revised_at": null,
+            "lead": null,
+            "seo_description": null
+        },
+        {
+            "title": {
+                "tr": "Difüzör çubukları ne sıklıkla çevrilir?",
+                "en": "How often should you flip diffuser reeds?"
+            },
+            "slug": {
+                "tr": "difuzor-cubuklari-ne-siklikla-cevrilir",
+                "en": "how-often-should-you-flip-diffuser-reeds"
+            },
+            "excerpt": {
+                "tr": "Koku yoğunluğunu ayarlamanın en kolay yolu.",
+                "en": "The easiest way to adjust scent strength."
+            },
+            "category": "Bakım",
+            "reading_minutes": 2,
+            "shape": "diffuser",
+            "tone": "wax",
+            "published_at": "2026-10-14 09:00:00",
+            "is_featured": false,
+            "view_count": 1600,
+            "body": {
+                "tr": "<p>Koku yoğunluğunu ayarlamanın en kolay yolu.</p>",
+                "en": "<p>The easiest way to adjust scent strength.</p>"
+            },
+            "summary": null,
+            "revised_at": null,
+            "lead": null,
+            "seo_description": null
+        },
+        {
+            "title": {
+                "tr": "İki Kokuyu Aynı Odada Kullanmak",
+                "en": "Using Two Scents in the Same Room"
+            },
+            "slug": {
+                "tr": "iki-kokuyu-ayni-odada-kullanmak",
+                "en": "using-two-scents-in-the-same-room"
+            },
+            "excerpt": {
+                "tr": "Mumla oda spreyini birbirini bastırmadan eşleştirmek.",
+                "en": "Pairing a candle and a room spray so neither drowns the other."
+            },
+            "category": "Koku",
+            "reading_minutes": 4,
+            "shape": "bottle",
+            "tone": "sage",
+            "published_at": "2026-10-07 09:00:00",
+            "is_featured": false,
+            "view_count": 560,
+            "body": {
+                "tr": "<p>Mumla oda spreyini birbirini bastırmadan eşleştirmek.</p>",
+                "en": "<p>Pairing a candle and a room spray so neither drowns the other.</p>"
+            },
+            "summary": null,
+            "revised_at": null,
+            "lead": null,
+            "seo_description": null
+        },
+        {
+            "title": {
+                "tr": "Tütsülük nasıl temizlenir?",
+                "en": "How do you clean an incense holder?"
+            },
+            "slug": {
+                "tr": "tutsuluk-nasil-temizlenir",
+                "en": "how-do-you-clean-an-incense-holder"
+            },
+            "excerpt": {
+                "tr": "Kül ve reçine lekesini çizmeden çıkarmanın yolu.",
+                "en": "How to remove ash and resin stains without scratching."
+            },
+            "category": "Bakım",
+            "reading_minutes": 3,
+            "shape": "sticks",
+            "tone": "stone",
+            "published_at": "2026-09-30 09:00:00",
+            "is_featured": false,
+            "view_count": 1320,
+            "body": {
+                "tr": "<p>Kül ve reçine lekesini çizmeden çıkarmanın yolu.</p>",
+                "en": "<p>How to remove ash and resin stains without scratching.</p>"
+            },
+            "summary": null,
+            "revised_at": null,
+            "lead": null,
+            "seo_description": null
+        },
+        {
+            "title": {
+                "tr": "Yeni eve taşınana ne hediye edilir?",
+                "en": "What do you give someone who has just moved?"
+            },
+            "slug": {
+                "tr": "yeni-eve-tasinana-ne-hediye-edilir",
+                "en": "what-do-you-give-someone-who-has-just-moved"
+            },
+            "excerpt": {
+                "tr": "Kimseyi yormayan, her eve uyan güvenli kokular.",
+                "en": "Safe scents that tire no one and suit every home."
+            },
+            "category": "Hediye",
+            "reading_minutes": 4,
+            "shape": "box",
+            "tone": "wax",
+            "published_at": "2026-09-23 09:00:00",
+            "is_featured": false,
+            "view_count": 1180,
+            "body": {
+                "tr": "<p>Kimseyi yormayan, her eve uyan güvenli kokular.</p>",
+                "en": "<p>Safe scents that tire no one and suit every home.</p>"
+            },
+            "summary": null,
+            "revised_at": null,
+            "lead": null,
+            "seo_description": null
+        },
+        {
+            "title": {
+                "tr": "Küçük banyoda koku nasıl kalıcı olur?",
+                "en": "How do you make scent last in a small bathroom?"
+            },
+            "slug": {
+                "tr": "kucuk-banyoda-koku-nasil-kalici-olur",
+                "en": "how-do-you-make-scent-last-in-a-small-bathroom"
+            },
+            "excerpt": {
+                "tr": "Nemli ve dar alanda difüzör ve sprey kullanımı.",
+                "en": "Using a diffuser and spray in a damp, small space."
+            },
+            "category": "Rehber",
+            "reading_minutes": 5,
+            "shape": "diffuser",
+            "tone": "sage",
+            "published_at": "2026-09-16 09:00:00",
+            "is_featured": false,
+            "view_count": 1040,
+            "body": {
+                "tr": "<p>Nemli ve dar alanda difüzör ve sprey kullanımı.</p>",
+                "en": "<p>Using a diffuser and spray in a damp, small space.</p>"
+            },
+            "summary": null,
+            "revised_at": null,
+            "lead": null,
+            "seo_description": null
+        }
+    ],
+    "campaigns": [
+        {
+            "name": {
+                "tr": "Yılbaşından Önce Teslimat",
+                "en": "Delivery Before New Year"
+            },
+            "slug": {
+                "tr": "yilbasindan-once-teslimat",
+                "en": "delivery-before-new-year"
+            },
+            "lead": {
+                "tr": "22 Aralık’a kadar verdiğiniz siparişler yılbaşından önce kapınızda. Hediye paketi her siparişte ücretsiz.",
+                "en": "Orders placed by 22 December arrive before New Year. Gift wrapping is free on every order."
+            },
+            "period_label": {
+                "tr": "22 Aralık’a kadar",
+                "en": "Until 22 December"
+            },
+            "cta_label": {
+                "tr": "Hediye Rehberi",
+                "en": "Gift Guide"
+            },
+            "cta_url": {
+                "tr": "/hediye-rehberi/",
+                "en": "/en/gift-guide/"
+            },
+            "starts_at": "2026-12-01 00:00:00",
+            "ends_at": "2026-12-22 23:59:59",
+            "coupon_code": null,
+            "shape": "box",
+            "tone": "clay",
+            "is_featured": true,
+            "sort": 0,
+            "terms": null
+        },
+        {
+            "name": {
+                "tr": "Kış Kokularında %15",
+                "en": "15% Off Winter Scents"
+            },
+            "slug": {
+                "tr": "kis-kokularinda-15",
+                "en": "15-off-winter-scents"
+            },
+            "lead": {
+                "tr": "Mum ve difüzörlerde, 1.000,00 TL ve üzeri sepetlerde geçerli. Kod ödeme adımında girilir.",
+                "en": "Valid on candles and diffusers, for carts of TRY 1,000.00 or more. Enter the code at checkout."
+            },
+            "period_label": {
+                "tr": "31 Aralık’a kadar",
+                "en": "Until 31 December"
+            },
+            "cta_label": {
+                "tr": "Kış Kokuları",
+                "en": "Winter Scents"
+            },
+            "cta_url": {
+                "tr": "/mum/",
+                "en": "/en/candles/"
+            },
+            "starts_at": "2026-12-01 00:00:00",
+            "ends_at": "2026-12-31 23:59:59",
+            "coupon_code": "KIS15",
+            "shape": "jar",
+            "tone": "wax",
+            "is_featured": false,
+            "sort": 1,
+            "terms": null,
+            "is_active": false
+        },
+        {
+            "name": {
+                "tr": "Dolum Aboneliğinde %10",
+                "en": "10% Off Refill Subscriptions"
+            },
+            "slug": {
+                "tr": "dolum-aboneliginde-10",
+                "en": "10-off-refill-subscriptions"
+            },
+            "lead": {
+                "tr": "Difüzör dolumlarını abonelikle alın; her gönderimde %10 indirim ve ücretsiz kargo. İstediğiniz zaman iptal edin.",
+                "en": "Get diffuser refills on subscription: 10% off and free shipping on every delivery. Cancel at any time."
+            },
+            "period_label": {
+                "tr": "Süresiz",
+                "en": "No End Date"
+            },
+            "cta_label": {
+                "tr": "Dolum Aboneliği",
+                "en": "Refill Subscription"
+            },
+            "cta_url": {
+                "tr": "/amber-ve-sedir-dolum/",
+                "en": "/en/amber-and-cedar-refill/"
+            },
+            "starts_at": "2026-01-01 00:00:00",
+            "ends_at": null,
+            "coupon_code": null,
+            "shape": "refill",
+            "tone": "wax",
+            "is_featured": false,
+            "sort": 2,
+            "terms": null,
+            "is_active": false
+        },
+        {
+            "name": {
+                "tr": "Keşif Setinden Sonra 300 TL İndirim",
+                "en": "TRY 300 Off After the Discovery Set"
+            },
+            "slug": {
+                "tr": "kesif-setinden-sonra-300-tl-indirim",
+                "en": "try-300-off-after-the-discovery-set"
+            },
+            "lead": {
+                "tr": "Keşif setini aldıktan sonra 30 gün içinde 220 g bir mum alırsanız 300 TL indirim kodu e-postanıza gelir.",
+                "en": "If you buy a 220 g candle within 30 days of buying the discovery set, you’ll receive a TRY 300 discount code by email."
+            },
+            "period_label": {
+                "tr": "Süresiz",
+                "en": "No End Date"
+            },
+            "cta_label": {
+                "tr": "Keşif Seti",
+                "en": "Discovery Set"
+            },
+            "cta_url": {
+                "tr": "/kesif-seti/",
+                "en": "/en/discovery-set/"
+            },
+            "starts_at": "2026-01-01 00:00:00",
+            "ends_at": null,
+            "coupon_code": null,
+            "shape": "box",
+            "tone": "stone",
+            "is_featured": false,
+            "sort": 3,
+            "terms": null,
+            "is_active": false
+        },
+        {
+            "name": {
+                "tr": "İlk Siparişe %10",
+                "en": "10% Off Your First Order"
+            },
+            "slug": {
+                "tr": "ilk-siparise-10",
+                "en": "10-off-your-first-order"
+            },
+            "lead": {
+                "tr": "Bültenimize abone olun; ilk siparişinizde geçerli kod e-postanıza gelsin.",
+                "en": "Subscribe to our newsletter and get a code for your first order by email."
+            },
+            "period_label": {
+                "tr": "Süresiz",
+                "en": "No End Date"
+            },
+            "cta_label": {
+                "tr": "Bültene Abone Ol",
+                "en": "Subscribe to the Newsletter"
+            },
+            "cta_url": {
+                "tr": "/bulten/",
+                "en": "/en/newsletter/"
+            },
+            "starts_at": "2026-01-01 00:00:00",
+            "ends_at": null,
+            "coupon_code": null,
+            "shape": "bottle",
+            "tone": "sage",
+            "is_featured": false,
+            "sort": 4,
+            "terms": null
+        },
+        {
+            "name": {
+                "tr": "Yılbaşı 2025 Kampanyası",
+                "en": "New Year 2025 Offer"
+            },
+            "slug": {
+                "tr": "yilbasi-2025",
+                "en": "new-year-2025"
+            },
+            "lead": {
+                "tr": "Kış kokularında %20 indirim ve ücretsiz hediye paketi.",
+                "en": "20% off winter scents and free gift wrapping."
+            },
+            "period_label": {
+                "tr": "Sona Erdi",
+                "en": "Ended"
+            },
+            "cta_label": null,
+            "cta_url": null,
+            "starts_at": "2025-12-01 00:00:00",
+            "ends_at": "2026-01-05 23:59:59",
+            "coupon_code": "YILBASI20",
+            "shape": "box",
+            "tone": "clay",
+            "is_featured": false,
+            "sort": 10,
+            "terms": null
+        }
+    ]
+}

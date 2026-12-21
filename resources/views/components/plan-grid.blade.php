@@ -1,0 +1,1 @@
+<ul {{ $attributes->class(['plan-grid']) }} role="list">{{ $slot }}</ul>

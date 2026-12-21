@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.store-pickup-ready', get_defined_vars()) }}

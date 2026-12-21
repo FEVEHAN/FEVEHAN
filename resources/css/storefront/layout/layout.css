@@ -1,0 +1,575 @@
+/* ==========================================================================
+   Layout primitives
+   Breakpoints change layout only (columns, navigation form), never the size
+   of text or controls. Breakpoints (--breakpoint-*): 640 (tablet) and 1024
+   (desktop) change the navigation; 768 and 1280 only columns inside.
+   ========================================================================== */
+
+/* ---- Container ---------------------------------------------------------- */
+.container {
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding-inline: max(var(--page-gutter), var(--safe-left)) max(var(--page-gutter), var(--safe-right));
+}
+
+/* Narrow columns: reading (48rem) and forms (26rem). On their own they are
+   a centred box of that width. */
+.container--narrow {
+  --column-width: 48rem;
+  max-width: calc(var(--column-width) + 2 * var(--page-gutter));
+}
+
+.container--form {
+  --column-width: 26rem;
+  max-width: calc(var(--column-width) + 2 * var(--page-gutter));
+}
+
+
+/* ---- Stack: vertical rhythm between siblings ---------------------------- */
+.stack > * + *      { margin-block-start: var(--space-4); }
+.stack--xs > * + *  { margin-block-start: var(--space-1); }
+.stack--sm > * + *  { margin-block-start: var(--space-2); }
+.stack--md > * + *  { margin-block-start: var(--space-3); }
+.stack--lg > * + *  { margin-block-start: var(--space-6); }
+.stack--xl > * + *  { margin-block-start: var(--space-8); }
+
+/* ---- Cluster: inline items that wrap ----------------------------------- */
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cluster--xs { gap: var(--space-1); }
+.cluster--lg { gap: var(--space-4); }
+.cluster--between { justify-content: space-between; }
+.cluster--end { justify-content: flex-end; }
+.cluster--start { align-items: flex-start; }
+.cluster--baseline { align-items: baseline; }
+.cluster--nowrap { flex-wrap: nowrap; }
+
+/* Halves: two actions share the width in equal columns, labels centred
+   (payment failed: "Başka Kartla Dene" | "Havale ile Öde"); on phones each
+   takes the full width, one under the other. */
+.cluster--halves > * {
+  flex: 1 1 100%;
+}
+
+@media (min-width: 640px) {
+  .cluster--halves {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Fill: on phones the items share the row in equal parts (two buttons side
+   by side, edge to edge); from 640px they keep their own width. A label
+   never wraps to fit a half: an item that does not fit on one line takes
+   a row of its own, full width ("Başka Hesapla Giriş Yap" above "Hesabım"). */
+@media (max-width: 639.98px) {
+  .cluster--fill > * {
+    flex: 1 1 0;
+    min-width: fit-content;
+  }
+}
+
+/* ---- Grid: equal columns that collapse on small screens ----------------- */
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 640px) {
+  .grid--2,
+  .grid--3,
+  .grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Exactly three items (decision 0119): never two and one left alone. One
+   column until 768px, then three across. */
+@media (min-width: 640px) {
+  .grid--3:has(> :last-child:nth-child(3)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .grid--3:has(> :last-child:nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Middle: columns centred on each other (a picture beside its text). */
+.grid--middle {
+  align-items: center;
+}
+
+/* Always two columns, also on phones (short fields, small tiles). */
+.grid--pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+/* Pair and four: two across on phones, four from 1024px (press kit). Pair
+   and three: two across on phones, three from 1024px (six tiles). */
+@media (min-width: 1024px) {
+  .grid--pair.grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .grid--pair.grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+/* ---- Section: vertical page rhythm -------------------------------------- */
+.section {
+  padding-block: var(--section-gap);
+}
+
+.section + .section {
+  padding-block-start: 0;
+}
+
+.section--band {
+  background: var(--color-bg-subtle);
+}
+
+.section--band + .section,
+.section + .section--band {
+  padding-block-start: var(--section-gap);
+}
+
+/* The title, and at its end on the same line the arrows and “Tümünü
+   Görün”; the description runs the full width under both, so a link never
+   squeezes it into a narrow column on a phone (decision 0121). The title
+   and description stay one block in the markup (.stack); in the layout
+   they are the header's own cells. */
+.section__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--space-4);
+  margin-block-end: var(--space-4);
+}
+
+.section__header > .stack {
+  display: contents;
+}
+
+.section__header > .stack > :not(:first-child) {
+  grid-column: 1 / -1;
+}
+
+/* The arrows and "Tümünü Gör" (the header's last child, a cluster or a
+   single link) stay one row at the end of the title's line. */
+.section__header > :last-child:not(:first-child, .stack) {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* The link keeps its full target, but its height does not push the
+   description away from the title. */
+.section__header > .link-arrow,
+.section__header > .cluster > .link-arrow {
+  margin-block: calc((1lh - var(--target-size)) / 2);
+}
+
+.section__header > .cluster {
+  flex-wrap: nowrap;
+}
+
+/* The header band (and the row under it) already leaves the space above
+   the content: the first section does not add its own on top. */
+.page-header + .section,
+.page-header + .container > .section:first-child,
+.page-intro + .section,
+.page-intro + .container > .section:first-child {
+  padding-block-start: 0;
+}
+
+/* Title with a help bubble ("Bu öneriler neden gösteriliyor"). */
+.section__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.section__title .toggletip {
+  display: flex;
+}
+
+.section__description {
+  margin-block-start: var(--space-1);
+  color: var(--color-text-secondary);
+}
+
+/* ---- Page header ---------------------------------------------------------
+   One header for every page, and it holds three things only (decision
+   0122): the title, the description and the breadcrumb, in that order;
+   with a picture beside them when there is one, everything centred on it
+   vertically. No eyebrow, no line of facts. The header owns the space
+   above the content, so pages never add their own top margins.
+     .page-header              tinted band, full width: every page but the
+                               home page (hero) starts with it, sign-in,
+                               checkout, error and system pages included
+                               (decision 0082)
+     .page-header--accent      accent-tinted band (campaigns, gifts)
+     .page-header--media       band with an image beside the text; text never
+                               sits on the image, so contrast never depends on it
+     .page-header--center      centred text (short landing pages)
+     .page-header--compact     breadcrumb only: the product page alone (its
+                               h1 is in the buy box)
+   Chips, tabs, a search field and buttons are the page's own first row
+   under the band (.page-intro), never inside it.
+   Account pages use the same band; the account menu sits below it. */
+.page-header {
+  margin-block-end: var(--space-6);
+  padding-block: var(--space-5) var(--space-6);
+  border-block-end: var(--border-width) solid var(--color-border);
+  background: var(--color-bg-subtle);
+}
+
+.page-header__inner {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+
+/* minmax(0, 1fr) on the inner grid: a long breadcrumb scrolls inside its
+   own row instead of widening the page. */
+.page-header__text {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.page-header__text > h1 {
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.page-header__description {
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+
+.page-header__media {
+  min-width: 0;
+}
+
+/* The band runs edge to edge; the text keeps the page width. */
+.page-header--accent {
+  background: var(--color-accent-faint);
+}
+
+.page-header--center .page-header__text {
+  justify-items: center;
+  text-align: center;
+}
+
+.page-header--center .breadcrumb {
+  justify-content: center;
+}
+
+/* Compact: the breadcrumb alone, in a lower band. */
+.page-header--compact {
+  margin-block-end: var(--space-4);
+  padding-block: var(--space-3);
+}
+
+/* With a picture: text beside it, both centred on each other vertically;
+   a wide, low image keeps the band about as tall as the text. */
+@media (min-width: 640px) {
+  .page-header--media .page-header__inner {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-8);
+    align-items: center;
+  }
+}
+
+/* Wide and low at every width: on phones the picture sits under the text
+   and a tall one would push the page's content off the first screen. */
+.page-header__media > .media {
+  aspect-ratio: var(--aspect-wide);
+}
+
+/* ---- Page intro: the first row under the band ---------------------------
+   The page's own navigation (chips, tabs, a search field) at the start,
+   its buttons at the end; one under the other when they do not fit. */
+.page-intro {
+  margin-block-end: var(--space-6);
+}
+
+.page-intro__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
+
+.page-intro__nav {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+.page-intro__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+/* A search field stays a comfortable width for typing (help centre,
+   search results). */
+.page-intro__nav > .search-form {
+  max-width: 40rem;
+}
+
+/* Phones: the buttons fill the row (side by side while both fit, each on
+   its own row when not), like cluster--fill; a form's button too. */
+@media (max-width: 639.98px) {
+  .page-intro__actions {
+    flex: 1 1 100%;
+  }
+
+  .page-intro__actions > * {
+    flex: 1 1 auto;
+  }
+
+  .page-intro__actions > form {
+    display: flex;
+  }
+
+  .page-intro__actions > form > .button {
+    flex: 1 1 auto;
+  }
+}
+
+@media print {
+  .page-header {
+    padding-block: 0;
+    border: 0;
+    background: none;
+  }
+
+  .page-intro,
+  .page-header__media {
+    display: none;
+  }
+}
+
+/* ---- Split: main content plus aside ------------------------------------ */
+.split {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: var(--space-8);
+  }
+
+  .split--aside-start {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+
+  .split--wide-aside {
+    grid-template-columns: minmax(0, 1fr) 26rem;
+  }
+
+  /* Two equal halves: a short list beside what explains it, so neither
+     leaves half a row empty (early access: two products, the rules). */
+  .split--even {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .split__sticky {
+    position: sticky;
+    top: calc(var(--top-bar-height) + var(--space-4));
+  }
+}
+
+/* ---- Media: reserved aspect ratio, no layout shift --------------------- */
+.media {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--aspect-portrait);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+.media > img,
+.media > video,
+.media > picture,
+.media > .mockup {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* <picture> (AVIF/WebP sources): the image inside must fill the box too. */
+.media > picture > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media--1x1 { aspect-ratio: var(--aspect-square); }
+.media--4x5 { aspect-ratio: var(--aspect-portrait); }
+.media--3x2 { aspect-ratio: var(--aspect-photo); }
+.media--16x9 { aspect-ratio: var(--aspect-video); }
+
+/* Crop point when the photo's subject is not centred (no inline styles: CSP). */
+.media--focus-top > img,
+.media--focus-top > picture > img { object-position: 50% 0; }
+.media--focus-bottom > img,
+.media--focus-bottom > picture > img { object-position: 50% 100%; }
+
+/* ---- Card: a bordered surface ----------------------------------------- */
+.card {
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.card--subtle {
+  border-color: transparent;
+  background: var(--color-bg-subtle);
+}
+
+/* Link card: the whole card is the target of its title link (.card__link),
+   a stretched ::after, so a phone tap anywhere on it works (WCAG 2.5.8).
+   Other links inside a link card are not allowed. */
+.card--link {
+  position: relative;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.card__link:focus-visible {
+  outline: none;
+}
+
+.card--link:has(.card__link:focus-visible) {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+@media (hover: hover) {
+  .card--link:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  /* The system link hover: the title turns link green, never underlined. */
+  .card--link:hover .card__link {
+    color: var(--color-link);
+  }
+}
+
+/* ---- Icon: SVG sprite, stroke-based, currentColor ----------------------- */
+.icon {
+  --icon-box: var(--icon-size);
+  flex: none;
+  width: var(--icon-box);
+  height: var(--icon-box);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon--xs { --icon-box: var(--icon-size-xs); stroke-width: var(--icon-stroke-strong); }
+.icon--sm { --icon-box: var(--icon-size-sm); }
+.icon--lg { --icon-box: var(--icon-size-lg); }
+
+.icon--inline {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+/* ---- Divider ----------------------------------------------------------- */
+.divider {
+  margin-block: var(--space-4);
+}
+
+/* A rule with a word in the middle (“ya da”, “veya”): sign-in choices,
+   express checkout. */
+.divider--text {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: auto;
+  border: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.divider--text::before,
+.divider--text::after {
+  content: "";
+  flex: 1;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+/* ---- Lazy block: content drawn when it nears the viewport ----------------
+   Until then it keeps a rail's height, so nothing below jumps when it
+   arrives (it is drawn 800px before it is seen). */
+.lazy:not([data-ready]) {
+  min-height: 20rem;
+}
+
+/* ---- Menu group label (decision 0103) ---------------------------------------
+   In a vertical menu (account menu, the phone menu) each group starts with
+   its name on a faint band, the width of the menu: the groups read as
+   groups before a word is read. Small, semibold, secondary; never a link.
+   The current page in such a menu sits on a deeper tint
+   (--color-surface-sunken), so the band and the current item never look
+   alike. Column menus (the mega menu) keep plain titles: the columns
+   already group. */
+.account-nav__label,
+.site-menu__title {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--text-xs-line);
+}

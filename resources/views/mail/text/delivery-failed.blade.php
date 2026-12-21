@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.delivery-failed', get_defined_vars()) }}

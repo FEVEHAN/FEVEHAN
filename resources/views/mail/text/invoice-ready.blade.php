@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.invoice-ready', get_defined_vars()) }}

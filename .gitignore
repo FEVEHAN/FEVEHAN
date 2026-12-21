@@ -1,0 +1,46 @@
+*.log
+.DS_Store
+.env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/fonts-manifest.dev.json
+/public/hot
+/storage/*.key
+/storage/pail
+/vendor
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+Thumbs.db
+
+# Laravel Boost and agent files: tools only, never in the repository or on the server (decision 0145)
+/CLAUDE.md
+/AGENTS.md
+/.claude/
+/.agents/
+/.ai/
+/.mcp.json
+/boost.json
+/opencode.json
+/.junie/
+/.github/copilot-instructions.md
+/.cursor/
+
+# Built files (public/build, Filament assets, the service worker) are committed: the server has no Node or SSH.
+
+# Server upload package (SQL dump, vendor, .env): never in the repository.
+/deploy/
+
+# CI: the push token has no "workflow" scope; kept locally.
+/.github/

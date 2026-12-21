@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.review-published', get_defined_vars()) }}

@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.refund', get_defined_vars()) }}

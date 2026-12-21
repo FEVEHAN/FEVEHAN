@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.first-burn-care', get_defined_vars()) }}

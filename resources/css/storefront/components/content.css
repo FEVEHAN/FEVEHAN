@@ -1,0 +1,2196 @@
+/* ==========================================================================
+   Content and merchandising: feature band, value list, editorial card,
+   article, legal layout, FAQ, contact, scent finder, newsletter, cookie consent
+   Calm by design: same type sizes as the rest of the site, no oversized titles.
+   ========================================================================== */
+
+/* Inverse band: the one place with a dark surface (campaign). */
+.feature-band {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
+
+@media (min-width: 1024px) {
+  .feature-band {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: var(--space-10);
+  }
+}
+
+.feature-band__text {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.feature-band__lead {
+  color: var(--color-text-inverse-secondary);
+}
+
+.feature-band :focus-visible {
+  outline-color: var(--color-focus-inverse);
+}
+
+/* ---- Value list: shipping, returns, samples, gift wrap -------------------- */
+.value-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5) var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .value-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .value-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Exactly three points: three across from 640px, never a fourth empty
+   column or a lone third row (decision 0131). */
+@media (min-width: 640px) {
+  .value-list:not(.value-list--stacked, .value-list--pair):has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.value-list--stacked {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+/* Pair: two columns from 640px (a narrow centred column, four promises). */
+.value-list--pair {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 640px) {
+  .value-list--pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.value-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.value-list__title {
+  display: block;
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+.value-list__text {
+  color: var(--color-text-secondary);
+}
+
+/* Tiles: each point is its own box on a light ground, the icon in a round
+   well, so four separate promises read as four (a legal summary, "Kısaca").
+   Not inside a card: the tiles are the boxes. */
+.value-list--tiles {
+  gap: var(--space-3);
+}
+
+.value-list--tiles .value-list__item {
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+
+.value-list--tiles .value-list__title {
+  margin-block-end: var(--space-0-5);
+}
+
+/* ---- Marker beside text: centred on its first line (decision 0125) -------
+   Rule: an icon, a checkbox or a radio set beside text sits with its
+   centre on the centre of the text's first line, whatever the text size
+   and however many lines follow. The row aligns to the start and the
+   marker moves by half of (line height − marker height): 1lh is the row's
+   own line height, --icon-box the icon's size (every .icon size sets it;
+   a component that sizes its icon sets --icon-box, never width and
+   height). A row of one line may centre instead; a marker is never
+   centred on a block of several lines, never nudged by a fixed few
+   pixels. A row whose first line is a stand-alone link (as tall as the
+   target) uses that height for 1lh (site footer). The checkbox and radio
+   follow it in choice.css; the icon well (below) is the other kind: a
+   tinted box as tall as title and text. tools/audit.mjs measures every
+   marker on every page. */
+:is(.delivery-promise__row, .safety-item, .callout, .cert, .card-form__secure,
+  .line-item--plain .line-item__title, .size-guide__summary, .spec-grid__item dt,
+  .banner__inner, .offline-banner, .error-summary__title, .rate-item__reward, .shop-line,
+  .order-summary__trust > p, .shipping-meter__text, .coupon__expiry) > .icon {
+  align-self: start;
+  margin-block-start: calc((1lh - var(--icon-box)) / 2);
+}
+
+/* ---- Icon well beside a title and its text (decision 0103) -----------------
+   The rule for every row of icon + title + text (value-list, earn-list,
+   contrast, support options, the trust strip, alerts): the icon sits in a tinted
+   well as tall as the title and the text together, so the row reads as one
+   block and the icons line up as a column. A short row keeps a square well
+   the size of a touch target; the text is centred against it. The well is
+   --color-surface-sunken, so it shows on white and on the light bands. One block
+   here, so a new list of the kind joins it instead of drawing its own. */
+.value-list__item > .icon,
+.earn-item > .icon,
+.contrast__list li > .icon,
+.support__option > .icon,
+.trust-item > .icon,
+.alert > .alert__icon {
+  box-sizing: content-box;
+  flex: none;
+  align-self: stretch;
+  width: var(--icon-size);
+  height: auto;
+  min-height: var(--icon-size);
+  /* The sprite icon has no size of its own (no viewBox on the outer svg):
+     without this it would count as 150px tall and push the row open. */
+  contain: size;
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  /* The well tint reads on white and on the light page band alike. */
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+}
+
+.value-list__item > .icon + span,
+.earn-item > .icon + span,
+.contrast__list li > .icon + span,
+.support__option > .icon + .support__text,
+.trust-item > .icon + .trust-item__text,
+.alert > .alert__icon + .alert__body {
+  align-self: center;
+}
+
+/* On a tinted ground (tiles) the well turns white. */
+.value-list--tiles .value-list__item > .icon {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
+}
+
+/* Tones: yes and no (contrast), needs attention (a checklist). */
+.contrast__col--yes .contrast__list li > .icon {
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+.contrast__col--no .contrast__list li > .icon {
+  color: var(--color-text-secondary);
+}
+
+.earn-item--warning > .icon {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+
+/* Alert: the well takes the alert's tone, a step deeper than its ground
+   (danger red, info blue, success green, warning yellow, neutral grey). */
+.alert > .alert__icon {
+  background: color-mix(in srgb, var(--alert-fg) 12%, var(--alert-bg));
+  color: var(--alert-fg);
+}
+
+/* The store's own promise strip keeps its brand tint. */
+.trust-item > .icon {
+  background: var(--color-accent-faint);
+  color: var(--color-accent-strong);
+}
+
+/* ---- Editorial (journal) card ---------------------------------------------- */
+.editorial-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.editorial-card__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.editorial-card__title {
+  font-size: var(--title-sm-size);
+  line-height: var(--title-sm-line);
+}
+
+.editorial-card__title a {
+  font-weight: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+
+.editorial-card__title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+@media (hover: hover) {
+  .editorial-card:hover .editorial-card__title a {
+    color: var(--color-link);
+  }
+}
+
+.editorial-card__excerpt {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* Who wrote it and when, under the excerpt (plain text: the whole card is
+   the article link). */
+.editorial-card__byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.editorial-card__body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+/* Featured: the newest article of a listing; the picture beside the text
+   from 768px, the title one size up. */
+.editorial-card--featured {
+  gap: var(--space-4);
+}
+
+.editorial-card--featured .editorial-card__body {
+  gap: var(--space-3);
+}
+
+.editorial-card--featured .editorial-card__title,
+.editorial-card--lead .editorial-card__title {
+  font-size: var(--title-lg-size);
+  line-height: var(--title-lg-line);
+}
+
+.editorial-card--featured .editorial-card__excerpt,
+.editorial-card--lead .editorial-card__excerpt {
+  font-size: var(--text-md-size);
+  line-height: var(--text-md-line);
+}
+
+@media (min-width: 768px) {
+  .editorial-card--featured {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: var(--space-10);
+  }
+}
+
+/* Lead: the newest article on the journal's front, stacked: a wide
+   picture, then the text one size up. */
+.editorial-card--lead {
+  gap: var(--space-5);
+}
+
+.editorial-card--lead .editorial-card__body {
+  gap: var(--space-3);
+}
+
+/* ---- Journal lead: the newest article beside the most read ---------------
+   One column on phones; from 1024px the lead takes two thirds and the
+   ranked list sits beside it behind a thin rule. */
+.journal-lead {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.journal-lead__aside {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+@media (min-width: 1024px) {
+  .journal-lead {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--space-10);
+  }
+
+  .journal-lead__aside {
+    padding-inline-start: var(--space-10);
+    border-inline-start: var(--border-width) solid var(--color-border);
+  }
+}
+
+/* ---- Editorial rank: a numbered list of articles (most read) -------------
+   Each row is a text-only editorial card behind a two-digit number; thin
+   rules between the rows. */
+.editorial-rank {
+  display: grid;
+  padding: 0;
+  list-style: none;
+  counter-reset: rank;
+}
+
+.editorial-rank__item {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  border-block-start: var(--border-width) solid var(--color-border);
+  counter-increment: rank;
+}
+
+.editorial-rank__item:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.editorial-rank__item::before {
+  content: counter(rank, decimal-leading-zero);
+  color: var(--color-text-secondary);
+  font-size: var(--title-lg-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--title-lg-line);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Article --------------------------------------------------------- */
+/* Width comes from the container (container--narrow), the same as the page
+   header above it, so the title and the text share one left edge. */
+.article {
+  display: grid;
+  gap: var(--space-6);
+  padding-block: var(--space-2) var(--space-8);
+}
+
+/* Byline: who wrote it, when, which version; the first line of an
+   article or a legal text. The page header holds no such facts (decision
+   0122). */
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* Products mentioned inside an article */
+.inline-product {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+/* ---- Legal / help layout: table of contents plus document ------------------ */
+.doc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  padding-block: var(--space-4) var(--space-8);
+}
+
+
+.doc-layout__toc {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .doc-layout {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: var(--space-12);
+  }
+
+  .doc-layout__toc {
+    display: block;
+    position: sticky;
+    top: calc(var(--top-bar-height) + var(--space-6));
+    align-self: start;
+  }
+
+  .doc-layout .toc-mobile {
+    display: none;
+  }
+}
+
+/* Aside at the end (article): the table of contents first, then what goes
+   with the text (author, products). Sticky from 1024px; below that the
+   contents are a closed accordion at the top of the text (toc-mobile) and
+   the rest follows the text. */
+.doc-layout__aside {
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+}
+
+.doc-layout__aside > .toc {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .doc-layout--aside {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+
+  .doc-layout__aside {
+    position: sticky;
+    top: calc(var(--top-bar-height) + var(--space-6));
+    align-self: start;
+  }
+
+  .doc-layout__aside > .toc {
+    display: grid;
+  }
+}
+
+/* ---- FAQ ----------------------------------------------------------------- */
+.faq {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.faq__group {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* ---- Contact channels ------------------------------------------------------ */
+.contact-layout {
+  display: grid;
+  gap: var(--space-10);
+  padding-block: var(--space-8) var(--space-12);
+}
+
+/* Two equal columns from 1024px: the form, and beside it every other way
+   to reach us. On phones the form comes first. */
+@media (min-width: 1024px) {
+  .contact-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-12);
+    align-items: start;
+  }
+}
+
+/* The form sits on a quiet surface so it reads as the one thing to do. */
+.contact-form {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+@media (min-width: 640px) {
+  .contact-form {
+    padding: var(--space-8);
+  }
+}
+
+.contact-layout__more {
+  display: grid;
+  gap: var(--space-8);
+  align-content: start;
+}
+
+.contact-channels {
+  display: grid;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.contact-channel {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-4);
+}
+
+.contact-channel + .contact-channel {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+/* Grid: each channel its own card, two across from 640px (the contact page,
+   a launch page: wherever the channels are content, not a side list).
+   Inside half of a two-column page the column is wide enough from 1024px;
+   below that it is the full width.
+   Row: the help block of a narrow centred column (error pages): the
+   channels side by side from 640px, as many columns as channels (at most
+   three), the icon above the text so each fits its third. */
+.contact-channels--grid,
+.contact-channels--row {
+  gap: var(--space-3);
+  border: 0;
+}
+
+.contact-channels--grid > .contact-channel,
+.contact-channels--row > .contact-channel {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.contact-channels--grid > .contact-channel + .contact-channel,
+.contact-channels--row > .contact-channel + .contact-channel {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+@media (min-width: 640px) {
+  .contact-channels--row {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .contact-channels--row > .contact-channel {
+    flex-direction: column;
+  }
+}
+
+@media (min-width: 640px) {
+  .contact-channels--grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Half of a two-column grid (launch, maintenance) is too narrow for two
+   cards until 1024px: the number and the e-mail address were cut. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .grid > .contact-channels--grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.contact-channel__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-strong);
+}
+
+.contact-channel__body {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.contact-channel__label {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.contact-channel__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.contact-studio {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.contact-studio > .media {
+  border-radius: var(--radius-md);
+}
+
+/* ---- Scent finder (quiz): one question per step, plain form posts -----------
+   Under the page header (title, what it is, how long), in the standard
+   container: the question starts under the title, the options use the width
+   (two columns on phones, four on desktop). */
+.quiz {
+  display: grid;
+  gap: var(--space-6);
+  padding-block-end: var(--space-10);
+}
+
+.quiz__progress {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+}
+
+.quiz__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@media (min-width: 1024px) {
+  .quiz__options {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.quiz-option {
+  position: relative;
+}
+
+.quiz-option__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Content from the top: in a row of taller neighbours a short option's
+   title stays on the line of theirs, not pushed down by spread rows. */
+.quiz-option__body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.quiz-option__input:disabled {
+  cursor: not-allowed;
+}
+
+.quiz-option__input:disabled + .quiz-option__body {
+  border-color: var(--color-border);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-disabled);
+}
+
+.quiz-option__title {
+  font-weight: var(--weight-semibold);
+}
+
+.quiz-option__text {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+@media (hover: hover) {
+  .quiz-option__input:hover:not(:disabled, :checked) + .quiz-option__body {
+    border-color: var(--color-border-control-hover);
+  }
+}
+
+/* Several may be chosen (checkbox): a box at the corner says so and
+   fills when chosen; the swatch or icon of the option sits beside the
+   title. Decision 0104. */
+.quiz-option__body:has(.quiz-option__mark) {
+  position: relative;
+}
+
+.quiz-option__mark {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+  display: grid;
+  place-content: center;
+  width: var(--choice-size);
+  height: var(--choice-size);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-on-action);
+}
+
+/* The box sits on the centre of the option's first row (decision 0125):
+   the swatch (24px) is taller than the box, the title line and the icon
+   are as tall as it. */
+.quiz-option__body:has(> .quiz-option__swatch:first-child) .quiz-option__mark {
+  inset-block-start: calc(var(--space-3) + (var(--space-6) - var(--choice-size)) / 2);
+}
+
+.quiz-option__input:checked + .quiz-option__body .quiz-option__mark {
+  border-color: var(--color-action);
+  background: var(--color-action);
+}
+
+.quiz-option__input:checked + .quiz-option__body .quiz-option__mark::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.3125rem;
+  margin-top: calc(var(--space-0-5) * -1);
+  border-left: var(--border-width-thick) solid currentColor;
+  border-bottom: var(--border-width-thick) solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.quiz-option__swatch {
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-full);
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
+}
+
+/* The level of an option (light, medium, strong) under its title. */
+.quiz-option__body > .meter {
+  margin-block-start: var(--space-1);
+}
+
+/* Three across at every width (a level: light, medium, strong; six rooms). */
+.quiz__options--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.quiz-option__input:checked + .quiz-option__body {
+  border-color: var(--color-border-selected);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border-selected);
+}
+
+.quiz-option__input:focus-visible + .quiz-option__body {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.quiz__actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* One question: the counter over the question (the legend holds both, so
+   the group is named by its question). */
+.quiz__question {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.quiz__count {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* With JS (form[data-steps][data-steps-ready]) one question at a time:
+   the counter moves to the progress line, "Sonucu Göster" waits for the
+   last question, "Geri" stays at the end of the row on the first. */
+[data-steps-ready] .quiz__step:not([data-current]),
+[data-steps-ready] .quiz__count,
+[data-steps-ready]:not([data-steps-last]) [data-steps-submit],
+[data-steps-ready][data-steps-last] [data-steps-next] {
+  display: none;
+}
+
+[data-steps-ready] .quiz__actions {
+  justify-content: flex-end;
+}
+
+[data-steps-ready] [data-steps-back]:not([hidden]) {
+  margin-inline-end: auto;
+}
+
+/* Profile beside the quiz (decision 0119): one row per question, filled
+   as it is answered (data-done: the number becomes a tick, the answer is
+   written in); the question on screen is aria-current="step". Each row is
+   a link to its question (#step-n), so an answer is changed in one tap. */
+.quiz-summary {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quiz-summary__item + .quiz-summary__item {
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.quiz-summary__link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  padding-block: var(--space-2);
+  color: inherit;
+  text-decoration: none;
+}
+
+.quiz-summary__mark {
+  display: grid;
+  place-content: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-summary__mark .icon,
+.quiz-summary__item[data-done] .quiz-summary__number {
+  display: none;
+}
+
+.quiz-summary__item[data-done] .quiz-summary__mark {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.quiz-summary__item[data-done] .quiz-summary__mark .icon {
+  display: block;
+}
+
+.quiz-summary__link[aria-current="step"] .quiz-summary__mark {
+  border-color: var(--color-border-selected);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border-selected);
+  color: var(--color-text);
+}
+
+.quiz-summary__text {
+  display: grid;
+  min-width: 0;
+}
+
+.quiz-summary__label {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.quiz-summary__value {
+  font-weight: var(--weight-medium);
+}
+
+/* Not answered yet: "Henüz seçilmedi", quiet. */
+.quiz-summary__item:not([data-done]) .quiz-summary__value {
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-regular);
+}
+
+@media (hover: hover) {
+  .quiz-summary__link:hover .quiz-summary__value {
+    color: var(--color-link);
+  }
+}
+
+.quiz-summary__link:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-sm);
+}
+
+/* ---- Newsletter -------------------------------------------------------------- */
+.newsletter {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.newsletter__form {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.newsletter__form .input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---- Cookie consent: bottom panel, equal-weight choices --------------------- */
+/* Lives in the dock (.dock), which places it above the tab bar or beside the rail. */
+.cookie-banner {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 34rem;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+/* Shown in place (styleguide, a settings page): no floating shadow. */
+.cookie-banner--static {
+  box-shadow: none;
+}
+
+.cookie-banner__text {
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.cookie-banner__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.cookie-banner__actions > :last-child {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 640px) {
+  .cookie-banner__actions {
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+  }
+
+  .cookie-banner__actions > :last-child {
+    grid-column: auto;
+  }
+}
+
+/* ---- A–Z index: letter groups (scent notes directory) -------------------
+   No grid lines: each group is its letter, large and quiet, beside its own
+   list; a hairline runs only as long as that list, so the rules vary in
+   length and the page reads as an index, not a table. */
+.az-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-8) var(--space-12);
+}
+
+.az-group {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--space-3);
+}
+
+.az-group__letter {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-size);
+  color: var(--color-text-secondary);
+  font-size: var(--title-lg-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--title-lg-line);
+}
+
+.az-group__list {
+  display: grid;
+  gap: var(--space-1);
+  padding-inline-start: var(--space-4);
+  border-inline-start: var(--border-width) solid var(--color-border);
+}
+
+.az-group__list a,
+.contact-channel__body a {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--target-size-min);
+  min-height: var(--target-size-min);
+}
+
+.az-group__list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--target-size);
+  align-content: center;
+}
+
+.az-group__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* The note's family: its colour dot (swatch--*) before the name. */
+.az-group__family {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.az-group__family::before {
+  content: "";
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+/* Phones: two letters side by side; the family drops under the note. */
+@media (max-width: 639.98px) {
+  .az-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-3);
+  }
+
+  .az-group {
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    column-gap: var(--space-2);
+  }
+
+  .az-group__list {
+    padding-inline-start: var(--space-3);
+  }
+
+  .az-group__list li {
+    display: grid;
+    gap: 0;
+    padding-block: var(--space-1);
+  }
+}
+
+/* ---- Campaign card: an offer with its end date, code and link ------------ */
+.campaign-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-6) var(--space-4);
+}
+
+.campaign-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  height: 100%;
+}
+
+.campaign-card__body {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.campaign-card__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-accent-strong);
+  font-size: var(--text-sm-size);
+  font-weight: var(--weight-medium);
+  line-height: var(--text-sm-line);
+}
+
+.campaign-card__code {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+/* Featured: the campaign that ends first, picture and text side by side
+   from 768px, on a light ground, with the time left. */
+.campaign-card--featured {
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+.campaign-card--featured > .media {
+  border-radius: 0;
+}
+
+.campaign-card--featured .campaign-card__body {
+  gap: var(--space-3);
+  padding: var(--space-6);
+}
+
+@media (min-width: 768px) {
+  .campaign-card--featured {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .campaign-card--featured > .media {
+    height: 100%;
+  }
+
+  .campaign-card--featured .campaign-card__body {
+    padding: var(--space-10);
+  }
+}
+
+.campaign-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+/* ---- Gift card visual: the card itself -------------------------------------
+   Card proportions (ISO 7810), in the shop's accent colour (decision 0123)
+   with a soft light in one corner: the shop's mark, who it is for, the
+   amount, the code's last characters and the expiry. The amount is the
+   page's number, so it is the largest thing on the card. White on
+   --color-accent is at least 4.5:1, small text included. */
+.gift-card-visual {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 26rem;
+  aspect-ratio: var(--aspect-card);
+  padding: var(--space-6);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--color-on-accent) 16%, transparent), transparent 60%),
+    var(--color-accent);
+  box-shadow: var(--shadow-overlay);
+  color: var(--color-on-accent);
+}
+
+.gift-card-visual__brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: var(--weight-semibold);
+}
+
+.gift-card-visual__brand img.brand-mark {
+  height: var(--text-md-line);
+}
+
+/* Who it is for, above the amount; both centred in the card's middle. */
+.gift-card-visual__value {
+  display: grid;
+  align-content: center;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.gift-card-visual__to {
+  overflow: hidden;
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The gift card page's live card: the line waits for a name. Still
+   above 4.5:1 on the accent. */
+.gift-card-visual__to[data-empty] {
+  color: color-mix(in srgb, var(--color-on-accent) 80%, var(--color-accent));
+}
+
+.gift-card-visual--sm .gift-card-visual__to {
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.gift-card-visual__amount {
+  font-size: var(--title-lg-size);
+  line-height: var(--title-lg-line);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.gift-card-visual__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.gift-card-visual--sm {
+  max-width: 18rem;
+  padding: var(--space-4);
+}
+
+.gift-card-visual--sm .gift-card-visual__amount {
+  font-size: var(--title-md-size);
+  line-height: var(--title-md-line);
+}
+
+/* ---- Gift card (recipient's page): the card and the sender's note -------- */
+.gift-card-view {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.gift-card-view__note {
+  margin: 0;
+  padding: var(--space-4);
+  border-inline-start: var(--border-width-thick) solid var(--color-accent);
+  background: var(--color-accent-faint);
+}
+
+.gift-card-view__note footer {
+  margin-block-start: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+}
+
+@media (min-width: 640px) {
+  .gift-card-view {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+/* Safety warnings (product safety page, product page safety section) */
+.safety-list {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .safety-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Inside a legal text the list keeps its own gaps (.prose li + li adds one). */
+.prose .safety-item {
+  margin-block: 0;
+}
+
+.safety-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.safety-item > span {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* ---- Callout: tip, note or warning inside long text -------------------- */
+.callout {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-inline-start: var(--border-width-thick) solid var(--color-border-strong);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--color-bg-subtle);
+}
+
+.callout--tip {
+  border-inline-start-color: var(--color-accent);
+  background: var(--color-accent-faint);
+}
+
+.callout--note {
+  border-inline-start-color: var(--color-info);
+  background: var(--color-info-subtle);
+}
+
+.callout--warning {
+  border-inline-start-color: var(--color-warning);
+  background: var(--color-warning-subtle);
+}
+
+.callout--tip .callout__icon {
+  color: var(--color-accent-strong);
+}
+
+.callout--note .callout__icon {
+  color: var(--color-info);
+}
+
+.callout--warning .callout__icon {
+  color: var(--color-warning);
+}
+
+.callout__body {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* In running text the box stands a little further from the paragraphs
+   than they do from each other. The text gives that room (the callout has
+   no margin of its own); in a stack or grid the gap is the container's. */
+.prose > * + .callout {
+  margin-block-start: var(--space-6);
+}
+
+.prose > .callout:not(:last-child) {
+  margin-block-end: var(--space-6);
+}
+
+.callout__title {
+  font-weight: var(--weight-semibold);
+}
+
+/* ---- Read more: long text cut to four lines ----------------------------- */
+.read-more {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+}
+
+.read-more[data-clamped] .read-more__content {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.read-more[data-clamped] .read-more__content > * + * {
+  display: inline;
+}
+
+/* A text link that is a button: no button box (decision 0132). */
+.read-more__toggle {
+  min-height: var(--target-size-min);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Long read (category guide, decision 0132): a whole text with headings,
+   cut by height and fading out, its blocks kept. Every word is in the
+   HTML; “Devamını Oku” only opens it. */
+.read-more--long {
+  gap: var(--space-3);
+}
+
+.read-more--long[data-clamped] .read-more__content {
+  display: block;
+  max-height: 22rem;
+  -webkit-line-clamp: unset;
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+
+/* Inside a page section (category guide) the section gives the room. */
+.section .doc-layout:has(.read-more--long) {
+  padding-block: 0;
+}
+
+/* ---- Helpful: "Bu sayfa işinize yaradı mı?" ------------------------------ */
+.helpful {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.helpful__question {
+  font-weight: var(--weight-medium);
+}
+
+.helpful__answers {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.helpful__thanks {
+  color: var(--color-success);
+  font-weight: var(--weight-medium);
+}
+
+.helpful__thanks:focus {
+  outline: none;
+}
+
+/* ---- Certifications and registrations ----------------------------------- */
+.certs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-3);
+}
+
+.cert {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.cert__icon {
+  --icon-box: var(--icon-size-lg);
+  color: var(--color-text-secondary);
+}
+
+.cert__body {
+  display: grid;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.cert__title {
+  font-weight: var(--weight-semibold);
+}
+
+.cert__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* Plain: no boxes, one under the other with room between (inside a panel
+   that already has its own ground: about). */
+.certs--plain {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.certs--plain .cert {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+/* ---- Statement: our own words, said once, in the middle of the page -------
+   Centred, no box: a short accent rule, the sentence one size up, who said
+   it with their initials. Not for what others say about us (quote). */
+.statement {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  max-width: 44rem;
+  margin-inline: auto;
+  padding-block: var(--space-4);
+  text-align: center;
+}
+
+.statement::before {
+  content: "";
+  width: var(--space-10);
+  height: var(--border-width-thick);
+  background: var(--color-accent);
+}
+
+.statement blockquote {
+  margin: 0;
+  font-size: var(--title-lg-size);
+  font-weight: var(--weight-medium);
+  line-height: var(--title-lg-line);
+  text-wrap: balance;
+}
+
+.statement figcaption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  text-align: start;
+}
+
+.statement figcaption strong {
+  display: block;
+  color: var(--color-text);
+}
+
+/* ---- Team grid: the people, without boxes ---------------------------------
+   Initials, name, role and one line each, centred under one another. Two
+   across on phones, five from 1024px. */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+/* An odd one out on phones sits in the middle, not under the left column. */
+@media (max-width: 1023.98px) {
+  .team-grid__member:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .team-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+
+.team-grid__member {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.team-grid__member .avatar {
+  margin-block-end: var(--space-2);
+}
+
+.team-grid__role {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.team-grid__text {
+  margin-block-start: var(--space-1);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* ---- Shop line: a stockist's address or hours under its name -------------
+   The icon stays beside the first line when the address wraps (the marker
+   rule above), the text runs on under itself, not under the icon. */
+.shop-line {
+  display: flex;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* A shop's name is a link on its own line: 24 px tall, so a thumb finds it
+   (WCAG 2.5.8). */
+.shop-title > a {
+  display: inline-block;
+  min-block-size: 1.5rem;
+}
+
+/* ---- Personal label preview: the text on the jar's label ---------------- */
+.label-preview {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.label-preview__text {
+  position: absolute;
+  inset: auto 22% 34% 22%;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-weight: var(--weight-medium);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.label-preview[data-style="hand"] .label-preview__text {
+  font-style: italic;
+}
+
+.label-preview[data-style="modern"] .label-preview__text {
+  font-weight: var(--weight-semibold);
+}
+
+/* ---- Plan cards: tiers, packages, programmes side by side ---------------
+   A head (eyebrow, title, price or threshold), what is included as ticked
+   lines, an optional action at the foot. The recommended one is framed
+   (plan-card--featured). Cards in a row share their height. */
+.plan-grid {
+  --plan-min: 16rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--plan-min)), 1fr));
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+/* Exactly three plans (the tiers; decision 0119): one under the other
+   until three fit side by side, never two with one left alone. The
+   column is a third of the row once three cards of --plan-min fit, the
+   whole row before that (the multiplier makes the switch sharp). */
+.plan-grid:has(> :nth-child(3):last-child) {
+  grid-template-columns: repeat(auto-fit, minmax(max(calc((100% - 2 * var(--space-4)) / 3), min(100%, calc((3 * var(--plan-min) + 2 * var(--space-4) - 100%) * 999))), 1fr));
+}
+
+.plan-card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-4);
+  height: 100%;
+  padding: var(--space-6);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.plan-card--featured {
+  border-color: var(--color-border-selected);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border-selected);
+}
+
+.plan-card__head {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+}
+
+/* Eyebrow left, flag right: the titles and prices of a row stay aligned. */
+.plan-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  justify-self: stretch;
+}
+
+.plan-card__eyebrow {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.plan-card__title {
+  font-size: var(--title-sm-size);
+  line-height: var(--title-sm-line);
+  font-weight: var(--weight-semibold);
+}
+
+.plan-card__price {
+  margin-block-start: var(--space-2);
+  font-size: var(--title-md-size);
+  line-height: var(--title-md-line);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-card__unit {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-weight: var(--weight-regular);
+}
+
+.plan-card__list {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4) 0 0;
+  border-top: var(--border-width) solid var(--color-border);
+  list-style: none;
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.plan-card__list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: start;
+}
+
+.plan-card__list .icon {
+  color: var(--color-success);
+}
+
+/* ---- Box slots: the set being built, one place per product -------------- */
+.box-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.box-slot {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.box-slot__name {
+  overflow: hidden;
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.box-slot--empty .box-slot__place {
+  display: grid;
+  place-items: center;
+  aspect-ratio: var(--aspect-square);
+  border: var(--border-width) dashed var(--color-border-control);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+}
+
+.box-slot--empty .box-slot__name {
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-regular);
+}
+
+/* ---- Pick grid: choose products for a set ------------------------------- */
+.pick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.pick__label {
+  position: relative;
+  display: grid;
+  align-content: start; /* equal-height cards in a row: lines from the top, not spread */
+  gap: var(--space-1);
+  height: 100%;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .pick__label:hover {
+    border-color: var(--color-border-control-hover);
+  }
+}
+
+.pick__input {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: var(--layer-raised);
+  margin: 0;
+}
+
+.pick__label:has(.pick__input:checked) {
+  border-color: var(--color-border-selected);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border-selected);
+}
+
+.pick__label:has(.pick__input:focus-visible) {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.pick__name {
+  font-weight: var(--weight-semibold);
+}
+
+.pick__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.pick__price {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phones: one product per row, the picture small on the left, the box on
+   the right of the name (centred on its line). Eleven square cards one
+   under the other ran to several screens. */
+@media (max-width: 639.98px) {
+  .pick-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .pick__label {
+    grid-template-columns: 4rem minmax(0, 1fr) auto;
+    column-gap: var(--space-3);
+    row-gap: 0;
+    align-content: center;
+  }
+
+  .pick__label > .media {
+    grid-area: 1 / 1 / 4 / 2;
+    align-self: center;
+  }
+
+  .pick__name {
+    grid-area: 1 / 2;
+  }
+
+  .pick__meta {
+    grid-area: 2 / 2;
+  }
+
+  .pick__price {
+    grid-area: 3 / 2;
+  }
+
+  /* The box on the name's first line (decision 0125): a long name that
+     wraps at 320px does not pull it down to the middle of two lines. */
+  .pick__input {
+    position: static;
+    grid-area: 1 / 3;
+    align-self: start;
+    margin-block-start: calc((1lh - var(--choice-size)) / 2);
+  }
+}
+
+/* From 640px a group's cards (three or four) share one row: as many
+   columns as cards, so none is left alone on a second row and no empty
+   column trails the row (decision 0115). */
+@media (min-width: 640px) {
+  .pick-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+}
+
+/* The set summary stays in view beside the grid on wide screens. */
+@media (min-width: 1024px) {
+  .box-summary {
+    position: sticky;
+    top: calc(var(--top-bar-height) + var(--space-6));
+    max-height: calc(100vh - var(--top-bar-height) - 2 * var(--space-6));
+    max-height: calc(100dvh - var(--top-bar-height) - 2 * var(--space-6));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+
+/* ---- Site map: one row per section ---------------------------------------
+   Every section is a full-width row: its name and page count on the left,
+   its pages as plain links in even columns on the right. Only a thin line
+   between sections; no icons, arrows or underlines, so the page stays calm
+   however many pages it lists. */
+.sitemap {
+  display: grid;
+}
+
+.sitemap__group {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-6);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.sitemap__group:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+@media (min-width: 768px) {
+  .sitemap__group {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  /* The first row of links sits on the group's name, not under it. */
+  .sitemap__group > .link-rows {
+    margin-block-start: calc((var(--title-sm-line) - var(--target-size)) / 2);
+  }
+}
+
+.sitemap__head {
+  align-self: start;
+}
+
+
+.sitemap__title {
+  font-size: var(--title-sm-size);
+  line-height: var(--title-sm-line);
+  font-weight: var(--weight-semibold);
+}
+
+.sitemap__count {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* ---- Icon well: an icon in a small round well ---------------------------- */
+.icon-well {
+  display: inline-grid;
+  flex: none;
+  place-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
+  color: var(--color-text);
+}
+
+/* A state: done, needs attention, failed (auth panels, results). */
+.icon-well--success { background: var(--color-success-subtle); box-shadow: none; color: var(--color-success); }
+.icon-well--warning { background: var(--color-warning-subtle); box-shadow: none; color: var(--color-warning); }
+.icon-well--danger  { background: var(--color-danger-subtle);  box-shadow: none; color: var(--color-danger); }
+
+/* ---- Link rows: plain page links in even columns --------------------------
+   No lines, arrows or icons: the links themselves, each a full touch
+   target. Two columns on phones, as many 13rem columns as fit from 640px
+   (site map, legal texts); link-rows--single keeps one (inside a card). */
+.link-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .link-rows {
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: 0 var(--space-6);
+  }
+}
+
+.link-rows.link-rows--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.link-rows a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  padding-block: var(--space-1);
+  color: var(--color-text);
+  font-weight: var(--weight-regular);
+  text-decoration: none;
+}
+
+/* Hover as everywhere else (footer, menus): the link turns link green,
+   nothing else moves or appears. */
+@media (hover: hover) {
+  .link-rows a:hover {
+    color: var(--color-link);
+  }
+}
+
+/* ---- Action tiles: the few things most people came to do ------------------
+   Icon, name and a line on what it does; the whole tile is the link. Two
+   across on phones, four from 1024px. */
+.action-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1024px) {
+  .action-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+.action-tile {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (min-width: 640px) {
+  .action-tile {
+    padding: var(--space-5);
+  }
+}
+
+@media (hover: hover) {
+  .action-tile:hover {
+    border-color: var(--color-border-control);
+    background: var(--color-bg-subtle);
+    color: var(--color-text);
+  }
+
+  /* The system link hover: the title turns link green (decision 0098). */
+  .action-tile:hover .action-tile__title {
+    color: var(--color-link);
+  }
+}
+
+.action-tile__title {
+  display: block;
+  font-weight: var(--weight-semibold);
+}
+
+.action-tile__text {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* ---- Contrast: what we use and what we never use ------------------------
+   Two boxes side by side from 640px: the "yes" list on a light ground with
+   green ticks, the "no" list plain with crosses. The marks are decoration;
+   each box's heading says which list it is. */
+.contrast {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .contrast {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.contrast__col {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.contrast__col--yes {
+  background: var(--color-bg-subtle);
+}
+
+.contrast__title {
+  font-size: var(--title-sm-size);
+  line-height: var(--title-sm-line);
+  font-weight: var(--weight-semibold);
+}
+
+.contrast__list {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.contrast__list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+
+.contrast__list strong {
+  display: block;
+  font-weight: var(--weight-semibold);
+}
+
+.contrast__list li > span > span {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* ---- Job: one open position ------------------------------------------------
+   Title, facts (type, place, start) and what the work is on the left; the
+   apply button on the right from 768px, below on phones. */
+.job-list {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.job {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (min-width: 768px) {
+  .job {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-6);
+  }
+}
+
+@media (hover: hover) {
+  .job:hover {
+    border-color: var(--color-border-control);
+  }
+}
+
+.job__title {
+  font-size: var(--title-sm-size);
+  line-height: var(--title-sm-line);
+  font-weight: var(--weight-semibold);
+}
+
+.job__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.job__meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+/* ---- Quote: what someone else said about us (press, reviews) ------------- */
+.quote {
+  display: grid;
+  align-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-inline-start: var(--border-width-thick) solid var(--color-accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--color-bg-subtle);
+}
+
+.quote blockquote {
+  margin: 0;
+  font-size: var(--text-md-size);
+  line-height: var(--text-md-line);
+}
+
+.quote figcaption {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.quote figcaption a {
+  font-weight: var(--weight-medium);
+}

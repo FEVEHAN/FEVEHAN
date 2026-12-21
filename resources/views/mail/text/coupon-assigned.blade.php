@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.coupon-assigned', get_defined_vars()) }}

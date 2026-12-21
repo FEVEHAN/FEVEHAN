@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.subscription-started', get_defined_vars()) }}

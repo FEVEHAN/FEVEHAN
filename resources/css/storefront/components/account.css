@@ -1,0 +1,1457 @@
+/* ==========================================================================
+   Account: auth pages, account layout and navigation, order cards,
+   address cards, saved cards, overview tiles
+   ========================================================================== */
+
+/* ---- Auth (login, register, code, reset) ----------------------------------- */
+/* The column under the page header band: the band holds the title and the
+   lead, the container (.container--form) sets the width, so the form lines up
+   with the title above it. */
+
+
+/* ---- Auth layout: the form beside what the account gives ------------------
+   Decision 0102. Under the page header band, at the page width. From 1024px
+   two columns: the form in a bordered panel (30rem), the reasons to sign in
+   on a light panel beside it. On phones the form comes first. --center: one
+   panel in the middle (code, verified, expired link), text centred. */
+.auth-layout {
+  display: grid;
+  gap: var(--space-6);
+  padding-block-end: var(--space-12);
+}
+
+@media (min-width: 1024px) {
+  .auth-layout {
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+    gap: var(--space-10);
+    align-items: start;
+  }
+}
+
+.auth-layout--center {
+  grid-template-columns: minmax(0, 32rem);
+  justify-content: center;
+}
+
+.auth-layout__main {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+@media (min-width: 640px) {
+  .auth-layout__main {
+    padding: var(--space-8);
+  }
+}
+
+.auth-layout__aside {
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+}
+
+@media (min-width: 640px) {
+  .auth-layout__aside {
+    padding: var(--space-8);
+  }
+}
+
+/* The panel's own heading: a state icon (centred layouts), the title and a
+   line under it. */
+.auth-layout__head {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.auth-layout--center .auth-layout__head {
+  justify-items: center;
+  text-align: center;
+}
+
+.auth-layout__lead {
+  color: var(--color-text-secondary);
+}
+
+.auth-layout--center .auth-layout__lead {
+  max-width: 24rem;
+}
+
+/* A centred field (the one-time code): label and input in the middle. */
+.field--center {
+  justify-items: center;
+}
+
+/* ---- Account nav: the account menu in four short groups -------------------
+   Small group labels, compact rows; the current page on a light ground. On
+   desktop it sits beside the content, on phones it is the overview's menu. */
+.account-nav {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.account-nav__group {
+  display: grid;
+  gap: var(--space-1);
+}
+
+
+.account-nav__list {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.account-nav__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--target-size);
+  padding: var(--space-1-5) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-md-size);
+  line-height: var(--text-md-line);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.account-nav__link > .icon {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+
+.account-nav__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.account-nav__count {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.account-nav__link[aria-current="page"] {
+  background: var(--color-surface-sunken);
+  font-weight: var(--weight-semibold);
+}
+
+.account-nav__link[aria-current="page"] > .icon {
+  color: var(--color-text);
+}
+
+@media (hover: hover) {
+  .account-nav__link:hover {
+    color: var(--color-link);
+  }
+
+  .account-nav__link:hover > .icon {
+    color: var(--color-link);
+  }
+}
+
+.account-nav__link--danger,
+.account-nav__link--danger > .icon {
+  color: var(--color-danger);
+}
+
+/* ---- Member card: tier, points and the way to the next tier ----------------
+   The account's one dark panel: what the membership is worth today. */
+.member-card {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
+
+@media (min-width: 768px) {
+  .member-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    padding: var(--space-8);
+  }
+}
+
+.member-card__tier {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* label: what the value is ("Gümüş Üye"); note: a status line under it
+   ("200 puanın süresi 31 Aralık’ta doluyor."), a sentence. */
+.member-card__label,
+.member-card__note {
+  color: var(--color-text-inverse-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.member-card__value {
+  font-size: var(--title-lg-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--title-lg-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.member-card__next {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.member-card__next p {
+  color: var(--color-text-inverse-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.member-card a {
+  color: var(--color-text-inverse);
+}
+
+.member-card :focus-visible {
+  outline-color: var(--color-focus-inverse);
+}
+
+.member-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  grid-column: 1 / -1;
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border-width) solid var(--color-inverse-pressed);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* ---- Order track: where an order is, in four segments ----------------------
+   Placed, prepared, shipped, delivered; the done segments filled, the current
+   one half. The words are in the status line beside it; the bar is a quick
+   read. */
+.order-track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.order-track__step {
+  height: 0.375rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+}
+
+.order-track__step[data-state="complete"] {
+  background: var(--color-accent);
+}
+
+.order-track__step[data-state="current"] {
+  background: linear-gradient(to right, var(--color-accent) 50%, var(--color-surface-sunken) 50%);
+}
+
+.order-track--labelled .order-track__step {
+  display: grid;
+  gap: var(--space-2);
+  height: auto;
+  padding-block-start: var(--space-3);
+  border-radius: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  position: relative;
+}
+
+.order-track--labelled .order-track__step::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 0.375rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+}
+
+.order-track--labelled .order-track__step[data-state="complete"]::before {
+  background: var(--color-accent);
+}
+
+.order-track--labelled .order-track__step[data-state="current"]::before {
+  background: linear-gradient(to right, var(--color-accent) 50%, var(--color-surface-sunken) 50%);
+}
+
+.order-track--labelled .order-track__step[data-state="complete"],
+.order-track--labelled .order-track__step[data-state="current"] {
+  color: var(--color-text);
+}
+
+.order-track--labelled .order-track__step[data-state="current"] {
+  font-weight: var(--weight-semibold);
+}
+
+/* ---- Order status: where an order or a return is, at the top of its page --
+   The state as a title with its icon, the date that matters (delivery,
+   refund), the labelled track, then the carrier line with the tracking
+   number. */
+.order-status {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+@media (min-width: 640px) {
+  .order-status {
+    padding: var(--space-6);
+  }
+}
+
+.order-status__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.order-status__title {
+  font-size: var(--title-lg-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--title-lg-line);
+}
+
+.order-status__text {
+  color: var(--color-text-secondary);
+}
+
+.order-status__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+/* ---- Settings section: what it is on the left, the controls on the right ---
+   Profile, security, communication, address form: from 1024px a 16rem
+   column for the heading and its explanation, the rest for the form, a thin
+   rule between sections. The form uses the width (two fields a row). */
+.settings-section {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-6);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.settings-section:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+@media (min-width: 1024px) {
+  .settings-section {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+}
+
+/* Wide: the head above, the body the full width (option grids that need
+   the room: tiles, chips). */
+@media (min-width: 1024px) {
+  .settings-section--wide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}
+
+.settings-section__head {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+}
+
+.settings-section__text {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.settings-section__body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* ---- Account layout: list on phones, nav + content on desktop ---------------- */
+.account {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);  /* long words and tables never widen the page */
+  gap: var(--space-6);
+  padding-block-end: var(--space-8);
+}
+
+.account__nav {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .account {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: var(--space-10);
+  }
+
+  .account__nav {
+    display: grid;
+    gap: var(--space-4);
+    position: sticky;
+    top: calc(var(--top-bar-height) + var(--space-6));
+    align-self: start;
+  }
+}
+
+/* One column that never grows past the screen: a wide table scrolls in its
+   own box instead of widening the page. */
+.account__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.account__user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ---- Overview tiles -----------------------------------------------------
+   Phones: two across, an odd last tile the full width (never a gap at the
+   end). From 640px: one row, as many columns as tiles (two to four). */
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.stat-tiles > .stat-tile:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 640px) {
+  .stat-tiles {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .stat-tiles > .stat-tile:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+
+.stat-tile {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  a.stat-tile:hover {
+    border-color: var(--color-border-control);
+    color: var(--color-text);
+  }
+}
+
+.stat-tile__label {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.stat-tile__value {
+  font-size: var(--title-md-size);
+  line-height: var(--title-md-line);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Thumb row: the products of an order or a return, small -------------- */
+.thumb-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.thumb-row .media {
+  width: 3.5rem;
+}
+
+/* ---- Order card (orders list) -------------------------------------------- */
+.order-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.order-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.order-card__number {
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.order-card__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* Where the order is: the bar and the line under it (estimated delivery). */
+.order-card__progress {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.order-card__status {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* Return window: last day, or when and why it closed. */
+.order-card__note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.order-card__note > .icon {
+  flex: none;
+  margin-block-start: calc((1lh - var(--icon-box)) / 2);
+}
+
+/* Delivery photo under a delivered timeline. The photo keeps a modest
+   size; its caption runs the full width (text is never narrowed). */
+.delivery-proof {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.delivery-proof .media {
+  max-width: 18rem;
+  border-radius: var(--radius-md);
+}
+
+.delivery-proof__caption {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.delivery-proof__caption > .icon {
+  flex: none;
+  margin-block-start: calc((1lh - var(--icon-box)) / 2);
+}
+
+/* Return code: the QR the cargo branch scans, beside the code itself. */
+.return-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.return-code > .stack {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.order-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* ---- Address and saved card tiles ---------------------------------------------- */
+.address-grid {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .address-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.address-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-style: normal;
+}
+
+.address-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+
+.address-card__lines {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-style: normal;
+}
+
+/* Edit, make default, delete: the same small text buttons on one line;
+   the row steps back by a button's own padding so the first word lines up
+   with the address above it. */
+.address-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  margin-inline-start: calc(-1 * var(--space-1-5));
+}
+
+.address-card--add {
+  place-content: center;
+  justify-items: center;
+  min-height: 9rem;
+  border-style: dashed;
+  border-color: var(--color-border-control);
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .address-card--add:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+}
+
+.saved-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.saved-card__number {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Saved card as a card: brand, last four digits, holder, expiry -------
+   The face is a picture of the card the customer knows from their wallet;
+   only the last four digits exist on our side (iyzico keeps the token).
+   Under it: default and expiry state, then the actions. */
+.pay-card-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .pay-card-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pay-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.pay-card__face {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-3);
+  max-width: 22rem;
+  aspect-ratio: var(--aspect-card);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
+
+.pay-card__face--light {
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+}
+
+.pay-card__brand {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--text-sm-line);
+}
+
+.pay-card__number {
+  align-self: end;
+  font-family: var(--font-mono);
+  font-size: var(--title-md-size);
+  line-height: var(--title-md-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-card__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  color: var(--color-text-inverse-secondary);
+}
+
+.pay-card__face--light .pay-card__meta {
+  color: var(--color-text-secondary);
+}
+
+.pay-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* ---- Affinity: how much the customer likes each scent family ------------
+   Name, bar, percent in one row; the strongest first. The bar is a
+   <progress>, so the value is read out. */
+.affinity-list {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.affinity {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) 3rem;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.affinity__value {
+  color: var(--color-text-secondary);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Date list: dated things in order, the date as a tile ---------------
+   Reminders and important days: month over day at the start, what and
+   how far away in the middle, the switch or action at the end. The next
+   one coming (date-tile--soon) is dark. */
+.date-list {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.date-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-4);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.date-item:first-child {
+  padding-block-start: 0;
+}
+
+@media (min-width: 640px) {
+  .date-item {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+
+.date-tile {
+  display: inline-grid;
+  place-items: center;
+  align-content: center;
+  width: 3.5rem;
+  aspect-ratio: var(--aspect-square);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+.date-tile--soon {
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
+
+.date-tile__month {
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  color: var(--color-text-secondary);
+}
+
+.date-tile--soon .date-tile__month {
+  color: var(--color-text-inverse-secondary);
+}
+
+.date-tile__day {
+  font-size: var(--title-lg-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--title-lg-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.date-item__body {
+  display: grid;
+  gap: var(--space-0-5);
+}
+
+.date-item__title {
+  font-weight: var(--weight-semibold);
+}
+
+.date-item__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.date-item__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  grid-column: 2;
+}
+
+@media (min-width: 640px) {
+  .date-item__end {
+    grid-column: auto;
+    justify-content: flex-end;
+  }
+}
+
+/* ---- Tier ladder: the membership tiers as steps (decision 0103) ----------
+   Several tiers compared on the same measures are a ladder, not a list of
+   labels and values (kv): the step's mark deepens from tier to tier, the
+   name and what it takes in the middle, the earning rate large at the end.
+   A thin line joins the marks. The customer's tier says so. */
+.tier-ladder {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.tier-ladder__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+}
+
+.tier-ladder__step::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--space-8) / 2);
+  width: var(--border-width);
+  background: var(--color-border);
+}
+
+.tier-ladder__step:first-child::before {
+  inset-block-start: 50%;
+}
+
+.tier-ladder__step:last-child::before {
+  inset-block-end: 50%;
+}
+
+.tier-ladder__mark {
+  position: relative;
+  z-index: var(--layer-raised);
+  display: inline-grid;
+  place-content: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.tier-ladder__step:nth-child(2) .tier-ladder__mark {
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+}
+
+.tier-ladder__step:nth-child(3) .tier-ladder__mark {
+  background: var(--color-surface-inverse);
+  box-shadow: none;
+  color: var(--color-text-inverse);
+}
+
+.tier-ladder__body {
+  display: grid;
+  gap: var(--space-0-5);
+}
+
+.tier-ladder__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+
+.tier-ladder__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.tier-ladder__rate {
+  display: grid;
+  justify-items: end;
+}
+
+.tier-ladder__value {
+  font-size: var(--title-md-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--title-md-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-ladder__unit {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+/* ---- Reward panel: what a review earns (decision 0104) ---------------------
+   The account's invitation to write: a light accent ground, the promise in
+   one line, the three rewards as tokens with the number large, the three
+   steps in a row, the limits small at the end. One component wherever a
+   review is asked for (reviews, the review form). */
+.reward-panel {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-faint);
+}
+
+@media (min-width: 768px) {
+  .reward-panel {
+    gap: var(--space-6);
+    padding: var(--space-6);
+  }
+}
+
+.reward-panel__head {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.reward-panel__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  color: var(--color-accent-strong);
+  font-size: var(--text-sm-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--text-sm-line);
+}
+
+.reward-panel__title {
+  font-size: var(--title-lg-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--title-lg-line);
+}
+
+.reward-panel__text {
+  color: var(--color-text-secondary);
+}
+
+/* Phones: one token a row, the number before its label; from 640px three
+   across, the number above. On phones the tokens share one number column
+   (subgrid): as wide as the widest number, so the labels line up and keep
+   room for a long word ("değerlendirmesine") at 320px. */
+.reward-panel__tokens {
+  container: reward-tokens / inline-size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.reward-token {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
+}
+
+/* Too narrow for number and label side by side (320px): the number above
+   its label, as from 640px. */
+@container reward-tokens (max-width: 18.23rem) {
+  .reward-token {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 640px) {
+  .reward-panel__tokens {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .reward-token {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding: var(--space-4);
+  }
+}
+
+.reward-token__value {
+  color: var(--color-accent-strong);
+  white-space: nowrap;
+  font-size: var(--title-lg-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--title-lg-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.reward-token__label {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.reward-panel .care-list__item::before {
+  background: var(--color-surface);
+}
+
+.reward-panel__note {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+/* ---- Rate list: products waiting for stars (decision 0104) -----------------
+   Each product with its picture, name, what the review earns and five stars
+   beside it, so rating starts with one tap where the product is seen: the
+   delivered order, the reviews page, the review form. Phones: stars under
+   the name; from 640px on the same line, the button at the end. */
+.rate-list {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.rate-list > * {
+  padding-block: var(--space-3);
+}
+
+.rate-list > :first-child {
+  padding-block-start: 0;
+}
+
+.rate-list > :last-child {
+  padding-block-end: 0;
+}
+
+.rate-list > * + * {
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.rate-item {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.rate-item__media {
+  display: block;
+  align-self: start;
+}
+
+.rate-item__body {
+  display: grid;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.rate-item__title {
+  font-weight: var(--weight-semibold);
+}
+
+.rate-item__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .rate-item__title a:hover {
+    color: var(--color-link);
+  }
+}
+
+.rate-item__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.rate-item__reward {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-accent-strong);
+  font-size: var(--text-xs-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--text-xs-line);
+}
+
+/* The stars line up with the text: the first star's glyph, not its touch
+   target, starts the line. */
+.rate-item__stars {
+  grid-column: 2;
+  margin-inline-start: calc(var(--space-2) * -1);   /* (44px target − 28px star) / 2 */
+}
+
+/* Five 44px stars need 13.75rem beside the picture: an item narrower than
+   18.25rem (in a card on a 320–360px screen) gives them a row of their
+   own under the picture instead of pushing the page sideways. */
+.rate-item {
+  container: rate-item / inline-size;
+}
+
+@container rate-item (max-width: 18.23rem) {
+  .rate-item__stars {
+    grid-column: 1 / -1;
+  }
+}
+
+.rate-item__end {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (min-width: 640px) {
+  .rate-item {
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  }
+
+  .rate-item__stars {
+    grid-column: auto;
+    margin-inline-start: 0;
+  }
+
+  .rate-item__end {
+    grid-column: 2 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rate-item:has(> .rate-item__end) {
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto auto;
+  }
+
+  .rate-item__end {
+    grid-column: auto;
+  }
+}
+
+/* ---- Coupon: a code the customer owns, with its value and last day ------ */
+.coupon-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.coupon {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) dashed var(--color-border-strong);
+  border-inline-start: var(--border-width-thick) solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.coupon__value {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.coupon__expiry {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+@media (min-width: 640px) {
+  .coupon {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+/* Where the coupon came from (welcome, birthday, review reward). */
+.coupon__source {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--text-xs-line);
+}
+
+/* Its conditions as short facts: minimum basket, scope, what it combines
+   with. All of them, so nothing surprises at checkout. */
+.coupon__terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coupon__terms li {
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+/* Used or expired: kept for reference, quiet. Its state badge keeps its
+   own width (a grid item would stretch it across the card on phones). */
+.coupon--muted {
+  border-inline-start-color: var(--color-border-strong);
+  color: var(--color-text-secondary);
+}
+
+.coupon > .badge {
+  justify-self: start;
+}
+
+/* ---- Loyalty: balance and tier -------------------------------------------- */
+.points {
+  display: grid;
+  gap: var(--space-6);
+}
+
+@media (min-width: 640px) {
+  .points {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.points__balance,
+.points__tier {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.points__tier > .progress__bar {
+  width: 100%;
+}
+
+.points__value {
+  font-size: var(--title-lg-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--title-lg-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.earn-list,
+.invite-list,
+.referral-steps {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .earn-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* One column, a hairline between items: earning beside spending. */
+.earn-list--stacked {
+  gap: 0;
+}
+
+@media (min-width: 640px) {
+  .earn-list--stacked {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.earn-list--stacked > .earn-item {
+  padding-block: var(--space-3);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.earn-list--stacked > .earn-item:first-child {
+  padding-block-start: 0;
+}
+
+.earn-item,
+.referral-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.earn-item > span,
+.referral-step > span:last-child {
+  display: grid;
+  gap: var(--space-0-5);
+}
+
+.earn-item__meta,
+.referral-step__meta,
+.invite__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.referral-step__number {
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  font-size: var(--text-sm-size);
+  font-weight: var(--weight-semibold);
+}
+
+.invite {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.invite__body {
+  display: grid;
+  flex: 1;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.invite__name {
+  font-weight: var(--weight-medium);
+}
+
+/* Two-step verification: the recovery codes shown once (Güvenlik). */
+.recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recovery-codes code {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  text-align: center;
+  user-select: all;
+}

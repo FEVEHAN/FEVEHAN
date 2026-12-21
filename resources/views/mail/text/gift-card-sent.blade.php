@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.gift-card-sent', get_defined_vars()) }}

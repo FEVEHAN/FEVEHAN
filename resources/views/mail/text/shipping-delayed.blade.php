@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.shipping-delayed', get_defined_vars()) }}

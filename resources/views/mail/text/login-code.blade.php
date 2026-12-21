@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.login-code', get_defined_vars()) }}

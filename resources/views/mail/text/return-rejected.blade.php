@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.return-rejected', get_defined_vars()) }}

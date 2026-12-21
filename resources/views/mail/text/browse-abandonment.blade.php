@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.browse-abandonment', get_defined_vars()) }}

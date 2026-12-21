@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.stock-alert-registered', get_defined_vars()) }}

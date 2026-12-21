@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.points-expiring', get_defined_vars()) }}

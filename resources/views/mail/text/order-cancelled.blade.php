@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.order-cancelled', get_defined_vars()) }}

@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.two-factor-enabled', get_defined_vars()) }}

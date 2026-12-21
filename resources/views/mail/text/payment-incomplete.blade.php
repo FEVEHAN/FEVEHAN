@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.payment-incomplete', get_defined_vars()) }}

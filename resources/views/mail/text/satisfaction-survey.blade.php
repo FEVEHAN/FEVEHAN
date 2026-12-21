@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.satisfaction-survey', get_defined_vars()) }}

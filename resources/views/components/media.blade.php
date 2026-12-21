@@ -1,0 +1,4 @@
+@if ($src)
+<span {{ $attributes->class(['media', 'media--'.$ratio, 'media--focus-'.$focus => $focus]) }}><picture>@foreach (\App\View\Components\Media::FORMATS as $extension => $type)<source type="{{ $type }}" srcset="{{ $srcsets[$extension] }}" sizes="{{ $sizes }}">@endforeach<img src="{{ $src }}" srcset="{{ $srcsets['jpg'] }}" sizes="{{ $sizes }}" width="{{ $width }}" height="{{ $height }}" alt="{{ $altText }}" loading="{{ $priority ? 'eager' : 'lazy' }}" decoding="async"@if ($priority) fetchpriority="high"@endif></picture></span>@elseif ($altText !== '')
+<span {{ $attributes->class(['media', 'media--'.$ratio]) }} role="img" aria-label="{{ $altText }}"><span class="{{ $mockupClass }}"><i></i></span></span>@else
+<span {{ $attributes->class(['media', 'media--'.$ratio]) }} aria-hidden="true"><span class="{{ $mockupClass }}"><i></i></span></span>@endif

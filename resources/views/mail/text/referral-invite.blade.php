@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.referral-invite', get_defined_vars()) }}

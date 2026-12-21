@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.email-changed', get_defined_vars()) }}

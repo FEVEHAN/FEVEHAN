@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.appointment-confirmed', get_defined_vars()) }}

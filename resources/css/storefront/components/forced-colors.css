@@ -1,0 +1,326 @@
+/* ==========================================================================
+   Forced colors (Windows High Contrast, "Kontrast temaları")
+   The browser replaces every colour with the user's system colours and
+   removes backgrounds, gradients and box shadows. Anything this system draws
+   with a background (radio dots, switch knobs, swatches, progress, selected
+   states) or a CSS mask (chevrons, separators, stars) needs a system-colour
+   alternative here. System colours: Canvas / CanvasText (page),
+   Highlight / HighlightText (selection), GrayText (disabled), LinkText,
+   ButtonText / ButtonFace (buttons).
+   Test: Chrome DevTools > Rendering > Emulate CSS media feature
+   forced-colors: active.
+   ========================================================================== */
+
+@media (forced-colors: active) {
+  /* ---- Icons drawn with masks: paint the mask with the text colour --------- */
+  .discount__summary::after,
+  .video__transcript > summary::after,
+  .facet__summary::after,
+  .site-footer__summary::after,
+  .accordion__summary::after,
+  .breadcrumb__item + .breadcrumb__item::before,
+  .breadcrumb--collapse .breadcrumb__item:nth-last-child(2)::before,
+  a.list__row::after,
+  button.list__row::after,
+  .rating__star,
+  .input[type="search"]::-webkit-search-cancel-button {
+    background: CanvasText;
+  }
+
+  /* Native chevron instead of the background-image one. */
+  .select {
+    appearance: auto;
+    -webkit-appearance: auto;
+    background-image: none;
+    padding-right: var(--space-3);
+  }
+
+  /* Stars keep their own colours: gold and grey stay readable on any canvas. */
+  .rating__stars {
+    forced-color-adjust: none;
+  }
+
+  /* ---- Checkbox, radio, switch ------------------------------------------- */
+  .choice__input[type="radio"]:checked::before,
+  .choice__input[type="checkbox"]:indeterminate::before {
+    background: CanvasText;
+  }
+
+  .choice__input:checked,
+  .choice__input[type="checkbox"]:indeterminate {
+    border-color: Highlight;
+  }
+
+  .choice__input[aria-invalid="true"],
+  [role="radiogroup"][aria-invalid="true"] .choice__input {
+    outline: var(--border-width-thick) solid CanvasText;
+    outline-offset: 1px;
+  }
+
+  .switch__input {
+    border: var(--border-width) solid CanvasText;
+  }
+
+  .switch__input::before {
+    background: CanvasText;
+  }
+
+  .switch__input:checked {
+    background: Highlight;
+  }
+
+  .switch__input:checked::before {
+    background: HighlightText;
+  }
+
+  .switch__input:disabled,
+  .switch__input:disabled::before {
+    border-color: GrayText;
+  }
+
+  .switch__input:disabled::before {
+    background: GrayText;
+  }
+
+  /* ---- Selected states drawn with fills or shadows --------------------- */
+  /* forced-color-adjust: none keeps the outline colour too: the focus ring
+     is set to CanvasText so it shows on dark contrast themes. */
+  .segmented__input:checked + .segmented__label,
+  .chip[aria-current="page"],
+  .chip[aria-current="location"],
+  .chip[aria-pressed="true"],
+  .chip:has(input:checked),
+  .pagination__link[aria-current="page"],
+  .top-nav__link[aria-current],
+  .mega[open] > .top-nav__link,
+  .list__row[aria-current="page"],
+  .search-option[aria-selected="true"],
+  .combobox__option[data-active] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+    outline-color: CanvasText;
+  }
+
+  /* Selected cards: Highlight border always; the thick outline only while
+     the input has no keyboard focus, so the focus ring is never replaced
+     (these are radio groups: focus sits on the checked one). */
+  .option__input:checked + .option__label,
+  .option-card__input:checked ~ .option-card__body,
+  .sample__input:checked + .sample__body,
+  .quiz-option__input:checked + .quiz-option__body {
+    border-color: Highlight;
+  }
+
+  .option__input:checked:not(:focus-visible) + .option__label,
+  .option-card__input:checked:not(:focus-visible) ~ .option-card__body,
+  .sample__input:checked:not(:focus-visible) + .sample__body,
+  .quiz-option__input:checked:not(:focus-visible) + .quiz-option__body {
+    outline: var(--border-width-thick) solid Highlight;
+    outline-offset: -1px;
+  }
+
+  /* Current gallery picture and current variant: a shadow or fill elsewhere. */
+  .gallery__thumb[aria-current="true"] .media {
+    outline: var(--border-width-selected) solid Highlight;
+    outline-offset: calc(-1 * var(--border-width-selected));
+  }
+
+  .variant-link[aria-current="page"] {
+    border-color: Highlight;
+  }
+
+  .variant-link[aria-current="page"]:not(:focus-visible) {
+    outline: var(--border-width-thick) solid Highlight;
+    outline-offset: -1px;
+  }
+
+  /* The card brand the number was recognised as; a stepper with an error. */
+  .card-brand--detected {
+    outline: var(--border-width-thick) solid Highlight;
+  }
+
+  .quantity:has([aria-invalid="true"]) {
+    outline: var(--border-width-thick) solid CanvasText;
+  }
+
+  /* Unavailable variant: the diagonal line is a gradient; strike the text. */
+  .option--unavailable .option__label {
+    text-decoration: line-through;
+  }
+
+  .option__input:disabled + .option__label,
+  .option-card__input:disabled ~ .option-card__body {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  /* Scent swatches are colour by definition: keep them, mark the chosen one. */
+  .swatch__dot,
+  .chip__dot {
+    forced-color-adjust: none;
+  }
+
+  .swatch__input:checked:not(:focus-visible) + .swatch__dot {
+    outline: var(--border-width-thick) solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .swatch__input:focus-visible + .swatch__dot {
+    outline-color: CanvasText;
+  }
+
+  /* ---- Progress, meters, timelines ---------------------------------------- */
+  .progress__bar {
+    border: var(--border-width) solid CanvasText;
+  }
+
+  .progress__bar::-webkit-progress-value {
+    background: Highlight;
+  }
+
+  .progress__bar::-moz-progress-bar {
+    background: Highlight;
+  }
+
+  .meter__segment {
+    border: var(--border-width) solid CanvasText;
+  }
+
+  .meter[data-level="1"] .meter__segment:nth-child(-n+1),
+  .meter[data-level="2"] .meter__segment:nth-child(-n+2),
+  .meter[data-level="3"] .meter__segment:nth-child(-n+3),
+  .meter[data-level="4"] .meter__segment:nth-child(-n+4),
+  .meter[data-level="5"] .meter__segment:nth-child(-n+5) {
+    background: CanvasText;
+  }
+
+  .tabs {
+    border-bottom: var(--border-width) solid CanvasText;
+  }
+
+  .tabs__tab[aria-current="page"]::after {
+    background: Highlight;
+  }
+
+  /* Link colour is replaced by LinkText: the underline returns. */
+  a:not([class]),
+  .text-link,
+  .link-muted,
+  .button--tertiary {
+    text-decoration-line: underline;
+    text-decoration-color: LinkText;
+  }
+
+  .steps__item[aria-current="step"] {
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-width-thick);
+  }
+
+  .timeline__item[data-state="current"] .timeline__marker {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  /* ---- Overlays have no shadow here: give them an edge ------------------- */
+  .dialog,
+  .drawer,
+  .sheet,
+  .lightbox,
+  .dropdown__menu,
+  .toast,
+  .cookie-banner,
+  .offline-banner {
+    border: var(--border-width) solid CanvasText;
+  }
+
+  /* ---- Buttons ------------------------------------------------------------- */
+  .button[aria-disabled="true"],
+  .button:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .button[aria-busy="true"]::before {
+    border-color: ButtonText;
+    border-right-color: transparent;
+  }
+
+  /* Invalid fields: the red border becomes the text colour, so add weight. */
+  .input[aria-invalid="true"],
+  .select[aria-invalid="true"],
+  .textarea[aria-invalid="true"] {
+    outline: var(--border-width-thick) solid CanvasText;
+    outline-offset: calc(var(--focus-width) * -1);
+  }
+
+  /* Focus on an invalid field still shows: Highlight, not the error mark. */
+  .input[aria-invalid="true"]:focus,
+  .select[aria-invalid="true"]:focus,
+  .textarea[aria-invalid="true"]:focus {
+    outline-color: Highlight;
+  }
+
+  .choice__input[aria-invalid="true"]:focus-visible,
+  [role="radiogroup"][aria-invalid="true"] .choice__input:focus-visible {
+    outline: var(--focus-width) solid Highlight;
+    outline-offset: var(--focus-offset);
+  }
+
+  /* ---- Price range: the track fill and the thumbs are backgrounds ---------- */
+  .range__track {
+    background: GrayText;
+  }
+
+  .range__fill {
+    background: Highlight;
+  }
+
+  .range__thumb::-webkit-slider-thumb {
+    border-color: ButtonText;
+    background: ButtonFace;
+  }
+
+  .range__thumb::-moz-range-thumb {
+    border-color: ButtonText;
+    background: ButtonFace;
+  }
+
+  .range:disabled .range__fill {
+    background: GrayText;
+  }
+
+  /* ---- Disabled links and items ------------------------------------------- */
+  .menu-item[aria-disabled="true"],
+  .pagination__link[aria-disabled="true"],
+  .tabs__tab[aria-disabled="true"],
+  .chip[aria-disabled="true"],
+  .list__row[aria-disabled="true"] {
+    color: GrayText;
+  }
+
+  /* Spinners are borders: CanvasText keeps them visible. */
+  [aria-busy="true"]:not(.button, .icon-button, .search-form)::before {
+    forced-color-adjust: none;
+    background: Highlight;
+    animation: none;
+  }
+
+  .icon-button[aria-busy="true"]::before,
+  .search-form[aria-busy="true"] .input-group::after {
+    border-color: CanvasText;
+    border-right-color: transparent;
+  }
+
+  /* Hero slider: the lines are backgrounds. */
+  .hero-slider__dot::before,
+  .hero-slider__progress {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .hero-slider__dot[aria-current="true"]::before {
+    background: Highlight;
+    opacity: 1;
+  }
+}

@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.points-earned', get_defined_vars()) }}

@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.abandoned-cart-reminder', get_defined_vars()) }}

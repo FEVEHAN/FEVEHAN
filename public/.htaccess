@@ -1,0 +1,36 @@
+# Built files carry a content hash and uploaded pictures a numbered name that
+# changes with the picture (docs/20-architecture/50-security.md): cached for a
+# year, never revalidated.
+<IfModule mod_headers.c>
+    <If "%{REQUEST_URI} =~ m#^/(build|storage)/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Under public_html, public/ is not an address of its own (.htaccess in the root).
+    RewriteCond %{THE_REQUEST} \s/+public(/|\?|\s)
+    RewriteRule ^ - [R=404,L]
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Handle X-XSRF-Token Header
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Trailing slashes are kept: every storefront address ends with one
+    # (decision 0058). App\Http\Middleware\EnsureTrailingSlash adds it.
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>

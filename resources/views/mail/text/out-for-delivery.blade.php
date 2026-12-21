@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.out-for-delivery', get_defined_vars()) }}

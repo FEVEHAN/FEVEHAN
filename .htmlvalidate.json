@@ -1,0 +1,31 @@
+{
+  "extends": [
+    "html-validate:recommended"
+  ],
+  "rules": {
+    "tel-non-breaking": [
+      "error",
+      {
+        "ignoreClasses": [
+          "button"
+        ]
+      }
+    ],
+    "no-redundant-role": [
+      "error",
+      {
+        "include": []
+      }
+    ],
+    "prefer-native-element": [
+      "error",
+      {
+        "exclude": [
+          "listbox",
+          "option"
+        ]
+      }
+    ],
+    "no-conditional-comment": "off"
+  }
+}

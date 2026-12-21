@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.verify-email', get_defined_vars()) }}

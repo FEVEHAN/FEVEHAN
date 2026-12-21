@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.password-changed', get_defined_vars()) }}

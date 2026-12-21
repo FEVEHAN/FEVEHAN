@@ -1,0 +1,1486 @@
+/* ==========================================================================
+   App shell
+   One shell, three navigation forms. Each nav is real markup; the unused ones
+   are display:none, so assistive technology never meets duplicates.
+     phones   (< 640)   top bar (brand, search button) + bottom tab bar
+     tablets  (640+)    top bar (brand, search field)  + side rail
+     desktops (1024+)   top bar (brand, menu, search, account, favorites, cart)
+   Structure (order matters: the top bar must be a direct child of .app-shell
+   so that position: sticky works for the whole page):
+     .app-shell > .announcement-bar, .top-bar, .side-rail, main, .site-footer, .tab-bar
+   ========================================================================== */
+
+.app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(var(--tab-bar-height) + var(--safe-bottom));
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A page without a footer (search) ends with room above the tab bar. */
+.app-main:not(:has(~ .site-footer)) {
+  padding-block-end: var(--space-12);
+}
+
+/* ---- Announcement bar ---------------------------------------------------- */
+.announcement-bar {
+  text-wrap: balance;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--announcement-height);
+  padding: var(--space-1) max(var(--page-gutter), var(--safe-right)) var(--space-1) max(var(--page-gutter), var(--safe-left));
+  background: var(--color-season);
+  color: var(--color-on-season);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  text-align: center;
+}
+
+.announcement-bar a {
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .announcement-bar a:hover {
+    color: var(--color-text-inverse-secondary);
+  }
+}
+
+.announcement-bar :focus-visible {
+  outline-color: var(--color-focus-inverse);
+}
+
+/* ---- Top bar ---------------------------------------------------------- */
+/* Frosted glass (decision 0140). At the top of the page the bar is part of
+   it: the page colour, no line, no shadow. Once the page scrolls under it
+   (enhance.js drops html[data-at-top]) it turns to glass: the content shows
+   through blurred, a hairline and a soft shadow lift it off the page. With a
+   mega menu open it is solid again, one piece with the panel. Without
+   JavaScript it is glass all the way. */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-header);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
+  transition: background-color var(--duration-base) var(--ease-standard), border-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+}
+
+/* No color-mix() here: with var() inside, browsers without color-mix drop the
+   whole background at computed-value time and the bar turns transparent. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .top-bar,
+  .tab-bar {
+    background: var(--color-bg-translucent);
+    -webkit-backdrop-filter: var(--filter-frosted);
+    backdrop-filter: var(--filter-frosted);
+  }
+
+  .top-bar {
+    box-shadow: var(--shadow-frosted);
+  }
+
+  .tab-bar {
+    box-shadow: var(--shadow-frosted-up);
+  }
+
+  html[data-at-top] .top-bar {
+    border-bottom-color: transparent;
+    background: var(--color-bg);
+    box-shadow: none;
+  }
+
+  .top-bar:has(details.mega[open]) {
+    background: var(--color-surface);
+    box-shadow: none;
+  }
+}
+
+.top-bar__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--top-bar-height);
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding-inline: max(var(--page-gutter), var(--safe-left)) max(var(--page-gutter), var(--safe-right));
+}
+
+/* Menu button: phones and tablets; the desktop has the top navigation. */
+.top-bar__menu {
+  margin-inline-start: calc(-1 * var(--space-2));
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-size);
+  margin-inline-end: auto;
+  color: var(--color-text);
+  font-size: var(--title-md-size);
+  line-height: var(--title-md-line);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .brand:hover {
+    color: var(--color-text);
+  }
+}
+
+/* The shop's mark (decision 0123): the name in type, or the logo once
+   data.BRAND_LOGO names one; the logo is as tall as the name's line. */
+img.brand-mark {
+  display: block;
+  width: auto;
+  height: var(--title-md-line);
+}
+
+.top-bar__search {
+  display: none;
+}
+
+.top-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Actions that only exist in the desktop top bar (rail/tab bar has them). */
+.top-bar__action--desktop {
+  display: none;
+}
+
+/* ---- Top navigation and mega menu (desktop) --------------------------- */
+.top-nav {
+  display: none;
+}
+
+.top-nav__list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-height);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+}
+
+@media (hover: hover) {
+  .top-nav__link:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+}
+
+.top-nav__link[aria-current],
+.mega[open] > .top-nav__link {
+  background: var(--color-surface-pressed);
+}
+
+.top-nav__link .icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.mega[open] > .top-nav__link .icon {
+  transform: rotate(180deg);
+}
+
+.mega__panel {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  z-index: var(--layer-dropdown);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+}
+
+/* Three models (shell.MEGA, admin › Ayarlar › Menü): columns, visual,
+   products. Without the campaign card the last column is left out. */
+.mega__inner {
+  display: grid;
+  gap: var(--space-8);
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding: var(--space-6) var(--page-gutter) var(--space-8);
+}
+
+.mega__inner--columns {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr);
+}
+
+.mega__inner--columns:not(:has(> .mega__promo)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mega__inner--visual {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+}
+
+.mega__inner--products {
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 17rem);
+}
+
+.mega__inner--products:not(:has(> .mega__promo)) {
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+}
+
+.mega__title {
+  margin-block-end: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-weight: var(--weight-medium);
+}
+
+.mega__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mega__list a {
+  font-weight: inherit;
+  display: flex;
+  align-items: center;
+  min-height: var(--row-height);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .mega__list a:hover {
+    color: var(--color-link);
+  }
+}
+
+/* Product count beside a category name. */
+.mega__count {
+  margin-inline-start: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Visual model: category pictures ---- */
+.mega__categories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mega-category {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text);
+}
+
+.mega-category .media {
+  margin-block-end: var(--space-1);
+}
+
+.mega-category__name {
+  font-weight: var(--weight-semibold);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .mega-category:hover .mega-category__name {
+    color: var(--color-link);
+  }
+}
+
+.mega-category__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.mega__aside {
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+}
+
+/* ---- Products model: category list, each category's best sellers ---- */
+.mega__nav {
+  display: grid;
+  gap: var(--space-0-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mega__nav-link {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+.mega__nav-link > span:first-child {
+  margin-inline-end: auto;
+}
+
+.mega__nav-link .icon {
+  margin-inline-start: var(--space-2);
+  color: var(--color-text-secondary);
+}
+
+.mega__nav-link[data-active] {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+@media (hover: hover) {
+  .mega__nav-link:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+}
+
+.mega__list--more {
+  margin-block-start: var(--space-4);
+  padding-block-start: var(--space-3);
+  padding-inline: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.mega__showcases {
+  min-width: 0;
+}
+
+.mega__showcase {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.mega__showcase-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.mega__products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mega-product {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.mega-product .media {
+  margin-block-end: var(--space-1);
+}
+
+.mega-product__name {
+  font-weight: var(--weight-medium);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .mega-product:hover .mega-product__name {
+    color: var(--color-link);
+  }
+}
+
+.mega-product__price {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Bottom tab bar (phones) ----------------------------------------- */
+.tab-bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: var(--layer-header);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+  border-top: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
+  user-select: none;
+}
+
+/* ---- Bars on scroll (phone and tablet) --------------------------------------
+   enhance.js sets html[data-chrome="hidden"] while the reader scrolls down;
+   both bars slide out of view and come back on the way up. Sticky parts of
+   the page (the collection toolbar) follow the top bar through
+   --chrome-top. */
+@media (max-width: 1023.98px) {
+  :root {
+    --chrome-top: var(--top-bar-height);
+  }
+
+  .top-bar,
+  .tab-bar {
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+
+  html[data-chrome="hidden"] {
+    --chrome-top: 0px;
+  }
+
+  html[data-chrome="hidden"] .top-bar {
+    transform: translateY(calc(-100% - var(--border-width)));
+  }
+
+  html[data-chrome="hidden"] .tab-bar {
+    transform: translateY(calc(100% + var(--border-width)));
+  }
+
+  .dock {
+    transition: bottom var(--duration-base) var(--ease-standard);
+  }
+}
+
+@media (max-width: 639.98px) {
+  html[data-chrome="hidden"] {
+    --dock-bottom: calc(var(--safe-bottom) + var(--space-2));
+  }
+}
+
+.tab-bar__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-0-5);
+  min-height: var(--tab-bar-height);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+@media (hover: hover) {
+  .tab-bar__item:hover {
+    color: var(--color-text);
+  }
+}
+
+.tab-bar__item:active {
+  background: var(--color-surface-pressed);
+}
+
+.tab-bar__item[aria-current] {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+.tab-bar__item[aria-current] .icon {
+  stroke-width: var(--icon-stroke-strong);
+}
+
+.tab-bar__item:focus-visible {
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+.tab-bar__badge {
+  position: absolute;
+  top: var(--space-1);
+  left: calc(50% + var(--space-1));
+}
+
+/* ---- Side rail (tablets) --------------------------------------------- */
+.side-rail {
+  display: none;
+}
+
+.side-rail__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-0-5);
+  padding-block: var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  text-align: center;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .side-rail__item:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+}
+
+.side-rail__item[aria-current] {
+  background: var(--color-surface-pressed);
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+.side-rail__item[aria-current] .icon {
+  stroke-width: var(--icon-stroke-strong);
+}
+
+.side-rail__badge {
+  position: absolute;
+  top: var(--space-1);
+  left: calc(50% + var(--space-1));
+}
+
+.side-rail__end {
+  margin-top: auto;
+}
+
+/* ---- Tablet --------------------------------------------------------- */
+@media (min-width: 640px) {
+  .app-shell {
+    padding-bottom: 0;
+    padding-left: calc(var(--side-rail-width) + var(--safe-left));
+  }
+
+  .tab-bar {
+    display: none;
+  }
+
+  .side-rail {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: var(--layer-header);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    width: calc(var(--side-rail-width) + var(--safe-left));
+    padding: calc(var(--space-2) + var(--safe-top)) var(--space-1) calc(var(--space-2) + var(--safe-bottom)) calc(var(--space-1) + var(--safe-left));
+    border-right: var(--border-width) solid var(--color-border);
+    background: var(--color-bg);
+    overflow-y: auto;
+    user-select: none;
+  }
+
+  .top-bar__search {
+    display: flex;
+    flex: 0 1 22rem;
+  }
+
+  .top-bar__search-button {
+    display: none;
+  }
+}
+
+/* ---- Desktop -------------------------------------------------------- */
+/* The rail already clears the left safe area (landscape phone notch), so the
+   content beside it must not add the inset a second time. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .app-shell:not(.app-shell--focused) > :not(.side-rail) {
+    --safe-left: 0px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-shell {
+    padding-left: 0;
+  }
+
+  .side-rail {
+    display: none;
+  }
+
+  .top-bar__inner {
+    gap: var(--space-4);
+  }
+
+  .brand {
+    margin-inline-end: var(--space-2);
+  }
+
+  /* min-width: 0 and wrapping keep the bar inside the window when the
+     browser's default font size is larger than 16px. */
+  .top-nav {
+    display: block;
+    min-width: 0;
+    margin-inline-end: auto;
+  }
+
+  .top-nav__list {
+    flex-wrap: wrap;
+  }
+
+  .top-bar__search {
+    flex: 0 1 16rem;
+    min-width: 0;
+  }
+
+  .top-bar__action--desktop {
+    display: inline-flex;
+  }
+
+  .top-bar__menu {
+    display: none;
+  }
+}
+
+/* Small desktop: the seven menu items need the room; search is the icon
+   (it opens the same palette) until the field fits again at 1280. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .top-bar__search {
+    display: none;
+  }
+
+  .top-bar__search-button {
+    display: inline-flex;
+  }
+}
+
+/* ---- Phones, keyboard up ----------------------------------------------
+   interactive-widget=resizes-content puts fixed bottom bars on top of the
+   keyboard; while a text field has focus they step aside (touch only, so a
+   narrow desktop window keeps them). */
+@media (max-width: 639.98px) and (pointer: coarse) {
+  html:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="file"], [type="color"]), textarea, select, [contenteditable="true"]):focus) :is(.tab-bar, .dock) {
+    display: none;
+  }
+}
+
+/* ---- Installed desktop app with window controls overlay ---------------- */
+@media (display-mode: window-controls-overlay) {
+  .announcement-bar,
+  .top-bar__inner,
+  .checkout-header__inner {
+    padding-left: max(var(--page-gutter), env(titlebar-area-x, 0px));
+    padding-right: max(var(--page-gutter), calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)));
+  }
+
+  .announcement-bar,
+  .top-bar,
+  .checkout-header {
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+
+  .announcement-bar a,
+  .top-bar a,
+  .top-bar button,
+  .top-bar summary,
+  .top-bar input,
+  .checkout-header a,
+  .checkout-header button {
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
+
+  /* The rail starts below the window buttons (macOS: top left). */
+  .side-rail {
+    padding-top: calc(var(--space-2) + env(titlebar-area-height, 0px));
+  }
+}
+
+/* ---- Footer ----------------------------------------------------------------
+   Trust band (shipping, returns, secure payment, support), newsletter, brand
+   and contact, four link groups (accordions on phones), then language and
+   currency, payment methods, company details and the ETBİS code. */
+.site-footer {
+  margin-top: var(--section-gap);
+  border-top: var(--border-width) solid var(--color-border);
+  background: var(--color-bg-subtle);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.site-footer__trust {
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+/* One promise a row on phones (two columns left each line four or five
+   words wide beside its icon), two from 640px, four from 1024px. */
+.trust-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4) var(--space-3);
+  margin: 0;
+  padding: var(--space-5) 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .trust-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.trust-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+
+.trust-item__text {
+  display: grid;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.trust-item__title {
+  font-weight: var(--weight-semibold);
+}
+
+.trust-item__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+@media (min-width: 1024px) {
+  .trust-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+    padding-block: var(--space-6);
+  }
+}
+
+/* Newsletter: a card of its own, text beside the form on larger screens. */
+.site-footer__newsletter {
+  display: grid;
+  gap: var(--space-4);
+  margin-block: var(--space-8);
+  padding: var(--space-6);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.site-footer__newsletter-text {
+  display: grid;
+  gap: var(--space-2);
+  align-content: center;
+}
+
+@media (min-width: 768px) {
+  .site-footer__newsletter {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    padding: var(--space-8);
+  }
+}
+
+.site-footer__main {
+  display: grid;
+  gap: var(--space-8);
+  padding-block-end: var(--space-8);
+}
+
+/* Without the newsletter card (store_page(newsletter=False)) the brand
+   keeps the same distance from the trust band. */
+.site-footer__main:first-child {
+  padding-block-start: var(--space-8);
+}
+
+@media (min-width: 1024px) {
+  .site-footer__main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+    gap: var(--space-12);
+  }
+}
+
+.site-footer__brand {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+/* Tablets: contact on the left, the app on the right. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .site-footer__brand {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-8);
+  }
+
+  .site-footer__brand > :not(.app-download) {
+    grid-column: 1;
+  }
+
+  .site-footer__brand > .app-download {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: start;
+    margin: 0;
+  }
+}
+
+.site-footer__about {
+  color: var(--color-text-secondary);
+}
+
+.site-footer__contact {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__contact li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+/* Marker rule (decision 0125): the first line of every row is a link as
+   tall as the target, or plain text given that height, so the icon sits
+   on its centre. */
+.site-footer__contact .icon {
+  flex: none;
+  margin-block-start: calc((max(1lh, var(--target-size-min)) - var(--icon-box)) / 2);
+  color: var(--color-text-secondary);
+}
+
+.site-footer__contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size-min);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+@media (hover: hover) {
+  .site-footer__contact a:hover {
+    color: var(--color-link);
+  }
+}
+
+.site-footer__contact li > span {
+  display: grid;
+}
+
+.site-footer__contact li > span:not(:has(> a)) {
+  padding-block: calc((max(1lh, var(--target-size-min)) - 1lh) / 2);
+}
+
+.site-footer__hint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.site-footer__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__social-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-sm);
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+  transition: border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .site-footer__social-link:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-link);
+  }
+}
+
+/* ---- App store badges: official artwork, equal height ------------------- */
+.app-download {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+.app-download .site-footer__title {
+  margin: 0;
+}
+
+.app-download p {
+  color: var(--color-text-secondary);
+}
+
+.app-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.app-badge {
+  display: block;
+  border-radius: var(--radius-md);
+}
+
+.app-badge img {
+  display: block;
+  width: auto;
+  height: 2.5rem;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .app-badge:hover img {
+    opacity: 0.85;
+  }
+}
+
+/* Link groups: accordions on phones (enhance.js closes them under 768 px),
+   four open columns from 768 px. */
+.site-footer__columns {
+  display: grid;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.site-footer__group {
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.site-footer__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--target-size);
+  list-style: none;
+  cursor: pointer;
+}
+
+.site-footer__summary::-webkit-details-marker {
+  display: none;
+}
+
+.site-footer__summary::after {
+  content: "";
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.site-footer__group[open] > .site-footer__summary::after {
+  transform: rotate(180deg);
+}
+
+.site-footer__title {
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-weight: var(--weight-semibold);
+}
+
+.site-footer__list {
+  display: grid;
+  margin: 0;
+  padding: 0 0 var(--space-3);
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .site-footer__columns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+    border-top: 0;
+  }
+
+  .site-footer__group {
+    border-bottom: 0;
+  }
+
+  .site-footer__summary {
+    min-height: var(--target-size-min);
+    margin-block-end: var(--space-1);
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .site-footer__summary::after {
+    display: none;
+  }
+}
+
+/* Links, and buttons that look like them ("Çerez ayarları" opens a dialog). */
+.site-footer__list a,
+.site-footer__button {
+  font-weight: inherit;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-sm);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.site-footer__button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .site-footer__list a:hover,
+  .site-footer__button:hover {
+    color: var(--color-link);
+  }
+}
+
+/* Bottom: language and currency, payment, company details, ETBİS. */
+.site-footer__bottom {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: var(--space-6);
+  border-top: var(--border-width) solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 640px) {
+  .site-footer__bottom {
+    padding-block-end: calc(var(--space-6) + var(--safe-bottom));
+  }
+}
+
+.site-footer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.site-footer__payments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.site-footer__secure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+.site-footer__company {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.site-footer__legal {
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+/* Reserved space for the ETBİS QR code (required for registered shops). */
+.etbis {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: var(--border-width) dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  text-align: center;
+}
+
+/* ---- Language and currency ------------------------------------------------ */
+.locale-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--target-size);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .locale-button:hover {
+    border-color: var(--color-border-strong);
+  }
+}
+
+.locale-button__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.locale-button__label {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.locale-button__value {
+  font-weight: var(--weight-medium);
+}
+
+.locale-button--compact {
+  width: auto;
+}
+
+.locale-dialog .overlay__body {
+  padding-block: var(--space-5);
+}
+
+.locale-option__check {
+  flex: none;
+}
+
+.locale-dialog__title {
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-weight: var(--weight-semibold);
+}
+
+.locale-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.locale-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-size);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .locale-option:hover {
+    border-color: var(--color-border-strong);
+  }
+}
+
+.locale-option[aria-current="true"] {
+  border-color: var(--color-text);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-text);
+}
+
+.locale-option__code {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  font-weight: var(--weight-semibold);
+}
+
+.locale-option__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.locale-option__name {
+  font-weight: var(--weight-medium);
+}
+
+.locale-option__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.locale-dialog__note {
+  display: flex;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.locale-dialog__note .icon {
+  flex: none;
+}
+
+/* ---- Menu drawer (phones and tablets) --------------------------------------- */
+/* Narrower than the screen: the page edge shows, so it reads as a panel. */
+.site-menu {
+  width: min(24rem, calc(100vw - var(--space-12)));
+}
+
+.site-menu__body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+}
+
+.site-menu__section {
+  display: grid;
+  gap: var(--space-2);
+}
+
+
+.site-menu__categories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-menu__category {
+  display: grid;
+  gap: var(--space-0-5);
+  color: var(--color-text);
+}
+
+.site-menu__category .media {
+  margin-block-end: var(--space-1);
+}
+
+.site-menu__category-name {
+  font-weight: var(--weight-semibold);
+}
+
+.site-menu__category-meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.site-menu__promo {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-faint);
+  color: var(--color-text);
+}
+
+.site-menu__promo .media {
+  aspect-ratio: var(--aspect-square);
+}
+
+.site-menu__promo-text {
+  display: grid;
+}
+
+.site-menu__promo-eyebrow {
+  color: var(--color-accent-strong);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  font-weight: var(--weight-medium);
+}
+
+.site-menu__promo-title {
+  font-weight: var(--weight-semibold);
+}
+
+.site-menu__auth {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-block-end: var(--space-1);
+}
+
+.site-menu__contact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.site-menu__contact a {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+.site-menu__search {
+  width: 100%;
+}
+
+/* ---- Focused flow (checkout): only what the task needs ----------------- */
+.app-shell--focused {
+  padding: 0;
+}
+
+/* System pages (errors, offline, maintenance, launch) have no footer: the
+   page ends with the section rhythm and clears the home indicator. A last
+   section's own padding gives way to it, so the end is the same on all. */
+.app-shell--focused > .app-main:last-child {
+  padding-block-end: calc(var(--section-gap) + var(--safe-bottom));
+}
+
+.app-shell--focused > .app-main:last-child > .section:last-child {
+  padding-block-end: 0;
+}
+
+.checkout-header {
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.checkout-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--top-bar-height);
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding-inline: max(var(--page-gutter), var(--safe-left)) max(var(--page-gutter), var(--safe-right));
+}
+
+.checkout-header__secure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+}
+
+.checkout-footer {
+  margin-top: var(--section-gap);
+  /* The home-indicator inset replaces the bottom padding when it is taller,
+     it is not added to it: no empty strip under the copyright line. */
+  padding-block: var(--space-6) max(var(--space-6), var(--safe-bottom));
+  border-top: var(--border-width) solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.checkout-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.checkout-footer__links a {
+  font-weight: inherit;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size-min);
+  color: var(--color-text-secondary);
+}
+
+/* ---- Dock: bottom messages stack instead of overlapping ------------------
+   Holds the cookie banner, the offline banner and a page's sticky bar; toasts
+   (top layer) sit above it using --dock-height, which enhance.js keeps current. */
+.dock {
+  position: fixed;
+  inset: auto var(--dock-right) var(--dock-bottom) var(--dock-left);
+  z-index: var(--layer-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.dock > * {
+  width: 100%;
+  pointer-events: auto;
+}
+
+.dock:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+/* ---- Offline banner ----------------------------------------------------- */
+.offline-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 32rem;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  box-shadow: var(--shadow-overlay);
+}

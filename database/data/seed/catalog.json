@@ -1,0 +1,1678 @@
+{
+ "families": [
+  {
+   "key": "woody",
+   "name": {
+    "tr": "Odunsu",
+    "en": "Woody"
+   },
+   "notes": {
+    "tr": "Sedir, sandal ağacı, amber",
+    "en": "Cedar, sandalwood, amber"
+   },
+   "neighbours": [
+    "spicy",
+    "smoky",
+    "sweet"
+   ],
+   "sort": 0
+  },
+  {
+   "key": "floral",
+   "name": {
+    "tr": "Çiçeksi",
+    "en": "Floral"
+   },
+   "notes": {
+    "tr": "Gül, iris, nergis",
+    "en": "Rose, iris, narcissus"
+   },
+   "neighbours": [
+    "sweet",
+    "fresh",
+    "herbal"
+   ],
+   "sort": 1
+  },
+  {
+   "key": "fresh",
+   "name": {
+    "tr": "Taze",
+    "en": "Fresh"
+   },
+   "notes": {
+    "tr": "İncir yaprağı, yeşil çay, limon otu",
+    "en": "Fig leaf, green tea, lemongrass"
+   },
+   "neighbours": [
+    "citrus",
+    "herbal",
+    "floral"
+   ],
+   "sort": 2
+  },
+  {
+   "key": "spicy",
+   "name": {
+    "tr": "Baharatlı",
+    "en": "Spicy"
+   },
+   "notes": {
+    "tr": "Pembe biber, tarçın, kakule",
+    "en": "Pink pepper, cinnamon, cardamom"
+   },
+   "neighbours": [
+    "woody",
+    "sweet",
+    "smoky"
+   ],
+   "sort": 3
+  },
+  {
+   "key": "sweet",
+   "name": {
+    "tr": "Tatlı",
+    "en": "Sweet"
+   },
+   "notes": {
+    "tr": "Bal, vanilya, tonka",
+    "en": "Honey, vanilla, tonka"
+   },
+   "neighbours": [
+    "floral",
+    "spicy",
+    "woody"
+   ],
+   "sort": 4
+  },
+  {
+   "key": "citrus",
+   "name": {
+    "tr": "Narenciye",
+    "en": "Citrus"
+   },
+   "notes": {
+    "tr": "Bergamot, limon, portakal",
+    "en": "Bergamot, lemon, orange"
+   },
+   "neighbours": [
+    "fresh",
+    "herbal",
+    "floral"
+   ],
+   "sort": 5
+  },
+  {
+   "key": "smoky",
+   "name": {
+    "tr": "İsli",
+    "en": "Smoky"
+   },
+   "notes": {
+    "tr": "Tütün, deri, tütsü reçinesi",
+    "en": "Tobacco, leather, incense resin"
+   },
+   "neighbours": [
+    "woody",
+    "spicy",
+    "herbal"
+   ],
+   "sort": 6
+  },
+  {
+   "key": "herbal",
+   "name": {
+    "tr": "Bitkisel",
+    "en": "Herbal"
+   },
+   "notes": {
+    "tr": "Ada çayı, lavanta, okaliptüs",
+    "en": "Sage, lavender, eucalyptus"
+   },
+   "neighbours": [
+    "fresh",
+    "woody",
+    "citrus"
+   ],
+   "sort": 7
+  }
+ ],
+ "notes": [
+  {
+   "name": {
+    "tr": "Mango",
+    "en": "Mango"
+   },
+   "slug": {
+    "tr": "mango",
+    "en": "mango"
+   },
+   "family": "sweet",
+   "tier": 2,
+   "sort": 26,
+   "lead": null,
+   "content": null
+  }
+ ],
+ "categories": [
+  {
+   "key": "oda-kokusu",
+   "parent": null,
+   "name": {
+    "tr": "Oda Kokusu",
+    "en": "Room Fragrance"
+   },
+   "slug": {
+    "tr": "oda-kokusu",
+    "en": "room-fragrance"
+   },
+   "lead": {
+    "tr": "Evin her odası için kalıcı koku: çiçeksiden odunsuya, her koku ailesinden.",
+    "en": "Lasting scent for every room: from floral to woody, every scent family."
+   },
+   "shape": "diffuser",
+   "tone": "stone",
+   "sort": 0,
+   "guide": {
+    "tr": {
+     "title": "Oda Kokusu Rehberi",
+     "intro": "<p>Doğru oda kokusu evi daha davetkâr, daha temiz ve daha size ait hissettirir. Bu rehberde oda kokusunun nasıl kullanıldığını, sprey, difüzör ve mum arasındaki farkı, koku ailelerini ve her oda için doğru seçimi bulacaksınız.</p>",
+     "sections": [
+      {
+       "id": "oda-kokusu-nedir",
+       "title": "Oda Kokusu Nedir, Nasıl Kullanılır?",
+       "html": "<p>Oda kokusu, havaya ve kumaşa sıkılan alkol ya da su bazlı bir parfümdür. Mum gibi yakılmaz, difüzör gibi sürekli koku vermez; ne zaman ve ne kadar koku istediğinize siz karar verirsiniz. Misafir gelmeden önce antreye, uyumadan önce yastığa, temizlikten sonra salona birkaç sıkım yeterlidir.</p><p>Şişeyi dik tutun ve 30 cm uzaktan, odanın ortasına doğru havaya sıkın. Koku yukarıdan aşağı iner; bu yüzden perde ve kanepe gibi yüksek, geniş kumaşlar kokuyu en uzun tutan yüzeylerdir.</p>"
+      },
+      {
+       "id": "sprey-difuzor-mum",
+       "title": "Sprey, Difüzör ya da Mum: Hangisi?",
+       "html": "<ul><li><strong>Oda spreyi:</strong> anında ve istediğiniz kadar koku. Sık misafir ağırlayan, kokuyu değiştirmeyi seven evler için.</li><li><strong>Çubuklu difüzör:</strong> haftalarca, ateşsiz ve sürekli hafif koku. Antre, banyo ve ofis için. <a href=\"/oda-kokusu/cubuklu-difuzor/\">Difüzörleri görün</a>.</li><li><strong>Kokulu mum:</strong> koku ile birlikte ışık ve sıcaklık. Akşamlar ve sakin saatler için. <a href=\"/mum/\">Mumları görün</a>.</li></ul><p>Birçok müşterimiz üçünü birlikte kullanır: antrede difüzör, salonda akşamları mum, misafirden hemen önce sprey. Aynı kokunun farklı biçimleri birbirini tamamlar.</p>"
+      },
+      {
+       "id": "koku-ailesi",
+       "title": "Kokuya Göre Seçim",
+       "html": "<p>Sevdiğiniz kokuları düşünün: bir parfüm, bir yemek, bir yer. Çoğu zaman aynı ailedendirler ve o ailenin başka kokuları da hoşunuza gider.</p><ul><li><strong>Çiçeksi:</strong> gül, yasemin, şakayık, nergis. Romantik ve yumuşak; yatak odası ve oturma odası için.</li><li><strong>Odunsu:</strong> amber, vetiver, sandal ağacı. Sıcak, sakin, derin; salon ve çalışma odası için.</li><li><strong>Taze:</strong> beyaz sabun, kavun, pamuk. Temiz ve hafif; banyo, mutfak ve çocuk odası için.</li><li><strong>Tatlı:</strong> vanilya, mango, karamel. Sarmalayan ve neşeli; kış akşamları için.</li><li><strong>Narenciye:</strong> bergamot, limon. Canlandırıcı; sabahlar ve çalışma saatleri için.</li><li><strong>Bitkisel:</strong> lavanta, biberiye. Dinlendirici; uyku öncesi için.</li></ul>"
+      },
+      {
+       "id": "odaya-gore",
+       "title": "Odaya Göre Doğru Koku",
+       "html": "<p>Salon ve antre evin ilk izlenimidir: odunsu ve tatlı kokular sıcak bir karşılama yapar. Yatak odasında lavanta ve pudra gibi yumuşak kokular uykuya hazırlar. Banyo ve mutfakta beyaz sabun, narenciye ve taze kokular ferahlık verir; çalışma odasında bergamot ve bitkisel notalar dikkati toplar.</p><p>Küçük odada (10–15 m²) bir iki sıkım yeter. 20–30 m²’lik bir salonda kokuyu perdeye ve kanepeye birkaç sıkımla dağıtın; tek noktaya çok sıkmak kokuyu ağırlaştırır.</p>"
+      },
+      {
+       "id": "kalicilik",
+       "title": "Kokuyu Daha Uzun Kalıcı Yapmak",
+       "html": "<ul><li>Havaya değil kumaşa sıkın: perde, yastık, halı ve kanepe kokuyu saatlerce tutar.</li><li>Odayı havalandırdıktan sonra sıkın; temiz havada koku daha net ve daha uzun hissedilir.</li><li>Şişeyi güneş almayan, serin bir yerde saklayın; ışık ve ısı kokunun üst notalarını erken uçurur.</li><li>Aynı kokunun difüzörünü ya da mumunu birlikte kullanın; sprey arada tazeler.</li></ul>"
+      },
+      {
+       "id": "guvenli-kullanim",
+       "title": "Güvenli Kullanım ve İçerik",
+       "html": "<p>Oda kokularımız İstanbul’da, IFRA standartlarına uygun esanslarla üretilir. Alerjenler her ürünün sayfasında yazar; tüm içerik ve güvenlik bilgisi <a href=\"/malzemeler-ve-guvenlik/\">Malzemelerimiz ve Güvenlik</a> sayfasında.</p><p>Gözle ve cilt ile temasından kaçının, çocukların ulaşamayacağı yerde saklayın. Evcil hayvanın üzerine ve mama kabına sıkmayın; kuşlu evlerde kuşun bulunduğu odada kullanmayın.</p>"
+      }
+     ]
+    },
+    "en": {
+     "title": "Room Fragrance Guide",
+     "intro": "<p>The right room fragrance makes a home feel more inviting, cleaner and more your own. In this guide you will find how to use a room fragrance, the difference between spray, diffuser and candle, the scent families and the right choice for every room.</p>",
+     "sections": [
+      {
+       "id": "oda-kokusu-nedir",
+       "title": "What Is a Room Fragrance and How Is It Used?",
+       "html": "<p>A room fragrance is an alcohol- or water-based perfume sprayed into the air and onto fabric. It is not lit like a candle and does not scent continuously like a diffuser; you decide when and how much. A few sprays are enough: in the hallway before guests arrive, on the pillow before sleep, in the living room after cleaning.</p><p>Hold the bottle upright and spray into the air towards the middle of the room from 30 cm away. Scent settles from top to bottom, so tall, wide fabrics such as curtains and sofas hold it longest.</p>"
+      },
+      {
+       "id": "sprey-difuzor-mum",
+       "title": "Spray, Diffuser or Candle: Which One?",
+       "html": "<ul><li><strong>Room spray:</strong> scent at once, as much as you want. For homes that often have guests and like to change the scent.</li><li><strong>Reed diffuser:</strong> a light, steady scent for weeks, without a flame. For the hallway, bathroom and office. <a href=\"/en/room-fragrance/reed-diffuser/\">See the diffusers</a>.</li><li><strong>Scented candle:</strong> scent with light and warmth. For evenings and quiet hours. <a href=\"/en/candles/\">See the candles</a>.</li></ul><p>Many of our customers use all three: a diffuser in the hallway, a candle in the living room in the evening, a spray just before guests arrive. Different forms of the same scent complement each other.</p>"
+      },
+      {
+       "id": "koku-ailesi",
+       "title": "Choosing by Scent Family",
+       "html": "<p>Think of scents you love: a perfume, a dish, a place. They are often from the same family, and you will like that family’s other scents too.</p><ul><li><strong>Floral:</strong> rose, jasmine, peony, narcissus. Romantic and soft; for the bedroom and sitting room. <a href=\"/en/notes/rose/\">Rose note</a>.</li><li><strong>Woody:</strong> amber, vetiver, sandalwood. Warm, calm, deep; for the living room and study. <a href=\"/en/notes/cedar/\">Cedar note</a>.</li><li><strong>Fresh:</strong> white soap, melon, cotton. Clean and light; for the bathroom, kitchen and children’s room.</li><li><strong>Sweet:</strong> vanilla, mango, caramel. Enveloping and cheerful; for winter evenings.</li><li><strong>Citrus:</strong> bergamot, lemon. Uplifting; for mornings and working hours.</li><li><strong>Herbal:</strong> lavender, rosemary. Restful; for before sleep.</li></ul>"
+      },
+      {
+       "id": "odaya-gore",
+       "title": "The Right Scent for Each Room",
+       "html": "<p>The living room and hallway are a home’s first impression: woody and sweet scents give a warm welcome. In the bedroom, soft scents such as lavender and powder prepare you for sleep. In the bathroom and kitchen, white soap, citrus and fresh scents bring freshness; in the study, bergamot and herbal notes help you focus.</p><p>In a small room (10–15 m²) one or two sprays are enough. In a 20–30 m² living room, spread the scent over the curtains and sofa with a few sprays; too much in one spot makes it heavy.</p>"
+      },
+      {
+       "id": "kalicilik",
+       "title": "Making the Scent Last Longer",
+       "html": "<ul><li>Spray fabric, not the air: curtains, cushions, rugs and sofas hold the scent for hours.</li><li>Spray after airing the room; in fresh air the scent is clearer and lasts longer.</li><li>Keep the bottle in a cool place out of the sun; light and heat make the top notes fade early.</li><li>Use the diffuser or candle of the same scent alongside; the spray refreshes in between.</li></ul>"
+      },
+      {
+       "id": "guvenli-kullanim",
+       "title": "Safe Use and Ingredients",
+       "html": "<p>Our room fragrances are made in Istanbul with oils that meet IFRA standards. Allergens are listed on each product page; all ingredient and safety information is on the <a href=\"/en/ingredients-and-safety/\">Our Ingredients and Safety</a> page.</p><p>Avoid contact with eyes and skin and keep out of reach of children. Do not spray on pets or their bowls; in homes with birds, do not use it in the bird’s room.</p>"
+      }
+     ]
+    }
+   },
+   "faq": {
+    "tr": [
+     {
+      "question": "Oda kokusu ne kadar süre kalıcıdır?",
+      "answer": "<p>Bir sıkım odada 2–4 saat hissedilir; tekstilde (perde, kanepe, yastık) bir güne kadar kalır. 250 ml şişe günde birkaç sıkımla yaklaşık 3 ay gider.</p>"
+     },
+     {
+      "question": "Oda kokusunu kumaşa sıkabilir miyim?",
+      "answer": "<p>Evet; 30 cm uzaktan perdeye, yastığa ya da kanepeye sıkın. Açık renkli ipek ve deride önce görünmeyen bir köşede deneyin.</p>"
+     },
+     {
+      "question": "Hangi oda için hangi koku uygun?",
+      "answer": "<p>Salon ve antrede odunsu ve tatlı kokular sıcak bir karşılama yapar; yatak odasında lavanta ve pudra, banyo ve mutfakta beyaz sabun, narenciye ve taze kokular ferahlatır.</p>"
+     },
+     {
+      "question": "Evcil hayvanlı evde kullanılır mı?",
+      "answer": "<p>Hayvanın üzerine ve mama kabına sıkmayın, sıktıktan sonra odayı birkaç dakika havalandırın. Kuşlu evlerde kuşun bulunduğu odada kullanmayın.</p>"
+     }
+    ],
+    "en": [
+     {
+      "question": "How long does a room fragrance last?",
+      "answer": "<p>One spray lasts 2–4 hours in a room and up to a day on fabric (curtains, sofa, cushions). With a few sprays a day, a 250 ml bottle lasts about 3 months.</p>"
+     },
+     {
+      "question": "Can I spray it on fabric?",
+      "answer": "<p>Yes; spray curtains, cushions or the sofa from 30 cm away. On light-coloured silk and leather, try a hidden corner first.</p>"
+     },
+     {
+      "question": "Which scent suits which room?",
+      "answer": "<p>In the living room and hallway, woody and sweet scents give a warm welcome; lavender and powder suit the bedroom; white soap, citrus and fresh scents freshen the bathroom and kitchen.</p>"
+     },
+     {
+      "question": "Can I use it in a home with pets?",
+      "answer": "<p>Do not spray on the animal or its bowl, and air the room for a few minutes afterwards. In homes with birds, do not use it in the bird’s room.</p>"
+     }
+    ]
+   }
+  },
+  {
+   "key": "mum",
+   "parent": null,
+   "name": {
+    "tr": "Mum",
+    "en": "Candles"
+   },
+   "slug": {
+    "tr": "mum",
+    "en": "candles"
+   },
+   "lead": {
+    "tr": "Soya ve hindistan cevizi mumu karışımı, pamuk fitil, geri dönüştürülebilir cam.",
+    "en": "A blend of soy and coconut wax, cotton wick, recyclable glass."
+   },
+   "shape": "jar",
+   "tone": "wax",
+   "sort": 1,
+   "guide": null,
+   "faq": null
+  },
+  {
+   "key": "tutsu",
+   "parent": null,
+   "name": {
+    "tr": "Tütsü",
+    "en": "Incense"
+   },
+   "slug": {
+    "tr": "tutsu",
+    "en": "incense"
+   },
+   "lead": {
+    "tr": "Elle sarılmış çubuk tütsüler ve seramik tütsülükler.",
+    "en": "Hand-rolled incense sticks and ceramic holders."
+   },
+   "shape": "sticks",
+   "tone": "clay",
+   "sort": 2,
+   "guide": null,
+   "faq": null
+  }
+ ],
+ "scents": [],
+ "products": [
+  {
+   "slug": {
+    "tr": "hediye-karti",
+    "en": "gift-card"
+   },
+   "name": {
+    "tr": "Hediye Kartı",
+    "en": "Gift Card"
+   },
+   "type": "gift_card",
+   "kind_name": null,
+   "category": null,
+   "scent": null,
+   "family": null,
+   "notes_summary": {
+    "tr": "E-postayla anında gönderilir",
+    "en": "Sent by e-mail at once"
+   },
+   "summary": {
+    "tr": "E-postayla anında gönderilen, 2 yıl geçerli dijital hediye kartı.",
+    "en": "A digital gift card sent by e-mail at once, valid for 2 years."
+   },
+   "description": {
+    "tr": "Dijital hediye kartı e-postayla hemen ya da seçtiğiniz gün gönderilir; 500 TL’den 5.000 TL’ye kadar istediğiniz tutarı seçin.\n\nKart 2 yıl geçerlidir; bakiye birden fazla siparişte kullanılır ve hesabınızdan izlenir.",
+    "en": "The digital gift card is e-mailed at once or on the day you choose; pick any amount from TRY 500 to TRY 5,000.\n\nThe card is valid for 2 years; the balance can be spent across several orders and followed in your account."
+   },
+   "details": {
+    "tr": {},
+    "en": {}
+   },
+   "status": "active",
+   "availability": "available",
+   "available_at": null,
+   "badge": null,
+   "burn_time": null,
+   "intensity": null,
+   "warmth": null,
+   "spread": null,
+   "rooms": null,
+   "shape": "card",
+   "tone": "stone",
+   "alt_tone": "stone",
+   "rating_avg": null,
+   "rating_count": 0,
+   "sales_90d": 0,
+   "is_subscribable": false,
+   "is_personalizable": false,
+   "sort": 13,
+   "published_at": "2025-06-15 10:00:00",
+   "notes": [],
+   "variants": [
+    {
+     "sku": "HK-DIJITAL",
+     "name": {
+      "tr": "500–5.000 TL",
+      "en": "TRY 500–5,000"
+     },
+     "size_code": "digital",
+     "price": 50000,
+     "compare_at_price": null,
+     "stock": null,
+     "weight_grams": null,
+     "burn_time": null,
+     "is_default": true,
+     "sort": 0
+    }
+   ],
+   "images": [
+    {
+     "path": "assets/media/hediye-karti-1.png",
+     "alt": {
+      "tr": "Hediye Kartı",
+      "en": "Gift Card"
+     },
+     "width": 128,
+     "height": 160
+    }
+   ],
+   "set_items": null
+  },
+  {
+   "slug": {
+    "tr": "mango-oda-kokusu",
+    "en": "mango-room-fragrance"
+   },
+   "name": {
+    "tr": "Mango Oda Kokusu",
+    "en": "Mango Room Fragrance"
+   },
+   "type": "room_spray",
+   "kind_name": {
+    "tr": "Oda Kokusu",
+    "en": "Room Fragrance"
+   },
+   "category": "oda-kokusu",
+   "scent": null,
+   "family": "sweet",
+   "notes_summary": {
+    "tr": "Mango, ananas, şeftali",
+    "en": "Mango, pineapple, peach"
+   },
+   "summary": {
+    "tr": "Mango, ananas ve şeftali notalı, 250 ml oda kokusu.",
+    "en": "A 250 ml room fragrance with notes of mango, pineapple and peach."
+   },
+   "description": {
+    "tr": "Mango Oda Kokusu; mango, ananas ve şeftali notalarıyla havaya ve kumaşa sıkılan oda kokusu.\n\nSu ve bitkisel alkol bazlı formül kumaşta leke bırakmaz; birkaç sıkım odayı saatlerce kokutur.",
+    "en": "Mango Room Fragrance: a room fragrance with notes of mango, pineapple and peach, sprayed into the air and onto fabric.\n\nThe water and plant-alcohol formula leaves no stain on fabric; a few sprays scent a room for hours."
+   },
+   "details": {
+    "tr": {
+     "specs": [
+      {
+       "icon": "drop",
+       "label": "Hacim",
+       "value": "250 ml"
+      },
+      {
+       "icon": "refresh",
+       "label": "Sıkım",
+       "value": "Yaklaşık 1.700"
+      },
+      {
+       "icon": "leaf",
+       "label": "Taşıyıcı",
+       "value": "Su ve bitkisel alkol"
+      },
+      {
+       "icon": "percent",
+       "label": "Koku Oranı",
+       "value": "%12"
+      },
+      {
+       "icon": "clock",
+       "label": "Kalıcılık",
+       "value": "2–3 saat"
+      },
+      {
+       "icon": "globe",
+       "label": "Üretim",
+       "value": "İstanbul, Türkiye"
+      }
+     ],
+     "care": [
+      "Kullanmadan önce şişeyi çalkalayın.",
+      "Havaya, kumaştan en az 30 cm uzaktan sıkın.",
+      "Ahşap, deri ve ipek yüzeylere doğrudan sıkmayın.",
+      "Güneş almayan, serin bir yerde saklayın."
+     ],
+     "warning": "Alevlenir sıvı ve buhar. Isı, kıvılcım ve açık alevden uzak tutun; göz ve ciltle temasından kaçının.",
+     "allergens": "linalool, limonen",
+     "safety": "liquid"
+    },
+    "en": {
+     "specs": [
+      {
+       "icon": "drop",
+       "label": "Volume",
+       "value": "250 ml"
+      },
+      {
+       "icon": "refresh",
+       "label": "Sprays",
+       "value": "About 1,700"
+      },
+      {
+       "icon": "leaf",
+       "label": "Carrier",
+       "value": "Water and plant-based alcohol"
+      },
+      {
+       "icon": "percent",
+       "label": "Fragrance Load",
+       "value": "12%"
+      },
+      {
+       "icon": "clock",
+       "label": "Staying Power",
+       "value": "2–3 hours"
+      },
+      {
+       "icon": "globe",
+       "label": "Production",
+       "value": "Istanbul, Türkiye"
+      }
+     ],
+     "care": [
+      "Shake the bottle before use.",
+      "Spray into the air, at least 30 cm from fabric.",
+      "Do not spray directly onto wood, leather or silk surfaces.",
+      "Store in a cool place out of direct sunlight."
+     ],
+     "warning": "Flammable liquid and vapour. Keep away from heat, sparks and naked flames; avoid contact with eyes and skin.",
+     "allergens": "linalool, limonene",
+     "safety": "liquid"
+    }
+   },
+   "status": "active",
+   "availability": "available",
+   "available_at": null,
+   "badge": null,
+   "burn_time": null,
+   "intensity": null,
+   "warmth": null,
+   "spread": 3,
+   "rooms": null,
+   "shape": "bottle",
+   "tone": "wax",
+   "alt_tone": "wax",
+   "rating_avg": 4.6,
+   "rating_count": 87,
+   "sales_90d": 261,
+   "is_subscribable": false,
+   "is_personalizable": false,
+   "sort": 18,
+   "published_at": "2025-02-15 10:00:00",
+   "notes": [
+    {
+     "note": "Mango",
+     "tier": "top",
+     "sort": 0
+    }
+   ],
+   "variants": [
+    {
+     "sku": "ODA-MAN-250",
+     "name": {
+      "tr": "250 ml",
+      "en": "250 ml"
+     },
+     "size_code": "250ml",
+     "price": 55200,
+     "compare_at_price": 69000,
+     "stock": 60,
+     "weight_grams": 470,
+     "burn_time": null,
+     "is_default": true,
+     "sort": 0
+    }
+   ],
+   "images": [
+    {
+     "path": "assets/media/mango-oda-kokusu-1.png",
+     "alt": {
+      "tr": "Mango Oda Kokusu",
+      "en": "Mango Room Fragrance"
+     },
+     "width": 128,
+     "height": 160
+    }
+   ],
+   "set_items": null
+  },
+  {
+   "slug": {
+    "tr": "lavanta-oda-kokusu",
+    "en": "lavender-room-fragrance"
+   },
+   "name": {
+    "tr": "Lavanta Oda Kokusu",
+    "en": "Lavender Room Fragrance"
+   },
+   "type": "room_spray",
+   "kind_name": {
+    "tr": "Oda Kokusu",
+    "en": "Room Fragrance"
+   },
+   "category": "oda-kokusu",
+   "scent": null,
+   "family": "herbal",
+   "notes_summary": {
+    "tr": "Lavanta, biberiye, misk",
+    "en": "Lavender, rosemary, musk"
+   },
+   "summary": {
+    "tr": "Lavanta, biberiye ve misk notalı, 250 ml oda kokusu.",
+    "en": "A 250 ml room fragrance with notes of lavender, rosemary and musk."
+   },
+   "description": {
+    "tr": "Lavanta Oda Kokusu; lavanta, biberiye ve misk notalarıyla havaya ve kumaşa sıkılan oda kokusu.\n\nSu ve bitkisel alkol bazlı formül kumaşta leke bırakmaz; birkaç sıkım odayı saatlerce kokutur.",
+    "en": "Lavender Room Fragrance: a room fragrance with notes of lavender, rosemary and musk, sprayed into the air and onto fabric.\n\nThe water and plant-alcohol formula leaves no stain on fabric; a few sprays scent a room for hours."
+   },
+   "details": {
+    "tr": {
+     "specs": [
+      {
+       "icon": "drop",
+       "label": "Hacim",
+       "value": "250 ml"
+      },
+      {
+       "icon": "refresh",
+       "label": "Sıkım",
+       "value": "Yaklaşık 1.700"
+      },
+      {
+       "icon": "leaf",
+       "label": "Taşıyıcı",
+       "value": "Su ve bitkisel alkol"
+      },
+      {
+       "icon": "percent",
+       "label": "Koku Oranı",
+       "value": "%12"
+      },
+      {
+       "icon": "clock",
+       "label": "Kalıcılık",
+       "value": "2–3 saat"
+      },
+      {
+       "icon": "globe",
+       "label": "Üretim",
+       "value": "İstanbul, Türkiye"
+      }
+     ],
+     "care": [
+      "Kullanmadan önce şişeyi çalkalayın.",
+      "Havaya, kumaştan en az 30 cm uzaktan sıkın.",
+      "Ahşap, deri ve ipek yüzeylere doğrudan sıkmayın.",
+      "Güneş almayan, serin bir yerde saklayın."
+     ],
+     "warning": "Alevlenir sıvı ve buhar. Isı, kıvılcım ve açık alevden uzak tutun; göz ve ciltle temasından kaçının.",
+     "allergens": "linalool, limonen",
+     "safety": "liquid"
+    },
+    "en": {
+     "specs": [
+      {
+       "icon": "drop",
+       "label": "Volume",
+       "value": "250 ml"
+      },
+      {
+       "icon": "refresh",
+       "label": "Sprays",
+       "value": "About 1,700"
+      },
+      {
+       "icon": "leaf",
+       "label": "Carrier",
+       "value": "Water and plant-based alcohol"
+      },
+      {
+       "icon": "percent",
+       "label": "Fragrance Load",
+       "value": "12%"
+      },
+      {
+       "icon": "clock",
+       "label": "Staying Power",
+       "value": "2–3 hours"
+      },
+      {
+       "icon": "globe",
+       "label": "Production",
+       "value": "Istanbul, Türkiye"
+      }
+     ],
+     "care": [
+      "Shake the bottle before use.",
+      "Spray into the air, at least 30 cm from fabric.",
+      "Do not spray directly onto wood, leather or silk surfaces.",
+      "Store in a cool place out of direct sunlight."
+     ],
+     "warning": "Flammable liquid and vapour. Keep away from heat, sparks and naked flames; avoid contact with eyes and skin.",
+     "allergens": "linalool, limonene",
+     "safety": "liquid"
+    }
+   },
+   "status": "active",
+   "availability": "available",
+   "available_at": null,
+   "badge": null,
+   "burn_time": null,
+   "intensity": null,
+   "warmth": null,
+   "spread": 3,
+   "rooms": null,
+   "shape": "bottle",
+   "tone": "sage",
+   "alt_tone": "sage",
+   "rating_avg": 4.7,
+   "rating_count": 156,
+   "sales_90d": 468,
+   "is_subscribable": false,
+   "is_personalizable": false,
+   "sort": 19,
+   "published_at": "2025-03-15 10:00:00",
+   "notes": [],
+   "variants": [
+    {
+     "sku": "ODA-LAV-250",
+     "name": {
+      "tr": "250 ml",
+      "en": "250 ml"
+     },
+     "size_code": "250ml",
+     "price": 69000,
+     "compare_at_price": null,
+     "stock": 60,
+     "weight_grams": 470,
+     "burn_time": null,
+     "is_default": true,
+     "sort": 0
+    }
+   ],
+   "images": [
+    {
+     "path": "assets/media/lavanta-oda-kokusu-1.png",
+     "alt": {
+      "tr": "Lavanta Oda Kokusu",
+      "en": "Lavender Room Fragrance"
+     },
+     "width": 128,
+     "height": 160
+    }
+   ],
+   "set_items": null
+  },
+  {
+   "slug": {
+    "tr": "vanilya-oda-kokusu",
+    "en": "vanilla-room-fragrance"
+   },
+   "name": {
+    "tr": "Vanilya Oda Kokusu",
+    "en": "Vanilla Room Fragrance"
+   },
+   "type": "room_spray",
+   "kind_name": {
+    "tr": "Oda Kokusu",
+    "en": "Room Fragrance"
+   },
+   "category": "oda-kokusu",
+   "scent": null,
+   "family": "sweet",
+   "notes_summary": {
+    "tr": "Vanilya, tonka, karamel",
+    "en": "Vanilla, tonka, caramel"
+   },
+   "summary": {
+    "tr": "Vanilya, tonka ve karamel notalı, 250 ml oda kokusu.",
+    "en": "A 250 ml room fragrance with notes of vanilla, tonka and caramel."
+   },
+   "description": {
+    "tr": "Vanilya Oda Kokusu; vanilya, tonka ve karamel notalarıyla havaya ve kumaşa sıkılan oda kokusu.\n\nSu ve bitkisel alkol bazlı formül kumaşta leke bırakmaz; birkaç sıkım odayı saatlerce kokutur.",
+    "en": "Vanilla Room Fragrance: a room fragrance with notes of vanilla, tonka and caramel, sprayed into the air and onto fabric.\n\nThe water and plant-alcohol formula leaves no stain on fabric; a few sprays scent a room for hours."
+   },
+   "details": {
+    "tr": {
+     "specs": [
+      {
+       "icon": "drop",
+       "label": "Hacim",
+       "value": "250 ml"
+      },
+      {
+       "icon": "refresh",
+       "label": "Sıkım",
+       "value": "Yaklaşık 1.700"
+      },
+      {
+       "icon": "leaf",
+       "label": "Taşıyıcı",
+       "value": "Su ve bitkisel alkol"
+      },
+      {
+       "icon": "percent",
+       "label": "Koku Oranı",
+       "value": "%12"
+      },
+      {
+       "icon": "clock",
+       "label": "Kalıcılık",
+       "value": "2–3 saat"
+      },
+      {
+       "icon": "globe",
+       "label": "Üretim",
+       "value": "İstanbul, Türkiye"
+      }
+     ],
+     "care": [
+      "Kullanmadan önce şişeyi çalkalayın.",
+      "Havaya, kumaştan en az 30 cm uzaktan sıkın.",
+      "Ahşap, deri ve ipek yüzeylere doğrudan sıkmayın.",
+      "Güneş almayan, serin bir yerde saklayın."
+     ],
+     "warning": "Alevlenir sıvı ve buhar. Isı, kıvılcım ve açık alevden uzak tutun; göz ve ciltle temasından kaçının.",
+     "allergens": "linalool, limonen",
+     "safety": "liquid"
+    },
+    "en": {
+     "specs": [
+      {
+       "icon": "drop",
+       "label": "Volume",
+       "value": "250 ml"
+      },
+      {
+       "icon": "refresh",
+       "label": "Sprays",
+       "value": "About 1,700"
+      },
+      {
+       "icon": "leaf",
+       "label": "Carrier",
+       "value": "Water and plant-based alcohol"
+      },
+      {
+       "icon": "percent",
+       "label": "Fragrance Load",
+       "value": "12%"
+      },
+      {
+       "icon": "clock",
+       "label": "Staying Power",
+       "value": "2–3 hours"
+      },
+      {
+       "icon": "globe",
+       "label": "Production",
+       "value": "Istanbul, Türkiye"
+      }
+     ],
+     "care": [
+      "Shake the bottle before use.",
+      "Spray into the air, at least 30 cm from fabric.",
+      "Do not spray directly onto wood, leather or silk surfaces.",
+      "Store in a cool place out of direct sunlight."
+     ],
+     "warning": "Flammable liquid and vapour. Keep away from heat, sparks and naked flames; avoid contact with eyes and skin.",
+     "allergens": "linalool, limonene",
+     "safety": "liquid"
+    }
+   },
+   "status": "active",
+   "availability": "available",
+   "available_at": null,
+   "badge": null,
+   "burn_time": null,
+   "intensity": null,
+   "warmth": null,
+   "spread": 3,
+   "rooms": null,
+   "shape": "bottle",
+   "tone": "wax",
+   "alt_tone": "wax",
+   "rating_avg": 4.8,
+   "rating_count": 132,
+   "sales_90d": 396,
+   "is_subscribable": false,
+   "is_personalizable": false,
+   "sort": 20,
+   "published_at": "2025-04-15 10:00:00",
+   "notes": [],
+   "variants": [
+    {
+     "sku": "ODA-VAN-250",
+     "name": {
+      "tr": "250 ml",
+      "en": "250 ml"
+     },
+     "size_code": "250ml",
+     "price": 69000,
+     "compare_at_price": null,
+     "stock": 60,
+     "weight_grams": 470,
+     "burn_time": null,
+     "is_default": true,
+     "sort": 0
+    }
+   ],
+   "images": [
+    {
+     "path": "assets/media/vanilya-oda-kokusu-1.png",
+     "alt": {
+      "tr": "Vanilya Oda Kokusu",
+      "en": "Vanilla Room Fragrance"
+     },
+     "width": 128,
+     "height": 160
+    }
+   ],
+   "set_items": null
+  },
+  {
+   "slug": {
+    "tr": "beyaz-sabun-oda-kokusu",
+    "en": "white-soap-room-fragrance"
+   },
+   "name": {
+    "tr": "Beyaz Sabun Oda Kokusu",
+    "en": "White Soap Room Fragrance"
+   },
+   "type": "room_spray",
+   "kind_name": {
+    "tr": "Oda Kokusu",
+    "en": "Room Fragrance"
+   },
+   "category": "oda-kokusu",
+   "scent": null,
+   "family": "fresh",
+   "notes_summary": {
+    "tr": "Pamuk, beyaz sabun, misk",
+    "en": "Cotton, white soap, musk"
+   },
+   "summary": {
+    "tr": "Pamuk, beyaz sabun ve misk notalı, 250 ml oda kokusu.",
+    "en": "A 250 ml room fragrance with notes of cotton, white soap and musk."
+   },
+   "description": {
+    "tr": "Beyaz Sabun Oda Kokusu; pamuk, beyaz sabun ve misk notalarıyla havaya ve kumaşa sıkılan oda kokusu.\n\nSu ve bitkisel alkol bazlı formül kumaşta leke bırakmaz; birkaç sıkım odayı saatlerce kokutur.",
+    "en": "White Soap Room Fragrance: a room fragrance with notes of cotton, white soap and musk, sprayed into the air and onto fabric.\n\nThe water and plant-alcohol formula leaves no stain on fabric; a few sprays scent a room for hours."
+   },
+   "details": {
+    "tr": {
+     "specs": [
+      {
+       "icon": "drop",
+       "label": "Hacim",
+       "value": "250 ml"
+      },
+      {
+       "icon": "refresh",
+       "label": "Sıkım",
+       "value": "Yaklaşık 1.700"
+      },
+      {
+       "icon": "leaf",
+       "label": "Taşıyıcı",
+       "value": "Su ve bitkisel alkol"
+      },
+      {
+       "icon": "percent",
+       "label": "Koku Oranı",
+       "value": "%12"
+      },
+      {
+       "icon": "clock",
+       "label": "Kalıcılık",
+       "value": "2–3 saat"
+      },
+      {
+       "icon": "globe",
+       "label": "Üretim",
+       "value": "İstanbul, Türkiye"
+      }
+     ],
+     "care": [
+      "Kullanmadan önce şişeyi çalkalayın.",
+      "Havaya, kumaştan en az 30 cm uzaktan sıkın.",
+      "Ahşap, deri ve ipek yüzeylere doğrudan sıkmayın.",
+      "Güneş almayan, serin bir yerde saklayın."
+     ],
+     "warning": "Alevlenir sıvı ve buhar. Isı, kıvılcım ve açık alevden uzak tutun; göz ve ciltle temasından kaçının.",
+     "allergens": "linalool, limonen",
+     "safety": "liquid"
+    },
+    "en": {
+     "specs": [
+      {
+       "icon": "drop",
+       "label": "Volume",
+       "value": "250 ml"
+      },
+      {
+       "icon": "refresh",
+       "label": "Sprays",
+       "value": "About 1,700"
+      },
+      {
+       "icon": "leaf",
+       "label": "Carrier",
+       "value": "Water and plant-based alcohol"
+      },
+      {
+       "icon": "percent",
+       "label": "Fragrance Load",
+       "value": "12%"
+      },
+      {
+       "icon": "clock",
+       "label": "Staying Power",
+       "value": "2–3 hours"
+      },
+      {
+       "icon": "globe",
+       "label": "Production",
+       "value": "Istanbul, Türkiye"
+      }
+     ],
+     "care": [
+      "Shake the bottle before use.",
+      "Spray into the air, at least 30 cm from fabric.",
+      "Do not spray directly onto wood, leather or silk surfaces.",
+      "Store in a cool place out of direct sunlight."
+     ],
+     "warning": "Flammable liquid and vapour. Keep away from heat, sparks and naked flames; avoid contact with eyes and skin.",
+     "allergens": "linalool, limonene",
+     "safety": "liquid"
+    }
+   },
+   "status": "active",
+   "availability": "available",
+   "available_at": null,
+   "badge": "bestseller",
+   "burn_time": null,
+   "intensity": null,
+   "warmth": null,
+   "spread": 3,
+   "rooms": null,
+   "shape": "bottle",
+   "tone": "glass",
+   "alt_tone": "glass",
+   "rating_avg": 4.9,
+   "rating_count": 241,
+   "sales_90d": 723,
+   "is_subscribable": false,
+   "is_personalizable": false,
+   "sort": 21,
+   "published_at": "2025-05-15 10:00:00",
+   "notes": [],
+   "variants": [
+    {
+     "sku": "ODA-BSO-250",
+     "name": {
+      "tr": "250 ml",
+      "en": "250 ml"
+     },
+     "size_code": "250ml",
+     "price": 69000,
+     "compare_at_price": null,
+     "stock": 60,
+     "weight_grams": 470,
+     "burn_time": null,
+     "is_default": true,
+     "sort": 0
+    }
+   ],
+   "images": [
+    {
+     "path": "assets/media/beyaz-sabun-oda-kokusu-1.png",
+     "alt": {
+      "tr": "Beyaz Sabun Oda Kokusu",
+      "en": "White Soap Room Fragrance"
+     },
+     "width": 128,
+     "height": 160
+    }
+   ],
+   "set_items": null
+  },
+  {
+   "slug": {
+    "tr": "gul-oda-kokusu",
+    "en": "rose-room-fragrance"
+   },
+   "name": {
+    "tr": "Gül Oda Kokusu",
+    "en": "Rose Room Fragrance"
+   },
+   "type": "room_spray",
+   "kind_name": {
+    "tr": "Oda Kokusu",
+    "en": "Room Fragrance"
+   },
+   "category": "oda-kokusu",
+   "scent": null,
+   "family": "floral",
+   "notes_summary": {
+    "tr": "Gül, şakayık, pembe biber",
+    "en": "Rose, peony, pink pepper"
+   },
+   "summary": {
+    "tr": "Gül, şakayık ve pembe biber notalı, 250 ml oda kokusu.",
+    "en": "A 250 ml room fragrance with notes of rose, peony and pink pepper."
+   },
+   "description": {
+    "tr": "Gül Oda Kokusu; gül, şakayık ve pembe biber notalarıyla havaya ve kumaşa sıkılan oda kokusu.\n\nSu ve bitkisel alkol bazlı formül kumaşta leke bırakmaz; birkaç sıkım odayı saatlerce kokutur.",
+    "en": "Rose Room Fragrance: a room fragrance with notes of rose, peony and pink pepper, sprayed into the air and onto fabric.\n\nThe water and plant-alcohol formula leaves no stain on fabric; a few sprays scent a room for hours."
+   },
+   "details": {
+    "tr": {
+     "specs": [
+      {
+       "icon": "drop",
+       "label": "Hacim",
+       "value": "250 ml"
+      },
+      {
+       "icon": "refresh",
+       "label": "Sıkım",
+       "value": "Yaklaşık 1.700"
+      },
+      {
+       "icon": "leaf",
+       "label": "Taşıyıcı",
+       "value": "Su ve bitkisel alkol"
+      },
+      {
+       "icon": "percent",
+       "label": "Koku Oranı",
+       "value": "%12"
+      },
+      {
+       "icon": "clock",
+       "label": "Kalıcılık",
+       "value": "2–3 saat"
+      },
+      {
+       "icon": "globe",
+       "label": "Üretim",
+       "value": "İstanbul, Türkiye"
+      }
+     ],
+     "care": [
+      "Kullanmadan önce şişeyi çalkalayın.",
+      "Havaya, kumaştan en az 30 cm uzaktan sıkın.",
+      "Ahşap, deri ve ipek yüzeylere doğrudan sıkmayın.",
+      "Güneş almayan, serin bir yerde saklayın."
+     ],
+     "warning": "Alevlenir sıvı ve buhar. Isı, kıvılcım ve açık alevden uzak tutun; göz ve ciltle temasından kaçının.",
+     "allergens": "linalool, limonen",
+     "safety": "liquid"
+    },
+    "en": {
+     "specs": [
+      {
+       "icon": "drop",
+       "label": "Volume",
+       "value": "250 ml"
+      },
+      {
+       "icon": "refresh",
+       "label": "Sprays",
+       "value": "About 1,700"
+      },
+      {
+       "icon": "leaf",
+       "label": "Carrier",
+       "value": "Water and plant-based alcohol"
+      },
+      {
+       "icon": "percent",
+       "label": "Fragrance Load",
+       "value": "12%"
+      },
+      {
+       "icon": "clock",
+       "label": "Staying Power",
+       "value": "2–3 hours"
+      },
+      {
+       "icon": "globe",
+       "label": "Production",
+       "value": "Istanbul, Türkiye"
+      }
+     ],
+     "care": [
+      "Shake the bottle before use.",
+      "Spray into the air, at least 30 cm from fabric.",
+      "Do not spray directly onto wood, leather or silk surfaces.",
+      "Store in a cool place out of direct sunlight."
+     ],
+     "warning": "Flammable liquid and vapour. Keep away from heat, sparks and naked flames; avoid contact with eyes and skin.",
+     "allergens": "linalool, limonene",
+     "safety": "liquid"
+    }
+   },
+   "status": "active",
+   "availability": "available",
+   "available_at": null,
+   "badge": null,
+   "burn_time": null,
+   "intensity": null,
+   "warmth": null,
+   "spread": 3,
+   "rooms": null,
+   "shape": "bottle",
+   "tone": "stone",
+   "alt_tone": "stone",
+   "rating_avg": 4.6,
+   "rating_count": 74,
+   "sales_90d": 222,
+   "is_subscribable": false,
+   "is_personalizable": false,
+   "sort": 22,
+   "published_at": "2025-06-15 10:00:00",
+   "notes": [],
+   "variants": [
+    {
+     "sku": "ODA-GUL-250",
+     "name": {
+      "tr": "250 ml",
+      "en": "250 ml"
+     },
+     "size_code": "250ml",
+     "price": 69000,
+     "compare_at_price": null,
+     "stock": 60,
+     "weight_grams": 470,
+     "burn_time": null,
+     "is_default": true,
+     "sort": 0
+    }
+   ],
+   "images": [
+    {
+     "path": "assets/media/gul-oda-kokusu-1.png",
+     "alt": {
+      "tr": "Gül Oda Kokusu",
+      "en": "Rose Room Fragrance"
+     },
+     "width": 128,
+     "height": 160
+    }
+   ],
+   "set_items": null
+  },
+  {
+   "slug": {
+    "tr": "kavunlu-oda-kokusu",
+    "en": "melon-room-fragrance"
+   },
+   "name": {
+    "tr": "Kavunlu Oda Kokusu",
+    "en": "Melon Room Fragrance"
+   },
+   "type": "room_spray",
+   "kind_name": {
+    "tr": "Oda Kokusu",
+    "en": "Room Fragrance"
+   },
+   "category": "oda-kokusu",
+   "scent": null,
+   "family": "fresh",
+   "notes_summary": {
+    "tr": "Kavun, salatalık, nane",
+    "en": "Melon, cucumber, mint"
+   },
+   "summary": {
+    "tr": "Kavun, salatalık ve nane notalı, 250 ml oda kokusu.",
+    "en": "A 250 ml room fragrance with notes of melon, cucumber and mint."
+   },
+   "description": {
+    "tr": "Kavunlu Oda Kokusu; kavun, salatalık ve nane notalarıyla havaya ve kumaşa sıkılan oda kokusu.\n\nSu ve bitkisel alkol bazlı formül kumaşta leke bırakmaz; birkaç sıkım odayı saatlerce kokutur.",
+    "en": "Melon Room Fragrance: a room fragrance with notes of melon, cucumber and mint, sprayed into the air and onto fabric.\n\nThe water and plant-alcohol formula leaves no stain on fabric; a few sprays scent a room for hours."
+   },
+   "details": {
+    "tr": {
+     "specs": [
+      {
+       "icon": "drop",
+       "label": "Hacim",
+       "value": "250 ml"
+      },
+      {
+       "icon": "refresh",
+       "label": "Sıkım",
+       "value": "Yaklaşık 1.700"
+      },
+      {
+       "icon": "leaf",
+       "label": "Taşıyıcı",
+       "value": "Su ve bitkisel alkol"
+      },
+      {
+       "icon": "percent",
+       "label": "Koku Oranı",
+       "value": "%12"
+      },
+      {
+       "icon": "clock",
+       "label": "Kalıcılık",
+       "value": "2–3 saat"
+      },
+      {
+       "icon": "globe",
+       "label": "Üretim",
+       "value": "İstanbul, Türkiye"
+      }
+     ],
+     "care": [
+      "Kullanmadan önce şişeyi çalkalayın.",
+      "Havaya, kumaştan en az 30 cm uzaktan sıkın.",
+      "Ahşap, deri ve ipek yüzeylere doğrudan sıkmayın.",
+      "Güneş almayan, serin bir yerde saklayın."
+     ],
+     "warning": "Alevlenir sıvı ve buhar. Isı, kıvılcım ve açık alevden uzak tutun; göz ve ciltle temasından kaçının.",
+     "allergens": "linalool, limonen",
+     "safety": "liquid"
+    },
+    "en": {
+     "specs": [
+      {
+       "icon": "drop",
+       "label": "Volume",
+       "value": "250 ml"
+      },
+      {
+       "icon": "refresh",
+       "label": "Sprays",
+       "value": "About 1,700"
+      },
+      {
+       "icon": "leaf",
+       "label": "Carrier",
+       "value": "Water and plant-based alcohol"
+      },
+      {
+       "icon": "percent",
+       "label": "Fragrance Load",
+       "value": "12%"
+      },
+      {
+       "icon": "clock",
+       "label": "Staying Power",
+       "value": "2–3 hours"
+      },
+      {
+       "icon": "globe",
+       "label": "Production",
+       "value": "Istanbul, Türkiye"
+      }
+     ],
+     "care": [
+      "Shake the bottle before use.",
+      "Spray into the air, at least 30 cm from fabric.",
+      "Do not spray directly onto wood, leather or silk surfaces.",
+      "Store in a cool place out of direct sunlight."
+     ],
+     "warning": "Flammable liquid and vapour. Keep away from heat, sparks and naked flames; avoid contact with eyes and skin.",
+     "allergens": "linalool, limonene",
+     "safety": "liquid"
+    }
+   },
+   "status": "active",
+   "availability": "available",
+   "available_at": null,
+   "badge": "new",
+   "burn_time": null,
+   "intensity": null,
+   "warmth": null,
+   "spread": 3,
+   "rooms": null,
+   "shape": "bottle",
+   "tone": "sage",
+   "alt_tone": "sage",
+   "rating_avg": 4.5,
+   "rating_count": 12,
+   "sales_90d": 36,
+   "is_subscribable": false,
+   "is_personalizable": false,
+   "sort": 23,
+   "published_at": "2025-07-15 10:00:00",
+   "notes": [],
+   "variants": [
+    {
+     "sku": "ODA-KAV-250",
+     "name": {
+      "tr": "250 ml",
+      "en": "250 ml"
+     },
+     "size_code": "250ml",
+     "price": 69000,
+     "compare_at_price": null,
+     "stock": 60,
+     "weight_grams": 470,
+     "burn_time": null,
+     "is_default": true,
+     "sort": 0
+    }
+   ],
+   "images": [
+    {
+     "path": "assets/media/kavunlu-oda-kokusu-1.png",
+     "alt": {
+      "tr": "Kavunlu Oda Kokusu",
+      "en": "Melon Room Fragrance"
+     },
+     "width": 128,
+     "height": 160
+    }
+   ],
+   "set_items": null
+  },
+  {
+   "slug": {
+    "tr": "pudra-oda-kokusu",
+    "en": "powder-room-fragrance"
+   },
+   "name": {
+    "tr": "Pudra Oda Kokusu",
+    "en": "Powdery Room Fragrance"
+   },
+   "type": "room_spray",
+   "kind_name": {
+    "tr": "Oda Kokusu",
+    "en": "Room Fragrance"
+   },
+   "category": "oda-kokusu",
+   "scent": null,
+   "family": "floral",
+   "notes_summary": {
+    "tr": "Pudra, menekşe, misk",
+    "en": "Powder, violet, musk"
+   },
+   "summary": {
+    "tr": "Pudra, menekşe ve misk notalı, 250 ml oda kokusu.",
+    "en": "A 250 ml room fragrance with notes of powder, violet and musk."
+   },
+   "description": {
+    "tr": "Pudra Oda Kokusu; pudra, menekşe ve misk notalarıyla havaya ve kumaşa sıkılan oda kokusu.\n\nSu ve bitkisel alkol bazlı formül kumaşta leke bırakmaz; birkaç sıkım odayı saatlerce kokutur.",
+    "en": "Powdery Room Fragrance: a room fragrance with notes of powder, violet and musk, sprayed into the air and onto fabric.\n\nThe water and plant-alcohol formula leaves no stain on fabric; a few sprays scent a room for hours."
+   },
+   "details": {
+    "tr": {
+     "specs": [
+      {
+       "icon": "drop",
+       "label": "Hacim",
+       "value": "250 ml"
+      },
+      {
+       "icon": "refresh",
+       "label": "Sıkım",
+       "value": "Yaklaşık 1.700"
+      },
+      {
+       "icon": "leaf",
+       "label": "Taşıyıcı",
+       "value": "Su ve bitkisel alkol"
+      },
+      {
+       "icon": "percent",
+       "label": "Koku Oranı",
+       "value": "%12"
+      },
+      {
+       "icon": "clock",
+       "label": "Kalıcılık",
+       "value": "2–3 saat"
+      },
+      {
+       "icon": "globe",
+       "label": "Üretim",
+       "value": "İstanbul, Türkiye"
+      }
+     ],
+     "care": [
+      "Kullanmadan önce şişeyi çalkalayın.",
+      "Havaya, kumaştan en az 30 cm uzaktan sıkın.",
+      "Ahşap, deri ve ipek yüzeylere doğrudan sıkmayın.",
+      "Güneş almayan, serin bir yerde saklayın."
+     ],
+     "warning": "Alevlenir sıvı ve buhar. Isı, kıvılcım ve açık alevden uzak tutun; göz ve ciltle temasından kaçının.",
+     "allergens": "linalool, limonen",
+     "safety": "liquid"
+    },
+    "en": {
+     "specs": [
+      {
+       "icon": "drop",
+       "label": "Volume",
+       "value": "250 ml"
+      },
+      {
+       "icon": "refresh",
+       "label": "Sprays",
+       "value": "About 1,700"
+      },
+      {
+       "icon": "leaf",
+       "label": "Carrier",
+       "value": "Water and plant-based alcohol"
+      },
+      {
+       "icon": "percent",
+       "label": "Fragrance Load",
+       "value": "12%"
+      },
+      {
+       "icon": "clock",
+       "label": "Staying Power",
+       "value": "2–3 hours"
+      },
+      {
+       "icon": "globe",
+       "label": "Production",
+       "value": "Istanbul, Türkiye"
+      }
+     ],
+     "care": [
+      "Shake the bottle before use.",
+      "Spray into the air, at least 30 cm from fabric.",
+      "Do not spray directly onto wood, leather or silk surfaces.",
+      "Store in a cool place out of direct sunlight."
+     ],
+     "warning": "Flammable liquid and vapour. Keep away from heat, sparks and naked flames; avoid contact with eyes and skin.",
+     "allergens": "linalool, limonene",
+     "safety": "liquid"
+    }
+   },
+   "status": "active",
+   "availability": "available",
+   "available_at": null,
+   "badge": null,
+   "burn_time": null,
+   "intensity": null,
+   "warmth": null,
+   "spread": 3,
+   "rooms": null,
+   "shape": "bottle",
+   "tone": "stone",
+   "alt_tone": "stone",
+   "rating_avg": 4.7,
+   "rating_count": 98,
+   "sales_90d": 294,
+   "is_subscribable": false,
+   "is_personalizable": false,
+   "sort": 24,
+   "published_at": "2025-08-15 10:00:00",
+   "notes": [],
+   "variants": [
+    {
+     "sku": "ODA-PUD-250",
+     "name": {
+      "tr": "250 ml",
+      "en": "250 ml"
+     },
+     "size_code": "250ml",
+     "price": 69000,
+     "compare_at_price": null,
+     "stock": 0,
+     "weight_grams": 470,
+     "burn_time": null,
+     "is_default": true,
+     "sort": 0
+    }
+   ],
+   "images": [
+    {
+     "path": "assets/media/pudra-oda-kokusu-1.png",
+     "alt": {
+      "tr": "Pudra Oda Kokusu",
+      "en": "Powdery Room Fragrance"
+     },
+     "width": 128,
+     "height": 160
+    }
+   ],
+   "set_items": null
+  }
+ ],
+ "reviews": [],
+ "questions": [
+  {
+   "product": "mango-oda-kokusu",
+   "question": "Evcil hayvanlı evde kullanılabilir mi?",
+   "answer": "Evet. Spreyi hayvanınız odada değilken sıkın ve odayı birkaç dakika havalandırın. Kuşlar solunum yollarına hassas olduğu için kafesin olduğu odada kullanmayın.",
+   "date": "2026-12-02"
+  },
+  {
+   "product": "mango-oda-kokusu",
+   "question": "Kumaşa ya da mobilyaya sıkılır mı?",
+   "answer": "Kumaşa en az 30 cm uzaktan sıkabilirsiniz; formül leke bırakmaz. Ahşap, deri ve ipek yüzeylere doğrudan sıkmayın; alkol iz bırakabilir.",
+   "date": "2026-11-16"
+  },
+  {
+   "product": "lavanta-oda-kokusu",
+   "question": "Evcil hayvanlı evde kullanılabilir mi?",
+   "answer": "Evet. Spreyi hayvanınız odada değilken sıkın ve odayı birkaç dakika havalandırın. Kuşlar solunum yollarına hassas olduğu için kafesin olduğu odada kullanmayın.",
+   "date": "2026-12-02"
+  },
+  {
+   "product": "lavanta-oda-kokusu",
+   "question": "Kumaşa ya da mobilyaya sıkılır mı?",
+   "answer": "Kumaşa en az 30 cm uzaktan sıkabilirsiniz; formül leke bırakmaz. Ahşap, deri ve ipek yüzeylere doğrudan sıkmayın; alkol iz bırakabilir.",
+   "date": "2026-11-16"
+  },
+  {
+   "product": "vanilya-oda-kokusu",
+   "question": "Evcil hayvanlı evde kullanılabilir mi?",
+   "answer": "Evet. Spreyi hayvanınız odada değilken sıkın ve odayı birkaç dakika havalandırın. Kuşlar solunum yollarına hassas olduğu için kafesin olduğu odada kullanmayın.",
+   "date": "2026-12-02"
+  },
+  {
+   "product": "vanilya-oda-kokusu",
+   "question": "Kumaşa ya da mobilyaya sıkılır mı?",
+   "answer": "Kumaşa en az 30 cm uzaktan sıkabilirsiniz; formül leke bırakmaz. Ahşap, deri ve ipek yüzeylere doğrudan sıkmayın; alkol iz bırakabilir.",
+   "date": "2026-11-16"
+  },
+  {
+   "product": "beyaz-sabun-oda-kokusu",
+   "question": "Evcil hayvanlı evde kullanılabilir mi?",
+   "answer": "Evet. Spreyi hayvanınız odada değilken sıkın ve odayı birkaç dakika havalandırın. Kuşlar solunum yollarına hassas olduğu için kafesin olduğu odada kullanmayın.",
+   "date": "2026-12-02"
+  },
+  {
+   "product": "beyaz-sabun-oda-kokusu",
+   "question": "Kumaşa ya da mobilyaya sıkılır mı?",
+   "answer": "Kumaşa en az 30 cm uzaktan sıkabilirsiniz; formül leke bırakmaz. Ahşap, deri ve ipek yüzeylere doğrudan sıkmayın; alkol iz bırakabilir.",
+   "date": "2026-11-16"
+  },
+  {
+   "product": "gul-oda-kokusu",
+   "question": "Evcil hayvanlı evde kullanılabilir mi?",
+   "answer": "Evet. Spreyi hayvanınız odada değilken sıkın ve odayı birkaç dakika havalandırın. Kuşlar solunum yollarına hassas olduğu için kafesin olduğu odada kullanmayın.",
+   "date": "2026-12-02"
+  },
+  {
+   "product": "gul-oda-kokusu",
+   "question": "Kumaşa ya da mobilyaya sıkılır mı?",
+   "answer": "Kumaşa en az 30 cm uzaktan sıkabilirsiniz; formül leke bırakmaz. Ahşap, deri ve ipek yüzeylere doğrudan sıkmayın; alkol iz bırakabilir.",
+   "date": "2026-11-16"
+  },
+  {
+   "product": "kavunlu-oda-kokusu",
+   "question": "Evcil hayvanlı evde kullanılabilir mi?",
+   "answer": "Evet. Spreyi hayvanınız odada değilken sıkın ve odayı birkaç dakika havalandırın. Kuşlar solunum yollarına hassas olduğu için kafesin olduğu odada kullanmayın.",
+   "date": "2026-12-02"
+  },
+  {
+   "product": "kavunlu-oda-kokusu",
+   "question": "Kumaşa ya da mobilyaya sıkılır mı?",
+   "answer": "Kumaşa en az 30 cm uzaktan sıkabilirsiniz; formül leke bırakmaz. Ahşap, deri ve ipek yüzeylere doğrudan sıkmayın; alkol iz bırakabilir.",
+   "date": "2026-11-16"
+  },
+  {
+   "product": "pudra-oda-kokusu",
+   "question": "Evcil hayvanlı evde kullanılabilir mi?",
+   "answer": "Evet. Spreyi hayvanınız odada değilken sıkın ve odayı birkaç dakika havalandırın. Kuşlar solunum yollarına hassas olduğu için kafesin olduğu odada kullanmayın.",
+   "date": "2026-12-02"
+  },
+  {
+   "product": "pudra-oda-kokusu",
+   "question": "Kumaşa ya da mobilyaya sıkılır mı?",
+   "answer": "Kumaşa en az 30 cm uzaktan sıkabilirsiniz; formül leke bırakmaz. Ahşap, deri ve ipek yüzeylere doğrudan sıkmayın; alkol iz bırakabilir.",
+   "date": "2026-11-16"
+  }
+ ],
+ "review_distribution": {}
+}

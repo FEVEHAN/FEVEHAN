@@ -1,0 +1,44 @@
+/* ==========================================================================
+   Storefront entry (design system 1.4.0): the order of the layers is the
+   order of precedence. Vite inlines the imports into one hashed bundle.
+   ========================================================================== */
+
+/* vendor: third-party CSS (payment widgets, map embeds) goes in the lowest
+   layer, e.g. @import url("./storefront/vendor/iyzico.css") layer(vendor);
+   so it can never override the system. CSS outside any layer beats every layer: never ship
+   unlayered CSS except transitions.css below. */
+@layer vendor, tokens, base, layout, components, utilities;
+
+@import url("./storefront/tokens/primitives.css") layer(tokens);
+@import url("./storefront/tokens/themes.css") layer(tokens);
+@import url("./storefront/tokens/semantic.css") layer(tokens);
+
+@import url("./storefront/base/reset.css") layer(base);
+@import url("./storefront/base/elements.css") layer(base);
+
+@import url("./storefront/layout/layout.css") layer(layout);
+
+@import url("./storefront/components/button.css") layer(components);
+@import url("./storefront/components/form.css") layer(components);
+@import url("./storefront/components/choice.css") layer(components);
+@import url("./storefront/components/feedback.css") layer(components);
+@import url("./storefront/components/overlay.css") layer(components);
+@import url("./storefront/components/navigation.css") layer(components);
+@import url("./storefront/components/data.css") layer(components);
+@import url("./storefront/components/media.css") layer(components);
+@import url("./storefront/components/catalog.css") layer(components);
+@import url("./storefront/components/product.css") layer(components);
+@import url("./storefront/components/cart.css") layer(components);
+@import url("./storefront/components/checkout.css") layer(components);
+@import url("./storefront/components/account.css") layer(components);
+@import url("./storefront/components/content.css") layer(components);
+/* The shell comes last in its layer: it places components (hides desktop-only
+   buttons, positions badges), so it must win over their own display rules. */
+@import url("./storefront/layout/shell.css") layer(components);
+/* Last in the layer: Windows High Contrast adjustments for all of the above. */
+@import url("./storefront/components/forced-colors.css") layer(components);
+
+@import url("./storefront/utilities/utilities.css") layer(utilities);
+
+/* Unlayered: @view-transition cannot live inside a layer. */
+@import url("./storefront/base/transitions.css");

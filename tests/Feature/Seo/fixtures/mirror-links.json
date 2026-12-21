@@ -1,0 +1,2349 @@
+{
+    "about": {
+        "canonical": "https://fevehan.com/hakkimizda/",
+        "links": {
+            "/templates/careers.html\nKariyer": "https://fevehan.com/kariyer/",
+            "/templates/contact.html\nRandevu İste": "https://fevehan.com/iletisim/",
+            "/templates/ingredients.html\nMalzemelerimiz ve Güvenlik": "https://fevehan.com/malzemeler-ve-guvenlik/",
+            "/templates/press.html\nBasın": "https://fevehan.com/basin/",
+            "/templates/product-safety.html\nGüvenlik Bilgi Formları": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product-safety.html\nIFRA Standartlarına Uygun Kokular": "https://fevehan.com/urun-guvenligi/",
+            "/templates/stockists.html\nSatış Noktaları": "https://fevehan.com/satis-noktalari/",
+            "/templates/sustainability.html\nSürdürülebilirlik ve Dolum": "https://fevehan.com/surdurulebilirlik/"
+        }
+    },
+    "accessibility-statement": {
+        "canonical": "https://fevehan.com/erisilebilirlik-beyani/",
+        "links": {
+            "#m1\nTaahhüdümüz": null,
+            "#m2\nUygunluk Durumu": null,
+            "#m3\nBilinen Sınırlamalar": null,
+            "#m4\nTeknik Özellikler": null,
+            "#m5\nKlavye Kısayolları": null,
+            "#m6\nGeri Bildirim ve İletişim": null,
+            "#m7\nBeyanın Hazırlanması": null,
+            "/templates/contact.html?topic=accessibility\n“Erişilebilirlik Geri Bildirimi”": "https://fevehan.com/iletisim/",
+            "mailto:info@fevehan.com\ninfo@fevehan.com": "mailto:info@fevehan.com"
+        }
+    },
+    "article": {
+        "canonical": "https://fevehan.com/blog/mumunuz-neden-tunel-yapiyor/",
+        "links": {
+            "#fitil\nFitil Bakımı": null,
+            "#ilk-yakis\nİlk Yakış": null,
+            "#kurtarma\nTünel Olmuş Mumu Kurtarmak": null,
+            "#neden\nTünel Neden Oluşur?": null,
+            "/templates/article.html\nHangi odaya hangi koku?": null,
+            "/templates/article.html\nTütsü nasıl yakılır, nasıl söndürülür?": null,
+            "/templates/article.html\nÜst, orta ve alt notalar ne demek?": null,
+            "/templates/blog-author.html\nAtölye Ekibi": "https://fevehan.com/blog/atolye-ekibi/",
+            "/templates/blog-category.html\nBakım": "https://fevehan.com/blog/bakim/",
+            "/templates/care-hub.html\nBakım Rehberi": "https://fevehan.com/bakim-rehberi/",
+            "/templates/contact.html\nBize yazın": "https://fevehan.com/iletisim/",
+            "/templates/faq.html\nsıkça sorulanlara": "https://fevehan.com/sikca-sorulanlar/",
+            "/templates/product.html\nAmber ve Sedir": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/product.html\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nİncele": "https://fevehan.com/amber-ve-sedir/"
+        }
+    },
+    "blog-author": {
+        "canonical": "https://fevehan.com/blog/atolye-ekibi/",
+        "links": {
+            "/templates/article.html\nDifüzör çubukları ne sıklıkla çevrilir?": null,
+            "/templates/article.html\nDolumla ne kadar ambalaj tasarruf edilir?": null,
+            "/templates/article.html\nHangi odaya hangi koku?": null,
+            "/templates/article.html\nKoku Hediye Ederken 5 İpucu": null,
+            "/templates/article.html\nMum kabı nasıl temizlenir?": null,
+            "/templates/article.html\nMumunuz neden tünel yapıyor?": "https://fevehan.com/blog/mumunuz-neden-tunel-yapiyor/",
+            "/templates/article.html\nTütsü nasıl yakılır, nasıl söndürülür?": null,
+            "/templates/article.html\nTütsülük nasıl temizlenir?": null,
+            "/templates/article.html\nÜst, orta ve alt notalar ne demek?": null,
+            "/templates/article.html\nİki Kokuyu Aynı Odada Kullanmak": null
+        }
+    },
+    "blog-category": {
+        "canonical": "https://fevehan.com/blog/bakim/",
+        "links": {
+            "/templates/article.html\nDifüzör çubukları ne sıklıkla çevrilir?": null,
+            "/templates/article.html\nMum kabı nasıl temizlenir?": null,
+            "/templates/article.html\nMumunuz neden tünel yapıyor?": "https://fevehan.com/blog/mumunuz-neden-tunel-yapiyor/",
+            "/templates/article.html\nTütsülük nasıl temizlenir?": null,
+            "/templates/blog-category.html\nHediye": null,
+            "/templates/blog-category.html\nKoku": null,
+            "/templates/blog-category.html\nRehber": null,
+            "/templates/blog-category.html\nSürdürülebilirlik": null,
+            "/templates/care-hub.html\nBakım Rehberi": "https://fevehan.com/bakim-rehberi/",
+            "/templates/scent-finder.html\nKoku Bulucu": "https://fevehan.com/koku-bulucu/",
+            "/templates/scent-notes.html\nKoku Notaları": "https://fevehan.com/notalar/",
+            "/templates/scent-notes.html\nKoku Sözlüğü": "https://fevehan.com/notalar/"
+        }
+    },
+    "box-builder": {
+        "canonical": "https://fevehan.com/kendi-setinizi-olusturun/",
+        "links": {}
+    },
+    "campaign-expired": {
+        "canonical": "https://fevehan.com/kampanyalar/yilbasi-2025/",
+        "links": {
+            "/templates/campaigns.html\nGeçerli Kampanyalar": "https://fevehan.com/kampanyalar/",
+            "/templates/collection.html\nKış Kokuları": "https://fevehan.com/oda-kokusu/",
+            "/templates/gift-guide.html\nHediye Rehberi": "https://fevehan.com/hediye-rehberi/",
+            "/templates/gift-wrapping.html\nHediye Paketleme": "https://fevehan.com/hediye-paketleme/",
+            "/templates/newsletter.html\nBültene Abone Ol": "https://fevehan.com/bulten/",
+            "/templates/outlet.html\nİndirimli Ürünler": "https://fevehan.com/indirim/",
+            "/templates/product-set.html\nKeşif Seti": "https://fevehan.com/kesif-seti/",
+            "/templates/product-subscription.html\nDolum Aboneliği": "https://fevehan.com/amber-ve-sedir-dolum/"
+        }
+    },
+    "campaign-terms": {
+        "canonical": "https://fevehan.com/kampanya-kosullari/",
+        "links": {
+            "#m1\nGenel": null,
+            "#m2\nİndirim Kodları": null,
+            "#m3\nÜcretsiz Kargo": null,
+            "#m4\nHediye Ürünler": null,
+            "#m5\nİade ve Kampanya": null,
+            "#m6\nKötüye Kullanım": null,
+            "#m7\nDeğişiklik": null
+        }
+    },
+    "campaigns": {
+        "canonical": "https://fevehan.com/kampanyalar/",
+        "links": {
+            "/templates/campaign-expired.html\nAnneler Günü 2026: Hediye Setlerinde %15": null,
+            "/templates/campaign-expired.html\nYılbaşı 2025: Kış Kokularında %20": "https://fevehan.com/kampanyalar/yilbasi-2025/",
+            "/templates/campaign-terms.html\nkampanya katılım koşullarına": "https://fevehan.com/kampanya-kosullari/",
+            "/templates/collection.html\nKış Kokuları": "https://fevehan.com/oda-kokusu/",
+            "/templates/contact.html?topic=campaign\nBize Yaz": "https://fevehan.com/iletisim/",
+            "/templates/gift-guide.html\nHediye Rehberi": "https://fevehan.com/hediye-rehberi/",
+            "/templates/gift-wrapping.html\nHediye Paketleme": "https://fevehan.com/hediye-paketleme/",
+            "/templates/newsletter.html\nBültene Abone Ol": "https://fevehan.com/bulten/",
+            "/templates/outlet.html\nİndirimli Ürünler": "https://fevehan.com/indirim/",
+            "/templates/product-set.html\nKeşif Seti": "https://fevehan.com/kesif-seti/",
+            "/templates/product-subscription.html\nDolum Aboneliği": "https://fevehan.com/amber-ve-sedir-dolum/"
+        }
+    },
+    "candidate-privacy": {
+        "canonical": "https://fevehan.com/aday-aydinlatma-metni/",
+        "links": {
+            "#m1\nVeri Sorumlusu": null,
+            "#m2\nİşlenen Veriler": null,
+            "#m3\nİşleme Amaçları ve Hukuki Sebep": null,
+            "#m4\nSaklama Süresi": null,
+            "#m5\nAktarım": null,
+            "#m6\nHaklarınız": null,
+            "/templates/kvkk-request.html\nKVKK başvuru formuyla": "https://fevehan.com/kvkk-basvuru-formu/"
+        }
+    },
+    "care-hub": {
+        "canonical": "https://fevehan.com/bakim-rehberi/",
+        "links": {
+            "#bk-difuzor\nÇubuklu Difüzör · Çubuk çevirme, yer seçimi ve dolum.": null,
+            "#bk-mum\nKokulu Mum · İlk yakış, fitil ve yakma süresi.": null,
+            "#bk-sprey\nOda Spreyi · Doğru mesafe ve kumaş uyarısı.": null,
+            "#bk-tutsu\nTütsü · Yakma, tütsülük ve kül.": null,
+            "/templates/article.html\nMum kabı nasıl temizlenir?": null,
+            "/templates/article.html\nMumunuz neden tünel yapıyor?": "https://fevehan.com/blog/mumunuz-neden-tunel-yapiyor/",
+            "/templates/article.html\nTütsü nasıl yakılır, nasıl söndürülür?": null,
+            "/templates/product-safety.html\nÜrün Güvenliği": "https://fevehan.com/urun-guvenligi/",
+            "/templates/refill-program.html\nDolum Programı": "https://fevehan.com/dolum-programi/"
+        }
+    },
+    "careers": {
+        "canonical": "https://fevehan.com/kariyer/",
+        "links": {
+            "#cr-jobs\nAçık Pozisyonlar": null,
+            "/templates/candidate-privacy.html\nÇalışan Adayı Aydınlatma Metninde": "https://fevehan.com/aday-aydinlatma-metni/",
+            "mailto:info@fevehan.com?subject=A%C3%A7%C4%B1k%20ba%C5%9Fvuru\nAçık Başvuru Yap": "mailto:info@fevehan.com?subject=A%C3%A7%C4%B1k%20ba%C5%9Fvuru",
+            "mailto:info@fevehan.com?subject=Mum%20Üretim%20Sorumlusu\nBaşvur": "mailto:info@fevehan.com?subject=Mum%20Üretim%20Sorumlusu",
+            "mailto:info@fevehan.com?subject=Müşteri%20Deneyimi%20Uzmanı\nBaşvur": "mailto:info@fevehan.com?subject=Müşteri%20Deneyimi%20Uzmanı",
+            "mailto:info@fevehan.com?subject=Paketleme%20ve%20Sevkiyat%20(Yılbaşı%20Dönemi)\nBaşvur": "mailto:info@fevehan.com?subject=Paketleme%20ve%20Sevkiyat%20(Yılbaşı%20Dönemi)"
+        }
+    },
+    "collection": {
+        "canonical": "https://fevehan.com/oda-kokusu/",
+        "links": {
+            "#guvenli-kullanim\nGüvenli Kullanım ve İçerik": null,
+            "#kalicilik\nKokuyu Daha Uzun Kalıcı Yapmak": null,
+            "#koku-ailesi\nKoku Ailesine Göre Seçim": null,
+            "#oda-kokusu-nedir\nOda Kokusu Nedir, Nasıl Kullanılır?": null,
+            "#odaya-gore\nOdaya Göre Doğru Koku": null,
+            "#sprey-difuzor-mum\nSprey, Difüzör ya da Mum: Hangisi?": null,
+            "/templates/collection.html\nDifüzörleri görün": null,
+            "/templates/collection.html?type[]=candle\nMumları görün": "https://fevehan.com/mum/",
+            "/templates/ingredients.html\nMalzemelerimiz ve Güvenlik": "https://fevehan.com/malzemeler-ve-guvenlik/",
+            "/templates/product-sold-out.html\nPudra Oda Kokusu": "https://fevehan.com/pudra-oda-kokusu/",
+            "/templates/product.html\nAmber Oda Kokusu": "https://fevehan.com/amber-oda-kokusu/",
+            "/templates/product.html\nBeyaz Sabun Oda Kokusu": "https://fevehan.com/beyaz-sabun-oda-kokusu/",
+            "/templates/product.html\nGül Oda Kokusu": "https://fevehan.com/gul-oda-kokusu/",
+            "/templates/product.html\nKavunlu Oda Kokusu": "https://fevehan.com/kavunlu-oda-kokusu/",
+            "/templates/product.html\nLavanta Oda Kokusu": "https://fevehan.com/lavanta-oda-kokusu/",
+            "/templates/product.html\nMango Oda Kokusu": "https://fevehan.com/mango-oda-kokusu/",
+            "/templates/product.html\nOdunsu Oda Kokusu": "https://fevehan.com/odunsu-oda-kokusu/",
+            "/templates/product.html\nPortakal Çiçeği Oda Kokusu": "https://fevehan.com/portakal-cicegi-oda-kokusu/",
+            "/templates/product.html\nVanilya Oda Kokusu": "https://fevehan.com/vanilya-oda-kokusu/",
+            "/templates/product.html\nYasemin Oda Kokusu": "https://fevehan.com/yasemin-oda-kokusu/",
+            "/templates/product.html\nŞakayık Oda Kokusu": "https://fevehan.com/sakayik-oda-kokusu/",
+            "/templates/scent-finder.html\nKoku Bulucuyu Dene": "https://fevehan.com/koku-bulucu/",
+            "/templates/scent-note.html\nGül notası": null,
+            "/templates/scent-note.html\nSedir notası": "https://fevehan.com/notalar/sedir/",
+            "#koku-ailesi\nKokuya Göre Seçim": null
+        }
+    },
+    "contact": {
+        "canonical": "https://fevehan.com/iletisim/",
+        "links": {
+            "/templates/assistant.html\nSoru Sor": null,
+            "/templates/assistant.html#temsilci\nTemsilciye Bağlan": null,
+            "/templates/corporate-gifts.html#teklif\nKurumsal Teklif İste": "https://fevehan.com/kurumsal-hediye/",
+            "/templates/faq.html\nSıkça Sorulanlar · Kargo, iade, ürünler, ödeme.": "https://fevehan.com/sikca-sorulanlar/",
+            "/templates/gift-card-balance.html\nHediye Kartı Bakiyesi · Kalan tutar ve son kullanma.": "https://fevehan.com/hediye-karti-bakiye/",
+            "/templates/order-tracking.html\nSiparişim Nerede? Kargo durumu ve takip numarası.": null,
+            "/templates/returns.html\nİade Başlat · 14 gün içinde, ücretsiz.": null,
+            "https://wa.me/908500000000\nMesaj Gönder": "https://wa.me/908500000000",
+            "https://www.google.com/maps/search/?api=1&query=Moda+Cad.+Kad%C4%B1k%C3%B6y\nYol Tarifi": "https://www.google.com/maps/search/?api=1&query=Moda+Cad.+Kad%C4%B1k%C3%B6y",
+            "https://www.instagram.com/fevehan\n@fevehan": "https://www.instagram.com/fevehan",
+            "mailto:info@fevehan.com\ninfo@fevehan.com": "mailto:info@fevehan.com",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000"
+        }
+    },
+    "cookie-policy": {
+        "canonical": "https://fevehan.com/cerez-politikasi/",
+        "links": {
+            "#m1\nÇerez Nedir?": null,
+            "#m2\nKullandığımız Çerezler": null,
+            "#m3\nCihazınızda Saklanan Diğer Bilgiler": null,
+            "#m4\nTercihlerinizi Yönetme": null,
+            "#m5\nKişisel Veriler": null,
+            "/templates/privacy.html\nKVKK Aydınlatma Metni": "https://fevehan.com/kvkk-aydinlatma-metni/"
+        }
+    },
+    "corporate-gifts": {
+        "canonical": "https://fevehan.com/kurumsal-hediye/",
+        "links": {
+            "#teklif\nTeklif İste": null,
+            "/templates/collection.html\nKataloğu Gör": "https://fevehan.com/oda-kokusu/",
+            "https://wa.me/908500000000\nWhatsApp": "https://wa.me/908500000000",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000"
+        }
+    },
+    "discovery-program": {
+        "canonical": "https://fevehan.com/once-deneyin/",
+        "links": {
+            "/templates/product-set.html\nKeşif Setini İncele": "https://fevehan.com/kesif-seti/",
+            "/templates/scent-finder.html\nKoku Bulucu": "https://fevehan.com/koku-bulucu/"
+        }
+    },
+    "early-access": {
+        "canonical": "https://fevehan.com/erken-erisim/",
+        "links": {
+            "/templates/loyalty-program.html\nPuan Programı": "https://fevehan.com/puan-programi/",
+            "/templates/points.html\nPuanlarım": null,
+            "/templates/product-preorder.html\nKış Bahçesi": "https://fevehan.com/kis-bahcesi/",
+            "/templates/product-upcoming.html\nİlk Kar": "https://fevehan.com/ilk-kar/"
+        }
+    },
+    "en/about": {
+        "canonical": "https://fevehan.com/en/about/",
+        "links": {
+            "/templates/en/careers.html\nCareers": "https://fevehan.com/en/careers/",
+            "/templates/en/contact.html\nRequest a Visit": "https://fevehan.com/en/contact/",
+            "/templates/en/ingredients.html\nOur Ingredients and Safety": "https://fevehan.com/en/ingredients-and-safety/",
+            "/templates/en/press.html\nPress": "https://fevehan.com/en/press/",
+            "/templates/en/product-safety.html\nFragrances Meeting IFRA Standards": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product-safety.html\nSafety Data Sheets": "https://fevehan.com/en/product-safety/",
+            "/templates/en/stockists.html\nStockists": "https://fevehan.com/en/stockists/",
+            "/templates/en/sustainability.html\nSustainability and Refills": "https://fevehan.com/en/sustainability/"
+        }
+    },
+    "en/accessibility-statement": {
+        "canonical": "https://fevehan.com/en/accessibility-statement/",
+        "links": {
+            "#m1\nOur Commitment": null,
+            "#m2\nCompliance Status": null,
+            "#m3\nKnown Limitations": null,
+            "#m4\nTechnical Details": null,
+            "#m5\nKeyboard Shortcuts": null,
+            "#m6\nFeedback and Contact": null,
+            "#m7\nHow This Statement Was Prepared": null,
+            "/templates/en/contact.html?topic=accessibility\n“Accessibility Feedback”": "https://fevehan.com/en/contact/",
+            "mailto:info@fevehan.com\ninfo@fevehan.com": "mailto:info@fevehan.com"
+        }
+    },
+    "en/article": {
+        "canonical": "https://fevehan.com/en/blog/why-your-candle-tunnels/",
+        "links": {
+            "#fitil\nWick Care": null,
+            "#ilk-yakis\nFirst Burn": null,
+            "#kurtarma\nRescuing a Tunnelled Candle": null,
+            "#neden\nWhy Does Tunnelling Happen?": null,
+            "/templates/en/article.html\nHow do you light and put out incense?": null,
+            "/templates/en/article.html\nWhat do top, heart and base notes mean?": null,
+            "/templates/en/article.html\nWhich scent for which room?": null,
+            "/templates/en/blog-author.html\nWorkshop Team": "https://fevehan.com/en/blog/workshop-team/",
+            "/templates/en/blog-category.html\nCare": "https://fevehan.com/en/blog/care/",
+            "/templates/en/care-hub.html\nCare Guide": "https://fevehan.com/en/care-guide/",
+            "/templates/en/contact.html\nWrite to us": "https://fevehan.com/en/contact/",
+            "/templates/en/faq.html\nfrequently asked questions": "https://fevehan.com/en/faq/",
+            "/templates/en/product.html\nAmber and Cedar": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/product.html\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nView": "https://fevehan.com/en/amber-and-cedar/"
+        }
+    },
+    "en/blog-author": {
+        "canonical": "https://fevehan.com/en/blog/workshop-team/",
+        "links": {
+            "/templates/en/article.html\n5 Tips for Giving Scent as a Gift": null,
+            "/templates/en/article.html\nHow do you clean a candle vessel?": null,
+            "/templates/en/article.html\nHow do you clean an incense holder?": null,
+            "/templates/en/article.html\nHow do you light and put out incense?": null,
+            "/templates/en/article.html\nHow much packaging does a refill save?": null,
+            "/templates/en/article.html\nHow often should you flip diffuser reeds?": null,
+            "/templates/en/article.html\nUsing Two Scents in the Same Room": null,
+            "/templates/en/article.html\nWhat do top, heart and base notes mean?": null,
+            "/templates/en/article.html\nWhich scent for which room?": null,
+            "/templates/en/article.html\nWhy is your candle tunnelling?": "https://fevehan.com/en/blog/why-your-candle-tunnels/"
+        }
+    },
+    "en/blog-category": {
+        "canonical": "https://fevehan.com/en/blog/care/",
+        "links": {
+            "/templates/en/article.html\nHow do you clean a candle vessel?": null,
+            "/templates/en/article.html\nHow do you clean an incense holder?": null,
+            "/templates/en/article.html\nHow often should you flip diffuser reeds?": null,
+            "/templates/en/article.html\nWhy is your candle tunnelling?": "https://fevehan.com/en/blog/why-your-candle-tunnels/",
+            "/templates/en/blog-category.html\nGifts": null,
+            "/templates/en/blog-category.html\nGuides": null,
+            "/templates/en/blog-category.html\nScent": null,
+            "/templates/en/blog-category.html\nSustainability": null,
+            "/templates/en/care-hub.html\nCare Guide": "https://fevehan.com/en/care-guide/",
+            "/templates/en/scent-finder.html\nScent Finder": "https://fevehan.com/en/scent-finder/",
+            "/templates/en/scent-notes.html\nScent Glossary": "https://fevehan.com/en/notes/",
+            "/templates/en/scent-notes.html\nScent Notes": "https://fevehan.com/en/notes/"
+        }
+    },
+    "en/box-builder": {
+        "canonical": "https://fevehan.com/en/build-your-set/",
+        "links": {}
+    },
+    "en/campaign-expired": {
+        "canonical": "https://fevehan.com/en/offers/new-year-2025/",
+        "links": {
+            "/templates/en/campaigns.html\nCurrent Offers": "https://fevehan.com/en/offers/",
+            "/templates/en/collection.html\nWinter Scents": "https://fevehan.com/en/room-fragrance/",
+            "/templates/en/gift-guide.html\nGift Guide": "https://fevehan.com/en/gift-guide/",
+            "/templates/en/gift-wrapping.html\nGift Wrapping": "https://fevehan.com/en/gift-wrapping/",
+            "/templates/en/newsletter.html\nSubscribe to the Newsletter": "https://fevehan.com/en/newsletter/",
+            "/templates/en/outlet.html\nProducts on Sale": "https://fevehan.com/en/sale/",
+            "/templates/en/product-set.html\nDiscovery Set": "https://fevehan.com/en/discovery-set/",
+            "/templates/en/product-subscription.html\nRefill Subscription": "https://fevehan.com/en/amber-and-cedar-refill/"
+        }
+    },
+    "en/campaign-terms": {
+        "canonical": "https://fevehan.com/en/promotion-terms/",
+        "links": {
+            "#m1\nGeneral": null,
+            "#m2\nDiscount Codes": null,
+            "#m3\nFree Shipping": null,
+            "#m4\nFree Gifts": null,
+            "#m5\nReturns and Offers": null,
+            "#m6\nMisuse": null,
+            "#m7\nChanges": null
+        }
+    },
+    "en/campaigns": {
+        "canonical": "https://fevehan.com/en/offers/",
+        "links": {
+            "/templates/en/campaign-expired.html\nMother’s Day 2026: 15% Off Gift Sets": null,
+            "/templates/en/campaign-expired.html\nNew Year 2025: 20% Off Winter Scents": "https://fevehan.com/en/offers/new-year-2025/",
+            "/templates/en/campaign-terms.html\noffer terms and conditions": "https://fevehan.com/en/promotion-terms/",
+            "/templates/en/collection.html\nWinter Scents": "https://fevehan.com/en/room-fragrance/",
+            "/templates/en/contact.html?topic=campaign\nWrite to Us": "https://fevehan.com/en/contact/",
+            "/templates/en/gift-guide.html\nGift Guide": "https://fevehan.com/en/gift-guide/",
+            "/templates/en/gift-wrapping.html\nGift Wrapping": "https://fevehan.com/en/gift-wrapping/",
+            "/templates/en/newsletter.html\nSubscribe to the Newsletter": "https://fevehan.com/en/newsletter/",
+            "/templates/en/outlet.html\nProducts on Sale": "https://fevehan.com/en/sale/",
+            "/templates/en/product-set.html\nDiscovery Set": "https://fevehan.com/en/discovery-set/",
+            "/templates/en/product-subscription.html\nRefill Subscription": "https://fevehan.com/en/amber-and-cedar-refill/"
+        }
+    },
+    "en/candidate-privacy": {
+        "canonical": "https://fevehan.com/en/candidate-privacy-notice/",
+        "links": {
+            "#m1\nData Controller": null,
+            "#m2\nData Processed": null,
+            "#m3\nPurposes and Legal Basis": null,
+            "#m4\nRetention Period": null,
+            "#m5\nTransfers": null,
+            "#m6\nYour Rights": null,
+            "/templates/en/kvkk-request.html\nKVKK application form": "https://fevehan.com/en/data-request-form/"
+        }
+    },
+    "en/care-hub": {
+        "canonical": "https://fevehan.com/en/care-guide/",
+        "links": {
+            "#bk-difuzor\nReed Diffuser · Flipping reeds, placement and refills.": null,
+            "#bk-mum\nScented Candle · First burn, wick and burn time.": null,
+            "#bk-sprey\nRoom Spray · The right distance and a fabric warning.": null,
+            "#bk-tutsu\nIncense · Lighting, holder and ash.": null,
+            "/templates/en/article.html\nHow do you clean a candle vessel?": null,
+            "/templates/en/article.html\nHow do you light and put out incense?": null,
+            "/templates/en/article.html\nWhy is your candle tunnelling?": "https://fevehan.com/en/blog/why-your-candle-tunnels/",
+            "/templates/en/product-safety.html\nProduct safety": "https://fevehan.com/en/product-safety/",
+            "/templates/en/refill-program.html\nRefill Programme": "https://fevehan.com/en/refill-programme/"
+        }
+    },
+    "en/careers": {
+        "canonical": "https://fevehan.com/en/careers/",
+        "links": {
+            "#cr-jobs\nOpen Positions": null,
+            "/templates/en/candidate-privacy.html\nJob Applicant Privacy Notice": "https://fevehan.com/en/candidate-privacy-notice/",
+            "mailto:info@fevehan.com?subject=Candle%20Production%20Lead\nApply": "mailto:info@fevehan.com?subject=Candle%20Production%20Lead",
+            "mailto:info@fevehan.com?subject=Customer%20Experience%20Specialist\nApply": "mailto:info@fevehan.com?subject=Customer%20Experience%20Specialist",
+            "mailto:info@fevehan.com?subject=Open%20application\nSend an Open Application": "mailto:info@fevehan.com?subject=Open%20application",
+            "mailto:info@fevehan.com?subject=Packing%20and%20Dispatch%20%28New%20Year%20Season%29\nApply": "mailto:info@fevehan.com?subject=Packing%20and%20Dispatch%20%28New%20Year%20Season%29"
+        }
+    },
+    "en/collection": {
+        "canonical": "https://fevehan.com/en/room-fragrance/",
+        "links": {
+            "#guvenli-kullanim\nSafe Use and Ingredients": null,
+            "#kalicilik\nMaking the Scent Last Longer": null,
+            "#koku-ailesi\nChoosing by Scent Family": null,
+            "#oda-kokusu-nedir\nWhat Is a Room Fragrance and How Is It Used?": null,
+            "#odaya-gore\nThe Right Scent for Each Room": null,
+            "#sprey-difuzor-mum\nSpray, Diffuser or Candle: Which One?": null,
+            "/templates/en/collection.html\nSee the diffusers": null,
+            "/templates/en/collection.html?type[]=candle\nSee the candles": "https://fevehan.com/en/candles/",
+            "/templates/en/ingredients.html\nOur Ingredients and Safety": "https://fevehan.com/en/ingredients-and-safety/",
+            "/templates/en/product-sold-out.html\nPowdery Room Fragrance": "https://fevehan.com/en/powder-room-fragrance/",
+            "/templates/en/product.html\nAmber Room Fragrance": "https://fevehan.com/en/amber-room-fragrance/",
+            "/templates/en/product.html\nJasmine Room Fragrance": "https://fevehan.com/en/jasmine-room-fragrance/",
+            "/templates/en/product.html\nLavender Room Fragrance": "https://fevehan.com/en/lavender-room-fragrance/",
+            "/templates/en/product.html\nMango Room Fragrance": "https://fevehan.com/en/mango-room-fragrance/",
+            "/templates/en/product.html\nMelon Room Fragrance": "https://fevehan.com/en/melon-room-fragrance/",
+            "/templates/en/product.html\nOrange Blossom Room Fragrance": "https://fevehan.com/en/orange-blossom-room-fragrance/",
+            "/templates/en/product.html\nPeony Room Fragrance": "https://fevehan.com/en/peony-room-fragrance/",
+            "/templates/en/product.html\nRose Room Fragrance": "https://fevehan.com/en/rose-room-fragrance/",
+            "/templates/en/product.html\nVanilla Room Fragrance": "https://fevehan.com/en/vanilla-room-fragrance/",
+            "/templates/en/product.html\nWhite Soap Room Fragrance": "https://fevehan.com/en/white-soap-room-fragrance/",
+            "/templates/en/product.html\nWoody Room Fragrance": "https://fevehan.com/en/woody-room-fragrance/",
+            "/templates/en/scent-finder.html\nTry the Scent Finder": "https://fevehan.com/en/scent-finder/",
+            "/templates/en/scent-note.html\nCedar note": "https://fevehan.com/en/notes/cedar/",
+            "/templates/en/scent-note.html\nRose note": null,
+            "#koku-ailesi\nChoosing by Scent": null
+        }
+    },
+    "en/contact": {
+        "canonical": "https://fevehan.com/en/contact/",
+        "links": {
+            "/templates/en/assistant.html\nAsk a Question": null,
+            "/templates/en/assistant.html#temsilci\nTalk to an Agent": null,
+            "/templates/en/corporate-gifts.html#teklif\nRequest a Corporate Quote": "https://fevehan.com/en/corporate-gifts/",
+            "/templates/en/faq.html\nFrequently Asked Questions · Shipping, returns, products, payment.": "https://fevehan.com/en/faq/",
+            "/templates/en/gift-card-balance.html\nGift Card Balance · Remaining balance and expiry.": "https://fevehan.com/en/gift-card-balance/",
+            "/templates/en/order-tracking.html\nWhere Is My Order? Shipping status and tracking number.": null,
+            "/templates/en/returns.html\nStart a Return · Within 14 days, free.": null,
+            "https://wa.me/908500000000\nSend a Message": "https://wa.me/908500000000",
+            "https://www.google.com/maps/search/?api=1&query=Moda+Cad.+Kad%C4%B1k%C3%B6y\nDirections": "https://www.google.com/maps/search/?api=1&query=Moda+Cad.+Kad%C4%B1k%C3%B6y",
+            "https://www.instagram.com/fevehan\n@fevehan": "https://www.instagram.com/fevehan",
+            "mailto:info@fevehan.com\ninfo@fevehan.com": "mailto:info@fevehan.com",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000"
+        }
+    },
+    "en/cookie-policy": {
+        "canonical": "https://fevehan.com/en/cookie-policy/",
+        "links": {
+            "#m1\nWhat Is a Cookie?": null,
+            "#m2\nCookies We Use": null,
+            "#m3\nOther Information Stored on Your Device": null,
+            "#m4\nManaging Your Preferences": null,
+            "#m5\nPersonal Data": null,
+            "/templates/en/privacy.html\nprivacy notice (KVKK)": "https://fevehan.com/en/privacy-notice/"
+        }
+    },
+    "en/corporate-gifts": {
+        "canonical": "https://fevehan.com/en/corporate-gifts/",
+        "links": {
+            "#teklif\nRequest a Quote": null,
+            "/templates/en/collection.html\nSee the Catalogue": "https://fevehan.com/en/room-fragrance/",
+            "https://wa.me/908500000000\nWhatsApp": "https://wa.me/908500000000",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000"
+        }
+    },
+    "en/discovery-program": {
+        "canonical": "https://fevehan.com/en/try-first/",
+        "links": {
+            "/templates/en/product-set.html\nView the Discovery Set": "https://fevehan.com/en/discovery-set/",
+            "/templates/en/scent-finder.html\nScent Finder": "https://fevehan.com/en/scent-finder/"
+        }
+    },
+    "en/early-access": {
+        "canonical": "https://fevehan.com/en/early-access/",
+        "links": {
+            "/templates/en/loyalty-program.html\nPoints Programme": "https://fevehan.com/en/points-programme/",
+            "/templates/en/points.html\nMy Points": null,
+            "/templates/en/product-preorder.html\nWinter Garden": "https://fevehan.com/en/winter-garden/",
+            "/templates/en/product-upcoming.html\nFirst Snow": "https://fevehan.com/en/first-snow/"
+        }
+    },
+    "en/engraving": {
+        "canonical": "https://fevehan.com/en/personal-label/",
+        "links": {
+            "/templates/en/product.html\nAmber and Cedar": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/product.html\nBlack Tobacco": "https://fevehan.com/en/black-tobacco/",
+            "/templates/en/product.html\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nWhite Clay": "https://fevehan.com/en/white-clay/",
+            "/templates/en/product.html#size-choice\n": "https://fevehan.com/en/amber-and-cedar/"
+        }
+    },
+    "en/events": {
+        "canonical": "https://fevehan.com/en/weddings-and-events/",
+        "links": {
+            "#ev-form\nRequest a Quote": null,
+            "https://wa.me/908500000000\nWhatsApp": "https://wa.me/908500000000",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000"
+        }
+    },
+    "en/faq": {
+        "canonical": "https://fevehan.com/en/faq/",
+        "links": {
+            "#faq-0\nOrders and Shipping (5)": null,
+            "#faq-1\nReturns and Exchanges (4)": null,
+            "#faq-2\nProducts (3)": null,
+            "#faq-3\nPayment and Invoices (3)": null,
+            "#faq-4\nPoints and Membership (2)": null,
+            "#faq-5\nApp (1)": null,
+            "/templates/en/contact.html\nWrite to us": "https://fevehan.com/en/contact/",
+            "/templates/en/gift-wrapping.html\nGift wrapping": "https://fevehan.com/en/gift-wrapping/",
+            "/templates/en/help.html\nhelp centre": "https://fevehan.com/en/help/",
+            "/templates/en/loyalty-program.html\nPoints programme": "https://fevehan.com/en/points-programme/",
+            "/templates/en/order-tracking.html\norder tracking": null,
+            "/templates/en/shipping-returns.html\nShipping and returns": "https://fevehan.com/en/shipping-and-returns/",
+            "https://wa.me/908500000000\nSend a Message": "https://wa.me/908500000000",
+            "mailto:info@fevehan.com\ninfo@fevehan.com": "mailto:info@fevehan.com",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000"
+        }
+    },
+    "en/gift-card-balance": {
+        "canonical": "https://fevehan.com/en/gift-card-balance/",
+        "links": {
+            "/templates/en/gift-card-terms.html\nTerms of Use": "https://fevehan.com/en/gift-card-terms/",
+            "/templates/en/home.html\nStart Shopping": "https://fevehan.com/en/"
+        }
+    },
+    "en/gift-card-terms": {
+        "canonical": "https://fevehan.com/en/gift-card-terms/",
+        "links": {
+            "#m1\nPurchase and Delivery": null,
+            "#m2\nValidity": null,
+            "#m3\nUse": null,
+            "#m4\nCash Exchange and Refunds": null,
+            "#m5\nLoss and Theft": null,
+            "/templates/en/gift-card-balance.html\nbalance check": "https://fevehan.com/en/gift-card-balance/"
+        }
+    },
+    "en/gift-guide": {
+        "canonical": "https://fevehan.com/en/gift-guide/",
+        "links": {
+            "#anneye\nFor Mum · Soft and floral · from TRY 890.00": null,
+            "#is-arkadasina\nFor a Colleague · Fits on a desk · from TRY 380.00": null,
+            "#sevgiliye\nFor a Partner · Warm and deep · from TRY 1,050.00": null,
+            "#yeni-eve\nFor a New Home · Suits any room · from TRY 420.00": null,
+            "/templates/en/collection.html?price[max]=499\nUnder TRY 500 · 3 products · from TRY 380.00": "https://fevehan.com/en/room-fragrance/",
+            "/templates/en/collection.html?price[min]=1000\nTRY 1,000 and Over · 6 products · from TRY 1,050.00": "https://fevehan.com/en/room-fragrance/",
+            "/templates/en/collection.html?price[min]=500&price[max]=999\nTRY 500–1,000 · 3 products · from TRY 790.00": "https://fevehan.com/en/room-fragrance/",
+            "/templates/en/corporate-gifts.html\nCorporate Gifts": "https://fevehan.com/en/corporate-gifts/",
+            "/templates/en/engraving.html\nPersonalised Label": "https://fevehan.com/en/personal-label/",
+            "/templates/en/gift-wrapping.html\nGift Wrapping": "https://fevehan.com/en/gift-wrapping/",
+            "/templates/en/product-gift-card.html\nGift Card": "https://fevehan.com/en/gift-card/",
+            "/templates/en/product-gift-card.html\nGift Card · TRY 500–5,000 · by email": "https://fevehan.com/en/gift-card/",
+            "/templates/en/product-gift-card.html\nSend a Gift Card": "https://fevehan.com/en/gift-card/",
+            "/templates/en/product-set.html\nDiscovery Set": "https://fevehan.com/en/discovery-set/",
+            "/templates/en/product-set.html\nSee the Discovery Set": "https://fevehan.com/en/discovery-set/",
+            "/templates/en/product.html\nAmber and Cedar": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/product.html\nBlack Tobacco": "https://fevehan.com/en/black-tobacco/",
+            "/templates/en/product.html\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nGreen Fig": "https://fevehan.com/en/green-fig/",
+            "/templates/en/product.html\nGreen Tea": "https://fevehan.com/en/green-tea/",
+            "/templates/en/product.html\nHoney and Vanilla": "https://fevehan.com/en/honey-and-vanilla/",
+            "/templates/en/product.html\nPatchouli": "https://fevehan.com/en/patchouli/",
+            "/templates/en/product.html\nWarm Amber": "https://fevehan.com/en/warm-amber/",
+            "/templates/en/product.html\nWhite Clay": "https://fevehan.com/en/white-clay/",
+            "/templates/en/product.html\nWhite Sage": "https://fevehan.com/en/white-sage/",
+            "/templates/en/product.html#size-choice\n": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/scent-finder.html\nTry the Scent Finder": "https://fevehan.com/en/scent-finder/",
+            "/templates/en/shipping-returns.html\nExchange Terms": "https://fevehan.com/en/shipping-and-returns/"
+        }
+    },
+    "en/gift-wrapping": {
+        "canonical": "https://fevehan.com/en/gift-wrapping/",
+        "links": {
+            "/templates/en/gift-guide.html\nGift Guide": "https://fevehan.com/en/gift-guide/",
+            "/templates/en/product-gift-card.html\nGift Card": "https://fevehan.com/en/gift-card/"
+        }
+    },
+    "en/giveaway-terms": {
+        "canonical": "https://fevehan.com/en/giveaway-terms/",
+        "links": {
+            "#m1\nOrganiser": null,
+            "#m2\nPermit": null,
+            "#m3\nTaking Part": null,
+            "#m4\nDraw and Announcement": null,
+            "#m5\nPrizes": null,
+            "#m6\nPersonal Data": null,
+            "/templates/en/privacy.html\nPrivacy notice": "https://fevehan.com/en/privacy-notice/"
+        }
+    },
+    "en/help": {
+        "canonical": "https://fevehan.com/en/help/",
+        "links": {
+            "/templates/en/accessibility-statement.html\nAccessibility Statement": "https://fevehan.com/en/accessibility-statement/",
+            "/templates/en/campaign-terms.html\nOffer Terms and Conditions": "https://fevehan.com/en/promotion-terms/",
+            "/templates/en/candidate-privacy.html\nJob Applicant Privacy Notice": "https://fevehan.com/en/candidate-privacy-notice/",
+            "/templates/en/care-hub.html\nCare Guide": "https://fevehan.com/en/care-guide/",
+            "/templates/en/communication.html\nMy Contact Preferences": null,
+            "/templates/en/contact.html\nSend a Message · We reply within 1 working day.": "https://fevehan.com/en/contact/",
+            "/templates/en/cookie-policy.html\nCookie Policy": "https://fevehan.com/en/cookie-policy/",
+            "/templates/en/corporate-gifts.html\nCorporate Gifts": "https://fevehan.com/en/corporate-gifts/",
+            "/templates/en/faq.html\nAll Questions": "https://fevehan.com/en/faq/",
+            "/templates/en/faq.html#faq-4\nPayment Methods and Instalments": "https://fevehan.com/en/faq/",
+            "/templates/en/forgot-password.html\nForgot Password": null,
+            "/templates/en/gift-card-balance.html\nGift Card Balance": "https://fevehan.com/en/gift-card-balance/",
+            "/templates/en/gift-card-balance.html\nGift Card Balance · See the remaining balance with your code.": "https://fevehan.com/en/gift-card-balance/",
+            "/templates/en/gift-card-terms.html\nGift Card Terms of Use": "https://fevehan.com/en/gift-card-terms/",
+            "/templates/en/gift-wrapping.html\nGift Wrapping": "https://fevehan.com/en/gift-wrapping/",
+            "/templates/en/gift-wrapping.html\nGift wrapping": "https://fevehan.com/en/gift-wrapping/",
+            "/templates/en/giveaway-terms.html\nGiveaway Terms": "https://fevehan.com/en/giveaway-terms/",
+            "/templates/en/information-society.html\nCompany Information": "https://fevehan.com/en/company-information/",
+            "/templates/en/ingredients.html\nOur Ingredients and Safety": "https://fevehan.com/en/ingredients-and-safety/",
+            "/templates/en/kvkk-request.html\nKVKK Application Form": "https://fevehan.com/en/data-request-form/",
+            "/templates/en/legal.html\nDistance Sales Agreement": "https://fevehan.com/en/distance-sales-agreement/",
+            "/templates/en/marketing-consent.html\nConsent to Commercial Electronic Messages": "https://fevehan.com/en/marketing-consent/",
+            "/templates/en/membership-agreement.html\nMembership Agreement": "https://fevehan.com/en/membership-agreement/",
+            "/templates/en/order-cancel.html\nCancelling My Order": null,
+            "/templates/en/order-confirmation-transfer.html\nPaying by Bank Transfer": null,
+            "/templates/en/order-detail.html\nDownload My Invoice": null,
+            "/templates/en/order-tracking.html\nOrder Tracking · Where is your parcel and when will it arrive?": null,
+            "/templates/en/order-tracking.html\nTracking My Order": null,
+            "/templates/en/order-tracking.html\norder tracking": null,
+            "/templates/en/pre-information.html\nPreliminary Information Form": "https://fevehan.com/en/pre-information-form/",
+            "/templates/en/privacy.html\nPrivacy Notice (KVKK)": "https://fevehan.com/en/privacy-notice/",
+            "/templates/en/product-safety.html\nProduct Safety": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product-subscription.html\nHow Does the Refill Subscription Work?": "https://fevehan.com/en/amber-and-cedar-refill/",
+            "/templates/en/profile.html\nDelete My Account": null,
+            "/templates/en/return-request.html\nCreating a Return Request": null,
+            "/templates/en/return-request.html\nReturn Request · Within 14 days, return shipping on us.": null,
+            "/templates/en/returns.html\nMy Return Process": null,
+            "/templates/en/review-rules.html\nReview Guidelines": "https://fevehan.com/en/review-guidelines/",
+            "/templates/en/scent-notes.html\nScent Notes": "https://fevehan.com/en/notes/",
+            "/templates/en/search-results.html?scope=help&q=fatura\nInvoice": null,
+            "/templates/en/search-results.html?scope=help&q=hediye+paketi\nGift Wrap": null,
+            "/templates/en/search-results.html?scope=help&q=iade+kodu\nReturn Code": null,
+            "/templates/en/search-results.html?scope=help&q=kargo+ücreti\nShipping Cost": null,
+            "/templates/en/search-results.html?scope=help&q=taksit\nInstalment": null,
+            "/templates/en/shipping-returns.html\nShipping Costs and Times": "https://fevehan.com/en/shipping-and-returns/",
+            "/templates/en/shipping-returns.html#rt\nProducts That Cannot Be Returned": "https://fevehan.com/en/shipping-and-returns/",
+            "/templates/en/status.html\nSystem Status": "https://fevehan.com/en/status/",
+            "/templates/en/subscriptions.html\nMy Subscriptions": null,
+            "/templates/en/sustainability.html\nSustainability and Refills": "https://fevehan.com/en/sustainability/",
+            "/templates/en/terms.html\nTerms of Use": "https://fevehan.com/en/terms-of-use/",
+            "https://wa.me/908500000000\nSend a Message": "https://wa.me/908500000000",
+            "mailto:info@fevehan.com\ninfo@fevehan.com": "mailto:info@fevehan.com",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000"
+        }
+    },
+    "en/home": {
+        "canonical": "https://fevehan.com/en/",
+        "links": {
+            "/templates/en/article.html\nHow do you light and put out incense?": null,
+            "/templates/en/article.html\nWhich scent for which room?": null,
+            "/templates/en/article.html\nWhy is your candle tunnelling?": "https://fevehan.com/en/blog/why-your-candle-tunnels/",
+            "/templates/en/collection.html\nCandles · 48 products": "https://fevehan.com/en/candles/",
+            "/templates/en/collection.html\nIncense · 22 products": "https://fevehan.com/en/incense/",
+            "/templates/en/collection.html\nRoom Fragrance · 39 products": "https://fevehan.com/en/room-fragrance/",
+            "/templates/en/collection.html?family[]=citrus\nCitrus · Bergamot, lemon, orange · 9 products": null,
+            "/templates/en/collection.html?family[]=floral\nFloral · Rose, iris, narcissus · 20 products": null,
+            "/templates/en/collection.html?family[]=fresh\nFresh · Fig leaf, green tea, lemongrass · 16 products": null,
+            "/templates/en/collection.html?family[]=herbal\nHerbal · Sage, lavender, eucalyptus · 8 products": null,
+            "/templates/en/collection.html?family[]=smoky\nSmoky · Tobacco, leather, incense resin · 7 products": null,
+            "/templates/en/collection.html?family[]=spicy\nSpicy · Pink pepper, cinnamon, cardamom · 10 products": null,
+            "/templates/en/collection.html?family[]=sweet\nSweet · Honey, vanilla, tonka · 13 products": null,
+            "/templates/en/collection.html?family[]=woody\nWoody · Cedar, sandalwood, amber · 26 products": null,
+            "/templates/en/collection.html?sort=best_selling\nSee All": "https://fevehan.com/en/room-fragrance/",
+            "/templates/en/collection.html?sort=newest\nSee All": "https://fevehan.com/en/room-fragrance/",
+            "/templates/en/collection.html?type[]=candle\nExplore Candles": "https://fevehan.com/en/candles/",
+            "/templates/en/gift-guide.html\nGift Guide": "https://fevehan.com/en/gift-guide/",
+            "/templates/en/journal.html\nAll Articles": "https://fevehan.com/en/blog/",
+            "/templates/en/product-set.html\nView the Discovery Set": "https://fevehan.com/en/discovery-set/",
+            "/templates/en/product-subscription.html\nExplore Subscriptions": "https://fevehan.com/en/amber-and-cedar-refill/",
+            "/templates/en/product.html\nAmber Room Fragrance": "https://fevehan.com/en/amber-room-fragrance/",
+            "/templates/en/product.html\nAmber and Cedar": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/product.html\nBlack Tobacco": "https://fevehan.com/en/black-tobacco/",
+            "/templates/en/product.html\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nGreen Fig": "https://fevehan.com/en/green-fig/",
+            "/templates/en/product.html\nGreen Tea": "https://fevehan.com/en/green-tea/",
+            "/templates/en/product.html\nHoney and Vanilla": "https://fevehan.com/en/honey-and-vanilla/",
+            "/templates/en/product.html\nLavender Room Fragrance": "https://fevehan.com/en/lavender-room-fragrance/",
+            "/templates/en/product.html\nPatchouli": "https://fevehan.com/en/patchouli/",
+            "/templates/en/product.html\nWarm Amber": "https://fevehan.com/en/warm-amber/",
+            "/templates/en/product.html\nWhite Sage": "https://fevehan.com/en/white-sage/",
+            "/templates/en/product.html\nWhite Soap Room Fragrance": "https://fevehan.com/en/white-soap-room-fragrance/",
+            "/templates/en/product.html#size-choice\n": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/scent-finder.html\nScent Finder": "https://fevehan.com/en/scent-finder/"
+        }
+    },
+    "en/information-society": {
+        "canonical": "https://fevehan.com/en/company-information/",
+        "links": {
+            "#m1\nIdentity and Registry": null,
+            "#m2\nOfficial Contact": null,
+            "#m3\nStatutory Notices": null,
+            "#m4\nWhy This Information Is Here": null,
+            "/templates/en/contact.html\ncontact page": "https://fevehan.com/en/contact/",
+            "mailto:info@fevehan.com\ninfo@fevehan.com": "mailto:info@fevehan.com",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000"
+        }
+    },
+    "en/ingredients": {
+        "canonical": "https://fevehan.com/en/ingredients-and-safety/",
+        "links": {
+            "/templates/en/product-safety.html\nProduct Safety": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product-safety.html#m3\nSafety Data Sheet": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product.html\nAmber and Cedar": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/product.html\nBlack Tobacco": "https://fevehan.com/en/black-tobacco/",
+            "/templates/en/product.html\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nGreen Fig": "https://fevehan.com/en/green-fig/",
+            "/templates/en/product.html\nWhite Sage": "https://fevehan.com/en/white-sage/",
+            "mailto:info@fevehan.com?subject=Safety%20data%20sheet\nRequest Documents": "mailto:info@fevehan.com?subject=Safety%20data%20sheet"
+        }
+    },
+    "en/installments": {
+        "canonical": "https://fevehan.com/en/instalments/",
+        "links": {}
+    },
+    "en/journal": {
+        "canonical": "https://fevehan.com/en/blog/",
+        "links": {
+            "/templates/en/article.html\n5 Tips for Giving Scent as a Gift": null,
+            "/templates/en/article.html\nHow do you clean a candle vessel?": null,
+            "/templates/en/article.html\nHow do you clean an incense holder?": null,
+            "/templates/en/article.html\nHow do you light and put out incense?": null,
+            "/templates/en/article.html\nHow do you make scent last in a small bathroom?": null,
+            "/templates/en/article.html\nHow much packaging does a refill save?": null,
+            "/templates/en/article.html\nHow often should you flip diffuser reeds?": null,
+            "/templates/en/article.html\nWhat do top, heart and base notes mean?": null,
+            "/templates/en/article.html\nWhat do you give someone who has just moved?": null,
+            "/templates/en/article.html\nWhich scent for which room?": null,
+            "/templates/en/article.html\nWhy is your candle tunnelling?": "https://fevehan.com/en/blog/why-your-candle-tunnels/",
+            "/templates/en/blog-author.html\nWho Writes?": "https://fevehan.com/en/blog/workshop-team/",
+            "/templates/en/care-hub.html\nCare Guide · Candle, diffuser, spray and incense care on one page.": "https://fevehan.com/en/care-guide/",
+            "/templates/en/contact.html\nSuggest a Topic": "https://fevehan.com/en/contact/",
+            "/templates/en/gift-guide.html\nGift Guide · Choose by who it is for, or by budget.": "https://fevehan.com/en/gift-guide/",
+            "/templates/en/product.html\nAmber and Cedar": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/product.html\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nGreen Fig": "https://fevehan.com/en/green-fig/",
+            "/templates/en/product.html\nWhite Sage": "https://fevehan.com/en/white-sage/",
+            "/templates/en/product.html#size-choice\n": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/scent-finder.html\nScent Finder · Your scent in five questions.": "https://fevehan.com/en/scent-finder/",
+            "/templates/en/scent-notes.html\nScent Glossary · 30 notes and 8 scent families, from A to Z.": "https://fevehan.com/en/notes/"
+        }
+    },
+    "en/kvkk-request": {
+        "canonical": "https://fevehan.com/en/data-request-form/",
+        "links": {
+            "/templates/en/privacy.html\nPrivacy Notice (KVKK)": "https://fevehan.com/en/privacy-notice/"
+        }
+    },
+    "en/legal": {
+        "canonical": "https://fevehan.com/en/distance-sales-agreement/",
+        "links": {
+            "#m1\nParties": null,
+            "#m2\nSubject of the Agreement": null,
+            "#m3\nProduct, Price and Payment": null,
+            "#m4\nDelivery": null,
+            "#m5\nSubscription Orders": null,
+            "#m6\nRight of Withdrawal": null,
+            "#m7\nExceptions to the Right of Withdrawal": null,
+            "#m8\nResolution of Disputes": null,
+            "/templates/en/pre-information.html\npreliminary information form": "https://fevehan.com/en/pre-information-form/"
+        }
+    },
+    "en/loyalty-program": {
+        "canonical": "https://fevehan.com/en/points-programme/",
+        "links": {
+            "/templates/en/points.html\nMy Points": null,
+            "/templates/en/register.html\nJoin for Free": null
+        }
+    },
+    "en/marketing-consent": {
+        "canonical": "https://fevehan.com/en/marketing-consent/",
+        "links": {
+            "#m1\nScope": null,
+            "#m2\nMessages We Send": null,
+            "#m3\nChannels": null,
+            "#m4\nMessage Management System (İYS)": null,
+            "#m5\nRight to Opt Out": null,
+            "#m6\nPersonal Data": null,
+            "/templates/en/communication.html\nMy Contact Preferences": null,
+            "/templates/en/privacy.html\nprivacy notice (KVKK)": "https://fevehan.com/en/privacy-notice/"
+        }
+    },
+    "en/membership-agreement": {
+        "canonical": "https://fevehan.com/en/membership-agreement/",
+        "links": {
+            "#m1\nParties": null,
+            "#m2\nSubject": null,
+            "#m3\nMembership and Account Security": null,
+            "#m4\nThe Member’s Obligations": null,
+            "#m5\nPersonal Data": null,
+            "#m6\nTerm and Termination": null,
+            "#m7\nChanges": null,
+            "#m8\nDisputes": null,
+            "/templates/en/marketing-consent.html\nseparate consent": "https://fevehan.com/en/marketing-consent/",
+            "/templates/en/privacy.html\nprivacy notice (KVKK)": "https://fevehan.com/en/privacy-notice/"
+        }
+    },
+    "en/newsletter": {
+        "canonical": "https://fevehan.com/en/newsletter/",
+        "links": {}
+    },
+    "en/outlet": {
+        "canonical": "https://fevehan.com/en/sale/",
+        "links": {
+            "/templates/en/campaigns.html\nAll Offers": "https://fevehan.com/en/offers/",
+            "/templates/en/product.html\nBlack Tobacco": "https://fevehan.com/en/black-tobacco/",
+            "/templates/en/product.html\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nPatchouli": "https://fevehan.com/en/patchouli/",
+            "/templates/en/product.html\nWhite Clay": "https://fevehan.com/en/white-clay/",
+            "/templates/en/product.html#size-choice\n": "https://fevehan.com/en/amber-and-cedar/"
+        }
+    },
+    "en/pre-information": {
+        "canonical": "https://fevehan.com/en/pre-information-form/",
+        "links": {
+            "#m1\nSeller Details": null,
+            "#m2\nMain Characteristics and Price of the Products": null,
+            "#m3\nPayment Methods": null,
+            "#m4\nDelivery": null,
+            "#m5\nRight of Withdrawal": null,
+            "#m6\nCases Where the Right of Withdrawal Does Not Apply": null,
+            "#m7\nComplaints and Objections": null
+        }
+    },
+    "en/press": {
+        "canonical": "https://fevehan.com/en/press/",
+        "links": {
+            "/assets/icons/icon-512.png\nDownload": null,
+            "/assets/icons/icon.svg\nDownload": null,
+            "/templates/en/press.html?kit=products\nDownload": null,
+            "/templates/en/press.html?kit=workshop\nDownload": null,
+            "mailto:info@fevehan.com\nPress Contact": "mailto:info@fevehan.com",
+            "mailto:info@fevehan.com\nSend Email": "mailto:info@fevehan.com",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000"
+        }
+    },
+    "en/privacy": {
+        "canonical": "https://fevehan.com/en/privacy-notice/",
+        "links": {
+            "#m1\nData Controller": null,
+            "#m2\nPersonal Data Processed": null,
+            "#m3\nPurposes of Processing and Legal Grounds": null,
+            "#m4\nTransfers": null,
+            "#m5\nYour Rights": null,
+            "#m6\nCookies": null,
+            "/templates/en/cookie-policy.html\ncookie policy": "https://fevehan.com/en/cookie-policy/",
+            "/templates/en/kvkk-request.html\nKVKK Application Form": "https://fevehan.com/en/data-request-form/",
+            "/templates/en/marketing-consent.html\nexplicit consent": "https://fevehan.com/en/marketing-consent/"
+        }
+    },
+    "en/product": {
+        "canonical": "https://fevehan.com/en/amber-and-cedar/",
+        "links": {
+            "#reviews-title\n4.8 · 126 reviews": null,
+            "/templates/en/account-reviews.html\nWrite a Review": null,
+            "/templates/en/contact.html?topic=product\nAsk a Question": "https://fevehan.com/en/contact/",
+            "/templates/en/contact.html?topic=review\nSend Your Photo": "https://fevehan.com/en/contact/",
+            "/templates/en/cookie-policy.html\ncookie preferences": "https://fevehan.com/en/cookie-policy/",
+            "/templates/en/faq.html\nFrequently Asked Questions": "https://fevehan.com/en/faq/",
+            "/templates/en/product-safety.html\nProduct Safety": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product-safety.html?gbf=mum-amb-220\nSafety Data Sheet (PDF)": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product-subscription.html\nAmber and Cedar Refill": "https://fevehan.com/en/amber-and-cedar-refill/",
+            "/templates/en/product.html\nAmber and Cedar": null,
+            "/templates/en/product.html\nAmber and Cedar + Green Fig": null,
+            "/templates/en/product.html\nAmber and Cedar + White Sage": null,
+            "/templates/en/product.html\nCandle Coaster": "https://fevehan.com/en/candle-coaster/",
+            "/templates/en/product.html\nCandle Snuffer": "https://fevehan.com/en/candle-snuffer/",
+            "/templates/en/product.html\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nGreen Fig": "https://fevehan.com/en/green-fig/",
+            "/templates/en/product.html\nHoney and Vanilla": "https://fevehan.com/en/honey-and-vanilla/",
+            "/templates/en/product.html\nLong Matches": "https://fevehan.com/en/long-matches/",
+            "/templates/en/product.html\nPatchouli": "https://fevehan.com/en/patchouli/",
+            "/templates/en/product.html\nWarm Amber": "https://fevehan.com/en/warm-amber/",
+            "/templates/en/product.html\nWhite Sage": "https://fevehan.com/en/white-sage/",
+            "/templates/en/product.html\nWick Trimmer": "https://fevehan.com/en/wick-trimmer/",
+            "/templates/en/product.html#size-choice\n": null,
+            "/templates/en/product.html?yorum-sayfasi=2#reviews-title\nMore Reviews": null,
+            "/templates/en/review-rules.html\nReview Guidelines": "https://fevehan.com/en/review-guidelines/",
+            "/templates/en/scent-note.html\nAmber": null,
+            "/templates/en/scent-note.html\nBergamot": null,
+            "/templates/en/scent-note.html\nCedar": "https://fevehan.com/en/notes/cedar/",
+            "/templates/en/shipping-returns.html\nFull terms": "https://fevehan.com/en/shipping-and-returns/",
+            "?rating=1#reviews-title\n1 Star · 1": null,
+            "?rating=2#reviews-title\n2 Stars · 1": null,
+            "?rating=3#reviews-title\n3 Stars · 2": null,
+            "?rating=4#reviews-title\n4 Stars · 14": null,
+            "?rating=5#reviews-title\n5 Stars · 108": null
+        }
+    },
+    "en/product-discontinued": {
+        "canonical": "https://fevehan.com/en/pink-pepper/",
+        "links": {
+            "#reviews-title\n4.4 · 27 reviews": null,
+            "/templates/en/account-reviews.html\nWrite a Review": null,
+            "/templates/en/contact.html?topic=product\nAsk a Question": "https://fevehan.com/en/contact/",
+            "/templates/en/cookie-policy.html\ncookie preferences": "https://fevehan.com/en/cookie-policy/",
+            "/templates/en/faq.html\nFrequently Asked Questions": "https://fevehan.com/en/faq/",
+            "/templates/en/product-safety.html\nProduct Safety": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product-safety.html?gbf=mum-pbb-090\nSafety Data Sheet (PDF)": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product.html\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nGreen Fig": "https://fevehan.com/en/green-fig/",
+            "/templates/en/product.html\nHoney and Vanilla": "https://fevehan.com/en/honey-and-vanilla/",
+            "/templates/en/product.html\nWhite Sage": "https://fevehan.com/en/white-sage/",
+            "/templates/en/product.html#size-choice\n": null,
+            "/templates/en/product.html?yorum-sayfasi=2#reviews-title\nMore Reviews": null,
+            "/templates/en/review-rules.html\nReview Guidelines": "https://fevehan.com/en/review-guidelines/",
+            "/templates/en/shipping-returns.html\nFull terms": "https://fevehan.com/en/shipping-and-returns/",
+            "?rating=1#reviews-title\n1 Star · 1": null,
+            "?rating=2#reviews-title\n2 Stars · 1": null,
+            "?rating=3#reviews-title\n3 Stars · 2": null,
+            "?rating=4#reviews-title\n4 Stars · 6": null,
+            "?rating=5#reviews-title\n5 Stars · 17": null
+        }
+    },
+    "en/product-gift-card": {
+        "canonical": "https://fevehan.com/en/gift-card/",
+        "links": {
+            "/templates/en/gift-card-balance.html\nBalance Check": "https://fevehan.com/en/gift-card-balance/",
+            "/templates/en/gift-card-terms.html\nTerms": "https://fevehan.com/en/gift-card-terms/",
+            "/templates/en/gift-guide.html\nGift Guide": "https://fevehan.com/en/gift-guide/"
+        }
+    },
+    "en/product-preorder": {
+        "canonical": "https://fevehan.com/en/winter-garden/",
+        "links": {
+            "/templates/en/contact.html?topic=product\nAsk a Question": "https://fevehan.com/en/contact/",
+            "/templates/en/cookie-policy.html\ncookie preferences": "https://fevehan.com/en/cookie-policy/",
+            "/templates/en/faq.html\nFrequently Asked Questions": "https://fevehan.com/en/faq/",
+            "/templates/en/product-safety.html\nProduct Safety": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product-safety.html?gbf=mum-kis-220\nSafety Data Sheet (PDF)": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product.html\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nGreen Fig": "https://fevehan.com/en/green-fig/",
+            "/templates/en/product.html\nHoney and Vanilla": "https://fevehan.com/en/honey-and-vanilla/",
+            "/templates/en/product.html\nWhite Sage": "https://fevehan.com/en/white-sage/",
+            "/templates/en/product.html#size-choice\n": null,
+            "/templates/en/shipping-returns.html\nFull terms": "https://fevehan.com/en/shipping-and-returns/"
+        }
+    },
+    "en/product-safety": {
+        "canonical": "https://fevehan.com/en/product-safety/",
+        "links": {
+            "#m1\nSafe Use": null,
+            "#m2\nLabels and Warning Symbols": null,
+            "#m3\nSafety Data Sheets (SDS)": null,
+            "#m4\nRecalls and Notices": null,
+            "#m5\nReport a Safety Problem": null,
+            "#m6\nManufacturer and Responsible Person": null,
+            "/templates/en/product-safety.html?gbf=mum\nDownload PDF": null,
+            "/templates/en/product-safety.html?gbf=oda-kokusu\nDownload PDF": null,
+            "/templates/en/product-safety.html?gbf=tutsu\nDownload PDF": null,
+            "mailto:info@fevehan.com\nReport by Email": "mailto:info@fevehan.com",
+            "mailto:info@fevehan.com\ninfo@fevehan.com": "mailto:info@fevehan.com",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000",
+            "tel:112\nCall 112": "tel:112",
+            "tel:114\nCall 114": "tel:114"
+        }
+    },
+    "en/product-set": {
+        "canonical": "https://fevehan.com/en/discovery-set/",
+        "links": {
+            "#reviews-title\n4.9 · 58 reviews": null,
+            "/templates/en/account-reviews.html\nWrite a Review": null,
+            "/templates/en/contact.html?topic=product\nAsk a Question": "https://fevehan.com/en/contact/",
+            "/templates/en/faq.html\nFrequently Asked Questions": "https://fevehan.com/en/faq/",
+            "/templates/en/product-safety.html\nProduct Safety": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product-safety.html?gbf=set-ksf-150\nSafety Data Sheet (PDF)": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product.html\nAmber and Cedar": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/product.html\nBlack Tobacco": "https://fevehan.com/en/black-tobacco/",
+            "/templates/en/product.html\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nHoney and Vanilla": "https://fevehan.com/en/honey-and-vanilla/",
+            "/templates/en/product.html\nWhite Clay": "https://fevehan.com/en/white-clay/",
+            "/templates/en/product.html#size-choice\n": null,
+            "/templates/en/product.html?yorum-sayfasi=2#reviews-title\nMore Reviews": null,
+            "/templates/en/review-rules.html\nReview Guidelines": "https://fevehan.com/en/review-guidelines/",
+            "/templates/en/shipping-returns.html\nFull terms": "https://fevehan.com/en/shipping-and-returns/",
+            "?rating=1#reviews-title\n1 Star · 0": null,
+            "?rating=2#reviews-title\n2 Stars · 0": null,
+            "?rating=3#reviews-title\n3 Stars · 1": null,
+            "?rating=4#reviews-title\n4 Stars · 4": null,
+            "?rating=5#reviews-title\n5 Stars · 53": null
+        }
+    },
+    "en/product-sold-out": {
+        "canonical": "https://fevehan.com/en/soap-flower/",
+        "links": {
+            "/templates/en/account-reviews.html\nWrite a Review": null,
+            "/templates/en/contact.html?topic=product\nAsk a Question": "https://fevehan.com/en/contact/",
+            "/templates/en/cookie-policy.html\ncookie preferences": "https://fevehan.com/en/cookie-policy/",
+            "/templates/en/faq.html\nFrequently Asked Questions": "https://fevehan.com/en/faq/",
+            "/templates/en/product-safety.html\nProduct Safety": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product-safety.html?gbf=spr-sab-100\nSafety Data Sheet (PDF)": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product.html\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nGreen Fig": "https://fevehan.com/en/green-fig/",
+            "/templates/en/product.html\nHoney and Vanilla": "https://fevehan.com/en/honey-and-vanilla/",
+            "/templates/en/product.html\nWhite Clay": "https://fevehan.com/en/white-clay/",
+            "/templates/en/product.html\nWhite Sage": "https://fevehan.com/en/white-sage/",
+            "/templates/en/product.html#size-choice\n": null,
+            "/templates/en/shipping-returns.html\nFull terms": "https://fevehan.com/en/shipping-and-returns/"
+        }
+    },
+    "en/product-subscription": {
+        "canonical": "https://fevehan.com/en/amber-and-cedar-refill/",
+        "links": {
+            "#reviews-title\n4.7 · 22 reviews": null,
+            "/templates/en/account-reviews.html\nWrite a Review": null,
+            "/templates/en/contact.html?topic=product\nAsk a Question": "https://fevehan.com/en/contact/",
+            "/templates/en/cookie-policy.html\ncookie preferences": "https://fevehan.com/en/cookie-policy/",
+            "/templates/en/faq.html\nFrequently Asked Questions": "https://fevehan.com/en/faq/",
+            "/templates/en/product-safety.html\nProduct Safety": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product-safety.html?gbf=dol-amb-250\nSafety Data Sheet (PDF)": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product.html\nAmber and Cedar": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/product.html\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nGreen Fig": "https://fevehan.com/en/green-fig/",
+            "/templates/en/product.html\nHoney and Vanilla": "https://fevehan.com/en/honey-and-vanilla/",
+            "/templates/en/product.html\nPatchouli": "https://fevehan.com/en/patchouli/",
+            "/templates/en/product.html\nWarm Amber": "https://fevehan.com/en/warm-amber/",
+            "/templates/en/product.html\nWhite Sage": "https://fevehan.com/en/white-sage/",
+            "/templates/en/product.html#size-choice\n": null,
+            "/templates/en/product.html?yorum-sayfasi=2#reviews-title\nMore Reviews": null,
+            "/templates/en/review-rules.html\nReview Guidelines": "https://fevehan.com/en/review-guidelines/",
+            "/templates/en/scent-note.html\nAmber": null,
+            "/templates/en/scent-note.html\nBergamot": null,
+            "/templates/en/scent-note.html\nCedar": "https://fevehan.com/en/notes/cedar/",
+            "/templates/en/shipping-returns.html\nFull terms": "https://fevehan.com/en/shipping-and-returns/",
+            "?rating=1#reviews-title\n1 Star · 0": null,
+            "?rating=2#reviews-title\n2 Stars · 0": null,
+            "?rating=3#reviews-title\n3 Stars · 1": null,
+            "?rating=4#reviews-title\n4 Stars · 4": null,
+            "?rating=5#reviews-title\n5 Stars · 17": null
+        }
+    },
+    "en/product-upcoming": {
+        "canonical": "https://fevehan.com/en/first-snow/",
+        "links": {
+            "/templates/en/contact.html?topic=product\nAsk a Question": "https://fevehan.com/en/contact/",
+            "/templates/en/cookie-policy.html\ncookie preferences": "https://fevehan.com/en/cookie-policy/",
+            "/templates/en/faq.html\nFrequently Asked Questions": "https://fevehan.com/en/faq/",
+            "/templates/en/product-safety.html\nProduct Safety": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product-safety.html?gbf=spr-ilk-100\nSafety Data Sheet (PDF)": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product.html\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nGreen Fig": "https://fevehan.com/en/green-fig/",
+            "/templates/en/product.html\nGreen Tea": "https://fevehan.com/en/green-tea/",
+            "/templates/en/product.html\nHoney and Vanilla": "https://fevehan.com/en/honey-and-vanilla/",
+            "/templates/en/product.html\nWhite Sage": "https://fevehan.com/en/white-sage/",
+            "/templates/en/product.html#size-choice\n": null,
+            "/templates/en/shipping-returns.html\nFull terms": "https://fevehan.com/en/shipping-and-returns/"
+        }
+    },
+    "en/recalls": {
+        "canonical": "https://fevehan.com/en/safety-notices/",
+        "links": {
+            "/templates/en/contact.html?topic=safety\nReport a Problem": "https://fevehan.com/en/contact/",
+            "/templates/en/product-safety.html\nProduct Safety": "https://fevehan.com/en/product-safety/",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000",
+            "tel:112\n112 Emergency": "tel:112",
+            "tel:114\n114 Poison Advice": "tel:114"
+        }
+    },
+    "en/refill-program": {
+        "canonical": "https://fevehan.com/en/refill-programme/",
+        "links": {
+            "/templates/en/collection.html\nSee Refills": "https://fevehan.com/en/room-fragrance/",
+            "/templates/en/product-subscription.html\nAmber and Cedar Refill": "https://fevehan.com/en/amber-and-cedar-refill/",
+            "/templates/en/product-subscription.html\nSubscribe": "https://fevehan.com/en/amber-and-cedar-refill/",
+            "/templates/en/product.html\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nWarm Amber": "https://fevehan.com/en/warm-amber/",
+            "/templates/en/product.html#size-choice\n": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/returns.html\nSend Empty Jars": null
+        }
+    },
+    "en/review-rules": {
+        "canonical": "https://fevehan.com/en/review-guidelines/",
+        "links": {
+            "#m1\nWho Can Write a Review": null,
+            "#m2\nWhat Is Published": null,
+            "#m3\nWhat Is Not Published": null,
+            "#m4\nReview Reward": null,
+            "#m5\nShop Replies": null,
+            "#m6\nReporting and Appeals": null,
+            "#m7\nPersonal Data": null,
+            "/templates/en/privacy.html\nprivacy notice": "https://fevehan.com/en/privacy-notice/"
+        }
+    },
+    "en/reviews": {
+        "canonical": "https://fevehan.com/en/reviews/",
+        "links": {
+            "/templates/en/account-reviews.html\nWrite a Review": null,
+            "/templates/en/product.html\nAmber and Cedar": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/product.html\nBlack Tobacco": "https://fevehan.com/en/black-tobacco/",
+            "/templates/en/product.html\nDiscovery Set": "https://fevehan.com/en/discovery-set/",
+            "/templates/en/product.html\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nGreen Tea": "https://fevehan.com/en/green-tea/",
+            "/templates/en/product.html\nWarm Amber": "https://fevehan.com/en/warm-amber/",
+            "/templates/en/product.html\nWhite Clay": "https://fevehan.com/en/white-clay/",
+            "/templates/en/product.html\nWhite Sage": "https://fevehan.com/en/white-sage/",
+            "/templates/en/product.html#reviews-title\nAmber and Cedar": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/product.html#reviews-title\nAmber and Cedar Refill": "https://fevehan.com/en/amber-and-cedar-refill/",
+            "/templates/en/product.html#reviews-title\nBlack Tobacco": "https://fevehan.com/en/black-tobacco/",
+            "/templates/en/product.html#reviews-title\nDiscovery Set": "https://fevehan.com/en/discovery-set/",
+            "/templates/en/product.html#reviews-title\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html#reviews-title\nGreen Fig": "https://fevehan.com/en/green-fig/",
+            "/templates/en/product.html#reviews-title\nWhite Sage": "https://fevehan.com/en/white-sage/",
+            "/templates/en/review-rules.html\nReview guidelines": "https://fevehan.com/en/review-guidelines/",
+            "/templates/en/reviews.html?rating=1#rv-list\n1 Star · 6": null,
+            "/templates/en/reviews.html?rating=2#rv-list\n2 Stars · 11": null,
+            "/templates/en/reviews.html?rating=3#rv-list\n3 Stars · 27": null,
+            "/templates/en/reviews.html?rating=4#rv-list\n4 Stars · 138": null,
+            "/templates/en/reviews.html?rating=5#rv-list\n5 Stars · 1,102": null
+        }
+    },
+    "en/scent": {
+        "canonical": "https://fevehan.com/en/amber-and-cedar-collection/",
+        "links": {
+            "/templates/en/product-subscription.html\nAmber and Cedar Refill": "https://fevehan.com/en/amber-and-cedar-refill/",
+            "/templates/en/product.html\nAmber Room Fragrance": "https://fevehan.com/en/amber-room-fragrance/",
+            "/templates/en/product.html\nAmber and Cedar": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/product.html\nBlack Tobacco": "https://fevehan.com/en/black-tobacco/",
+            "/templates/en/product.html\nPatchouli": "https://fevehan.com/en/patchouli/",
+            "/templates/en/product.html\nView Product": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/product.html\nWarm Amber": "https://fevehan.com/en/warm-amber/",
+            "/templates/en/product.html\nWhite Sage": "https://fevehan.com/en/white-sage/",
+            "/templates/en/product.html#size-choice\n": "https://fevehan.com/en/amber-and-cedar/"
+        }
+    },
+    "en/scent-finder": {
+        "canonical": "https://fevehan.com/en/scent-finder/",
+        "links": {
+            "/templates/en/gift-guide.html\ngift guide": "https://fevehan.com/en/gift-guide/",
+            "/templates/en/product.html\nAmber and Cedar": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/product.html\nDried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nGreen Tea": "https://fevehan.com/en/green-tea/",
+            "/templates/en/product.html\nPatchouli": "https://fevehan.com/en/patchouli/",
+            "/templates/en/product.html\nWarm Amber": "https://fevehan.com/en/warm-amber/",
+            "/templates/en/product.html#size-choice\n": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/scent-finder-result.html\nOpen This Result": null
+        }
+    },
+    "en/scent-note": {
+        "canonical": "https://fevehan.com/en/notes/cedar/",
+        "links": {
+            "/templates/en/collection.html?family[]=woody\nWoody Scents (26)": null,
+            "/templates/en/ingredients.html\nOur Ingredients": "https://fevehan.com/en/ingredients-and-safety/",
+            "/templates/en/product-subscription.html\nAmber and Cedar Refill": "https://fevehan.com/en/amber-and-cedar-refill/",
+            "/templates/en/product.html\nAmber and Cedar": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/product.html\nGreen Fig": "https://fevehan.com/en/green-fig/",
+            "/templates/en/product.html#size-choice\n": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/scent-finder.html\nScent Finder": "https://fevehan.com/en/scent-finder/",
+            "/templates/en/scent-note.html\nAmber": null,
+            "/templates/en/scent-note.html\nAmber · Adds a resinous warmth; together they are the scent of a winter evening. Woody": null,
+            "/templates/en/scent-note.html\nBergamot · Brings light to the opening and brightens cedar’s dryness. Citrus": null,
+            "/templates/en/scent-note.html\nFig Leaf · Green and milky; with cedar it becomes a scent for summer too. Fresh": null,
+            "/templates/en/scent-note.html\nLavender · Clean and aromatic; together they make a fresh, calm scent. Herbal": null,
+            "/templates/en/scent-note.html\nPatchouli": null,
+            "/templates/en/scent-note.html\nPink Pepper · Sharp and spicy; it livens up cedar’s calm. Spicy": null,
+            "/templates/en/scent-note.html\nSandalwood": null,
+            "/templates/en/scent-note.html\nTobacco Leaf · Dry and lightly sweet; together they smell like an old library. Smoky": null,
+            "/templates/en/scent-note.html\nVanilla · Softens cedar’s dryness and gives the scent a warm sweetness. Sweet": null,
+            "/templates/en/scent-note.html\nVetiver": null,
+            "/templates/en/scent-note.html\nVetiver · Earthy and lightly smoky; it deepens cedar’s woody base. Woody": null,
+            "/templates/en/search-results.html?q=sedir\nAll (3)": null
+        }
+    },
+    "en/scent-notes": {
+        "canonical": "https://fevehan.com/en/notes/",
+        "links": {
+            "/templates/en/collection.html?family[]=citrus\nCitrus · Bergamot, lemon, orange · 9 products": null,
+            "/templates/en/collection.html?family[]=floral\nFloral · Rose, iris, narcissus · 20 products": null,
+            "/templates/en/collection.html?family[]=fresh\nFresh · Fig leaf, green tea, lemongrass · 16 products": null,
+            "/templates/en/collection.html?family[]=herbal\nHerbal · Sage, lavender, eucalyptus · 8 products": null,
+            "/templates/en/collection.html?family[]=smoky\nSmoky · Tobacco, leather, incense resin · 7 products": null,
+            "/templates/en/collection.html?family[]=spicy\nSpicy · Pink pepper, cinnamon, cardamom · 10 products": null,
+            "/templates/en/collection.html?family[]=sweet\nSweet · Honey, vanilla, tonka · 13 products": null,
+            "/templates/en/collection.html?family[]=woody\nWoody · Cedar, sandalwood, amber · 26 products": null,
+            "/templates/en/scent-finder.html\nScent Finder": "https://fevehan.com/en/scent-finder/",
+            "/templates/en/scent-note.html\nAmber": null,
+            "/templates/en/scent-note.html\nBergamot": null,
+            "/templates/en/scent-note.html\nCardamom": null,
+            "/templates/en/scent-note.html\nCedar": "https://fevehan.com/en/notes/cedar/",
+            "/templates/en/scent-note.html\nCinnamon": null,
+            "/templates/en/scent-note.html\nCocoa": null,
+            "/templates/en/scent-note.html\nCoconut": null,
+            "/templates/en/scent-note.html\nEucalyptus": null,
+            "/templates/en/scent-note.html\nFig Leaf": null,
+            "/templates/en/scent-note.html\nHoney": null,
+            "/templates/en/scent-note.html\nIce Mint": null,
+            "/templates/en/scent-note.html\nIris": null,
+            "/templates/en/scent-note.html\nJasmine": null,
+            "/templates/en/scent-note.html\nJuniper": null,
+            "/templates/en/scent-note.html\nLavender": null,
+            "/templates/en/scent-note.html\nLeather": null,
+            "/templates/en/scent-note.html\nLemongrass": null,
+            "/templates/en/scent-note.html\nMusk": null,
+            "/templates/en/scent-note.html\nNarcissus": null,
+            "/templates/en/scent-note.html\nPatchouli": null,
+            "/templates/en/scent-note.html\nPine Needle": null,
+            "/templates/en/scent-note.html\nPink Pepper": null,
+            "/templates/en/scent-note.html\nRose": null,
+            "/templates/en/scent-note.html\nSage": null,
+            "/templates/en/scent-note.html\nSandalwood": null,
+            "/templates/en/scent-note.html\nTobacco Leaf": null,
+            "/templates/en/scent-note.html\nTonka": null,
+            "/templates/en/scent-note.html\nVanilla": null,
+            "/templates/en/scent-note.html\nVetiver": null,
+            "/templates/en/scent-note.html\nWhite Tea": null
+        }
+    },
+    "en/selection-guide": {
+        "canonical": "https://fevehan.com/en/scent-guide/",
+        "links": {
+            "/templates/en/collection.html?family[]=citrus\nCitrus · Bergamot, lemon, orange · 9 products": null,
+            "/templates/en/collection.html?family[]=floral\nFloral · Rose, iris, narcissus · 20 products": null,
+            "/templates/en/collection.html?family[]=fresh\nFresh · Fig leaf, green tea, lemongrass · 16 products": null,
+            "/templates/en/collection.html?family[]=herbal\nHerbal · Sage, lavender, eucalyptus · 8 products": null,
+            "/templates/en/collection.html?family[]=smoky\nSmoky · Tobacco, leather, incense resin · 7 products": null,
+            "/templates/en/collection.html?family[]=spicy\nSpicy · Pink pepper, cinnamon, cardamom · 10 products": null,
+            "/templates/en/collection.html?family[]=sweet\nSweet · Honey, vanilla, tonka · 13 products": null,
+            "/templates/en/collection.html?family[]=woody\nWoody · Cedar, sandalwood, amber · 26 products": null,
+            "/templates/en/discovery-program.html\nTry First": "https://fevehan.com/en/try-first/",
+            "/templates/en/product.html\nAmber and Cedar": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/product.html\nBlack Tobacco": "https://fevehan.com/en/black-tobacco/",
+            "/templates/en/product.html\nGreen Fig": "https://fevehan.com/en/green-fig/",
+            "/templates/en/product.html\nSuggestion: Amber and Cedar": "https://fevehan.com/en/amber-and-cedar/",
+            "/templates/en/product.html\nSuggestion: Dried Rose": "https://fevehan.com/en/dried-rose/",
+            "/templates/en/product.html\nSuggestion: Green Fig": "https://fevehan.com/en/green-fig/",
+            "/templates/en/product.html\nSuggestion: Warm Amber": "https://fevehan.com/en/warm-amber/",
+            "/templates/en/product.html\nSuggestion: White Clay": "https://fevehan.com/en/white-clay/",
+            "/templates/en/product.html\nSuggestion: White Sage": "https://fevehan.com/en/white-sage/",
+            "/templates/en/scent-finder.html\nScent Finder": "https://fevehan.com/en/scent-finder/",
+            "/templates/en/scent-finder.html\nTry the Scent Finder": "https://fevehan.com/en/scent-finder/"
+        }
+    },
+    "en/services": {
+        "canonical": "https://fevehan.com/en/services/",
+        "links": {
+            "/templates/en/assistant.html\nScent Consultation": null,
+            "/templates/en/box-builder.html\nBuild Your Own Set": "https://fevehan.com/en/build-your-set/",
+            "/templates/en/corporate-gifts.html\nCorporate Gifts": "https://fevehan.com/en/corporate-gifts/",
+            "/templates/en/engraving.html\nPersonalised Label": "https://fevehan.com/en/personal-label/",
+            "/templates/en/events.html\nWeddings and Special Days": "https://fevehan.com/en/weddings-and-events/",
+            "/templates/en/gift-wrapping.html\nGift Wrapping": "https://fevehan.com/en/gift-wrapping/",
+            "/templates/en/refill-program.html\nRefill Programme": "https://fevehan.com/en/refill-programme/",
+            "/templates/en/scent-finder.html\nScent Finder": "https://fevehan.com/en/scent-finder/",
+            "/templates/en/space-scenting.html\nSpace Scenting": "https://fevehan.com/en/space-scenting/",
+            "https://wa.me/908500000000\nMessage Us on WhatsApp": "https://wa.me/908500000000"
+        }
+    },
+    "en/shipping-returns": {
+        "canonical": "https://fevehan.com/en/shipping-and-returns/",
+        "links": {
+            "#sr-damage\nDamaged or Missing Product": null,
+            "#sr-exchange\nExchange": null,
+            "#sr-faq\nCommon Questions": null,
+            "#sr-refund\nRefund": null,
+            "#sr-return\nReturns": null,
+            "#sr-ship\nShipping": null,
+            "#sr-times\nDelivery Times": null,
+            "#sr-what\nWhat Can Be Returned?": null,
+            "/templates/en/contact.html\nContact": "https://fevehan.com/en/contact/",
+            "/templates/en/contact.html\nReport Damage": "https://fevehan.com/en/contact/",
+            "/templates/en/order-tracking.html\nFind My Order": null,
+            "/templates/en/returns.html\nStart a Return": null,
+            "https://wa.me/908500000000\nMessage Us on WhatsApp": "https://wa.me/908500000000"
+        }
+    },
+    "en/sitemap": {
+        "canonical": "https://fevehan.com/en/sitemap/",
+        "links": {
+            "#sm-hediye\nGifts": null,
+            "#sm-hesabim\nMy Account": null,
+            "#sm-kesfet\nExplore": null,
+            "#sm-kurumsal\nCompany": null,
+            "#sm-magaza\nShop": null,
+            "#sm-yardim\nHelp": null,
+            "#sm-yasal\nLegal Documents": null,
+            "/templates/en/about.html\nAbout Us": "https://fevehan.com/en/about/",
+            "/templates/en/accessibility-statement.html\nAccessibility Statement": "https://fevehan.com/en/accessibility-statement/",
+            "/templates/en/box-builder.html\nBuild Your Own Set": "https://fevehan.com/en/build-your-set/",
+            "/templates/en/campaign-terms.html\nOffer Terms and Conditions": "https://fevehan.com/en/promotion-terms/",
+            "/templates/en/campaigns.html\nOffers": "https://fevehan.com/en/offers/",
+            "/templates/en/candidate-privacy.html\nJob Applicant Privacy Notice": "https://fevehan.com/en/candidate-privacy-notice/",
+            "/templates/en/care-hub.html\nCare Guide": "https://fevehan.com/en/care-guide/",
+            "/templates/en/careers.html\nCareers": "https://fevehan.com/en/careers/",
+            "/templates/en/collection.html\nCandles": "https://fevehan.com/en/candles/",
+            "/templates/en/collection.html\nIncense": "https://fevehan.com/en/incense/",
+            "/templates/en/collection.html\nRoom Fragrance": "https://fevehan.com/en/room-fragrance/",
+            "/templates/en/contact.html\nContact": "https://fevehan.com/en/contact/",
+            "/templates/en/cookie-policy.html\nCookie Policy": "https://fevehan.com/en/cookie-policy/",
+            "/templates/en/corporate-gifts.html\nCorporate Gifts": "https://fevehan.com/en/corporate-gifts/",
+            "/templates/en/discovery-program.html\nTry First": "https://fevehan.com/en/try-first/",
+            "/templates/en/early-access.html\nEarly Access": "https://fevehan.com/en/early-access/",
+            "/templates/en/engraving.html\nPersonalised Label": "https://fevehan.com/en/personal-label/",
+            "/templates/en/events.html\nWeddings and Special Days": "https://fevehan.com/en/weddings-and-events/",
+            "/templates/en/faq.html\nFrequently Asked Questions": "https://fevehan.com/en/faq/",
+            "/templates/en/gift-card-balance.html\nGift Card Balance": "https://fevehan.com/en/gift-card-balance/",
+            "/templates/en/gift-card-terms.html\nGift Card Terms of Use": "https://fevehan.com/en/gift-card-terms/",
+            "/templates/en/gift-guide.html\nGift Guide": "https://fevehan.com/en/gift-guide/",
+            "/templates/en/gift-wrapping.html\nGift Wrapping": "https://fevehan.com/en/gift-wrapping/",
+            "/templates/en/giveaway-terms.html\nGiveaway Terms": "https://fevehan.com/en/giveaway-terms/",
+            "/templates/en/help.html\nHelp Centre": "https://fevehan.com/en/help/",
+            "/templates/en/information-society.html\nCompany Information": "https://fevehan.com/en/company-information/",
+            "/templates/en/ingredients.html\nOur Ingredients and Safety": "https://fevehan.com/en/ingredients-and-safety/",
+            "/templates/en/installments.html\nInstalment Options": "https://fevehan.com/en/instalments/",
+            "/templates/en/journal.html\nBlog": "https://fevehan.com/en/blog/",
+            "/templates/en/kvkk-request.html\nKVKK Application Form": "https://fevehan.com/en/data-request-form/",
+            "/templates/en/legal.html\nDistance Sales Agreement": "https://fevehan.com/en/distance-sales-agreement/",
+            "/templates/en/login.html\nSign In": null,
+            "/templates/en/loyalty-program.html\nPoints Programme": "https://fevehan.com/en/points-programme/",
+            "/templates/en/marketing-consent.html\nConsent to Commercial Electronic Messages": "https://fevehan.com/en/marketing-consent/",
+            "/templates/en/membership-agreement.html\nMembership Agreement": "https://fevehan.com/en/membership-agreement/",
+            "/templates/en/newsletter.html\nNewsletter": "https://fevehan.com/en/newsletter/",
+            "/templates/en/order-tracking.html\nOrder Tracking": null,
+            "/templates/en/orders.html\nMy Orders": null,
+            "/templates/en/outlet.html\nSale": "https://fevehan.com/en/sale/",
+            "/templates/en/pre-information.html\nPreliminary Information Form": "https://fevehan.com/en/pre-information-form/",
+            "/templates/en/press.html\nPress": "https://fevehan.com/en/press/",
+            "/templates/en/privacy.html\nPrivacy Notice (KVKK)": "https://fevehan.com/en/privacy-notice/",
+            "/templates/en/product-gift-card.html\nGift Card": "https://fevehan.com/en/gift-card/",
+            "/templates/en/product-safety.html\nProduct Safety": "https://fevehan.com/en/product-safety/",
+            "/templates/en/product-set.html\nDiscovery Set": "https://fevehan.com/en/discovery-set/",
+            "/templates/en/recalls.html\nSafety Notices": "https://fevehan.com/en/safety-notices/",
+            "/templates/en/refill-program.html\nRefill Programme": "https://fevehan.com/en/refill-programme/",
+            "/templates/en/register.html\nCreate Account": null,
+            "/templates/en/review-rules.html\nReview Guidelines": "https://fevehan.com/en/review-guidelines/",
+            "/templates/en/reviews.html\nCustomer Reviews": "https://fevehan.com/en/reviews/",
+            "/templates/en/scent-finder.html\nScent Finder": "https://fevehan.com/en/scent-finder/",
+            "/templates/en/scent-notes.html\nScent Notes": "https://fevehan.com/en/notes/",
+            "/templates/en/scent.html\nAmber and Cedar": "https://fevehan.com/en/amber-and-cedar-collection/",
+            "/templates/en/selection-guide.html\nScent Selection Guide": "https://fevehan.com/en/scent-guide/",
+            "/templates/en/services.html\nOur Services": "https://fevehan.com/en/services/",
+            "/templates/en/shipping-returns.html\nShipping and Returns": "https://fevehan.com/en/shipping-and-returns/",
+            "/templates/en/space-scenting.html\nSpace Scenting": "https://fevehan.com/en/space-scenting/",
+            "/templates/en/status.html\nSystem Status": "https://fevehan.com/en/status/",
+            "/templates/en/stockists.html\nStockists": "https://fevehan.com/en/stockists/",
+            "/templates/en/sustainability.html\nSustainability": "https://fevehan.com/en/sustainability/",
+            "/templates/en/terms.html\nTerms of Use": "https://fevehan.com/en/terms-of-use/",
+            "/templates/en/wholesale.html\nWholesale": "https://fevehan.com/en/wholesale/",
+            "/templates/en/wishlist.html\nMy Favourites": null
+        }
+    },
+    "en/space-scenting": {
+        "canonical": "https://fevehan.com/en/space-scenting/",
+        "links": {
+            "/templates/en/contact.html?topic=corporate\nBook a Site Visit": "https://fevehan.com/en/contact/",
+            "https://wa.me/908500000000\nWhatsApp": "https://wa.me/908500000000"
+        }
+    },
+    "en/status": {
+        "canonical": "https://fevehan.com/en/status/",
+        "links": {}
+    },
+    "en/stockist": {
+        "canonical": "https://fevehan.com/en/stockists/istanbul-moda-konsept-magaza/",
+        "links": {
+            "/templates/en/stockist.html\nAlsancak Workshop": "https://fevehan.com/en/stockists/izmir-alsancak-atolye/",
+            "/templates/en/stockist.html\nKavaklıdere Gifts": "https://fevehan.com/en/stockists/ankara-kavaklidere-hediyelik/",
+            "/templates/en/stockist.html\nNişantaşı Home Decor": "https://fevehan.com/en/stockists/istanbul-nisantasi-ev-dekorasyon/",
+            "https://www.google.com/maps/search/?api=1&query=Moda+Konsept+Mağaza+Caferağa+Mah.+Moda+Cad.+No.:+40+Kadıköy\nDirections": "https://www.google.com/maps/search/?api=1&query=Moda+Konsept+Mağaza+Caferağa+Mah.+Moda+Cad.+No.:+40+Kadıköy",
+            "tel:+902160000000\n0216 000 00 00": "tel:+902160000000",
+            "tel:+902160000000\nCall the Shop": "tel:+902160000000"
+        }
+    },
+    "en/stockists": {
+        "canonical": "https://fevehan.com/en/stockists/",
+        "links": {
+            "/templates/en/contact.html?topic=safety\nReport a suspicious seller": "https://fevehan.com/en/contact/",
+            "/templates/en/contact.html?topic=safety\nWrite to us": "https://fevehan.com/en/contact/",
+            "/templates/en/stockist.html\nAlsancak Workshop": "https://fevehan.com/en/stockists/izmir-alsancak-atolye/",
+            "/templates/en/stockist.html\nKavaklıdere Gifts": "https://fevehan.com/en/stockists/ankara-kavaklidere-hediyelik/",
+            "/templates/en/stockist.html\nModa Concept Store": "https://fevehan.com/en/stockists/istanbul-moda-konsept-magaza/",
+            "/templates/en/stockist.html\nNişantaşı Home Decor": "https://fevehan.com/en/stockists/istanbul-nisantasi-ev-dekorasyon/",
+            "/templates/en/wholesale.html\nApply for Wholesale": "https://fevehan.com/en/wholesale/",
+            "https://www.google.com/maps/search/?api=1&query=Alsancak+Atölye+Alsancak+Mah.+Kıbrıs+Şehitleri+Cad.+No.:+101+Konak\nDirections": "https://www.google.com/maps/search/?api=1&query=Alsancak+Atölye+Alsancak+Mah.+Kıbrıs+Şehitleri+Cad.+No.:+101+Konak",
+            "https://www.google.com/maps/search/?api=1&query=Kavaklıdere+Hediyelik+Kavaklıdere+Mah.+Tunalı+Hilmi+Cad.+No.:+88+Çankaya\nDirections": "https://www.google.com/maps/search/?api=1&query=Kavaklıdere+Hediyelik+Kavaklıdere+Mah.+Tunalı+Hilmi+Cad.+No.:+88+Çankaya",
+            "https://www.google.com/maps/search/?api=1&query=Moda+Konsept+Mağaza+Caferağa+Mah.+Moda+Cad.+No.:+40+Kadıköy\nDirections": "https://www.google.com/maps/search/?api=1&query=Moda+Konsept+Mağaza+Caferağa+Mah.+Moda+Cad.+No.:+40+Kadıköy",
+            "https://www.google.com/maps/search/?api=1&query=Nişantaşı+Ev+Dekorasyon+Teşvikiye+Mah.+Abdi+İpekçi+Cad.+No.:+12+Şişli\nDirections": "https://www.google.com/maps/search/?api=1&query=Nişantaşı+Ev+Dekorasyon+Teşvikiye+Mah.+Abdi+İpekçi+Cad.+No.:+12+Şişli",
+            "tel:+902120000000\n0212 000 00 00": "tel:+902120000000",
+            "tel:+902160000000\n0216 000 00 00": "tel:+902160000000",
+            "tel:+902320000000\n0232 000 00 00": "tel:+902320000000",
+            "tel:+903120000000\n0312 000 00 00": "tel:+903120000000"
+        }
+    },
+    "en/sustainability": {
+        "canonical": "https://fevehan.com/en/sustainability/",
+        "links": {
+            "/templates/en/blog-category.html\nCare Articles": "https://fevehan.com/en/blog/care/",
+            "/templates/en/collection.html\nRefills": "https://fevehan.com/en/room-fragrance/",
+            "/templates/en/product-subscription.html\nRefill Subscription": "https://fevehan.com/en/amber-and-cedar-refill/",
+            "/templates/en/product-subscription.html\nSubscribe": "https://fevehan.com/en/amber-and-cedar-refill/",
+            "/templates/en/refill-program.html\nHow It Works": "https://fevehan.com/en/refill-programme/",
+            "mailto:info@fevehan.com?subject=Environmental%20declaration%20documents\nRequest the Documents by Email": "mailto:info@fevehan.com?subject=Environmental%20declaration%20documents"
+        }
+    },
+    "en/terms": {
+        "canonical": "https://fevehan.com/en/terms-of-use/",
+        "links": {
+            "#m1\nScope": null,
+            "#m2\nContent and Intellectual Property": null,
+            "#m3\nPrice and Stock Information": null,
+            "#m4\nReviews and Questions": null,
+            "#m5\nLinks": null,
+            "#m6\nLiability": null,
+            "#m7\nChanges": null
+        }
+    },
+    "en/wholesale": {
+        "canonical": "https://fevehan.com/en/wholesale/",
+        "links": {
+            "#ws-form\nApply": null
+        }
+    },
+    "engraving": {
+        "canonical": "https://fevehan.com/kisiye-ozel-etiket/",
+        "links": {
+            "/templates/product.html\nAmber ve Sedir": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/product.html\nBeyaz Kil": "https://fevehan.com/beyaz-kil/",
+            "/templates/product.html\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nSiyah Tütün": "https://fevehan.com/siyah-tutun/",
+            "/templates/product.html#size-choice\n": "https://fevehan.com/amber-ve-sedir/"
+        }
+    },
+    "events": {
+        "canonical": "https://fevehan.com/dugun-ve-ozel-gunler/",
+        "links": {
+            "#ev-form\nTeklif İste": null,
+            "https://wa.me/908500000000\nWhatsApp": "https://wa.me/908500000000",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000"
+        }
+    },
+    "faq": {
+        "canonical": "https://fevehan.com/sikca-sorulanlar/",
+        "links": {
+            "#faq-0\nSipariş ve Kargo (5)": null,
+            "#faq-1\nİade ve Değişim (4)": null,
+            "#faq-2\nÜrünler (3)": null,
+            "#faq-3\nÖdeme ve Fatura (3)": null,
+            "#faq-4\nPuan ve Üyelik (2)": null,
+            "#faq-5\nUygulama (1)": null,
+            "/templates/contact.html\nBize Yazın": "https://fevehan.com/iletisim/",
+            "/templates/gift-wrapping.html\nHediye Paketleme": "https://fevehan.com/hediye-paketleme/",
+            "/templates/help.html\nyardım merkezi": "https://fevehan.com/yardim/",
+            "/templates/loyalty-program.html\nPuan Programı": "https://fevehan.com/puan-programi/",
+            "/templates/order-tracking.html\nsipariş takibi": null,
+            "/templates/shipping-returns.html\nKargo ve İade": "https://fevehan.com/kargo-ve-iade/",
+            "https://wa.me/908500000000\nMesaj Gönder": "https://wa.me/908500000000",
+            "mailto:info@fevehan.com\ninfo@fevehan.com": "mailto:info@fevehan.com",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000"
+        }
+    },
+    "gift-card-balance": {
+        "canonical": "https://fevehan.com/hediye-karti-bakiye/",
+        "links": {
+            "/templates/gift-card-terms.html\nKullanım Koşulları": "https://fevehan.com/hediye-karti-kosullari/",
+            "/templates/home.html\nAlışverişe Başla": "https://fevehan.com/"
+        }
+    },
+    "gift-card-terms": {
+        "canonical": "https://fevehan.com/hediye-karti-kosullari/",
+        "links": {
+            "#m1\nSatın Alma ve Gönderim": null,
+            "#m2\nGeçerlilik": null,
+            "#m3\nKullanım": null,
+            "#m4\nNakde Çevirme ve İade": null,
+            "#m5\nKayıp ve Çalıntı": null,
+            "/templates/gift-card-balance.html\nbakiye sorgulama": "https://fevehan.com/hediye-karti-bakiye/"
+        }
+    },
+    "gift-guide": {
+        "canonical": "https://fevehan.com/hediye-rehberi/",
+        "links": {
+            "#anneye\nAnneye · Çiçeksi ve yumuşak · 890,00 TL’den": null,
+            "#is-arkadasina\nİş Arkadaşına · Masaya sığan · 380,00 TL’den": null,
+            "#sevgiliye\nSevgiliye · Sıcak ve derin · 1.050,00 TL’den": null,
+            "#yeni-eve\nYeni Eve Taşınana · Her odaya uyan · 420,00 TL’den": null,
+            "/templates/collection.html?price[max]=499\n500 TL Altı · 3 ürün · 380,00 TL’den": "https://fevehan.com/oda-kokusu/",
+            "/templates/collection.html?price[min]=1000\n1.000 TL ve Üzeri · 6 ürün · 1.050,00 TL’den": "https://fevehan.com/oda-kokusu/",
+            "/templates/collection.html?price[min]=500&price[max]=999\n500–1.000 TL · 3 ürün · 790,00 TL’den": "https://fevehan.com/oda-kokusu/",
+            "/templates/corporate-gifts.html\nKurumsal Hediye": "https://fevehan.com/kurumsal-hediye/",
+            "/templates/engraving.html\nKişiye Özel Etiket": "https://fevehan.com/kisiye-ozel-etiket/",
+            "/templates/gift-wrapping.html\nHediye Paketleme": "https://fevehan.com/hediye-paketleme/",
+            "/templates/product-gift-card.html\nHediye Kartı": "https://fevehan.com/hediye-karti/",
+            "/templates/product-gift-card.html\nHediye Kartı Gönder": "https://fevehan.com/hediye-karti/",
+            "/templates/product-gift-card.html\nHediye Kartı · 500–5.000 TL · e-postayla": "https://fevehan.com/hediye-karti/",
+            "/templates/product-set.html\nKeşif Seti": "https://fevehan.com/kesif-seti/",
+            "/templates/product-set.html\nKeşif Setini Gör": "https://fevehan.com/kesif-seti/",
+            "/templates/product.html\nAmber ve Sedir": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/product.html\nBal ve Vanilya": "https://fevehan.com/bal-ve-vanilya/",
+            "/templates/product.html\nBeyaz Ada Çayı": "https://fevehan.com/beyaz-ada-cayi/",
+            "/templates/product.html\nBeyaz Kil": "https://fevehan.com/beyaz-kil/",
+            "/templates/product.html\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nPaçuli": "https://fevehan.com/paculi/",
+            "/templates/product.html\nSiyah Tütün": "https://fevehan.com/siyah-tutun/",
+            "/templates/product.html\nSıcak Amber": "https://fevehan.com/sicak-amber/",
+            "/templates/product.html\nYeşil Çay": "https://fevehan.com/yesil-cay/",
+            "/templates/product.html\nYeşil İncir": "https://fevehan.com/yesil-incir/",
+            "/templates/product.html#size-choice\n": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/scent-finder.html\nKoku Bulucuyu Dene": "https://fevehan.com/koku-bulucu/",
+            "/templates/shipping-returns.html\nDeğişim Koşulları": "https://fevehan.com/kargo-ve-iade/"
+        }
+    },
+    "gift-wrapping": {
+        "canonical": "https://fevehan.com/hediye-paketleme/",
+        "links": {
+            "/templates/gift-guide.html\nHediye Rehberi": "https://fevehan.com/hediye-rehberi/",
+            "/templates/product-gift-card.html\nHediye Kartı": "https://fevehan.com/hediye-karti/"
+        }
+    },
+    "giveaway-terms": {
+        "canonical": "https://fevehan.com/cekilis-kosullari/",
+        "links": {
+            "#m1\nDüzenleyen": null,
+            "#m2\nİzin": null,
+            "#m3\nKatılım": null,
+            "#m4\nÇekiliş ve İlan": null,
+            "#m5\nÖdüller": null,
+            "#m6\nKişisel Veriler": null,
+            "/templates/privacy.html\nKVKK Aydınlatma Metni": "https://fevehan.com/kvkk-aydinlatma-metni/"
+        }
+    },
+    "help": {
+        "canonical": "https://fevehan.com/yardim/",
+        "links": {
+            "/templates/accessibility-statement.html\nErişilebilirlik Beyanı": "https://fevehan.com/erisilebilirlik-beyani/",
+            "/templates/campaign-terms.html\nKampanya Katılım Koşulları": "https://fevehan.com/kampanya-kosullari/",
+            "/templates/candidate-privacy.html\nÇalışan Adayı Aydınlatma Metni": "https://fevehan.com/aday-aydinlatma-metni/",
+            "/templates/care-hub.html\nBakım Rehberi": "https://fevehan.com/bakim-rehberi/",
+            "/templates/communication.html\nİletişim Tercihlerim": null,
+            "/templates/contact.html\nMesaj Gönder · 1 iş günü içinde yanıt veriyoruz.": "https://fevehan.com/iletisim/",
+            "/templates/cookie-policy.html\nÇerez Politikası": "https://fevehan.com/cerez-politikasi/",
+            "/templates/corporate-gifts.html\nKurumsal Hediye": "https://fevehan.com/kurumsal-hediye/",
+            "/templates/faq.html\nTüm Sorular": "https://fevehan.com/sikca-sorulanlar/",
+            "/templates/faq.html#faq-4\nÖdeme Yöntemleri ve Taksit": "https://fevehan.com/sikca-sorulanlar/",
+            "/templates/forgot-password.html\nŞifremi Unuttum": null,
+            "/templates/gift-card-balance.html\nHediye Kartı Bakiyesi": "https://fevehan.com/hediye-karti-bakiye/",
+            "/templates/gift-card-balance.html\nHediye Kartı Bakiyesi · Kodunuzla kalan tutarı görün.": "https://fevehan.com/hediye-karti-bakiye/",
+            "/templates/gift-card-terms.html\nHediye Kartı Kullanım Koşulları": "https://fevehan.com/hediye-karti-kosullari/",
+            "/templates/gift-wrapping.html\nHediye Paketleme": "https://fevehan.com/hediye-paketleme/",
+            "/templates/giveaway-terms.html\nÇekiliş Katılım Koşulları": "https://fevehan.com/cekilis-kosullari/",
+            "/templates/information-society.html\nBilgi Toplumu Hizmetleri": "https://fevehan.com/bilgi-toplumu-hizmetleri/",
+            "/templates/ingredients.html\nMalzemelerimiz ve Güvenlik": "https://fevehan.com/malzemeler-ve-guvenlik/",
+            "/templates/kvkk-request.html\nKVKK Başvuru Formu": "https://fevehan.com/kvkk-basvuru-formu/",
+            "/templates/legal.html\nMesafeli Satış Sözleşmesi": "https://fevehan.com/mesafeli-satis-sozlesmesi/",
+            "/templates/marketing-consent.html\nTicari Elektronik İleti İzni": "https://fevehan.com/ticari-ileti-izni/",
+            "/templates/membership-agreement.html\nÜyelik Sözleşmesi": "https://fevehan.com/uyelik-sozlesmesi/",
+            "/templates/order-cancel.html\nSiparişimi İptal Etmek": null,
+            "/templates/order-confirmation-transfer.html\nHavale ile Ödeme": null,
+            "/templates/order-detail.html\nFaturamı İndirmek": null,
+            "/templates/order-tracking.html\nSipariş Takibi · Kargonuz nerede, ne zaman gelir?": null,
+            "/templates/order-tracking.html\nSiparişimi Takip Etmek": null,
+            "/templates/order-tracking.html\nsipariş takibi": null,
+            "/templates/pre-information.html\nÖn Bilgilendirme Formu": "https://fevehan.com/on-bilgilendirme-formu/",
+            "/templates/privacy.html\nKVKK Aydınlatma Metni": "https://fevehan.com/kvkk-aydinlatma-metni/",
+            "/templates/product-safety.html\nÜrün Güvenliği": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product-subscription.html\nDolum Aboneliği Nasıl Çalışır?": "https://fevehan.com/amber-ve-sedir-dolum/",
+            "/templates/profile.html\nHesabımı Silmek": null,
+            "/templates/return-request.html\nİade Talebi Oluşturmak": null,
+            "/templates/return-request.html\nİade Talebi · 14 gün içinde, iade kargosu bizden.": null,
+            "/templates/returns.html\nİade Sürecim": null,
+            "/templates/review-rules.html\nDeğerlendirme ve Yorum Kuralları": "https://fevehan.com/yorum-kurallari/",
+            "/templates/scent-notes.html\nKoku Notaları": "https://fevehan.com/notalar/",
+            "/templates/search-results.html?scope=help&q=fatura\nFatura": null,
+            "/templates/search-results.html?scope=help&q=hediye+paketi\nHediye Paketi": null,
+            "/templates/search-results.html?scope=help&q=iade+kodu\nİade Kodu": null,
+            "/templates/search-results.html?scope=help&q=kargo+ücreti\nKargo Ücreti": null,
+            "/templates/search-results.html?scope=help&q=taksit\nTaksit": null,
+            "/templates/shipping-returns.html\nKargo Ücretleri ve Süreleri": "https://fevehan.com/kargo-ve-iade/",
+            "/templates/shipping-returns.html#rt\nİade Edilemeyen Ürünler": "https://fevehan.com/kargo-ve-iade/",
+            "/templates/status.html\nSistem Durumu": "https://fevehan.com/sistem-durumu/",
+            "/templates/subscriptions.html\nAboneliklerim": null,
+            "/templates/sustainability.html\nSürdürülebilirlik ve Dolum": "https://fevehan.com/surdurulebilirlik/",
+            "/templates/terms.html\nKullanım Koşulları": "https://fevehan.com/kullanim-kosullari/",
+            "https://wa.me/908500000000\nMesaj Gönder": "https://wa.me/908500000000",
+            "mailto:info@fevehan.com\ninfo@fevehan.com": "mailto:info@fevehan.com",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000"
+        }
+    },
+    "home": {
+        "canonical": "https://fevehan.com/",
+        "links": {
+            "/templates/article.html\nHangi odaya hangi koku?": null,
+            "/templates/article.html\nMumunuz neden tünel yapıyor?": "https://fevehan.com/blog/mumunuz-neden-tunel-yapiyor/",
+            "/templates/article.html\nTütsü nasıl yakılır, nasıl söndürülür?": null,
+            "/templates/collection.html\nMum · 48 ürün": "https://fevehan.com/mum/",
+            "/templates/collection.html\nOda Kokusu · 39 ürün": "https://fevehan.com/oda-kokusu/",
+            "/templates/collection.html\nTütsü · 22 ürün": "https://fevehan.com/tutsu/",
+            "/templates/collection.html?family[]=citrus\nNarenciye · Bergamot, limon, portakal · 9 ürün": null,
+            "/templates/collection.html?family[]=floral\nÇiçeksi · Gül, iris, nergis · 20 ürün": null,
+            "/templates/collection.html?family[]=fresh\nTaze · İncir yaprağı, yeşil çay, limon otu · 16 ürün": null,
+            "/templates/collection.html?family[]=herbal\nBitkisel · Ada çayı, lavanta, okaliptüs · 8 ürün": null,
+            "/templates/collection.html?family[]=smoky\nİsli · Tütün, deri, tütsü reçinesi · 7 ürün": null,
+            "/templates/collection.html?family[]=spicy\nBaharatlı · Pembe biber, tarçın, kakule · 10 ürün": null,
+            "/templates/collection.html?family[]=sweet\nTatlı · Bal, vanilya, tonka · 13 ürün": null,
+            "/templates/collection.html?family[]=woody\nOdunsu · Sedir, sandal ağacı, amber · 26 ürün": null,
+            "/templates/collection.html?sort=best_selling\nTümünü Gör": "https://fevehan.com/oda-kokusu/",
+            "/templates/collection.html?sort=newest\nTümünü Gör": "https://fevehan.com/oda-kokusu/",
+            "/templates/collection.html?type[]=candle\nMumları Keşfet": "https://fevehan.com/mum/",
+            "/templates/gift-guide.html\nHediye Rehberi": "https://fevehan.com/hediye-rehberi/",
+            "/templates/journal.html\nTüm Yazılar": "https://fevehan.com/blog/",
+            "/templates/product-set.html\nKeşif Setini İncele": "https://fevehan.com/kesif-seti/",
+            "/templates/product-subscription.html\nAboneliği Keşfet": "https://fevehan.com/amber-ve-sedir-dolum/",
+            "/templates/product.html\nAmber Oda Kokusu": "https://fevehan.com/amber-oda-kokusu/",
+            "/templates/product.html\nAmber ve Sedir": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/product.html\nBal ve Vanilya": "https://fevehan.com/bal-ve-vanilya/",
+            "/templates/product.html\nBeyaz Ada Çayı": "https://fevehan.com/beyaz-ada-cayi/",
+            "/templates/product.html\nBeyaz Sabun Oda Kokusu": "https://fevehan.com/beyaz-sabun-oda-kokusu/",
+            "/templates/product.html\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nLavanta Oda Kokusu": "https://fevehan.com/lavanta-oda-kokusu/",
+            "/templates/product.html\nPaçuli": "https://fevehan.com/paculi/",
+            "/templates/product.html\nSiyah Tütün": "https://fevehan.com/siyah-tutun/",
+            "/templates/product.html\nSıcak Amber": "https://fevehan.com/sicak-amber/",
+            "/templates/product.html\nYeşil Çay": "https://fevehan.com/yesil-cay/",
+            "/templates/product.html\nYeşil İncir": "https://fevehan.com/yesil-incir/",
+            "/templates/product.html#size-choice\n": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/scent-finder.html\nKoku Bulucu": "https://fevehan.com/koku-bulucu/"
+        }
+    },
+    "information-society": {
+        "canonical": "https://fevehan.com/bilgi-toplumu-hizmetleri/",
+        "links": {
+            "#m1\nKimlik ve Sicil": null,
+            "#m2\nResmî İletişim": null,
+            "#m3\nYasal Yayınlar": null,
+            "#m4\nBu Bilgiler Neden Burada": null,
+            "/templates/contact.html\niletişim sayfasındaki": "https://fevehan.com/iletisim/",
+            "mailto:info@fevehan.com\ninfo@fevehan.com": "mailto:info@fevehan.com",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000"
+        }
+    },
+    "ingredients": {
+        "canonical": "https://fevehan.com/malzemeler-ve-guvenlik/",
+        "links": {
+            "/templates/product-safety.html\nÜrün Güvenliği": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product-safety.html#m3\nGüvenlik Bilgi Formu": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product.html\nAmber ve Sedir": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/product.html\nBeyaz Ada Çayı": "https://fevehan.com/beyaz-ada-cayi/",
+            "/templates/product.html\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nSiyah Tütün": "https://fevehan.com/siyah-tutun/",
+            "/templates/product.html\nYeşil İncir": "https://fevehan.com/yesil-incir/",
+            "mailto:info@fevehan.com?subject=G%C3%BCvenlik%20bilgi%20formu\nBelge İste": "mailto:info@fevehan.com?subject=G%C3%BCvenlik%20bilgi%20formu"
+        }
+    },
+    "installments": {
+        "canonical": "https://fevehan.com/taksit-secenekleri/",
+        "links": {}
+    },
+    "journal": {
+        "canonical": "https://fevehan.com/blog/",
+        "links": {
+            "/templates/article.html\nDifüzör çubukları ne sıklıkla çevrilir?": null,
+            "/templates/article.html\nDolumla ne kadar ambalaj tasarruf edilir?": null,
+            "/templates/article.html\nHangi odaya hangi koku?": null,
+            "/templates/article.html\nKoku Hediye Ederken 5 İpucu": null,
+            "/templates/article.html\nKüçük banyoda koku nasıl kalıcı olur?": null,
+            "/templates/article.html\nMum kabı nasıl temizlenir?": null,
+            "/templates/article.html\nMumunuz neden tünel yapıyor?": "https://fevehan.com/blog/mumunuz-neden-tunel-yapiyor/",
+            "/templates/article.html\nTütsü nasıl yakılır, nasıl söndürülür?": null,
+            "/templates/article.html\nTütsülük nasıl temizlenir?": null,
+            "/templates/article.html\nYeni eve taşınana ne hediye edilir?": null,
+            "/templates/article.html\nÜst, orta ve alt notalar ne demek?": null,
+            "/templates/blog-author.html\nKim Yazıyor?": "https://fevehan.com/blog/atolye-ekibi/",
+            "/templates/care-hub.html\nBakım Rehberi · Mum, difüzör, sprey ve tütsü bakımı tek sayfada.": "https://fevehan.com/bakim-rehberi/",
+            "/templates/contact.html\nKonu Öner": "https://fevehan.com/iletisim/",
+            "/templates/gift-guide.html\nHediye Rehberi · Kime alıyorsanız, bütçenize göre seçin.": "https://fevehan.com/hediye-rehberi/",
+            "/templates/product.html\nAmber ve Sedir": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/product.html\nBeyaz Ada Çayı": "https://fevehan.com/beyaz-ada-cayi/",
+            "/templates/product.html\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nYeşil İncir": "https://fevehan.com/yesil-incir/",
+            "/templates/product.html#size-choice\n": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/scent-finder.html\nKoku Bulucu · Beş soruda size uyan koku.": "https://fevehan.com/koku-bulucu/",
+            "/templates/scent-notes.html\nKoku Sözlüğü · 30 nota ve 8 koku ailesi, A’dan Z’ye.": "https://fevehan.com/notalar/"
+        }
+    },
+    "kvkk-request": {
+        "canonical": "https://fevehan.com/kvkk-basvuru-formu/",
+        "links": {
+            "/templates/privacy.html\nKVKK Aydınlatma Metni": "https://fevehan.com/kvkk-aydinlatma-metni/"
+        }
+    },
+    "legal": {
+        "canonical": "https://fevehan.com/mesafeli-satis-sozlesmesi/",
+        "links": {
+            "#m1\nTaraflar": null,
+            "#m2\nSözleşmenin Konusu": null,
+            "#m3\nÜrün, Fiyat ve Ödeme": null,
+            "#m4\nTeslimat": null,
+            "#m5\nAbonelikli Siparişler": null,
+            "#m6\nCayma Hakkı": null,
+            "#m7\nCayma Hakkının İstisnaları": null,
+            "#m8\nUyuşmazlıkların Çözümü": null,
+            "/templates/pre-information.html\nön bilgilendirme formunda": "https://fevehan.com/on-bilgilendirme-formu/"
+        }
+    },
+    "loyalty-program": {
+        "canonical": "https://fevehan.com/puan-programi/",
+        "links": {
+            "/templates/points.html\nPuanlarım": null,
+            "/templates/register.html\nÜcretsiz Üye Ol": null
+        }
+    },
+    "marketing-consent": {
+        "canonical": "https://fevehan.com/ticari-ileti-izni/",
+        "links": {
+            "#m1\nKapsam": null,
+            "#m2\nGönderilecek İletiler": null,
+            "#m3\nKanallar": null,
+            "#m4\nİleti Yönetim Sistemi (İYS)": null,
+            "#m5\nRet Hakkı": null,
+            "#m6\nKişisel Veriler": null,
+            "/templates/communication.html\nİletişim Tercihlerim": null,
+            "/templates/privacy.html\nKVKK Aydınlatma Metni": "https://fevehan.com/kvkk-aydinlatma-metni/"
+        }
+    },
+    "membership-agreement": {
+        "canonical": "https://fevehan.com/uyelik-sozlesmesi/",
+        "links": {
+            "#m1\nTaraflar": null,
+            "#m2\nKonu": null,
+            "#m3\nÜyelik ve Hesap Güvenliği": null,
+            "#m4\nÜyenin Yükümlülükleri": null,
+            "#m5\nKişisel Veriler": null,
+            "#m6\nSüre ve Fesih": null,
+            "#m7\nDeğişiklikler": null,
+            "#m8\nUyuşmazlıklar": null,
+            "/templates/marketing-consent.html\nayrı onayınızla": "https://fevehan.com/ticari-ileti-izni/",
+            "/templates/privacy.html\nKVKK aydınlatma metninde": "https://fevehan.com/kvkk-aydinlatma-metni/"
+        }
+    },
+    "newsletter": {
+        "canonical": "https://fevehan.com/bulten/",
+        "links": {}
+    },
+    "outlet": {
+        "canonical": "https://fevehan.com/indirim/",
+        "links": {
+            "/templates/campaigns.html\nTüm Kampanyalar": "https://fevehan.com/kampanyalar/",
+            "/templates/product.html\nBeyaz Kil": "https://fevehan.com/beyaz-kil/",
+            "/templates/product.html\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nPaçuli": "https://fevehan.com/paculi/",
+            "/templates/product.html\nSiyah Tütün": "https://fevehan.com/siyah-tutun/",
+            "/templates/product.html#size-choice\n": "https://fevehan.com/amber-ve-sedir/"
+        }
+    },
+    "pre-information": {
+        "canonical": "https://fevehan.com/on-bilgilendirme-formu/",
+        "links": {
+            "#m1\nSatıcı Bilgileri": null,
+            "#m2\nÜrünlerin Temel Nitelikleri ve Fiyatı": null,
+            "#m3\nÖdeme Yöntemleri": null,
+            "#m4\nTeslimat": null,
+            "#m5\nCayma Hakkı": null,
+            "#m6\nCayma Hakkının Kullanılamadığı Durumlar": null,
+            "#m7\nŞikâyet ve İtiraz": null
+        }
+    },
+    "press": {
+        "canonical": "https://fevehan.com/basin/",
+        "links": {
+            "/assets/icons/icon-512.png\nİndir": null,
+            "/assets/icons/icon.svg\nİndir": null,
+            "/templates/press.html?kit=products\nİndir": null,
+            "/templates/press.html?kit=workshop\nİndir": null,
+            "mailto:info@fevehan.com\nBasın İletişimi": "mailto:info@fevehan.com",
+            "mailto:info@fevehan.com\nE-posta Gönder": "mailto:info@fevehan.com",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000"
+        }
+    },
+    "privacy": {
+        "canonical": "https://fevehan.com/kvkk-aydinlatma-metni/",
+        "links": {
+            "#m1\nVeri Sorumlusu": null,
+            "#m2\nİşlenen Kişisel Veriler": null,
+            "#m3\nİşleme Amaçları ve Hukuki Sebepler": null,
+            "#m4\nAktarım": null,
+            "#m5\nHaklarınız": null,
+            "#m6\nÇerezler": null,
+            "/templates/cookie-policy.html\nçerez politikasında": "https://fevehan.com/cerez-politikasi/",
+            "/templates/kvkk-request.html\nKVKK başvuru formuyla": "https://fevehan.com/kvkk-basvuru-formu/",
+            "/templates/marketing-consent.html\naçık izninizle": "https://fevehan.com/ticari-ileti-izni/"
+        }
+    },
+    "product": {
+        "canonical": "https://fevehan.com/amber-ve-sedir/",
+        "links": {
+            "#reviews-title\n4,8 · 126 değerlendirme": null,
+            "/templates/account-reviews.html\nDeğerlendirme Yaz": null,
+            "/templates/contact.html?topic=product\nSoru Sor": "https://fevehan.com/iletisim/",
+            "/templates/contact.html?topic=review\nFotoğraf Gönder": "https://fevehan.com/iletisim/",
+            "/templates/cookie-policy.html\nçerez tercihlerinden": "https://fevehan.com/cerez-politikasi/",
+            "/templates/faq.html\nSıkça Sorulanlar": "https://fevehan.com/sikca-sorulanlar/",
+            "/templates/product-safety.html\nÜrün Güvenliği": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product-safety.html?gbf=mum-amb-220\nGüvenlik Bilgi Formu (PDF)": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product-subscription.html\nAmber ve Sedir Dolum": "https://fevehan.com/amber-ve-sedir-dolum/",
+            "/templates/product.html\nAmber ve Sedir": null,
+            "/templates/product.html\nAmber ve Sedir + Beyaz Ada Çayı": null,
+            "/templates/product.html\nAmber ve Sedir + Yeşil İncir": null,
+            "/templates/product.html\nBal ve Vanilya": "https://fevehan.com/bal-ve-vanilya/",
+            "/templates/product.html\nBeyaz Ada Çayı": "https://fevehan.com/beyaz-ada-cayi/",
+            "/templates/product.html\nFitil Makası": "https://fevehan.com/fitil-makasi/",
+            "/templates/product.html\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nMum Altlığı": "https://fevehan.com/mum-altligi/",
+            "/templates/product.html\nMum Söndürücü": "https://fevehan.com/mum-sondurucu/",
+            "/templates/product.html\nPaçuli": "https://fevehan.com/paculi/",
+            "/templates/product.html\nSıcak Amber": "https://fevehan.com/sicak-amber/",
+            "/templates/product.html\nUzun Kibrit": "https://fevehan.com/uzun-kibrit/",
+            "/templates/product.html\nYeşil İncir": "https://fevehan.com/yesil-incir/",
+            "/templates/product.html#size-choice\n": null,
+            "/templates/product.html?yorum-sayfasi=2#reviews-title\nDaha Fazla Değerlendirme": null,
+            "/templates/review-rules.html\nYorum Kuralları": "https://fevehan.com/yorum-kurallari/",
+            "/templates/scent-note.html\nAmber": null,
+            "/templates/scent-note.html\nBergamot": null,
+            "/templates/scent-note.html\nSedir": "https://fevehan.com/notalar/sedir/",
+            "/templates/shipping-returns.html\nTüm Koşullar": "https://fevehan.com/kargo-ve-iade/",
+            "?rating=1#reviews-title\n1 Yıldız · 1": null,
+            "?rating=2#reviews-title\n2 Yıldız · 1": null,
+            "?rating=3#reviews-title\n3 Yıldız · 2": null,
+            "?rating=4#reviews-title\n4 Yıldız · 14": null,
+            "?rating=5#reviews-title\n5 Yıldız · 108": null
+        }
+    },
+    "product-discontinued": {
+        "canonical": "https://fevehan.com/pembe-biber/",
+        "links": {
+            "#reviews-title\n4,4 · 27 değerlendirme": null,
+            "/templates/account-reviews.html\nDeğerlendirme Yaz": null,
+            "/templates/contact.html?topic=product\nSoru Sor": "https://fevehan.com/iletisim/",
+            "/templates/cookie-policy.html\nçerez tercihlerinden": "https://fevehan.com/cerez-politikasi/",
+            "/templates/faq.html\nSıkça Sorulanlar": "https://fevehan.com/sikca-sorulanlar/",
+            "/templates/product-safety.html\nÜrün Güvenliği": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product-safety.html?gbf=mum-pbb-090\nGüvenlik Bilgi Formu (PDF)": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product.html\nBal ve Vanilya": "https://fevehan.com/bal-ve-vanilya/",
+            "/templates/product.html\nBeyaz Ada Çayı": "https://fevehan.com/beyaz-ada-cayi/",
+            "/templates/product.html\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nYeşil İncir": "https://fevehan.com/yesil-incir/",
+            "/templates/product.html#size-choice\n": null,
+            "/templates/product.html?yorum-sayfasi=2#reviews-title\nDaha Fazla Değerlendirme": null,
+            "/templates/review-rules.html\nYorum Kuralları": "https://fevehan.com/yorum-kurallari/",
+            "/templates/shipping-returns.html\nTüm Koşullar": "https://fevehan.com/kargo-ve-iade/",
+            "?rating=1#reviews-title\n1 Yıldız · 1": null,
+            "?rating=2#reviews-title\n2 Yıldız · 1": null,
+            "?rating=3#reviews-title\n3 Yıldız · 2": null,
+            "?rating=4#reviews-title\n4 Yıldız · 6": null,
+            "?rating=5#reviews-title\n5 Yıldız · 17": null
+        }
+    },
+    "product-gift-card": {
+        "canonical": "https://fevehan.com/hediye-karti/",
+        "links": {
+            "/templates/gift-card-balance.html\nBakiye Sorgulama": "https://fevehan.com/hediye-karti-bakiye/",
+            "/templates/gift-card-terms.html\nKoşullar": "https://fevehan.com/hediye-karti-kosullari/",
+            "/templates/gift-guide.html\nHediye Rehberi": "https://fevehan.com/hediye-rehberi/"
+        }
+    },
+    "product-preorder": {
+        "canonical": "https://fevehan.com/kis-bahcesi/",
+        "links": {
+            "/templates/contact.html?topic=product\nSoru Sor": "https://fevehan.com/iletisim/",
+            "/templates/cookie-policy.html\nçerez tercihlerinden": "https://fevehan.com/cerez-politikasi/",
+            "/templates/faq.html\nSıkça Sorulanlar": "https://fevehan.com/sikca-sorulanlar/",
+            "/templates/product-safety.html\nÜrün Güvenliği": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product-safety.html?gbf=mum-kis-220\nGüvenlik Bilgi Formu (PDF)": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product.html\nBal ve Vanilya": "https://fevehan.com/bal-ve-vanilya/",
+            "/templates/product.html\nBeyaz Ada Çayı": "https://fevehan.com/beyaz-ada-cayi/",
+            "/templates/product.html\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nYeşil İncir": "https://fevehan.com/yesil-incir/",
+            "/templates/product.html#size-choice\n": null,
+            "/templates/shipping-returns.html\nTüm Koşullar": "https://fevehan.com/kargo-ve-iade/"
+        }
+    },
+    "product-safety": {
+        "canonical": "https://fevehan.com/urun-guvenligi/",
+        "links": {
+            "#m1\nGüvenli Kullanım": null,
+            "#m2\nEtiket ve Uyarı İşaretleri": null,
+            "#m3\nGüvenlik Bilgi Formları (GBF)": null,
+            "#m4\nGeri Çağırma ve Duyurular": null,
+            "#m5\nGüvenlik Sorunu Bildirin": null,
+            "#m6\nİmalatçı ve Sorumlu Kişi": null,
+            "/templates/product-safety.html?gbf=mum\nPDF İndir": null,
+            "/templates/product-safety.html?gbf=oda-kokusu\nPDF İndir": null,
+            "/templates/product-safety.html?gbf=tutsu\nPDF İndir": null,
+            "mailto:info@fevehan.com\nE-postayla Bildir": "mailto:info@fevehan.com",
+            "mailto:info@fevehan.com\ninfo@fevehan.com": "mailto:info@fevehan.com",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000",
+            "tel:112\n112’yi Ara": "tel:112",
+            "tel:114\n114’ü Ara": "tel:114"
+        }
+    },
+    "product-set": {
+        "canonical": "https://fevehan.com/kesif-seti/",
+        "links": {
+            "#reviews-title\n4,9 · 58 değerlendirme": null,
+            "/templates/account-reviews.html\nDeğerlendirme Yaz": null,
+            "/templates/contact.html?topic=product\nSoru Sor": "https://fevehan.com/iletisim/",
+            "/templates/faq.html\nSıkça Sorulanlar": "https://fevehan.com/sikca-sorulanlar/",
+            "/templates/product-safety.html\nÜrün Güvenliği": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product-safety.html?gbf=set-ksf-150\nGüvenlik Bilgi Formu (PDF)": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product.html\nAmber ve Sedir": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/product.html\nBal ve Vanilya": "https://fevehan.com/bal-ve-vanilya/",
+            "/templates/product.html\nBeyaz Kil": "https://fevehan.com/beyaz-kil/",
+            "/templates/product.html\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nSiyah Tütün": "https://fevehan.com/siyah-tutun/",
+            "/templates/product.html#size-choice\n": null,
+            "/templates/product.html?yorum-sayfasi=2#reviews-title\nDaha Fazla Değerlendirme": null,
+            "/templates/review-rules.html\nYorum Kuralları": "https://fevehan.com/yorum-kurallari/",
+            "/templates/shipping-returns.html\nTüm Koşullar": "https://fevehan.com/kargo-ve-iade/",
+            "?rating=1#reviews-title\n1 Yıldız · 0": null,
+            "?rating=2#reviews-title\n2 Yıldız · 0": null,
+            "?rating=3#reviews-title\n3 Yıldız · 1": null,
+            "?rating=4#reviews-title\n4 Yıldız · 4": null,
+            "?rating=5#reviews-title\n5 Yıldız · 53": null
+        }
+    },
+    "product-sold-out": {
+        "canonical": "https://fevehan.com/sabun-cicegi/",
+        "links": {
+            "/templates/account-reviews.html\nDeğerlendirme Yaz": null,
+            "/templates/contact.html?topic=product\nSoru Sor": "https://fevehan.com/iletisim/",
+            "/templates/cookie-policy.html\nçerez tercihlerinden": "https://fevehan.com/cerez-politikasi/",
+            "/templates/faq.html\nSıkça Sorulanlar": "https://fevehan.com/sikca-sorulanlar/",
+            "/templates/product-safety.html\nÜrün Güvenliği": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product-safety.html?gbf=spr-sab-100\nGüvenlik Bilgi Formu (PDF)": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product.html\nBal ve Vanilya": "https://fevehan.com/bal-ve-vanilya/",
+            "/templates/product.html\nBeyaz Ada Çayı": "https://fevehan.com/beyaz-ada-cayi/",
+            "/templates/product.html\nBeyaz Kil": "https://fevehan.com/beyaz-kil/",
+            "/templates/product.html\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nYeşil İncir": "https://fevehan.com/yesil-incir/",
+            "/templates/product.html#size-choice\n": null,
+            "/templates/shipping-returns.html\nTüm Koşullar": "https://fevehan.com/kargo-ve-iade/"
+        }
+    },
+    "product-subscription": {
+        "canonical": "https://fevehan.com/amber-ve-sedir-dolum/",
+        "links": {
+            "#reviews-title\n4,7 · 22 değerlendirme": null,
+            "/templates/account-reviews.html\nDeğerlendirme Yaz": null,
+            "/templates/contact.html?topic=product\nSoru Sor": "https://fevehan.com/iletisim/",
+            "/templates/cookie-policy.html\nçerez tercihlerinden": "https://fevehan.com/cerez-politikasi/",
+            "/templates/faq.html\nSıkça Sorulanlar": "https://fevehan.com/sikca-sorulanlar/",
+            "/templates/product-safety.html\nÜrün Güvenliği": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product-safety.html?gbf=dol-amb-250\nGüvenlik Bilgi Formu (PDF)": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product.html\nAmber ve Sedir": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/product.html\nBal ve Vanilya": "https://fevehan.com/bal-ve-vanilya/",
+            "/templates/product.html\nBeyaz Ada Çayı": "https://fevehan.com/beyaz-ada-cayi/",
+            "/templates/product.html\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nPaçuli": "https://fevehan.com/paculi/",
+            "/templates/product.html\nSıcak Amber": "https://fevehan.com/sicak-amber/",
+            "/templates/product.html\nYeşil İncir": "https://fevehan.com/yesil-incir/",
+            "/templates/product.html#size-choice\n": null,
+            "/templates/product.html?yorum-sayfasi=2#reviews-title\nDaha Fazla Değerlendirme": null,
+            "/templates/review-rules.html\nYorum Kuralları": "https://fevehan.com/yorum-kurallari/",
+            "/templates/scent-note.html\nAmber": null,
+            "/templates/scent-note.html\nBergamot": null,
+            "/templates/scent-note.html\nSedir": "https://fevehan.com/notalar/sedir/",
+            "/templates/shipping-returns.html\nTüm Koşullar": "https://fevehan.com/kargo-ve-iade/",
+            "?rating=1#reviews-title\n1 Yıldız · 0": null,
+            "?rating=2#reviews-title\n2 Yıldız · 0": null,
+            "?rating=3#reviews-title\n3 Yıldız · 1": null,
+            "?rating=4#reviews-title\n4 Yıldız · 4": null,
+            "?rating=5#reviews-title\n5 Yıldız · 17": null
+        }
+    },
+    "product-upcoming": {
+        "canonical": "https://fevehan.com/ilk-kar/",
+        "links": {
+            "/templates/contact.html?topic=product\nSoru Sor": "https://fevehan.com/iletisim/",
+            "/templates/cookie-policy.html\nçerez tercihlerinden": "https://fevehan.com/cerez-politikasi/",
+            "/templates/faq.html\nSıkça Sorulanlar": "https://fevehan.com/sikca-sorulanlar/",
+            "/templates/product-safety.html\nÜrün Güvenliği": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product-safety.html?gbf=spr-ilk-100\nGüvenlik Bilgi Formu (PDF)": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product.html\nBal ve Vanilya": "https://fevehan.com/bal-ve-vanilya/",
+            "/templates/product.html\nBeyaz Ada Çayı": "https://fevehan.com/beyaz-ada-cayi/",
+            "/templates/product.html\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nYeşil Çay": "https://fevehan.com/yesil-cay/",
+            "/templates/product.html\nYeşil İncir": "https://fevehan.com/yesil-incir/",
+            "/templates/product.html#size-choice\n": null,
+            "/templates/shipping-returns.html\nTüm Koşullar": "https://fevehan.com/kargo-ve-iade/"
+        }
+    },
+    "recalls": {
+        "canonical": "https://fevehan.com/guvenlik-duyurulari/",
+        "links": {
+            "/templates/contact.html?topic=safety\nSorun Bildir": "https://fevehan.com/iletisim/",
+            "/templates/product-safety.html\nÜrün Güvenliği": "https://fevehan.com/urun-guvenligi/",
+            "tel:+908500000000\n0850 000 00 00": "tel:+908500000000",
+            "tel:112\n112 Acil": "tel:112",
+            "tel:114\n114 Zehir Danışma": "tel:114"
+        }
+    },
+    "refill-program": {
+        "canonical": "https://fevehan.com/dolum-programi/",
+        "links": {
+            "/templates/collection.html\nDolumları Gör": "https://fevehan.com/oda-kokusu/",
+            "/templates/product-subscription.html\nAbone Ol": "https://fevehan.com/amber-ve-sedir-dolum/",
+            "/templates/product-subscription.html\nAmber ve Sedir Dolum": "https://fevehan.com/amber-ve-sedir-dolum/",
+            "/templates/product.html\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nSıcak Amber": "https://fevehan.com/sicak-amber/",
+            "/templates/product.html#size-choice\n": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/returns.html\nBoş Kap Gönder": null
+        }
+    },
+    "review-rules": {
+        "canonical": "https://fevehan.com/yorum-kurallari/",
+        "links": {
+            "#m1\nKimler Değerlendirme Yazabilir": null,
+            "#m2\nNe Yayınlanır": null,
+            "#m3\nNe Yayınlanmaz": null,
+            "#m4\nDeğerlendirme Ödülü": null,
+            "#m5\nMağaza Yanıtları": null,
+            "#m6\nBildirme ve İtiraz": null,
+            "#m7\nKişisel Veriler": null,
+            "/templates/privacy.html\nKVKK aydınlatma metnine": "https://fevehan.com/kvkk-aydinlatma-metni/"
+        }
+    },
+    "reviews": {
+        "canonical": "https://fevehan.com/yorumlar/",
+        "links": {
+            "/templates/account-reviews.html\nDeğerlendirme Yaz": null,
+            "/templates/product.html\nAmber ve Sedir": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/product.html\nBeyaz Ada Çayı": "https://fevehan.com/beyaz-ada-cayi/",
+            "/templates/product.html\nBeyaz Kil": "https://fevehan.com/beyaz-kil/",
+            "/templates/product.html\nKeşif Seti": "https://fevehan.com/kesif-seti/",
+            "/templates/product.html\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nSiyah Tütün": "https://fevehan.com/siyah-tutun/",
+            "/templates/product.html\nSıcak Amber": "https://fevehan.com/sicak-amber/",
+            "/templates/product.html\nYeşil Çay": "https://fevehan.com/yesil-cay/",
+            "/templates/product.html#reviews-title\nAmber ve Sedir": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/product.html#reviews-title\nAmber ve Sedir Dolum": "https://fevehan.com/amber-ve-sedir-dolum/",
+            "/templates/product.html#reviews-title\nBeyaz Ada Çayı": "https://fevehan.com/beyaz-ada-cayi/",
+            "/templates/product.html#reviews-title\nKeşif Seti": "https://fevehan.com/kesif-seti/",
+            "/templates/product.html#reviews-title\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html#reviews-title\nSiyah Tütün": "https://fevehan.com/siyah-tutun/",
+            "/templates/product.html#reviews-title\nYeşil İncir": "https://fevehan.com/yesil-incir/",
+            "/templates/review-rules.html\nYorum Kuralları": "https://fevehan.com/yorum-kurallari/",
+            "/templates/reviews.html?rating=1#rv-list\n1 Yıldız · 6": null,
+            "/templates/reviews.html?rating=2#rv-list\n2 Yıldız · 11": null,
+            "/templates/reviews.html?rating=3#rv-list\n3 Yıldız · 27": null,
+            "/templates/reviews.html?rating=4#rv-list\n4 Yıldız · 138": null,
+            "/templates/reviews.html?rating=5#rv-list\n5 Yıldız · 1.102": null
+        }
+    },
+    "scent": {
+        "canonical": "https://fevehan.com/amber-ve-sedir-koleksiyonu/",
+        "links": {
+            "/templates/product-subscription.html\nAmber ve Sedir Dolum": "https://fevehan.com/amber-ve-sedir-dolum/",
+            "/templates/product.html\nAmber Oda Kokusu": "https://fevehan.com/amber-oda-kokusu/",
+            "/templates/product.html\nAmber ve Sedir": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/product.html\nBeyaz Ada Çayı": "https://fevehan.com/beyaz-ada-cayi/",
+            "/templates/product.html\nPaçuli": "https://fevehan.com/paculi/",
+            "/templates/product.html\nSiyah Tütün": "https://fevehan.com/siyah-tutun/",
+            "/templates/product.html\nSıcak Amber": "https://fevehan.com/sicak-amber/",
+            "/templates/product.html\nÜrüne Git": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/product.html#size-choice\n": "https://fevehan.com/amber-ve-sedir/"
+        }
+    },
+    "scent-finder": {
+        "canonical": "https://fevehan.com/koku-bulucu/",
+        "links": {
+            "/templates/gift-guide.html\nhediye rehberinde": "https://fevehan.com/hediye-rehberi/",
+            "/templates/product.html\nAmber ve Sedir": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/product.html\nKuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nPaçuli": "https://fevehan.com/paculi/",
+            "/templates/product.html\nSıcak Amber": "https://fevehan.com/sicak-amber/",
+            "/templates/product.html\nYeşil Çay": "https://fevehan.com/yesil-cay/",
+            "/templates/product.html#size-choice\n": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/scent-finder-result.html\nBu Sonucu Aç": null
+        }
+    },
+    "scent-note": {
+        "canonical": "https://fevehan.com/notalar/sedir/",
+        "links": {
+            "/templates/collection.html?family[]=woody\nOdunsu Kokular (26)": null,
+            "/templates/ingredients.html\nMalzemelerimiz": "https://fevehan.com/malzemeler-ve-guvenlik/",
+            "/templates/product-subscription.html\nAmber ve Sedir Dolum": "https://fevehan.com/amber-ve-sedir-dolum/",
+            "/templates/product.html\nAmber ve Sedir": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/product.html\nYeşil İncir": "https://fevehan.com/yesil-incir/",
+            "/templates/product.html#size-choice\n": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/scent-finder.html\nKoku Bulucu": "https://fevehan.com/koku-bulucu/",
+            "/templates/scent-note.html\nAmber": null,
+            "/templates/scent-note.html\nAmber · Reçineli bir sıcaklık katar; ikisi birlikte kış akşamının kokusudur. Odunsu": null,
+            "/templates/scent-note.html\nBergamot · Açılışa ışık verir; sedirin kuruluğunu aydınlatır. Narenciye": null,
+            "/templates/scent-note.html\nLavanta · Temiz ve aromatik; birlikte ferah ve sakin bir koku verirler. Bitkisel": null,
+            "/templates/scent-note.html\nPaçuli": null,
+            "/templates/scent-note.html\nPembe Biber · Keskin ve baharatlı; sedirin sakinliğine canlılık katar. Baharatlı": null,
+            "/templates/scent-note.html\nSandal Ağacı": null,
+            "/templates/scent-note.html\nTütün Yaprağı · Kuru ve az tatlı; birlikte eski bir kütüphanenin havası. İsli": null,
+            "/templates/scent-note.html\nVanilya · Sedirin kuruluğunu yumuşatır, kokuya sıcak bir tatlılık verir. Tatlı": null,
+            "/templates/scent-note.html\nVetiver": null,
+            "/templates/scent-note.html\nVetiver · Topraksı ve hafif isli; sedirin odunsu dibini derinleştirir. Odunsu": null,
+            "/templates/scent-note.html\nİncir Yaprağı · Yeşil ve sütlü; sedirle yaz aylarına da uyan bir koku olur. Taze": null,
+            "/templates/search-results.html?q=sedir\nTümü (3)": null
+        }
+    },
+    "scent-notes": {
+        "canonical": "https://fevehan.com/notalar/",
+        "links": {
+            "/templates/collection.html?family[]=citrus\nNarenciye · Bergamot, limon, portakal · 9 ürün": null,
+            "/templates/collection.html?family[]=floral\nÇiçeksi · Gül, iris, nergis · 20 ürün": null,
+            "/templates/collection.html?family[]=fresh\nTaze · İncir yaprağı, yeşil çay, limon otu · 16 ürün": null,
+            "/templates/collection.html?family[]=herbal\nBitkisel · Ada çayı, lavanta, okaliptüs · 8 ürün": null,
+            "/templates/collection.html?family[]=smoky\nİsli · Tütün, deri, tütsü reçinesi · 7 ürün": null,
+            "/templates/collection.html?family[]=spicy\nBaharatlı · Pembe biber, tarçın, kakule · 10 ürün": null,
+            "/templates/collection.html?family[]=sweet\nTatlı · Bal, vanilya, tonka · 13 ürün": null,
+            "/templates/collection.html?family[]=woody\nOdunsu · Sedir, sandal ağacı, amber · 26 ürün": null,
+            "/templates/scent-finder.html\nKoku Bulucu": "https://fevehan.com/koku-bulucu/",
+            "/templates/scent-note.html\nAda Çayı": null,
+            "/templates/scent-note.html\nAmber": null,
+            "/templates/scent-note.html\nArdıç": null,
+            "/templates/scent-note.html\nBal": null,
+            "/templates/scent-note.html\nBergamot": null,
+            "/templates/scent-note.html\nBeyaz Çay": null,
+            "/templates/scent-note.html\nBuz Nanesi": null,
+            "/templates/scent-note.html\nDeri": null,
+            "/templates/scent-note.html\nGül": null,
+            "/templates/scent-note.html\nHindistan Cevizi": null,
+            "/templates/scent-note.html\nKakao": null,
+            "/templates/scent-note.html\nKakule": null,
+            "/templates/scent-note.html\nLavanta": null,
+            "/templates/scent-note.html\nLimon Otu": null,
+            "/templates/scent-note.html\nMisk": null,
+            "/templates/scent-note.html\nNergis": null,
+            "/templates/scent-note.html\nOkaliptüs": null,
+            "/templates/scent-note.html\nPaçuli": null,
+            "/templates/scent-note.html\nPembe Biber": null,
+            "/templates/scent-note.html\nSandal Ağacı": null,
+            "/templates/scent-note.html\nSedir": "https://fevehan.com/notalar/sedir/",
+            "/templates/scent-note.html\nTarçın": null,
+            "/templates/scent-note.html\nTonka": null,
+            "/templates/scent-note.html\nTütün Yaprağı": null,
+            "/templates/scent-note.html\nVanilya": null,
+            "/templates/scent-note.html\nVetiver": null,
+            "/templates/scent-note.html\nYasemin": null,
+            "/templates/scent-note.html\nÇam İğnesi": null,
+            "/templates/scent-note.html\nİncir Yaprağı": null,
+            "/templates/scent-note.html\nİris": null
+        }
+    },
+    "selection-guide": {
+        "canonical": "https://fevehan.com/koku-secim-rehberi/",
+        "links": {
+            "/templates/collection.html?family[]=citrus\nNarenciye · Bergamot, limon, portakal · 9 ürün": null,
+            "/templates/collection.html?family[]=floral\nÇiçeksi · Gül, iris, nergis · 20 ürün": null,
+            "/templates/collection.html?family[]=fresh\nTaze · İncir yaprağı, yeşil çay, limon otu · 16 ürün": null,
+            "/templates/collection.html?family[]=herbal\nBitkisel · Ada çayı, lavanta, okaliptüs · 8 ürün": null,
+            "/templates/collection.html?family[]=smoky\nİsli · Tütün, deri, tütsü reçinesi · 7 ürün": null,
+            "/templates/collection.html?family[]=spicy\nBaharatlı · Pembe biber, tarçın, kakule · 10 ürün": null,
+            "/templates/collection.html?family[]=sweet\nTatlı · Bal, vanilya, tonka · 13 ürün": null,
+            "/templates/collection.html?family[]=woody\nOdunsu · Sedir, sandal ağacı, amber · 26 ürün": null,
+            "/templates/discovery-program.html\nÖnce Dene": "https://fevehan.com/once-deneyin/",
+            "/templates/product.html\nAmber ve Sedir": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/product.html\nSiyah Tütün": "https://fevehan.com/siyah-tutun/",
+            "/templates/product.html\nYeşil İncir": "https://fevehan.com/yesil-incir/",
+            "/templates/product.html\nÖneri: Amber ve Sedir": "https://fevehan.com/amber-ve-sedir/",
+            "/templates/product.html\nÖneri: Beyaz Ada Çayı": "https://fevehan.com/beyaz-ada-cayi/",
+            "/templates/product.html\nÖneri: Beyaz Kil": "https://fevehan.com/beyaz-kil/",
+            "/templates/product.html\nÖneri: Kuru Gül": "https://fevehan.com/kuru-gul/",
+            "/templates/product.html\nÖneri: Sıcak Amber": "https://fevehan.com/sicak-amber/",
+            "/templates/product.html\nÖneri: Yeşil İncir": "https://fevehan.com/yesil-incir/",
+            "/templates/scent-finder.html\nKoku Bulucu": "https://fevehan.com/koku-bulucu/",
+            "/templates/scent-finder.html\nKoku Bulucuyu Dene": "https://fevehan.com/koku-bulucu/"
+        }
+    },
+    "services": {
+        "canonical": "https://fevehan.com/hizmetlerimiz/",
+        "links": {
+            "/templates/assistant.html\nKoku Danışmanlığı": null,
+            "/templates/box-builder.html\nKendi Setinizi Oluşturun": "https://fevehan.com/kendi-setinizi-olusturun/",
+            "/templates/corporate-gifts.html\nKurumsal Hediye": "https://fevehan.com/kurumsal-hediye/",
+            "/templates/engraving.html\nKişiye Özel Etiket": "https://fevehan.com/kisiye-ozel-etiket/",
+            "/templates/events.html\nDüğün ve Özel Günler": "https://fevehan.com/dugun-ve-ozel-gunler/",
+            "/templates/gift-wrapping.html\nHediye Paketleme": "https://fevehan.com/hediye-paketleme/",
+            "/templates/refill-program.html\nDolum Programı": "https://fevehan.com/dolum-programi/",
+            "/templates/scent-finder.html\nKoku Bulucu": "https://fevehan.com/koku-bulucu/",
+            "/templates/space-scenting.html\nMekân Kokulandırma": "https://fevehan.com/mekan-kokulandirma/",
+            "https://wa.me/908500000000\nWhatsApp’tan Yaz": "https://wa.me/908500000000"
+        }
+    },
+    "shipping-returns": {
+        "canonical": "https://fevehan.com/kargo-ve-iade/",
+        "links": {
+            "#sr-damage\nHasarlı ya da Eksik Ürün": null,
+            "#sr-exchange\nDeğişim": null,
+            "#sr-faq\nSık Sorulanlar": null,
+            "#sr-refund\nPara İadesi": null,
+            "#sr-return\nİade": null,
+            "#sr-ship\nKargo": null,
+            "#sr-times\nTeslim Süreleri": null,
+            "#sr-what\nNeler İade Edilir?": null,
+            "/templates/contact.html\nHasarı Bildirin": "https://fevehan.com/iletisim/",
+            "/templates/contact.html\nİletişim": "https://fevehan.com/iletisim/",
+            "/templates/order-tracking.html\nSiparişimi Bul": null,
+            "/templates/returns.html\nİade Başlat": null,
+            "https://wa.me/908500000000\nWhatsApp’tan Yaz": "https://wa.me/908500000000"
+        }
+    },
+    "sitemap": {
+        "canonical": "https://fevehan.com/site-haritasi/",
+        "links": {
+            "#sm-hediye\nHediye": null,
+            "#sm-hesabim\nHesabım": null,
+            "#sm-kesfet\nKeşfet": null,
+            "#sm-kurumsal\nKurumsal": null,
+            "#sm-magaza\nMağaza": null,
+            "#sm-yardim\nYardım": null,
+            "#sm-yasal\nYasal Metinler": null,
+            "/templates/about.html\nHakkımızda": "https://fevehan.com/hakkimizda/",
+            "/templates/accessibility-statement.html\nErişilebilirlik Beyanı": "https://fevehan.com/erisilebilirlik-beyani/",
+            "/templates/box-builder.html\nKendi Setinizi Oluşturun": "https://fevehan.com/kendi-setinizi-olusturun/",
+            "/templates/campaign-terms.html\nKampanya Katılım Koşulları": "https://fevehan.com/kampanya-kosullari/",
+            "/templates/campaigns.html\nKampanyalar": "https://fevehan.com/kampanyalar/",
+            "/templates/candidate-privacy.html\nÇalışan Adayı Aydınlatma Metni": "https://fevehan.com/aday-aydinlatma-metni/",
+            "/templates/care-hub.html\nBakım Rehberi": "https://fevehan.com/bakim-rehberi/",
+            "/templates/careers.html\nKariyer": "https://fevehan.com/kariyer/",
+            "/templates/collection.html\nMum": "https://fevehan.com/mum/",
+            "/templates/collection.html\nOda Kokusu": "https://fevehan.com/oda-kokusu/",
+            "/templates/collection.html\nTütsü": "https://fevehan.com/tutsu/",
+            "/templates/contact.html\nİletişim": "https://fevehan.com/iletisim/",
+            "/templates/cookie-policy.html\nÇerez Politikası": "https://fevehan.com/cerez-politikasi/",
+            "/templates/corporate-gifts.html\nKurumsal Hediye": "https://fevehan.com/kurumsal-hediye/",
+            "/templates/discovery-program.html\nÖnce Deneyin": "https://fevehan.com/once-deneyin/",
+            "/templates/early-access.html\nErken Erişim": "https://fevehan.com/erken-erisim/",
+            "/templates/engraving.html\nKişiye Özel Etiket": "https://fevehan.com/kisiye-ozel-etiket/",
+            "/templates/events.html\nDüğün ve Özel Günler": "https://fevehan.com/dugun-ve-ozel-gunler/",
+            "/templates/faq.html\nSıkça Sorulanlar": "https://fevehan.com/sikca-sorulanlar/",
+            "/templates/gift-card-balance.html\nHediye Kartı Bakiyesi": "https://fevehan.com/hediye-karti-bakiye/",
+            "/templates/gift-card-terms.html\nHediye Kartı Kullanım Koşulları": "https://fevehan.com/hediye-karti-kosullari/",
+            "/templates/gift-guide.html\nHediye Rehberi": "https://fevehan.com/hediye-rehberi/",
+            "/templates/gift-wrapping.html\nHediye Paketleme": "https://fevehan.com/hediye-paketleme/",
+            "/templates/giveaway-terms.html\nÇekiliş Katılım Koşulları": "https://fevehan.com/cekilis-kosullari/",
+            "/templates/help.html\nYardım Merkezi": "https://fevehan.com/yardim/",
+            "/templates/information-society.html\nBilgi Toplumu Hizmetleri": "https://fevehan.com/bilgi-toplumu-hizmetleri/",
+            "/templates/ingredients.html\nMalzemelerimiz ve Güvenlik": "https://fevehan.com/malzemeler-ve-guvenlik/",
+            "/templates/installments.html\nTaksit Seçenekleri": "https://fevehan.com/taksit-secenekleri/",
+            "/templates/journal.html\nBlog": "https://fevehan.com/blog/",
+            "/templates/kvkk-request.html\nKVKK Başvuru Formu": "https://fevehan.com/kvkk-basvuru-formu/",
+            "/templates/legal.html\nMesafeli Satış Sözleşmesi": "https://fevehan.com/mesafeli-satis-sozlesmesi/",
+            "/templates/login.html\nGiriş Yap": null,
+            "/templates/loyalty-program.html\nPuan Programı": "https://fevehan.com/puan-programi/",
+            "/templates/marketing-consent.html\nTicari Elektronik İleti İzni": "https://fevehan.com/ticari-ileti-izni/",
+            "/templates/membership-agreement.html\nÜyelik Sözleşmesi": "https://fevehan.com/uyelik-sozlesmesi/",
+            "/templates/newsletter.html\nBülten": "https://fevehan.com/bulten/",
+            "/templates/order-tracking.html\nSipariş Takibi": null,
+            "/templates/orders.html\nSiparişlerim": null,
+            "/templates/outlet.html\nİndirimler": "https://fevehan.com/indirim/",
+            "/templates/pre-information.html\nÖn Bilgilendirme Formu": "https://fevehan.com/on-bilgilendirme-formu/",
+            "/templates/press.html\nBasın": "https://fevehan.com/basin/",
+            "/templates/privacy.html\nKVKK Aydınlatma Metni": "https://fevehan.com/kvkk-aydinlatma-metni/",
+            "/templates/product-gift-card.html\nHediye Kartı": "https://fevehan.com/hediye-karti/",
+            "/templates/product-safety.html\nÜrün Güvenliği": "https://fevehan.com/urun-guvenligi/",
+            "/templates/product-set.html\nKeşif Seti": "https://fevehan.com/kesif-seti/",
+            "/templates/recalls.html\nGüvenlik Duyuruları": "https://fevehan.com/guvenlik-duyurulari/",
+            "/templates/refill-program.html\nDolum Programı": "https://fevehan.com/dolum-programi/",
+            "/templates/register.html\nHesap Oluştur": null,
+            "/templates/review-rules.html\nDeğerlendirme ve Yorum Kuralları": "https://fevehan.com/yorum-kurallari/",
+            "/templates/reviews.html\nMüşteri Yorumları": "https://fevehan.com/yorumlar/",
+            "/templates/scent-finder.html\nKoku Bulucu": "https://fevehan.com/koku-bulucu/",
+            "/templates/scent-notes.html\nKoku Notaları": "https://fevehan.com/notalar/",
+            "/templates/scent.html\nAmber ve Sedir": "https://fevehan.com/amber-ve-sedir-koleksiyonu/",
+            "/templates/selection-guide.html\nKoku Seçim Rehberi": "https://fevehan.com/koku-secim-rehberi/",
+            "/templates/services.html\nHizmetlerimiz": "https://fevehan.com/hizmetlerimiz/",
+            "/templates/shipping-returns.html\nKargo ve İade": "https://fevehan.com/kargo-ve-iade/",
+            "/templates/space-scenting.html\nMekân Kokulandırma": "https://fevehan.com/mekan-kokulandirma/",
+            "/templates/status.html\nSistem Durumu": "https://fevehan.com/sistem-durumu/",
+            "/templates/stockists.html\nSatış Noktaları": "https://fevehan.com/satis-noktalari/",
+            "/templates/sustainability.html\nSürdürülebilirlik": "https://fevehan.com/surdurulebilirlik/",
+            "/templates/terms.html\nKullanım Koşulları": "https://fevehan.com/kullanim-kosullari/",
+            "/templates/wholesale.html\nToptan Satış": "https://fevehan.com/toptan-satis/",
+            "/templates/wishlist.html\nFavorilerim": null
+        }
+    },
+    "space-scenting": {
+        "canonical": "https://fevehan.com/mekan-kokulandirma/",
+        "links": {
+            "/templates/contact.html?topic=corporate\nKeşif Görüşmesi Planla": "https://fevehan.com/iletisim/",
+            "https://wa.me/908500000000\nWhatsApp": "https://wa.me/908500000000"
+        }
+    },
+    "status": {
+        "canonical": "https://fevehan.com/sistem-durumu/",
+        "links": {}
+    },
+    "stockist": {
+        "canonical": "https://fevehan.com/satis-noktalari/istanbul-moda-konsept-magaza/",
+        "links": {
+            "/templates/stockist.html\nAlsancak Atölye": "https://fevehan.com/satis-noktalari/izmir-alsancak-atolye/",
+            "/templates/stockist.html\nKavaklıdere Hediyelik": "https://fevehan.com/satis-noktalari/ankara-kavaklidere-hediyelik/",
+            "/templates/stockist.html\nNişantaşı Ev Dekorasyon": "https://fevehan.com/satis-noktalari/istanbul-nisantasi-ev-dekorasyon/",
+            "https://www.google.com/maps/search/?api=1&query=Moda+Konsept+Mağaza+Caferağa+Mah.+Moda+Cad.+No.:+40+Kadıköy\nYol Tarifi": "https://www.google.com/maps/search/?api=1&query=Moda+Konsept+Mağaza+Caferağa+Mah.+Moda+Cad.+No.:+40+Kadıköy",
+            "tel:+902160000000\n0216 000 00 00": "tel:+902160000000",
+            "tel:+902160000000\nMağazayı Ara": "tel:+902160000000"
+        }
+    },
+    "stockists": {
+        "canonical": "https://fevehan.com/satis-noktalari/",
+        "links": {
+            "/templates/contact.html?topic=safety\nBize yazın": "https://fevehan.com/iletisim/",
+            "/templates/contact.html?topic=safety\nŞüpheli Satıcıyı Bildirin": "https://fevehan.com/iletisim/",
+            "/templates/stockist.html\nAlsancak Atölye": "https://fevehan.com/satis-noktalari/izmir-alsancak-atolye/",
+            "/templates/stockist.html\nKavaklıdere Hediyelik": "https://fevehan.com/satis-noktalari/ankara-kavaklidere-hediyelik/",
+            "/templates/stockist.html\nModa Konsept Mağaza": "https://fevehan.com/satis-noktalari/istanbul-moda-konsept-magaza/",
+            "/templates/stockist.html\nNişantaşı Ev Dekorasyon": "https://fevehan.com/satis-noktalari/istanbul-nisantasi-ev-dekorasyon/",
+            "/templates/wholesale.html\nToptan Satış Başvurusu": "https://fevehan.com/toptan-satis/",
+            "https://www.google.com/maps/search/?api=1&query=Alsancak+Atölye+Alsancak+Mah.+Kıbrıs+Şehitleri+Cad.+No.:+101+Konak\nYol Tarifi": "https://www.google.com/maps/search/?api=1&query=Alsancak+Atölye+Alsancak+Mah.+Kıbrıs+Şehitleri+Cad.+No.:+101+Konak",
+            "https://www.google.com/maps/search/?api=1&query=Kavaklıdere+Hediyelik+Kavaklıdere+Mah.+Tunalı+Hilmi+Cad.+No.:+88+Çankaya\nYol Tarifi": "https://www.google.com/maps/search/?api=1&query=Kavaklıdere+Hediyelik+Kavaklıdere+Mah.+Tunalı+Hilmi+Cad.+No.:+88+Çankaya",
+            "https://www.google.com/maps/search/?api=1&query=Moda+Konsept+Mağaza+Caferağa+Mah.+Moda+Cad.+No.:+40+Kadıköy\nYol Tarifi": "https://www.google.com/maps/search/?api=1&query=Moda+Konsept+Mağaza+Caferağa+Mah.+Moda+Cad.+No.:+40+Kadıköy",
+            "https://www.google.com/maps/search/?api=1&query=Nişantaşı+Ev+Dekorasyon+Teşvikiye+Mah.+Abdi+İpekçi+Cad.+No.:+12+Şişli\nYol Tarifi": "https://www.google.com/maps/search/?api=1&query=Nişantaşı+Ev+Dekorasyon+Teşvikiye+Mah.+Abdi+İpekçi+Cad.+No.:+12+Şişli",
+            "tel:+902120000000\n0212 000 00 00": "tel:+902120000000",
+            "tel:+902160000000\n0216 000 00 00": "tel:+902160000000",
+            "tel:+902320000000\n0232 000 00 00": "tel:+902320000000",
+            "tel:+903120000000\n0312 000 00 00": "tel:+903120000000"
+        }
+    },
+    "sustainability": {
+        "canonical": "https://fevehan.com/surdurulebilirlik/",
+        "links": {
+            "/templates/blog-category.html\nBakım Yazıları": "https://fevehan.com/blog/bakim/",
+            "/templates/collection.html\nDolumlar": "https://fevehan.com/oda-kokusu/",
+            "/templates/product-subscription.html\nAbone Ol": "https://fevehan.com/amber-ve-sedir-dolum/",
+            "/templates/product-subscription.html\nDolum Aboneliği": "https://fevehan.com/amber-ve-sedir-dolum/",
+            "/templates/refill-program.html\nNasıl Çalışır?": "https://fevehan.com/dolum-programi/",
+            "mailto:info@fevehan.com?subject=%C3%87evre%20beyan%C4%B1%20belgeleri\nBelgeleri E-postayla İste": "mailto:info@fevehan.com?subject=%C3%87evre%20beyan%C4%B1%20belgeleri"
+        }
+    },
+    "terms": {
+        "canonical": "https://fevehan.com/kullanim-kosullari/",
+        "links": {
+            "#m1\nKapsam": null,
+            "#m2\nİçerik ve Fikrî Mülkiyet": null,
+            "#m3\nFiyat ve Stok Bilgisi": null,
+            "#m4\nDeğerlendirmeler ve Sorular": null,
+            "#m5\nBağlantılar": null,
+            "#m6\nSorumluluk": null,
+            "#m7\nDeğişiklikler": null
+        }
+    },
+    "wholesale": {
+        "canonical": "https://fevehan.com/toptan-satis/",
+        "links": {
+            "#ws-form\nBaşvur": null
+        }
+    }
+}

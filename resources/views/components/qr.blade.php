@@ -1,0 +1,1 @@
+<svg {{ $attributes->class(['qr']) }} viewBox="0 0 {{ $size }} {{ $size }}" role="img" aria-label="{{ $label }}" shape-rendering="crispEdges"><rect width="{{ $size }}" height="{{ $size }}" fill="#fff"/><path fill="#000" d="{{ $path }}"/></svg>

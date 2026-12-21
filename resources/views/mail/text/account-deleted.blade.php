@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.account-deleted', get_defined_vars()) }}

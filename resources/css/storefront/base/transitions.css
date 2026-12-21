@@ -1,0 +1,44 @@
+/* ==========================================================================
+   Cross-document page transitions (View Transitions, level 2)
+   Unlayered on purpose: @view-transition is not allowed inside @layer.
+   Progressive enhancement: other browsers navigate normally.
+   App feel: the chrome (top bar, tab bar, side rail) stays still while only
+   the page content cross-fades.
+   ========================================================================== */
+
+@view-transition {
+  navigation: auto;
+}
+
+/* Scoped to the real shell so styleguide demos never duplicate a name. */
+.app-shell > .top-bar { view-transition-name: top-bar; }
+.app-shell > .tab-bar { view-transition-name: tab-bar; }
+.app-shell > .side-rail { view-transition-name: side-rail; }
+
+::view-transition-group(top-bar),
+::view-transition-group(tab-bar),
+::view-transition-group(side-rail) {
+  animation: none;
+}
+
+::view-transition-old(root) {
+  animation: var(--motion-exit) both vt-fade-out;
+}
+
+::view-transition-new(root) {
+  animation: var(--motion-enter) both vt-fade-in;
+}
+
+@keyframes vt-fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes vt-fade-in {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

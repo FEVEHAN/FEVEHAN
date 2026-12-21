@@ -1,0 +1,716 @@
+/* ==========================================================================
+   Data display: table, key-value list, summary list, timeline, avatar,
+   copy field
+   ========================================================================== */
+
+/* ---- Table ---------------------------------------------------------------
+   One table for the whole store (ui.data_table, Blade <x-table>):
+   a caption (visually hidden when a heading names the table), column
+   headers with scope="col", the row's first cell a row header
+   (scope="row"), numbers right-aligned (is-numeric).
+
+   Reading aids: under the pointer the row and the column are tinted, the
+   cell where they cross a little more, and the column's header darkens,
+   so the reader always knows which row and column a value belongs to.
+   Wide tables scroll inside their box: the box is a focusable region
+   (keyboard scrolling), the first column stays in place, and a shadow at
+   the edge says there is more. table--stack: on phones every row becomes
+   a card of "label: value" lines, so nothing scrolls sideways. */
+
+/* position: relative keeps visually hidden text in cells inside the scroll box
+   (an absolutely positioned child would otherwise widen the page). */
+.table-wrap {
+  --table-shadow: color-mix(in srgb, var(--color-text) 14%, transparent);
+  position: relative;
+  overflow-x: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(to right, var(--color-surface) 30%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--color-surface) 30%, transparent) right / 2.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--table-shadow), transparent) left / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--table-shadow), transparent) right / 0.75rem 100% no-repeat scroll,
+    var(--color-surface);
+}
+
+.table-wrap:focus-visible {
+  outline-offset: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.table caption {
+  padding: var(--space-3) var(--space-3) 0;
+  color: var(--color-text-secondary);
+  text-align: start;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-border);
+  text-align: start;
+  vertical-align: top;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.table thead th {
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.table tbody th {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+/* The row header stays in view while a wide table scrolls. */
+.table th[scope="row"] {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: var(--layer-raised);
+  background: var(--color-surface);
+}
+
+.table thead th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: var(--layer-raised-top);
+}
+
+.table tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table .is-numeric {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.table code {
+  font-size: var(--text-xs-size);
+}
+
+.table tr[data-state="selected"] > * {
+  background: var(--color-bg-subtle);
+  font-weight: var(--weight-semibold);
+}
+
+@media (hover: hover) {
+  .table tbody tr:hover > *,
+  .table:has(thead):has(tbody > tr > :nth-child(1):hover) tr > :nth-child(1),
+  .table:has(thead):has(tbody > tr > :nth-child(2):hover) tr > :nth-child(2),
+  .table:has(thead):has(tbody > tr > :nth-child(3):hover) tr > :nth-child(3),
+  .table:has(thead):has(tbody > tr > :nth-child(4):hover) tr > :nth-child(4),
+  .table:has(thead):has(tbody > tr > :nth-child(5):hover) tr > :nth-child(5),
+  .table:has(thead):has(tbody > tr > :nth-child(6):hover) tr > :nth-child(6),
+  .table:has(thead):has(tbody > tr > :nth-child(7):hover) tr > :nth-child(7),
+  .table:has(thead):has(tbody > tr > :nth-child(8):hover) tr > :nth-child(8) {
+    background: var(--color-surface-hover);
+  }
+
+  .table tbody tr:hover > :hover {
+    background: var(--color-accent-faint);
+  }
+
+  .table:has(tbody > tr > :nth-child(1):hover) thead th:nth-child(1),
+  .table:has(tbody > tr > :nth-child(2):hover) thead th:nth-child(2),
+  .table:has(tbody > tr > :nth-child(3):hover) thead th:nth-child(3),
+  .table:has(tbody > tr > :nth-child(4):hover) thead th:nth-child(4),
+  .table:has(tbody > tr > :nth-child(5):hover) thead th:nth-child(5),
+  .table:has(tbody > tr > :nth-child(6):hover) thead th:nth-child(6),
+  .table:has(tbody > tr > :nth-child(7):hover) thead th:nth-child(7),
+  .table:has(tbody > tr > :nth-child(8):hover) thead th:nth-child(8) {
+    background: var(--color-surface-sunken);
+    color: var(--color-text);
+  }
+}
+
+/* Plain: a short table inside a card or a text. No box and no header
+   band; the rules between rows stay, the text starts at the edge. */
+.table-wrap:has(> .table--plain) {
+  border: 0;
+  border-radius: 0;
+}
+
+.table--plain th,
+.table--plain td {
+  padding-inline: 0 var(--space-3);
+}
+
+.table--plain :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+/* Without the band, a rule under the header row says where the data starts
+   (.table.table--plain outranks the last row's missing rule). */
+.table.table--plain thead th {
+  border-bottom: var(--border-width) solid var(--color-border-strong);
+  background: none;
+}
+
+/* Stack: phones read each row as a card. The header row is hidden from
+   view (not from screen readers, which keep the table roles), and each
+   cell shows its column name before the value. */
+@media (max-width: 639.98px) {
+  .table-wrap:has(> .table--stack) {
+    overflow: visible;
+    background: var(--color-surface);
+  }
+
+  .table--stack,
+  .table--stack tbody,
+  .table--stack tr,
+  .table--stack th,
+  .table--stack td {
+    display: block;
+  }
+
+  .table--stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .table--stack tbody tr {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .table--stack tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  /* .table.table--stack: outranks the numeric column and the sticky row
+     header of the wide table (.table .is-numeric, .table th[scope="row"]). */
+  .table.table--stack tbody :is(th, td) {
+    position: static;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: start;
+    white-space: normal;
+  }
+
+  .table--stack tbody th[scope="row"] {
+    margin-block-end: var(--space-1);
+    font-weight: var(--weight-semibold);
+  }
+
+  /* The chosen row is one tinted card, not a stripe behind each line. */
+  .table--stack tbody tr[data-state="selected"] {
+    background: var(--color-bg-subtle);
+  }
+
+  .table--stack tbody tr[data-state="selected"] > * {
+    background: none;
+  }
+
+  /* A value cell stays a block of ordinary text: the column name hangs in
+     its start padding (a float as wide as the padding), the value flows
+     beside it, so text and code in one cell remain one paragraph and every
+     card's values start on one line. No grid: a grid would make each run
+     of text and each element a separate piece on its own row. A table that
+     puts the name above its value sets --table-label-indent: 0px,
+     --table-label-width: auto and --table-label-float: none. */
+  .table--stack tbody td {
+    --table-label-width: 7.5rem;
+    --table-label-indent: var(--table-label-width);
+    --table-label-float: left;
+    display: flow-root;
+  }
+
+  .table.table--stack tbody td {
+    padding-inline-start: var(--table-label-indent);
+  }
+
+  .table--stack tbody td::before {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    float: var(--table-label-float);
+    width: var(--table-label-width);
+    margin-inline-start: calc(var(--table-label-indent) * -1);
+    padding-inline-end: var(--space-3);
+    color: var(--color-text-secondary);
+  }
+}
+
+/* ---- Key-value list: one thing's facts (decision 0103, 0104) -------------
+   Reads as a fact sheet at a glance: the labels in one column, the values
+   starting on one line beside them (subgrid), a hairline between rows. A
+   row's own action ("Değiştir") sits at the row's end (kv__action). Only
+   one thing's facts; comparing several things is a table, plan-grid or
+   tier-ladder. */
+.kv {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  column-gap: var(--space-6);
+}
+
+.kv__row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding-block: var(--space-3);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.kv__row:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.kv__row:last-child {
+  padding-block-end: 0;
+}
+
+.kv dt {
+  color: var(--color-text-secondary);
+}
+
+.kv dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.kv__action {
+  margin-inline-start: auto;
+}
+
+/* A value with a line of explanation under it (stack): it takes the room,
+   so the row's action stays at the end of its first line at every width. */
+.kv dd > .stack {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Stacked: term above value (narrow columns). */
+.kv--stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:is(.kv--stacked, .kv--grid) .kv__row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-0-5);
+}
+
+:is(.kv--stacked, .kv--grid) dt {
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+:is(.kv--stacked, .kv--grid) dd {
+  font-weight: var(--weight-medium);
+}
+
+/* Grid: short specs in two columns, no rules between them; each term
+   above its value, as in stacked. */
+.kv--grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.kv--grid .kv__row {
+  grid-column: auto;
+  padding: 0;
+  border: 0;
+}
+
+/* ---- Summary list: review a step and change it (checkout, returns) ------- */
+.summary-list {
+  display: grid;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.summary-list__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+}
+
+.summary-list__row + .summary-list__row {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.summary-list__key {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.summary-list__value {
+  grid-column: 1;
+  margin: 0;
+}
+
+.summary-list__action {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+@media (min-width: 640px) {
+  .summary-list__row {
+    grid-template-columns: 9rem minmax(0, 1fr) auto;
+    align-items: baseline;
+  }
+
+  .summary-list__value {
+    grid-column: 2;
+  }
+
+  .summary-list__action {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+/* ---- Timeline (order and shipment tracking) -----------------------------
+   Horizontal on every screen (decision 0071): steps share the width equally,
+   the marker sits on a line that runs from one step's centre to the next,
+   title and time are centred under it. Words wrap between words; a word
+   longer than its column (“December,” in five columns at 320px) is
+   hyphenated in the page's language, and broken as a last resort, so the
+   timeline never pushes the page sideways. */
+.timeline {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 0;
+  list-style: none;
+}
+
+.timeline__item {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-0-5);
+  min-width: 0;
+  padding-inline: var(--space-0-5);
+  color: var(--color-text-secondary);
+  text-align: center;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+/* The connector: from this marker's centre to the next one's. */
+.timeline__item::before {
+  content: "";
+  position: absolute;
+  top: calc(0.625rem - var(--border-width-thick) / 2);
+  inset-inline: 50% -50%;
+  height: var(--border-width-thick);
+  background: var(--color-border);
+}
+
+.timeline__item:last-child::before {
+  display: none;
+}
+
+.timeline__marker {
+  position: relative;
+  z-index: var(--layer-raised);
+  display: grid;
+  place-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-block-end: var(--space-1-5);
+  border: var(--border-width-thick) solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-on-action);
+}
+
+.timeline__marker .icon {
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+  stroke-width: var(--icon-stroke-strong);
+}
+
+.timeline__title {
+  color: var(--color-text);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  font-weight: var(--weight-medium);
+}
+
+.timeline__meta {
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+@media (min-width: 640px) {
+  .timeline__item {
+    padding-inline: var(--space-2);
+  }
+
+  .timeline__title {
+    font-size: var(--text-sm-size);
+    line-height: var(--text-sm-line);
+  }
+}
+
+.timeline__item[data-state="complete"]::before {
+  background: var(--color-action);
+}
+
+.timeline__item[data-state="complete"] .timeline__marker {
+  border-color: var(--color-action);
+  background: var(--color-action);
+}
+
+.timeline__item[data-state="current"] .timeline__marker {
+  border-color: var(--color-action);
+  box-shadow: inset 0 0 0 3px var(--color-surface), inset 0 0 0 10px var(--color-action);
+}
+
+.timeline__item[data-state="current"] .timeline__title {
+  font-weight: var(--weight-semibold);
+}
+
+.timeline__item[data-state="problem"] .timeline__marker {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+}
+
+.timeline__item[data-state="problem"] .timeline__title {
+  color: var(--color-danger);
+}
+
+/* Stack: a timeline of long entries (shipment moves, a dated record, a
+   roadmap) runs down the page on phones, marker and line on the left, text
+   beside it; from 768px it is horizontal like the rest. Every timeline runs
+   oldest to newest: the line fills along the steps done, so a list written
+   newest first would read backwards. */
+@media (max-width: 767.98px) {
+  .timeline--stack {
+    grid-auto-flow: row;
+  }
+
+  .timeline--stack .timeline__item {
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    justify-items: start;
+    column-gap: var(--space-3);
+    padding: 0 0 var(--space-5);
+    text-align: start;
+    hyphens: manual;
+  }
+
+  .timeline--stack .timeline__item:last-child {
+    padding-block-end: 0;
+  }
+
+  .timeline--stack .timeline__item::before {
+    top: 0.625rem;
+    bottom: -0.625rem;
+    inset-inline: calc(0.625rem - var(--border-width-thick) / 2) auto;
+    width: var(--border-width-thick);
+    height: auto;
+  }
+
+  .timeline--stack .timeline__marker {
+    grid-row: span 2;
+    margin: 0;
+  }
+
+  .timeline--stack .timeline__title {
+    font-size: var(--text-sm-size);
+    line-height: var(--text-sm-line);
+  }
+
+  .timeline--stack :is(.timeline__title, .timeline__meta) {
+    grid-column: 2;
+  }
+}
+
+/* ---- Avatar: initials only (no stock photos) ------------------------------ */
+.avatar {
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+  font-size: var(--text-xs-size);
+  font-weight: var(--weight-semibold);
+}
+
+.avatar--lg {
+  width: 3rem;
+  height: 3rem;
+  font-size: var(--title-sm-size);
+}
+
+/* ---- Copy field: value plus copy button (IBAN, order number, coupon) ------- */
+.copy-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+.copy-field__value {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-md-size);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* A name, not a code (the transfer recipient): body font. */
+.copy-field--text .copy-field__value {
+  font-family: inherit;
+}
+
+/* A link (shared list): one line, cut with an ellipsis where it does not
+   fit; the whole address is still what is copied. Shown without the
+   scheme ("fevehan.com/…"), as people read an address. */
+.copy-field--url .copy-field__value {
+  overflow: hidden;
+  font-family: inherit;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Long value (IBAN): one line wherever it fits, never broken inside a
+   group of four; on phones the button keeps its icon only (its name is in
+   aria-label) and the value steps down to 13px so a 32-character IBAN
+   stays on one line from 360px. Narrower, it breaks between groups. */
+.copy-field--long .copy-field__value {
+  overflow-wrap: normal;
+}
+
+@media (max-width: 639.98px) {
+  .copy-field--long .copy-field__value {
+    font-size: var(--text-sm-size);
+  }
+
+  .copy-field--long {
+    gap: var(--space-1);
+    padding-inline-start: var(--space-2);
+  }
+
+  .copy-field--long .copy-field__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Icon only: a square, the icon in its centre on both axes (no gap
+     left for the hidden name). */
+  .copy-field--long .button {
+    flex: none;
+    justify-content: center;
+    gap: 0;
+    width: var(--control-height-sm);
+    min-width: 0;
+    padding: 0;
+  }
+
+  /* The button's optical pull (-4px before a label) has no label to
+     balance here. */
+  .copy-field--long .button .icon {
+    margin-inline: 0;
+  }
+}
+
+/* ---- Progress ring: a few days or units left ---------------------------
+   The number in the middle is the information; the ring draws it. */
+.ring {
+  --ring-size: 2.75rem;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--ring-size);
+  height: var(--ring-size);
+}
+
+.ring--sm {
+  --ring-size: 2.25rem;
+}
+
+.ring--md {
+  --ring-size: 3.5rem;
+}
+
+.ring__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring__track,
+.ring__value {
+  fill: none;
+  stroke-width: 3;
+}
+
+.ring__track {
+  stroke: var(--color-surface-sunken);
+}
+
+.ring__value {
+  stroke: var(--color-accent);
+  stroke-linecap: round;
+}
+
+.ring__center {
+  position: relative;
+  font-size: var(--text-xs-size);
+  line-height: 1;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.ring--md .ring__center {
+  font-size: var(--text-sm-size);
+}
+
+@media (forced-colors: active) {
+  .ring__track {
+    stroke: GrayText;
+  }
+
+  .ring__value {
+    stroke: CanvasText;
+  }
+}

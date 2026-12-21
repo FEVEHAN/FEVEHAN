@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.newsletter-issue', get_defined_vars()) }}

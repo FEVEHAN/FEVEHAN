@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.order-updated', get_defined_vars()) }}

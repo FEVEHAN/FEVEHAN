@@ -1,0 +1,242 @@
+/* ==========================================================================
+   Base elements and typography roles
+   One fixed scale. No viewport-based font sizes anywhere. No letter-spacing.
+   ========================================================================== */
+
+html {
+  font-family: var(--font-sans);
+  font-size: 100%;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* overflow-wrap: a 70-letter product name or e-mail address wraps instead of
+   pushing the page sideways. */
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-wrap: break-word;
+  font-size: var(--text-md-size);
+  line-height: var(--text-md-line);
+  font-weight: var(--weight-regular);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Installed app: no rubber-band refresh, like a native app. */
+@media (display-mode: standalone), (display-mode: window-controls-overlay) {
+  html {
+    overscroll-behavior-y: none;
+  }
+}
+
+/* Headings keep their semantic level; size comes from the role. */
+h1,
+.title-lg {
+  font-size: var(--title-lg-size);
+  line-height: var(--title-lg-line);
+  font-weight: var(--weight-semibold);
+}
+
+h2,
+.title-md {
+  font-size: var(--title-md-size);
+  line-height: var(--title-md-line);
+  font-weight: var(--weight-semibold);
+}
+
+h3,
+h4,
+h5,
+h6,
+.title-sm {
+  font-size: var(--title-sm-size);
+  line-height: var(--title-sm-line);
+  font-weight: var(--weight-semibold);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  text-wrap: balance;
+}
+
+p,
+li,
+dd,
+blockquote {
+  text-wrap: pretty;
+}
+
+/* Links: never underlined (only in forced colours, forced-colors.css).
+   A link in running text is the link colour and semibold: colour plus
+   weight, never colour alone (WCAG 1.4.1, G182). Hover is a colour change:
+   ink-coloured links (component links, any class) turn link green, green
+   links turn deep green. Component links keep the text colour at rest. */
+a {
+  color: var(--color-text);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  a:hover {
+    color: var(--color-link);
+  }
+}
+
+a:not([class]) {
+  color: var(--color-link);
+  font-weight: var(--link-weight);
+}
+
+@media (hover: hover) {
+  a:not([class]):hover {
+    color: var(--color-link-hover);
+  }
+}
+
+address {
+  font-style: normal;
+}
+
+strong,
+b {
+  font-weight: var(--weight-semibold);
+}
+
+small {
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-size: max(0.9em, var(--text-xs-size));
+}
+
+hr {
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+abbr[title] {
+  text-decoration: underline dotted;
+  cursor: help;
+}
+
+::selection {
+  background: var(--color-selection);
+  color: var(--color-on-selection);
+}
+
+/* Focus: ink ring, 2px, offset 2px. Strong enough for keyboard and TV remote. */
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Safari never focuses a clicked button, so a control that script focuses
+   after a click or a tap (the close button of a modal, the button focus
+   returns to) matches :focus-visible there. While the pointer is in use
+   (enhance.js: html[data-input="pointer"]) buttons and links draw no ring;
+   the first key press brings it back. Fields keep theirs. */
+[data-input="pointer"] :is(a, button, summary, [tabindex="-1"]):focus-visible {
+  outline: none;
+}
+
+/* Skip link: first focusable element on every page. */
+.skip-link {
+  position: fixed;
+  top: calc(var(--safe-top) + var(--space-2));
+  left: calc(var(--safe-left) + var(--space-2));
+  z-index: var(--layer-skip);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+/* The link is ink and may sit on the ink announcement bar: a white ring with
+   an ink halo stays visible on both dark and light backgrounds. */
+.skip-link:focus-visible {
+  transform: none;
+  outline-color: var(--color-focus-inverse);
+  box-shadow: 0 0 0 calc(var(--focus-offset) + var(--focus-width) * 2) var(--color-focus);
+}
+
+/* Rich text: editorial and help pages. It fills its box: text never
+   stops short of free room on its right (decision 0121). */
+.prose > * + * {
+  margin-top: var(--space-4);
+}
+
+.prose > h2 {
+  margin-top: var(--space-8);
+}
+
+.prose > h3 {
+  margin-top: var(--space-6);
+}
+
+.prose > h2 + *,
+.prose > h3 + * {
+  margin-top: var(--space-2);
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: var(--space-5);
+}
+
+.prose li + li {
+  margin-top: var(--space-1);
+}
+
+.prose blockquote {
+  padding-left: var(--space-4);
+  border-left: var(--border-width-selected) solid var(--color-border-strong);
+  color: var(--color-text-secondary);
+}
+
+.prose img,
+.prose figure {
+  border-radius: var(--radius-md);
+}
+
+.prose figcaption {
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* Legal documents: at least 12 point by regulation (= 16 CSS px). */
+.prose--legal {
+  font-size: var(--legal-size);
+  line-height: var(--legal-line);
+}
+
+.prose--legal > h2 {
+  font-size: var(--title-md-size);
+  line-height: var(--title-md-line);
+}
+
+.prose--legal > h3 {
+  font-size: var(--legal-size);
+  line-height: var(--legal-line);
+}

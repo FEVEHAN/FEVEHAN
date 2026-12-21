@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.tier-upgraded', get_defined_vars()) }}

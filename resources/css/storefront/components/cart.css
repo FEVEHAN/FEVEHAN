@@ -1,0 +1,529 @@
+/* ==========================================================================
+   Cart: line item, order summary, free-shipping meter, discount code,
+   samples, cart drawer confirmation
+   ========================================================================== */
+
+/* ---- Line item ---------------------------------------------------------- */
+.line-items {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.line-item {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  padding-block: var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+/* Without a picture: security methods, devices, reminders. */
+.line-item--plain {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.line-item--plain .line-item__title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.line-item:first-child {
+  padding-top: 0;
+}
+
+.line-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.line-item__media {
+  position: relative;
+}
+
+.line-item__qty-badge {
+  position: absolute;
+  top: calc(var(--space-1) * -1);
+  right: calc(var(--space-1) * -1);
+  min-width: 1.25rem;
+  min-height: 1.25rem;
+  background: var(--color-text-secondary);
+}
+
+.line-item__body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.line-item__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.line-item__top > :first-child {
+  min-width: 0;
+}
+
+.line-item__title {
+  overflow-wrap: anywhere;
+  font-size: var(--text-md-size);
+  line-height: var(--text-md-line);
+  font-weight: var(--weight-semibold);
+}
+
+.line-item__title a {
+  font-weight: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .line-item__title a:hover {
+    color: var(--color-link);
+  }
+}
+
+.line-item__meta {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.line-item__price {
+  display: grid;
+  justify-items: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.line-item__price-current {
+  font-weight: var(--weight-semibold);
+}
+
+.line-item__price-unit {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+/* Actions: the stepper, then "Favorilere Taşı" and "Kaldır". From 640px
+   they sit under the name (the picture spans both rows); on phones they
+   take the line's full width, the stepper at the start and the links at
+   the end, so nothing falls onto a line of its own. Only where even that
+   does not fit (320px, a long English label) the links wrap under the
+   stepper instead of pushing the page sideways (WCAG 1.4.10). */
+.line-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  grid-column: 1 / -1;
+}
+
+.line-item__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .line-item:has(> .line-item__actions) > .line-item__media {
+    grid-row: span 2;
+  }
+
+  /* Under the name: the stepper at the start, the links at the bottom
+     right, level with the picture's lower edge (decision 0112). */
+  .line-item__actions {
+    grid-column: 2;
+    align-self: end;
+  }
+}
+
+.line-item__notice {
+  grid-column: 1 / -1;
+}
+
+/* Removed line: stays in place with "Geri al" until the page is left (no
+   time limit, WCAG 2.2.1). */
+.line-item--removed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  color: var(--color-text-secondary);
+}
+
+/* Compact (checkout summary, order detail): small image, no controls. */
+/* Compact (order summary, set contents; decision 0114): each line on its
+   own light ground, the text centred on the picture (the picture keeps
+   its size). The ground is the opposite of what is around it: white on
+   the grey summary, light grey on a white page. */
+.line-items--compact {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.line-items--compact .line-item,
+.line-items--compact .line-item:first-child,
+.line-items--compact .line-item:last-child {
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+.order-summary .line-items--compact .line-item {
+  background: var(--color-surface);
+}
+
+/* ---- Order summary ------------------------------------------------------ */
+.order-summary {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+.order-summary__title {
+  font-size: var(--title-md-size);
+  line-height: var(--title-md-line);
+}
+
+.totals {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.totals__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.totals__row dt {
+  color: var(--color-text-secondary);
+}
+
+.totals__row dd {
+  margin: 0;
+  text-align: right;
+}
+
+.totals__row--discount dd {
+  color: var(--color-success);
+}
+
+.totals__row--total {
+  margin-top: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border-strong);
+  font-size: var(--title-md-size);
+  line-height: var(--title-md-line);
+  font-weight: var(--weight-semibold);
+}
+
+.totals__row--total dt {
+  color: var(--color-text);
+}
+
+.totals__note {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.order-summary__trust {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.order-summary__trust > * {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Phones: collapsible summary bar at the top of checkout. It stays at the
+   top of the screen while the form scrolls, so the total is always in view;
+   opened, the list scrolls inside it and never runs past the screen. */
+.summary-toggle {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-sticky);
+  padding-top: var(--safe-top);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-bg-subtle);
+}
+
+.summary-toggle[open] .summary-toggle__content {
+  max-height: calc(100vh - var(--top-bar-height) - var(--safe-top));
+  max-height: calc(100dvh - var(--top-bar-height) - var(--safe-top));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* One line is as tall as the top bar and centred in it. If the label wraps
+   (320px, a long translation), the bar grows and the bag, the chevron and
+   the total stay on the first line (decision 0125). */
+.summary-toggle__summary {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-height: var(--top-bar-height);
+  padding-block: calc((var(--top-bar-height) - 1lh) / 2);
+  padding-inline: max(var(--page-gutter), var(--safe-left)) max(var(--page-gutter), var(--safe-right));
+  font-weight: var(--weight-medium);
+}
+
+.summary-toggle__summary > .icon {
+  flex: none;
+  margin-block-start: calc((1lh - var(--icon-box)) / 2);
+}
+
+.summary-toggle__chevron {
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.summary-toggle[open] .summary-toggle__chevron {
+  transform: rotate(180deg);
+}
+
+.summary-toggle__total {
+  margin-left: auto;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Inline padding comes from .container (gutter and safe areas). */
+.summary-toggle__content {
+  padding-block: var(--space-1) var(--space-4);
+}
+
+@media (min-width: 1024px) {
+  .summary-toggle {
+    display: none;
+  }
+}
+
+/* ---- Free shipping meter ---------------------------------------------- */
+.shipping-meter {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.shipping-meter__text {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ---- Discount code: behind a link so it does not send people away --------- */
+.discount {
+  border-top: var(--border-width) solid var(--color-border);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.discount__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--row-height);
+  font-size: var(--text-sm-size);
+  font-weight: var(--weight-medium);
+}
+
+.discount__summary::after {
+  content: "";
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.discount[open] .discount__summary::after {
+  transform: rotate(180deg);
+}
+
+.discount__body {
+  display: grid;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+
+/* A code and its button (ui.code_form; with search=True also the order
+   search in the account, "Ara" beside the field): the field keeps its floating
+   label; the button is as tall as the field and stays level with it when
+   an error appears under the field. No text-transform: in Turkish "i"
+   would display as "İ"; codes are matched case-insensitively on the
+   server instead. */
+.discount__form {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.discount__form > .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.discount__form > .button {
+  --button-height: var(--control-height-lg);
+  flex: none;
+}
+
+.discount-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+/* Applied code. In a totals row it is a small label: equal room on both
+   sides, no taller than the row's line. With its remove button (the code
+   box) it is a control: target height, the button at the end. */
+.discount-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-0-5) var(--space-1-5);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-weight: var(--weight-medium);
+  vertical-align: middle;
+}
+
+.discount-tag:has(.icon-button) {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-1) 0 var(--space-2);
+}
+
+.discount-tag .icon-button {
+  --icon-button-size: 1.75rem;
+}
+
+/* ---- Samples: free choices added to the order -------------------------- */
+.sample-picker {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sample-picker__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+/* Three across from 640px; four samples stay two by two until all four
+   fit in a row, so the last one is never alone on its row. */
+@media (min-width: 640px) {
+  .sample-picker__list:not(:has(> :nth-child(4):last-child)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .sample-picker__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.sample {
+  position: relative;
+}
+
+.sample__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sample__body {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .sample__input:hover + .sample__body {
+    border-color: var(--color-border-control-hover);
+  }
+}
+
+.sample__input:checked + .sample__body {
+  border-color: var(--color-border-selected);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border-selected);
+}
+
+.sample__input:focus-visible + .sample__body {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.sample__input:disabled {
+  cursor: not-allowed;
+}
+
+.sample__input:disabled + .sample__body {
+  border-color: var(--color-border);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-disabled);
+}
+
+.sample__meta {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+}
+
+/* ---- Cart drawer: "added" confirmation at the top ------------------------ */
+.cart-added {
+  display: grid;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.cart-added__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-success);
+  font-weight: var(--weight-semibold);
+}

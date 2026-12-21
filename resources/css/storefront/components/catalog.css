@@ -1,0 +1,1683 @@
+/* ==========================================================================
+   Catalog: price, rating, swatch, product card, product grid, collection card,
+   listing toolbar, facets (filters), search
+   ========================================================================== */
+
+/* ---- Price ------------------------------------------------------------- */
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.price__current {
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.price__current--sale {
+  color: var(--color-sale);
+}
+
+.price__compare {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  text-decoration: line-through;
+  white-space: nowrap;
+}
+
+.price__discount {
+  color: var(--color-sale);
+  font-size: var(--text-xs-size);
+  font-weight: var(--weight-semibold);
+}
+
+.price__from {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+}
+
+/* Secondary lines: unit price, tax note, installments, bank transfer price. */
+.price__note {
+  flex-basis: 100%;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.price--lg .price__current {
+  font-size: var(--title-lg-size);
+  line-height: var(--title-lg-line);
+}
+
+.price--lg .price__compare {
+  font-size: var(--text-md-size);
+}
+
+/* ---- Rating: stars are decoration; the number and count are text ------------ */
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  a.rating:hover {
+    color: var(--color-link);
+  }
+}
+
+.rating__value {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+/* Stars sit on the text line: 13px beside 13px meta text, 18px in the large
+   rating. Not icon sizes: a star is drawn edge to edge, an icon has padding. */
+.rating__stars {
+  --star: 0.8125rem;
+  --fill: calc(var(--rating, 0) / 5 * 100%);
+
+  flex: none;
+  width: calc(var(--star) * 5);
+  height: var(--star);
+  background: linear-gradient(90deg, var(--color-rating) var(--fill), var(--color-rating-empty) var(--fill));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z'/%3E%3C/svg%3E") 0 0 / var(--star) var(--star) repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z'/%3E%3C/svg%3E") 0 0 / var(--star) var(--star) repeat-x;
+}
+
+/* Compact: one star in the text colour, the score, the count (cards, lists). */
+.rating--compact {
+  gap: var(--space-0-5);
+}
+
+.rating__star {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.rating--compact .rating__star,
+.rating--compact .rating__value {
+  color: var(--color-text);
+}
+
+.rating--compact .rating__value {
+  font-weight: var(--weight-medium);
+}
+
+.rating__count {
+  color: var(--color-text-secondary);
+}
+
+/* The star sits close to its score (2px); the count stands apart from the
+   score, so "4,5 (47)" never reads as one word. */
+.rating--compact .rating__count {
+  margin-inline-start: var(--space-1);
+}
+
+.rating--lg .rating__stars {
+  --star: 1.125rem;
+}
+
+/* Rounded to half stars by the server: data-rating="0" ... "5" in 0.5 steps. */
+[data-rating="0.5"] { --rating: 0.5; }
+[data-rating="1"]   { --rating: 1; }
+[data-rating="1.5"] { --rating: 1.5; }
+[data-rating="2"]   { --rating: 2; }
+[data-rating="2.5"] { --rating: 2.5; }
+[data-rating="3"]   { --rating: 3; }
+[data-rating="3.5"] { --rating: 3.5; }
+[data-rating="4"]   { --rating: 4; }
+[data-rating="4.5"] { --rating: 4.5; }
+[data-rating="5"]   { --rating: 5; }
+
+/* ---- Swatch: scent family or color ------------------------------------- */
+.swatch-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.swatch {
+  position: relative;
+  display: inline-grid;
+  place-content: center;
+  width: var(--target-size);
+  height: var(--target-size);
+  cursor: pointer;
+}
+
+.swatch__input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Selected: a ring with a gap. Focus: the standard ring outside it, so the
+   two never look the same. */
+.swatch__dot {
+  --swatch-ring: calc(var(--focus-offset) + var(--border-width-selected));
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+  border-radius: 50%;
+  background: var(--swatch, var(--color-swatch-fallback));
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-edge);
+}
+
+.swatch__input:checked + .swatch__dot {
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-edge), 0 0 0 var(--focus-offset) var(--color-bg), 0 0 0 var(--swatch-ring) var(--color-border-selected);
+}
+
+.swatch__input:focus-visible + .swatch__dot {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: calc(var(--swatch-ring) + var(--border-width));
+}
+
+.swatch__input:disabled + .swatch__dot {
+  opacity: var(--opacity-disabled);
+}
+
+/* A small family dot, not interactive: inside a chip it names a scent
+   family by its colour (“Odunsu” chips, colour tokens). */
+.chip__dot {
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+  border-radius: 50%;
+  background: var(--swatch, var(--color-swatch-fallback));
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-edge);
+}
+
+/* Scent families (fixed set). Admin-defined colors use --swatch inline. */
+.swatch--woody   { --swatch: var(--scent-woody); }
+.swatch--floral  { --swatch: var(--scent-floral); }
+.swatch--fresh   { --swatch: var(--scent-fresh); }
+.swatch--spicy   { --swatch: var(--scent-spicy); }
+.swatch--sweet   { --swatch: var(--scent-sweet); }
+.swatch--citrus  { --swatch: var(--scent-citrus); }
+.swatch--smoky   { --swatch: var(--scent-smoky); }
+.swatch--herbal  { --swatch: var(--scent-herbal); }
+
+/* ---- Product grid --------------------------------------------------------- */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap-y) var(--grid-gap-x);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+  .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .product-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Short lists never leave one card alone on a row (decision 0115);
+   product_grid() adds the modifier from the count.
+   Three cards: one swipeable row on phones, three columns from 640px. */
+@media (max-width: 639.98px) {
+  .product-grid--count-3 {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - var(--grid-gap-x)) / 2.25);
+    margin-inline: calc(var(--space-1) * -1);
+    padding: var(--space-1);
+    overflow-x: auto;
+    scroll-padding-inline: var(--space-1);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .product-grid--count-3 > li {
+    scroll-snap-align: start;
+  }
+}
+
+@media (min-width: 640px) {
+  .product-grid--count-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Four cards: two by two until four fit in a row. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .product-grid--count-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Two cards: two columns at every width, never two cards in a row of three
+   or four. On desktop they sit in half the page (split--even) so the cards
+   keep their usual size. */
+@media (min-width: 640px) {
+  .product-grid--count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---- Product card ----------------------------------------------------------
+   The title link covers the card (one tab stop). Favorite and quick add sit
+   above it. Under the picture only the name, then the footer (price and
+   score; decision 0139). The card fills its grid cell and the footer sits at the bottom,
+   so every price in a row lines up on one line. */
+.product-grid > li,
+.scroller__track > li {
+  display: grid;
+}
+
+.product-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* The picture is its own container: the buttons on it (stock alert) read
+   its width. */
+.product-card__media {
+  position: relative;
+  container: product-card-media / inline-size;
+}
+
+.product-card__media .media + .media {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--motion-move);
+}
+
+@media (hover: hover) {
+  .product-card:hover .product-card__media .media + .media {
+    opacity: 1;
+  }
+}
+
+.product-card__badges {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: var(--layer-raised);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  pointer-events: none;
+}
+
+/* Card actions are small forms (work without JS); the form box is ignored. */
+.product-card__action {
+  display: contents;
+}
+
+.product-card__favorite {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  z-index: var(--layer-raised-top);
+}
+
+.product-card__quick-add {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  z-index: var(--layer-raised-top);
+  width: auto;
+  min-width: var(--icon-button-size);
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+
+/* Quick add (decision 0129): a square “+” at rest; with a mouse, under the
+   pointer or on keyboard focus, it opens to the left into “Sepete Ekle”
+   (or “Boyut Seçin” for a product with sizes) in the primary button's
+   colours. Touch screens keep the square: tapping is the action. */
+.product-card__quick-add > .icon {
+  margin-inline: calc((var(--icon-button-size) - var(--icon-box)) / 2);
+}
+
+.product-card__quick-done,
+.product-card__quick-add[data-in-cart] > .icon:not(.product-card__quick-done) {
+  display: none;
+}
+
+/* In the cart: a tick on the accent ground, so the shopper sees at a glance
+   what is already added. */
+.product-card__quick-add[data-in-cart] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.product-card__quick-add[data-in-cart] > .product-card__quick-done {
+  display: block;
+}
+
+.product-card__quick-label {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  font-size: var(--text-sm-size);
+  font-weight: var(--weight-medium);
+  line-height: var(--text-sm-line);
+  white-space: nowrap;
+  transition: max-width var(--duration-base) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard),
+    padding var(--duration-base) var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-card__quick-add:is(:hover, :focus-visible) {
+    background: var(--color-action);
+    color: var(--color-on-action);
+  }
+
+  /* In the cart, pointed at: the “+” and “Sepete Ekle” come back. */
+  .product-card__quick-add[data-in-cart]:is(:hover, :focus-visible) > .product-card__quick-done {
+    display: none;
+  }
+
+  .product-card__quick-add[data-in-cart]:is(:hover, :focus-visible) > .icon:not(.product-card__quick-done) {
+    display: block;
+  }
+
+  .product-card__quick-add:is(:hover, :focus-visible) > .product-card__quick-label {
+    max-width: 12rem;
+    padding-inline-start: var(--space-3);
+    opacity: 1;
+  }
+  /* A card wide enough for both (the quick view pill and the open button):
+     pointing at the card (its picture, the name over it: the name's link
+     covers the card) already opens it, as the quick view pill appears. A narrower card opens it on
+     the button itself, so the two never meet. */
+  @container product-card-media (min-width: 18.25rem) {
+    .product-card:hover .product-card__quick-add {
+      background: var(--color-action);
+      color: var(--color-on-action);
+    }
+
+    .product-card:hover .product-card__quick-add > .product-card__quick-label {
+      max-width: 12rem;
+      padding-inline-start: var(--space-3);
+      opacity: 1;
+    }
+
+    .product-card:hover .product-card__quick-add[data-in-cart] > .product-card__quick-done {
+      display: none;
+    }
+
+    .product-card:hover .product-card__quick-add[data-in-cart] > .icon:not(.product-card__quick-done) {
+      display: block;
+    }
+  }
+
+  /* Open, it may reach the quick view pill on a narrow card: the pill steps aside. */
+  .product-card__media:has(.product-card__quick-add:is(:hover, :focus-visible)) .product-card__quick-view {
+    opacity: 0;
+  }
+}
+
+/* Under the picture only the name, then the price and the score on one
+   line at every width (decision 0139). The name leads (medium weight); the
+   price follows in the text colour at the same size; the score is quiet on
+   the right. */
+.product-card__body {
+  container: product-card / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* Two lines at most: a long name never pushes the price out of line. */
+.product-card__title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: var(--text-md-size);
+  line-height: var(--text-md-line);
+  font-weight: var(--weight-medium);
+  text-wrap: balance;
+}
+
+/* What this product means for this customer now (favourites: "Eklediğinizden
+   beri 300 TL düştü", "Stokta son 3 ürün"): a status line over the price. */
+.product-card__status {
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+/* Favourites: a card whose heart was pressed again fades but stays, so a
+   second press puts it back; it is gone on the next visit. */
+[data-wishlist-list] > li[data-removed] .product-card__media > .media,
+[data-wishlist-list] > li[data-removed] .product-card__body {
+  opacity: var(--opacity-unavailable);
+}
+
+/* Quick view: a pill on the image, shown with a mouse on hover and with the
+   keyboard on focus. Touch screens open the product page instead. */
+.product-card__quick-view {
+  position: absolute;
+  left: var(--space-2);
+  bottom: var(--space-2);
+  z-index: var(--layer-raised-top);
+  display: none;
+  align-items: center;
+  min-height: var(--control-height-sm);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text);
+  font-size: var(--text-sm-size);
+  font-weight: var(--weight-medium);
+  line-height: var(--text-sm-line);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-card__quick-view {
+    display: inline-flex;
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .product-card:hover .product-card__quick-view,
+  .product-card__quick-view:focus-visible {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .product-card__quick-view:hover {
+    background: var(--color-bg-subtle);
+  }
+}
+
+/* Skeleton card: the same rows as a card while content loads (client only). */
+.product-card--skeleton {
+  grid-template-rows: auto auto;
+}
+
+/* ---- Quick view (dialog) --------------------------------------------------- */
+.quick-view {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (min-width: 640px) {
+  .quick-view {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.quick-view__media {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.quick-view__body {
+  min-width: 0;
+}
+
+.quick-view-dialog .product-card--skeleton {
+  max-width: 20rem;
+}
+
+/* Price at the start, score at the end, on the card's bottom line. A narrow
+   card (phone scroller) puts the score above the price instead of letting
+   the row wrap differently from card to card. */
+/* The foot sits at the card's bottom: across a row every price is level.
+   Aligned on the last line, so a sale's old price that drops above the new
+   one never lifts the score. */
+.product-card__foot {
+  display: flex;
+  align-items: last baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-block-start: auto;
+}
+
+.product-card__foot .price {
+  min-width: 0;
+  column-gap: var(--space-1-5);
+}
+
+.product-card__foot .price__current {
+  font-size: var(--text-md-size);
+  line-height: var(--text-md-line);
+}
+
+/* A sale: the old price first, small and struck through; where the card is
+   too narrow for both it sits above the new one. */
+.product-card__foot .price__compare {
+  order: -1;
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.product-card__foot .rating {
+  flex: none;
+}
+
+/* A narrow card (phones): the score without its count; the screen reader
+   still hears it. */
+@container product-card (max-width: 15rem) {
+  .product-card__foot .rating__count {
+    display: none;
+  }
+}
+
+.product-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-raised);
+}
+
+.product-card__link:focus-visible {
+  outline: none;
+}
+
+.product-card__link:focus-visible::after {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-md);
+}
+
+.product-card__title {
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+/* The system link hover: the title turns link green, never underlined. */
+@media (hover: hover) {
+  .product-card:hover .product-card__title {
+    color: var(--color-link);
+  }
+}
+
+/* "Gelince Haber Ver" sits on the image where quick add would be, above the
+   card's stretched link: a sold-out card keeps the height of the others. */
+.product-card__notify {
+  position: absolute;
+  inset-inline: var(--space-2);
+  bottom: var(--space-2);
+  z-index: var(--layer-raised-top);
+  justify-content: center;
+  padding-inline: var(--space-2);
+  background: var(--color-surface);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* A narrow card says "Haber Ver"; the full label stays for screen
+   readers (two strings, so every language can shorten its own way). */
+.notify__short {
+  display: none;
+}
+
+@container product-card-media (max-width: 11rem) {
+  .product-card__notify .notify__full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .product-card__notify .notify__short {
+    display: inline;
+  }
+}
+
+.product-card--unavailable .product-card__foot .price__current {
+  color: var(--color-text-secondary);
+}
+
+.product-card--unavailable .product-card__media .media {
+  opacity: var(--opacity-unavailable);
+}
+
+/* Horizontal card: cart drawer suggestions, search, order lines */
+.product-card--row {
+  grid-template-columns: 4rem minmax(0, 1fr);
+  grid-template-rows: none;
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.product-card--row .product-card__favorite,
+.product-card--row .product-card__badges {
+  display: none;
+}
+
+/* ---- Collection card (decision 0137) -------------------------------------
+   One kind: the picture with the name and the count on it, white over a
+   soft dark fade, and an arrow in a light circle at the end. The fade eases
+   in over 6rem above the text (no hard start) and holds lighter than the
+   hero's scrim under the text: white still meets 4.5:1 over a white photo.
+   The count is white too (stone-300 would need the full scrim); the name
+   stands out by weight. A faint text shadow softens the edges. The whole card is one link; under
+   the pointer the picture settles closer and the arrow steps forward. */
+.collection-card {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  color: var(--color-text-inverse);
+  text-decoration: none;
+  isolation: isolate;
+  container-type: inline-size;
+}
+
+@media (hover: hover) {
+  .collection-card:hover {
+    color: var(--color-text-inverse);
+  }
+}
+
+.collection-card .media > * {
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+
+.collection-card__body {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  --card-fade: calc(var(--space-12) * 2);
+  padding: var(--card-fade) var(--space-4) var(--space-4);
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--color-scrim) 84%, transparent) 0,
+    color-mix(in srgb, var(--color-scrim) 80%, transparent) calc(100% - var(--card-fade)),
+    color-mix(in srgb, var(--color-scrim) 58%, transparent) calc(100% - var(--card-fade) * 0.75),
+    color-mix(in srgb, var(--color-scrim) 34%, transparent) calc(100% - var(--card-fade) * 0.5),
+    color-mix(in srgb, var(--color-scrim) 16%, transparent) calc(100% - var(--card-fade) * 0.28),
+    color-mix(in srgb, var(--color-scrim) 6%, transparent) calc(100% - var(--card-fade) * 0.12),
+    transparent 100%);
+}
+
+/* A narrow card (the small tiles on phones and tablets) is short too: the
+   fade eases in over half the length, so most of the picture stays clear. */
+@container (max-width: 20.98rem) {
+  .collection-card__body {
+    --card-fade: var(--space-12);
+  }
+}
+
+.collection-card__label {
+  display: grid;
+  gap: var(--space-0-5);
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--color-scrim) 45%, transparent);
+}
+
+.collection-card__title {
+  font-weight: var(--weight-semibold);
+}
+
+.collection-card__meta {
+  color: var(--color-text-inverse);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.collection-card__arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--target-size-min);
+  height: var(--target-size-min);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+/* The arrow does not slide on hover: no arrow motion (link hover rule). */
+@media (hover: hover) {
+  .collection-card:hover .media > * {
+    transform: scale(1.03);
+  }
+}
+
+/* Grid: the three main categories, the first (the shop's main range) large
+   and the other two beside it, one over the other (from 640px). The large
+   card is 10:7 (a quarter lower than two 3:2 cards stacked); the two beside
+   it share its height. On phones
+   the first runs across the row, the other two sit under it as squares. */
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap-y) var(--grid-gap-x);
+  padding: 0;
+  list-style: none;
+}
+
+.collection-grid > li:first-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 639.98px) {
+  .collection-grid > li:not(:first-child) .media {
+    aspect-ratio: var(--aspect-square);
+  }
+}
+
+@media (min-width: 640px) {
+  .collection-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+
+  .collection-grid {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  .collection-grid > li:first-child {
+    grid-column: auto;
+    grid-row: span 2;
+  }
+
+  .collection-grid > li:first-child .media {
+    aspect-ratio: var(--aspect-featured);
+  }
+
+  .collection-grid > li:not(:first-child) .collection-card,
+  .collection-grid > li:not(:first-child) .media {
+    height: 100%;
+  }
+
+  .collection-grid > li:not(:first-child) .media {
+    aspect-ratio: auto;
+  }
+}
+
+/* ---- Listing toolbar --------------------------------------------------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.toolbar__count {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.toolbar__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Under 1024px the actions (Filtrele, Sırala) share the full row in two
+   equal halves, aligned with the grid's edges. */
+@media (max-width: 1023.98px) {
+  .toolbar__actions {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+
+  /* Equal halves while both fit; a button too wide for half takes its
+     own row (wishlist: "Listeyi Paylaş", "Tümünü Sepete Ekle"). */
+  .toolbar__actions > * {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+
+  .toolbar__actions > :is(.button, form) {
+    min-width: max-content;
+  }
+
+  .toolbar__actions > form {
+    display: flex;
+  }
+
+  .toolbar__actions > form > .button {
+    flex: 1 1 auto;
+  }
+
+  .toolbar__actions .select {
+    width: 100%;
+  }
+
+  /* One control only (sorting alone: favourites, search): it stays on the
+     count's row, at the end, its own width. */
+  .toolbar__actions:has(> :only-child) {
+    flex: 0 1 auto;
+  }
+}
+
+.toolbar--sticky {
+  position: sticky;
+  top: var(--chrome-top, var(--top-bar-height));
+  transition: top var(--duration-base) var(--ease-standard);
+  z-index: var(--layer-sticky);
+  margin-inline: calc(var(--page-gutter) * -1);
+  padding-inline: var(--page-gutter);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
+}
+
+@media (min-width: 1024px) {
+  .toolbar--sticky {
+    position: static;
+    margin-inline: 0;
+    padding-inline: 0;
+    border-bottom: 0;
+  }
+}
+
+/* ---- Facets (filters) ------------------------------------------------------
+   Desktop: a column beside the grid. Phones/tablets: the same form inside a
+   drawer with a sticky "N ürünü göster" button. Multiple values per facet. */
+.facets {
+  display: grid;
+}
+
+.facet {
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.facet__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: calc(var(--row-height) + var(--space-2));
+  font-weight: var(--weight-semibold);
+  user-select: none;
+}
+
+.facet__summary::after {
+  content: "";
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.facet[open] > .facet__summary::after {
+  transform: rotate(180deg);
+}
+
+.facet__selected {
+  margin-left: auto;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  font-weight: var(--weight-regular);
+}
+
+.facet__content {
+  display: grid;
+  padding-bottom: var(--space-3);
+}
+
+.facet-aside {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .facet-aside {
+    display: block;
+    position: sticky;
+    top: calc(var(--top-bar-height) + var(--space-4));
+    max-height: calc(100vh - var(--top-bar-height) - var(--space-8));
+    max-height: calc(100dvh - var(--top-bar-height) - var(--space-8));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    /* Room for focus rings inside the scrolling column. */
+    margin-inline: calc(var(--space-1) * -1);
+    padding-inline: var(--space-1);
+  }
+
+  .facet-trigger {
+    display: none;
+  }
+}
+
+.applied-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- Search ----------------------------------------------------------- */
+.search-form {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.search-form .input-group {
+  flex: 1;
+}
+
+/* Search page (decision 0130): live results beside what helps before
+   typing. One column on phones (results first); from 1024px the helpers
+   stand in a column of their own that stays in view. */
+.search-page {
+  display: grid;
+  gap: var(--space-10);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .search-page {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: var(--space-12);
+  }
+
+  .search-page__aside {
+    position: sticky;
+    top: var(--scroll-offset-top);
+  }
+}
+
+/* One column each, minmax(0, 1fr): a result's one-line title (it ends in
+   "…") never widens a column past the screen (320px). */
+.search-page__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.search-page__results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.search-page__groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+
+.search-page__aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+
+/* “Sed” için 4 sonuç: what the field found, in words. */
+.search-page__summary {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* The way to every result: as wide as the column on phones. */
+@media (max-width: 639.98px) {
+  .search-page__all {
+    width: 100%;
+  }
+}
+
+@media (min-width: 640px) {
+  .search-page__all {
+    justify-self: start;
+  }
+}
+
+/* A group of results or helpers: a small heading with its count, the rows
+   under it, a hairline between rows. */
+.search-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.search-group__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--control-height-sm);
+}
+
+.search-group__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-weight: var(--weight-semibold);
+}
+
+.search-group__count {
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+.search-group__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  list-style: none;
+}
+
+.search-group__list > li + li {
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.search-group__list .search-option {
+  margin-inline: calc(-1 * var(--space-2));
+}
+
+/* Most searched this week: a ranked list, the rank in the margin. */
+.search-trends {
+  display: grid;
+  padding: 0;
+  list-style: none;
+  counter-reset: trend;
+}
+
+.search-trends > li {
+  counter-increment: trend;
+}
+
+.search-trends > li + li {
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.search-trends__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-size);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.search-trends__item::before {
+  content: counter(trend);
+  flex: none;
+  width: var(--space-6);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .search-trends__item:hover {
+    color: var(--color-link);
+  }
+}
+
+/* Search: suggestions on their way (Livewire wire:loading on the form). */
+.search-form[aria-busy="true"] .input-group::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  inset-inline-end: var(--space-3);
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  margin-top: calc(var(--icon-size-sm) / -2);
+  border: var(--border-width-thick) solid var(--color-text-secondary);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin var(--duration-spin) linear infinite;
+}
+
+/* With a clear button inside the field, the spinner sits before it. */
+.search-form[aria-busy="true"] .input-group:has(.input-group__action)::after {
+  inset-inline-end: var(--space-10);
+}
+
+/* Room for the spinner, so it never covers the typed text. */
+.search-form[aria-busy="true"] .input-group > .input {
+  padding-inline-end: calc(var(--space-3) + var(--icon-size-sm) + var(--space-2));
+}
+
+.search-form[aria-busy="true"] .input-group:has(.input-group__action) > .input {
+  padding-inline-end: calc(var(--space-10) + var(--icon-size-sm) + var(--space-2));
+}
+
+/* ---- Search trigger: the top-bar field that opens the palette ------------
+   It looks like a field but is a link to the search page: with no script it
+   still works. The shortcut hint appears only with a keyboard (fine pointer). */
+.search-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .search-trigger:hover {
+    border-color: var(--color-border-control-hover);
+    color: var(--color-text-secondary);
+  }
+}
+
+.search-trigger > .icon {
+  flex: none;
+}
+
+.search-trigger__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-md-size);
+  line-height: var(--text-md-line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-trigger__key {
+  flex: none;
+}
+
+.search-trigger__key,
+.search-palette__footer kbd {
+  display: inline-flex;
+  align-items: center;
+  min-width: 1.5rem;
+  justify-content: center;
+  padding: 0 var(--space-1);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-hover);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+@media not (pointer: fine) {
+  .search-trigger__key {
+    display: none;
+  }
+}
+
+/* ---- Search palette (Cmd/Ctrl+K): dialog + combobox + grouped listbox -----
+   Phone and tablet: a panel that drops from under the top bar (the bar stays
+   in view; enhance.js sets --search-top to its bottom edge). Desktop: a panel
+   near the top, so results grow downwards without the field moving. */
+/* Builds on .dialog (surface, backdrop, motion). */
+/* --search-top: the top bar's bottom edge, set inline by enhance.js. */
+.search-palette {
+  --search-top: 0px;
+  inset: var(--search-top, 0px) 0 auto;
+  width: 100%;
+  height: calc(100vh - var(--search-top, 0px));
+  height: calc(100dvh - var(--search-top, 0px));
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The page under the bar dims; the bar itself stays clear. */
+.search-palette::backdrop {
+  inset: var(--search-top, 0px) 0 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .search-palette[open] {
+    animation: search-drop var(--motion-enter);
+  }
+}
+
+@keyframes search-drop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-2)));
+  }
+}
+
+/* Tablet: under the bar beside the side rail, as tall as the results. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .search-palette {
+    inset-inline-start: calc(var(--side-rail-width) + var(--safe-left));
+    width: auto;
+    height: auto;
+    max-height: calc(100vh - var(--search-top, 0px) - var(--space-8));
+    max-height: calc(100dvh - var(--search-top, 0px) - var(--space-8));
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .search-palette::backdrop {
+    inset-inline-start: calc(var(--side-rail-width) + var(--safe-left));
+  }
+}
+
+/* While the panel is open the bar's search button reads as pressed. */
+html[data-searching] .top-bar__search-button,
+html[data-searching] .top-bar__search {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-pressed);
+  color: var(--color-text);
+}
+
+.search-palette__form {
+  display: grid;
+  gap: var(--space-2);
+  flex: none;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.search-palette__field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--top-bar-height);
+}
+
+.search-palette__icon {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+
+.search-palette__input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font-size: var(--title-md-size);
+  line-height: var(--title-md-line);
+}
+
+.search-palette__input:focus,
+.search-palette__input:focus-visible {
+  outline: none;
+}
+
+/* The field shows focus on its row: the input itself has no border. */
+.search-palette__field:has(.search-palette__input:focus-visible) {
+  box-shadow: 0 var(--border-width-thick) 0 var(--color-focus);
+}
+
+.search-palette__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-palette__close {
+  flex: none;
+}
+
+.search-palette__scopes::-webkit-scrollbar {
+  display: none;
+}
+
+.search-palette__scopes {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.search-palette__body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-2) var(--space-2) calc(var(--space-2) + var(--safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.search-palette__list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.search-palette__list > [role="group"] {
+  display: grid;
+}
+
+.search-palette__group {
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  font-weight: var(--weight-medium);
+}
+
+.search-palette__empty {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-2);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.search-palette__footer {
+  display: none;
+  flex: none;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.search-palette__footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* One result. aria-selected is the active option (aria-activedescendant):
+   focus stays in the field, so the active row carries its own outline. */
+.search-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--row-height);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+/* On the search page the rows are links (the palette's are options). */
+a.search-option {
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .search-option:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+}
+
+.search-option[aria-selected="true"] {
+  background: var(--color-surface-pressed);
+  box-shadow: inset var(--border-width-thick) 0 0 var(--color-accent);
+}
+
+.search-option__icon {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+
+.search-option__media {
+  flex: none;
+  width: 2.5rem;
+}
+
+/* On the search page: a larger picture and a medium title (decision 0130). */
+.search-option--lg {
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+}
+
+.search-option--lg > .search-option__media {
+  width: 3.5rem;
+  border-radius: var(--radius-sm);
+}
+
+.search-option--lg .search-option__title {
+  font-weight: var(--weight-medium);
+}
+
+.search-option--lg .search-option__end {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+/* Found by its notes, not its name: the notes that matched. */
+.search-option__why {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.search-option__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.search-option__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The searched word in a result: semibold, no ground (decision 0127). */
+.search-option__title mark,
+.search-option__why mark {
+  background: none;
+  color: inherit;
+  font-weight: var(--weight-semibold);
+}
+
+.search-option__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.search-option__end {
+  flex: none;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+@media (min-width: 1024px) {
+  .search-palette {
+    inset: 0 0 auto;
+    width: min(40rem, calc(100vw - 2 * var(--space-6)));
+    height: auto;
+    max-height: min(36rem, calc(100vh - 2 * var(--space-12)));
+    max-height: min(36rem, calc(100dvh - 2 * var(--space-12)));
+    margin: var(--space-12) auto auto;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .search-palette::backdrop {
+    inset: 0;
+  }
+
+  .search-palette__body {
+    padding-bottom: var(--space-2);
+  }
+}
+
+/* Key hints only where there is a keyboard. */
+@media (min-width: 640px) and (pointer: fine) {
+  .search-palette__footer {
+    display: flex;
+  }
+}
+
+/* ---- Spotlight: one product, closer ---------------------------------------
+   The best match for what the visitor was after (404: the missing address
+   searched), with what decides a scent at a glance: the notes, the price,
+   and the cart one tap away. Phones: a wide picture above; from 640px a
+   square picture beside the text. */
+.spotlight {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.spotlight__media > .media {
+  aspect-ratio: var(--aspect-photo);
+}
+
+.spotlight__body {
+  display: grid;
+  gap: var(--space-4);
+  align-content: center;
+  min-width: 0;
+}
+
+.spotlight__eyebrow {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.spotlight__title a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size-min);
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .spotlight__title a:hover {
+    color: var(--color-link);
+  }
+}
+
+@media (min-width: 640px) {
+  .spotlight {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-6);
+    padding: var(--space-5);
+  }
+
+  .spotlight__media > .media {
+    aspect-ratio: var(--aspect-square);
+  }
+}
+
+/* ---- Family tiles: browse by scent family ---------------------------------
+   Each family its own colour (the swatch tokens), a few of its notes and
+   how many products it has; two across on phones, four from 1024px. The
+   tint is light, so the text keeps its contrast on every family. */
+.family-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1024px) {
+  .family-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+/* A row to swipe below 1024px (decision 0134): where the tiles are one
+   section among many (home), eight families stay one row high; about two
+   and a quarter in view on phones, three and a quarter on tablets, so the
+   cut tile says there is more. From 1024px the usual four across. */
+@media (max-width: 1023.98px) {
+  .family-tiles--scroll {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - var(--space-3) * 2) / 2.25);
+    margin-inline: calc(var(--space-1) * -1);
+    padding: var(--space-1);
+    overflow-x: auto;
+    scroll-padding-inline: var(--space-1);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .family-tiles--scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .family-tiles--scroll > li {
+    scroll-snap-align: start;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .family-tiles--scroll {
+    grid-auto-columns: calc((100% - var(--space-3) * 3) / 3.25);
+  }
+}
+
+.family-tile {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: var(--space-1);
+  height: 100%;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--swatch) 10%, var(--color-surface));
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .family-tile:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+  }
+}
+
+.family-tile__swatch {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-block-end: var(--space-2);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--swatch) 40%, var(--color-surface)), var(--swatch) 70%);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-edge);
+}
+
+.family-tile__name {
+  font-weight: var(--weight-semibold);
+}
+
+.family-tile__notes,
+.family-tile__count {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.family-tile__count {
+  margin-block-start: var(--space-2);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}

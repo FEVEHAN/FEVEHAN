@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.data-export-ready', get_defined_vars()) }}

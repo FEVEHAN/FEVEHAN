@@ -1,0 +1,411 @@
+/* ==========================================================================
+   Button, icon button, link button, button group
+   Visual height is fixed (40, small 32). An invisible ::after extends the hit
+   area to --target-size (40 with a mouse, 44 on touch) without moving layout.
+   States: default, hover, pressed, focus-visible, disabled, loading.
+   ========================================================================== */
+
+.button {
+  --button-bg: var(--color-surface);
+  --button-fg: var(--color-text);
+  --button-border: var(--color-border-selected);
+  --button-bg-hover: var(--color-surface-hover);
+  --button-bg-pressed: var(--color-surface-pressed);
+  --button-border-hover: var(--button-border);
+  --button-height: var(--control-height);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--button-height);
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--button-border);
+  border-radius: var(--radius-md);
+  background: var(--button-bg);
+  color: var(--button-fg);
+  font-size: var(--text-md-size);
+  line-height: var(--text-md-line);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.button::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((var(--target-size) - var(--button-height)) / -2 - var(--border-width))) 0;
+}
+
+/* Hover only where a pointer can hover: on touch a tap would leave it stuck. */
+@media (hover: hover) {
+  .button:hover {
+    border-color: var(--button-border-hover);
+    background: var(--button-bg-hover);
+    color: var(--button-fg);
+  }
+
+  .icon-button:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+
+  .icon-button--overlay:hover {
+    background: var(--color-surface);
+  }
+}
+
+.button:active {
+  background: var(--button-bg-pressed);
+}
+
+/* Primary: ink. One per view for the main action. */
+.button--primary {
+  --button-bg: var(--color-action);
+  --button-fg: var(--color-on-action);
+  --button-border: var(--color-action);
+  --button-bg-hover: var(--color-action-hover);
+  --button-bg-pressed: var(--color-action-pressed);
+  --button-border-hover: var(--color-action-hover);
+}
+
+
+/* Accent: brand color. Rare: campaign moments only. */
+.button--accent {
+  --button-bg: var(--color-accent);
+  --button-fg: var(--color-on-accent);
+  --button-border: var(--color-accent);
+  --button-bg-hover: var(--color-accent-strong);
+  --button-bg-pressed: var(--color-accent-pressed);
+  --button-border-hover: var(--color-accent-strong);
+}
+
+
+/* Tertiary: text only, for low-emphasis actions. */
+.button--tertiary {
+  --button-fg: var(--color-link);
+  --button-bg: transparent;
+  --button-border: transparent;
+  --button-bg-hover: var(--color-surface-hover);
+  padding-inline: var(--space-2);
+}
+
+@media (hover: hover) {
+  .button--tertiary:not(:disabled, [aria-disabled="true"]):hover {
+    color: var(--color-link-hover);
+  }
+}
+
+.button--danger {
+  --button-fg: var(--color-danger);
+  --button-border: var(--color-danger);
+  --button-bg-hover: var(--color-danger-subtle);
+  --button-bg-pressed: var(--color-danger-subtle);
+}
+
+/* On dark surfaces (announcement, toast). */
+.button--inverse {
+  --button-bg: transparent;
+  --button-fg: var(--color-text-inverse);
+  --button-border: var(--color-text-inverse-secondary);
+  --button-bg-hover: var(--color-inverse-hover);
+  --button-bg-pressed: var(--color-inverse-pressed);
+}
+
+/* An ink ring would vanish on the dark surface the button stands on. */
+.button--inverse:focus-visible {
+  outline-color: var(--color-focus-inverse);
+}
+
+.button--sm {
+  --button-height: var(--control-height-sm);
+  padding-inline: var(--space-3);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.button--tertiary.button--sm {
+  padding-inline: var(--space-1-5);
+}
+
+/* Full-width buttons may wrap: a long label with a total ("Confirm order and
+   pay · TRY 2,880.00") must not push a 320px screen sideways (WCAG 1.4.10).
+   One line stays exactly the control height; two lines grow the button,
+   and its icon stays on the first line (decision 0125; 1lh is the
+   button's own line, small or default). */
+.button--block {
+  display: flex;
+  width: 100%;
+  padding-block: calc((var(--button-height) - 1lh) / 2 - var(--border-width));
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.button--block > .icon {
+  align-self: flex-start;
+  margin-block-start: calc((1lh - var(--icon-box)) / 2);
+}
+
+.button .icon {
+  margin-inline: calc(var(--space-1) * -1) 0;
+}
+
+.button .icon:last-child:not(:first-child) {
+  margin-inline: 0 calc(var(--space-1) * -1);
+}
+
+/* Disabled: prefer keeping buttons enabled and explaining errors instead. */
+.button:disabled,
+.button[aria-disabled="true"] {
+  --button-bg: var(--color-surface-sunken);
+  --button-fg: var(--color-text-disabled);
+  --button-border: var(--color-surface-sunken);
+  --button-border-hover: var(--color-surface-sunken);
+  --button-bg-hover: var(--color-surface-sunken);
+  --button-bg-pressed: var(--color-surface-sunken);
+}
+
+/* On a dark surface a light grey block would look like the main action:
+   a faint outline and dim text instead. */
+.button--inverse:disabled,
+.button--inverse[aria-disabled="true"] {
+  --button-bg: transparent;
+  --button-fg: var(--color-text-inverse-disabled);
+  --button-border: var(--color-inverse-pressed);
+  --button-border-hover: var(--color-inverse-pressed);
+  --button-bg-hover: transparent;
+  --button-bg-pressed: transparent;
+}
+
+.button--tertiary:disabled,
+.button--tertiary[aria-disabled="true"] {
+  --button-bg: transparent;
+  --button-border: transparent;
+  --button-border-hover: transparent;
+  --button-bg-hover: transparent;
+}
+
+/* Loading: the label keeps its width (no layout shift); a spinner covers it. */
+.button[aria-busy="true"] {
+  color: transparent;
+  pointer-events: none;
+}
+
+/* opacity, not visibility: the label stays the button's accessible name. */
+.button[aria-busy="true"] > * {
+  opacity: 0;
+}
+
+.button[aria-busy="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  border: var(--border-width-thick) solid var(--button-fg);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin var(--duration-spin) linear infinite;
+}
+
+/* Success after an action (“Sepete Eklendi”, “Kopyalandı”), shown briefly. */
+.button[data-state="done"] {
+  --button-bg: var(--color-success);
+  --button-border: var(--color-success);
+  --button-bg-hover: var(--color-success);
+  --button-border-hover: var(--color-success);
+  --button-bg-pressed: var(--color-success);
+  --button-fg: var(--color-text-inverse);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---- Icon button ------------------------------------------------------ */
+.icon-button {
+  --icon-button-size: var(--control-height);
+  --hit-border: 0px;                  /* the border width of a bordered variant: the ::after starts inside it */
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.icon-button::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((var(--target-size) - var(--icon-button-size)) / -2 - var(--hit-border)));
+}
+
+
+.icon-button:active {
+  background: var(--color-surface-pressed);
+}
+
+.icon-button:disabled,
+.icon-button[aria-disabled="true"] {
+  color: var(--color-text-disabled);
+  background: transparent;
+}
+
+/* Loading (favourite being saved): the icon gives way to a spinner. */
+.icon-button[aria-busy="true"] {
+  pointer-events: none;
+}
+
+.icon-button[aria-busy="true"] > .icon {
+  opacity: 0;
+}
+
+.icon-button[aria-busy="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  border: var(--border-width-thick) solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin var(--duration-spin) linear infinite;
+}
+
+.icon-button--sm {
+  --icon-button-size: var(--control-height-sm);
+}
+
+.icon-button--outline {
+  --hit-border: var(--border-width);
+  border: var(--border-width) solid var(--color-border-control);
+  background: var(--color-surface);
+}
+
+/* Floating over media (favorite on a product image). */
+.icon-button--overlay {
+  background: var(--color-surface-overlay);
+}
+
+
+/* A pressed heart fills; the magnifier keeps its plus and darkens its ground. */
+.icon-button[data-lightbox-zoom][aria-pressed="true"] {
+  background: var(--color-surface-pressed);
+}
+
+.icon-button[aria-pressed="true"]:not([data-lightbox-zoom]) .icon {
+  fill: currentColor;
+}
+
+/* Done (enhance.js flashDone): the icon turns into a check for two seconds. */
+.icon-button[data-state="done"] {
+  color: var(--color-success);
+}
+
+.icon-button__badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+/* ---- Link with arrow (standalone navigation link) -------------------------- */
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target-size);
+  font-weight: var(--weight-medium);
+}
+
+/* Hover is the link colour only (base/elements.css): the arrow does not move. */
+.link-arrow .icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+
+/* Stand-alone text link ("İade detayı", "Değiştir"): the running-text look. */
+.text-link {
+  color: var(--color-link);
+  font-weight: var(--link-weight);
+}
+
+@media (hover: hover) {
+  .text-link:hover {
+    color: var(--color-link-hover);
+  }
+}
+
+/* Muted inline link: secondary information (legal lines, meta). Weight
+   tells it apart from the text around it; hover turns it link green. */
+.link-muted {
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+@media (hover: hover) {
+  .link-muted:hover {
+    color: var(--color-link);
+  }
+}
+
+/* Stand-alone text link (not inside running text). The hit area grows to the
+   minimum target size without changing the layout (WCAG 2.5.8). */
+.text-link,
+a.link-muted,
+a.rating,
+.buy-box__links a,
+.line-item__title a,
+.order-card__number a,
+.breadcrumb a,
+.steps__item a,
+.cert__title a,
+.field__suggestion button {
+  position: relative;
+}
+
+.text-link::after,
+a.link-muted::after,
+a.rating::after,
+.buy-box__links a::after,
+.line-item__title a::after,
+.order-card__number a::after,
+.breadcrumb a::after,
+.steps__item a::after,
+.cert__title a::after,
+.field__suggestion button::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc(50% - var(--target-size-min) / 2)) 0;
+}
+
+/* ---- Button group --------------------------------------------------------- */
+.button-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.button-group--stretch > * {
+  flex: 1 1 0;
+}

@@ -1,0 +1,936 @@
+/* ==========================================================================
+   Feedback and status: badge, chip, alert, banner, toast, progress, meter,
+   spinner, skeleton, empty state, status dot
+   Color is never the only signal: every status has an icon or a word too.
+   ========================================================================== */
+
+/* ---- Badge: short labels on products and statuses ---------------------- */
+.badge {
+  --badge-size: 1.25rem; /* 20: one xs text line with room for a 12px icon */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--badge-size);
+  padding: 0 var(--space-1-5);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.badge .icon {
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+  stroke-width: var(--icon-stroke-strong);
+}
+
+.badge--inverse { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
+.badge--accent  { background: var(--color-accent); color: var(--color-on-accent); }
+.badge--outline { background: var(--color-surface); box-shadow: inset 0 0 0 var(--border-width) var(--color-border-strong); }
+.badge--success { background: var(--color-success-subtle); color: var(--color-success); }
+.badge--danger  { background: var(--color-danger-subtle); color: var(--color-danger); }
+.badge--warning { background: var(--color-warning-subtle); color: var(--color-warning); }
+.badge--info    { background: var(--color-info-subtle); color: var(--color-info); }
+
+/* Count bubble on icons (cart, notifications). */
+.badge--count {
+  min-width: var(--badge-size);
+  min-height: var(--badge-size);
+  justify-content: center;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-xs-size);
+  line-height: 1;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Chip: filters, quick choices, applied filters ------------------------ */
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((var(--target-size) - var(--control-height-sm)) / -2 - var(--border-width))) 0;
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--color-border-control-hover);
+    color: var(--color-text);
+  }
+}
+
+.chip[aria-current="page"],
+.chip[aria-pressed="true"],
+.chip:has(input:checked) {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.chip input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.chip:has(input:focus-visible) {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.chip .icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+
+/* How many a shortcut chip leads to (“Çiçeksi 6”, decision 0131): quieter
+   than the name; on the chosen chip it takes the chip's own colour. */
+.chip__count {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip[aria-current="page"] .chip__count,
+.chip[aria-pressed="true"] .chip__count {
+  color: inherit;
+}
+
+/* Removable (applied filter): the whole chip is the remove button. */
+.chip--removable {
+  padding-inline-end: var(--space-2);
+  background: var(--color-bg-subtle);
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+/* One scrolling row on phones (category shortcuts); stays inside the
+   container like the scroller (4px room for the focus ring). */
+.chip-list--scroll {
+  flex-wrap: nowrap;
+  margin-inline: calc(var(--space-1) * -1);
+  padding: var(--space-1);
+  overflow-x: auto;
+  scroll-padding-inline: var(--space-1);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.chip-list--scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.chip-list--scroll > * {
+  scroll-snap-align: start;
+}
+
+/* ---- Alert: inline message inside the page flow ------------------------ */
+.alert {
+  --alert-fg: var(--color-info);
+  --alert-bg: var(--color-info-subtle);
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--alert-bg);
+  color: var(--color-text);
+  /* Its own width decides where the button goes (below), not the
+     screen's: an alert in a half column stays readable. */
+  container: alert / inline-size;
+}
+
+.alert__icon {
+  color: var(--alert-fg);
+}
+
+.alert__body {
+  display: grid;
+  flex: 1;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.alert__title {
+  text-wrap: balance;
+  color: var(--alert-fg);
+  font-weight: var(--weight-semibold);
+}
+
+.alert__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* With an action (decision 0104): the message and its button face each
+   other, the button at the end, centred on the message, once the alert is
+   30rem wide (decision 0118: its own width, so in a half column on a
+   tablet the button goes under the message); on phones it goes under it. */
+.alert__main {
+  display: grid;
+  gap: var(--space-0-5);
+}
+
+.alert__body:has(> .alert__actions) {
+  gap: var(--space-3);
+}
+
+@container alert (min-width: 30rem) {
+  .alert__body:has(> .alert__actions) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-6);
+  }
+}
+
+/* Phones (decision 0111): the button goes under the message, aligned with
+   its text, and the icon well stays the height of the title and text (it
+   does not stretch down beside the button). */
+@media (max-width: 639.98px) {
+  .alert:has(> .alert__body > .alert__actions) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .alert:has(> .alert__body > .alert__actions) > .alert__body {
+    display: contents;
+  }
+
+  .alert__body > .alert__main {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .alert__body > .alert__actions {
+    grid-row: 2;
+    grid-column: 2 / -1;
+  }
+
+  .alert:has(> .alert__body > .alert__actions) > .alert__close {
+    grid-row: 1;
+    grid-column: 3;
+    align-self: start;
+  }
+}
+
+.alert__close {
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0;
+}
+
+.alert--neutral { --alert-fg: var(--color-text); --alert-bg: var(--color-bg-subtle); }
+.alert--success { --alert-fg: var(--color-success); --alert-bg: var(--color-success-subtle); }
+.alert--warning { --alert-fg: var(--color-warning); --alert-bg: var(--color-warning-subtle); }
+.alert--danger  { --alert-fg: var(--color-danger);  --alert-bg: var(--color-danger-subtle); }
+.alert--info    { --alert-fg: var(--color-info);    --alert-bg: var(--color-info-subtle); }
+
+/* ---- Banner: page-level message under the header -------------------------- */
+.banner {
+  --banner-bg: var(--color-info-subtle);
+  --banner-fg: var(--color-info);
+
+  border-bottom: var(--border-width) solid var(--color-border);
+  border-bottom-color: color-mix(in srgb, var(--banner-fg) 20%, transparent);
+  background: var(--banner-bg);
+}
+
+.banner__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding: var(--space-2) max(var(--page-gutter), var(--safe-right)) var(--space-2) max(var(--page-gutter), var(--safe-left));
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.banner__inner > .icon {
+  color: var(--banner-fg);
+}
+
+.banner__text {
+  flex: 1;
+}
+
+.banner--warning { --banner-bg: var(--color-warning-subtle); --banner-fg: var(--color-warning); }
+.banner--success { --banner-bg: var(--color-success-subtle); --banner-fg: var(--color-success); }
+.banner--danger  { --banner-bg: var(--color-danger-subtle);  --banner-fg: var(--color-danger); }
+.banner--accent  { --banner-bg: var(--color-accent-faint);   --banner-fg: var(--color-accent-strong); }
+
+/* ---- Toast: brief confirmation, bottom of the screen (popover="manual") ---
+   display: none until :popover-open; browsers without popover get the
+   data-open fallback from enhance.js (shown and closed the same way). */
+.toast {
+  display: none;
+  position: fixed;
+  /* Above the dock (banners, sticky bar); --dock-height comes from enhance.js. */
+  inset: auto var(--dock-right) calc(var(--dock-bottom) + var(--dock-height)) var(--dock-left);
+  z-index: var(--layer-toast);
+  align-items: center;
+  gap: var(--space-3);
+  width: auto;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-overlay);
+  overflow: visible;
+}
+
+.toast:popover-open,
+.toast[data-open] {
+  display: flex;
+}
+
+.toast__text {
+  flex: 1;
+}
+
+.toast a {
+  color: inherit;
+  font-weight: var(--weight-semibold);
+}
+
+.toast :focus-visible {
+  outline-color: var(--color-focus-inverse);
+}
+
+.toast .icon-button {
+  color: var(--color-text-inverse);
+}
+
+@media (hover: hover) {
+  .toast .icon-button:hover {
+    background: var(--color-inverse-hover);
+  }
+}
+
+@media (min-width: 640px) {
+  .toast {
+    right: auto;
+    margin: 0;
+  }
+}
+
+.toast {
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition:
+    opacity var(--motion-enter),
+    transform var(--motion-enter),
+    overlay var(--duration-base) allow-discrete,
+    display var(--duration-base) allow-discrete;
+}
+
+.toast:popover-open,
+.toast[data-open] {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .toast:popover-open {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/* ---- Progress bar ------------------------------------------------------- */
+.progress {
+  display: grid;
+  gap: var(--space-1-5);
+}
+
+.progress__label {
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.progress__bar {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 0.375rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+  color: var(--color-accent);
+  overflow: hidden;
+}
+
+.progress__bar::-webkit-progress-bar {
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+}
+
+.progress__bar::-webkit-progress-value {
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  transition: width var(--motion-move);
+}
+
+.progress__bar::-moz-progress-bar {
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+}
+
+.progress--complete .progress__bar::-webkit-progress-value { background: var(--color-success); }
+.progress--complete .progress__bar::-moz-progress-bar { background: var(--color-success); }
+
+/* ---- Spinner (only for actions that take more than ~1 s) ---------------- */
+.spinner {
+  display: inline-block;
+  flex: none;
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+  border: var(--border-width-thick) solid var(--color-border);
+  border-top-color: var(--color-text);
+  border-radius: 50%;
+  animation: spin var(--duration-spin) linear infinite;
+}
+
+.spinner--sm {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+
+/* ---- Skeleton: exact-size placeholders; nothing jumps when data arrives ---- */
+.skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--color-surface-sunken) 30%, var(--color-bg-subtle) 50%, var(--color-surface-sunken) 70%);
+  background-size: 300% 100%;
+  animation: skeleton var(--duration-shimmer) ease-in-out infinite;
+}
+
+.skeleton--line {
+  height: var(--text-md-line);
+  max-width: 100%;
+}
+
+.skeleton--line-sm {
+  height: var(--text-xs-line);
+}
+
+.skeleton--title {
+  width: 60%;
+  height: var(--title-md-line);
+}
+
+.skeleton--media {
+  aspect-ratio: var(--aspect-portrait);
+  border-radius: var(--radius-md);
+}
+
+.skeleton--control {
+  height: var(--control-height);
+  border-radius: var(--radius-md);
+}
+
+.skeleton--w-40 { width: 40%; }
+.skeleton--w-60 { width: 60%; }
+.skeleton--w-80 { width: 80%; }
+
+@keyframes skeleton {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+/* ---- Empty / error / success state ------------------------------------- */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-12) var(--space-4);
+  text-align: center;
+}
+
+.empty-state__icon {
+  display: grid;
+  place-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-bg-subtle);
+  color: var(--color-text);
+}
+
+.empty-state__icon--success { background: var(--color-success-subtle); color: var(--color-success); }
+.empty-state__icon--danger  { background: var(--color-danger-subtle);  color: var(--color-danger); }
+
+.empty-state__text {
+  max-width: 26rem;
+  color: var(--color-text-secondary);
+}
+
+/* Fact line under the text (status, error code), and a body for content
+   that needs the full width (time tiles): the system page panel. */
+.empty-state__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.empty-state__body {
+  justify-self: stretch;
+  margin-block: var(--space-2);
+  text-align: start;
+}
+
+/* The row spans the panel (justify-self), so on phones cluster--fill can
+   share it edge to edge; from 640px the buttons keep their width, centred. */
+.empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-self: stretch;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+/* More ways in under the buttons (empty cart): a lead line with centred
+   chips, then an actionable alert a reading column wide, its text start
+   aligned. */
+.empty-state__more {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.empty-state__more .chip-list {
+  justify-content: center;
+}
+
+.empty-state > .alert {
+  width: min(100%, 36rem);
+  margin-top: var(--space-4);
+  text-align: start;
+}
+
+.empty-state--compact {
+  padding: var(--space-8) var(--space-4);
+}
+
+/* ---- Status dot with a word (stock, order state) ------------------------- */
+/* The dot is centred on the first line, not on a two-line text (decision
+   0125). */
+.status {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.status::before {
+  --status-dot: 0.5rem;
+  content: "";
+  flex: none;
+  width: var(--status-dot);
+  height: var(--status-dot);
+  margin-block-start: calc((1lh - var(--status-dot)) / 2);
+  border-radius: 50%;
+  background: var(--status-color, var(--color-text-secondary));
+}
+
+.status--success { --status-color: var(--color-success); }
+.status--warning { --status-color: var(--color-warning); }
+.status--danger  { --status-color: var(--color-danger); }
+.status--info    { --status-color: var(--color-info); }
+
+/* ---- Status board: each service, its state now and its last 30 days ------
+   One row per service: name and what it covers, the state as text with its
+   dot (status), then a bar per day (uptime) coloured by the worst state of
+   that day. The bars are one picture with a text alternative. */
+.status-board {
+  display: grid;
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.status-board__row {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.status-board__row + .status-board__row {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+@media (min-width: 768px) {
+  .status-board__row {
+    padding: var(--space-5) var(--space-6);
+  }
+}
+
+.status-board__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
+.status-board__name {
+  font-weight: var(--weight-semibold);
+}
+
+.status-board__desc {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-weight: var(--weight-regular);
+}
+
+.status-board__scale {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.uptime {
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  gap: var(--space-0-5);
+  height: 2rem;
+}
+
+.uptime__day {
+  border-radius: var(--radius-sm);
+  background: var(--color-success);
+  opacity: 0.85;
+}
+
+.uptime__day[data-state="minor"] { background: var(--color-warning); }
+.uptime__day[data-state="major"] { background: var(--color-danger); }
+
+/* ---- Live region for screen-reader announcements (cart updates) ---------- */
+.live-region {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  /* As visually-hidden: it adds no pixel to the end of the page. */
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- Busy region ------------------------------------------------------------
+   A part of the page that is being updated (cart lines after a quantity
+   change, the product grid after a filter, search suggestions): Livewire
+   wire:loading.attr="aria-busy" on the wrapper. A thin moving bar runs
+   along its top edge and it stops taking clicks; screen readers wait for
+   the update. The content is not faded: faded text would fall below the
+   4.5:1 contrast it still needs. Buttons and the search field have their
+   own (a spinner; typing goes on). */
+:where([aria-busy="true"]:not(.button, .icon-button, .search-form)) {
+  position: relative;   /* zero specificity: a positioned component keeps its own */
+}
+
+[aria-busy="true"]:not(.button, .icon-button, .search-form) {
+  cursor: progress;
+}
+
+[aria-busy="true"]:not(.button, .icon-button, .search-form)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: var(--layer-raised);
+  height: var(--border-width-thick);
+  background:
+    linear-gradient(90deg, transparent, var(--color-text), transparent) -67% 0 / 40% 100% no-repeat,
+    var(--color-border);
+  animation: busy-bar var(--duration-busy) linear infinite;
+  pointer-events: none;
+}
+
+[aria-busy="true"]:not(.button, .icon-button, .search-form) > * {
+  pointer-events: none;
+}
+
+@keyframes busy-bar {
+  to { background-position: 167% 0, 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [aria-busy="true"]:not(.button, .icon-button, .search-form)::before {
+    animation: none;
+    background: var(--color-text-secondary);
+  }
+}
+
+/* ---- Disabled links and items ---------------------------------------------
+   A link cannot be disabled: an <a> without href and with
+   aria-disabled="true" (previous page on the first page, a tab not yet
+   reachable, a menu action not allowed) looks inactive and is skipped. */
+.menu-item[aria-disabled="true"],
+.pagination__link[aria-disabled="true"],
+.tabs__tab[aria-disabled="true"],
+.chip[aria-disabled="true"],
+.list__row[aria-disabled="true"] {
+  color: var(--color-text-disabled);
+  background: transparent;
+  pointer-events: none;
+}
+
+/* ---- Conversation: assistant, live chat ------------------------------------
+   A log region; the customer's messages on the end side, the assistant's
+   and the agent's on the start side with an avatar; the assistant always
+   carries its "YZ" label. System lines (handoff) are centred. */
+.chat {
+  display: grid;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.chat__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.chat__title {
+  font-size: var(--text-sm-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--text-sm-line);
+}
+
+.thread {
+  padding: var(--space-4);
+}
+
+.thread__list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: min(36rem, 92%);
+}
+
+.message--customer {
+  flex-direction: row-reverse;
+  justify-self: end;
+}
+
+.message__bubble {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+}
+
+.message--customer .message__bubble {
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
+
+.message--customer .message__body a {
+  color: inherit;
+}
+
+.message__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.message__author {
+  font-weight: var(--weight-semibold);
+}
+
+.message__time {
+  color: var(--color-text-secondary);
+}
+
+.message--customer .message__time {
+  color: var(--color-text-inverse-secondary);
+}
+
+.message__body {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* What a person wrote keeps its line breaks. */
+.message--customer .message__body > p,
+.message--agent .message__body > p {
+  white-space: pre-line;
+}
+
+.message__note {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+.message__products {
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.message--system {
+  justify-self: center;
+  max-width: none;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  text-align: center;
+}
+
+.message--typing {
+  align-items: center;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+}
+
+/* Who is writing: the assistant (AI) and the agent have their own avatar
+   colour; the name and the “YZ” tag say it in words too. */
+.message--ai .avatar {
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-strong);
+}
+
+.message--agent .avatar {
+  background: var(--color-info-subtle);
+  color: var(--color-info);
+}
+
+.message__tag {
+  margin-inline-start: var(--space-1);
+}
+
+.message__typing {
+  margin-inline-start: var(--space-2);
+}
+
+.message__dots {
+  display: inline-flex;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+}
+
+.message__dots > i {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .message__dots > i {
+    animation: typing-dot 1.2s var(--ease-standard) infinite;
+  }
+
+  .message__dots > i:nth-child(2) {
+    animation-delay: calc(var(--stagger-step) * 4);
+  }
+
+  .message__dots > i:nth-child(3) {
+    animation-delay: calc(var(--stagger-step) * 8);
+  }
+}
+
+@keyframes typing-dot {
+  0%, 60%, 100% { opacity: 0.3; }
+  30% { opacity: 1; }
+}
+
+.composer {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.composer__suggestions {
+  margin: 0;
+}
+
+.composer__row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.composer__input {
+  flex: 1;
+  min-height: var(--control-height);
+  max-height: 10rem;
+  resize: none;
+  field-sizing: content;
+}

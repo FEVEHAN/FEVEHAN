@@ -1,0 +1,769 @@
+/* ==========================================================================
+   Selection controls: checkbox, radio, switch, segmented control,
+   option buttons (variant picker), option cards (shipping, payment, address)
+   All are native inputs, restyled. They work without JS.
+   ========================================================================== */
+
+/* ---- Checkbox and radio --------------------------------------------------- */
+.choice {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: var(--row-height);
+  padding-block: calc((var(--row-height) - var(--text-md-line)) / 2);
+  line-height: var(--text-md-line);
+  cursor: pointer;
+}
+
+.choice--compact {
+  min-height: var(--control-height-sm);
+  padding-block: var(--space-1-5);
+}
+
+/* Marker rule (decision 0125): the box sits on the centre of the label's
+   first line, in every size (1lh is the label's line height). */
+.choice > .choice__input,
+.installment__label > .choice__input {
+  margin-block-start: calc((1lh - var(--choice-size)) / 2);
+}
+
+@media (pointer: coarse) {
+  .choice--compact {
+    min-height: var(--row-height);
+    padding-block: calc((var(--row-height) - var(--text-md-line)) / 2);
+  }
+}
+
+.choice__input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: var(--choice-size);
+  height: var(--choice-size);
+  margin: 0;
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-on-action);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.choice__input[type="radio"] {
+  border-radius: 50%;
+}
+
+@media (hover: hover) {
+  .choice:hover .choice__input:not(:disabled, :checked, [aria-invalid="true"]) {
+    border-color: var(--color-border-control-hover);
+  }
+}
+
+/* Checkbox only: a radio group with nothing chosen also matches :indeterminate. */
+.choice__input:checked,
+.choice__input[type="checkbox"]:indeterminate {
+  border-color: var(--color-action);
+  background: var(--color-action);
+}
+
+.choice__input[type="checkbox"]:checked::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.3125rem;
+  margin-top: -0.125rem;
+  border-left: var(--border-width-thick) solid currentColor;
+  border-bottom: var(--border-width-thick) solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.choice__input[type="checkbox"]:indeterminate::before {
+  content: "";
+  width: 0.625rem;
+  height: 2px;
+  background: currentColor;
+}
+
+.choice__input[type="radio"]:checked::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.choice__input:disabled {
+  border-color: var(--color-border);
+  background: var(--color-surface-sunken);
+  cursor: not-allowed;
+}
+
+.choice__input:disabled:checked {
+  border-color: var(--color-border-strong);
+  background: var(--color-border-strong);
+}
+
+.choice:has(.choice__input:disabled) {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+/* ARIA 1.2: a checkbox carries aria-invalid itself; radios get it from their
+   group (role="radiogroup" or a fieldset with that role). */
+.choice__input[aria-invalid="true"],
+[role="radiogroup"][aria-invalid="true"] .choice__input {
+  border-color: var(--color-danger);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-danger);
+}
+
+.choice__text {
+  display: grid;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+/* Choice with a help icon (choice(tip=...)): the icon follows the label on
+   its first line; the bubble explains, the box stays one tap target. */
+.choice-tip {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.choice-tip > .choice {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* Rule: the help icon's centre is the centre of the label's first line, in
+   every choice size. Its target (44 px) is taller than the line, so it is
+   moved up by half the difference: top padding of the choice + half a line
+   − half the target. Regular choice: the padding is (row − line) / 2, so
+   this comes to (row − target) / 2. */
+.choice-tip > .toggletip {
+  flex: none;
+  margin-block-start: calc((var(--row-height) - var(--target-size-min)) / 2);
+  margin-inline-start: calc((var(--icon-size-sm) - var(--target-size-min)) / 2 + var(--space-1-5));
+}
+
+/* Compact choice: smaller top padding (space-1-5), same rule. */
+.choice-tip > .choice--compact + .toggletip {
+  margin-block-start: calc(var(--space-1-5) + (var(--text-md-line) - var(--target-size-min)) / 2);
+}
+
+@media (pointer: coarse) {
+  .choice-tip > .choice--compact + .toggletip {
+    margin-block-start: calc((var(--row-height) - var(--target-size-min)) / 2);
+  }
+}
+
+.choice__hint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+/* Value counts in filters: "Odunsu (12)" */
+.choice__count {
+  margin-left: auto;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A filter option that would leave no products (live facet counts): it stays
+   selectable, so the shopper can still widen another group, but reads quieter. */
+.choice[data-empty] .choice__text {
+  color: var(--color-text-secondary);
+}
+
+.choice-list {
+  display: grid;
+}
+
+/* Short choices side by side (scent families, rooms). */
+.choice-list--cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-4);
+}
+
+/* ---- Switch: immediate on/off settings -------------------------------- */
+/* The track sits on the centre of the label's first line (decision 0125),
+   also when a hint adds a second line: never in the middle of the block. */
+.switch {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--row-height);
+  padding-block: calc((var(--row-height) - var(--text-md-line)) / 2);
+  line-height: var(--text-md-line);
+  cursor: pointer;
+}
+
+.switch > .switch__input {
+  margin-block-start: calc((1lh - var(--switch-height)) / 2);
+}
+
+.switch__text {
+  display: grid;
+  gap: var(--space-0-5);
+}
+
+.switch__input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  /* Track 40 x 24, thumb inset 3 on each side: thumb and travel follow. */
+  --switch-width: 2.5rem;
+  --switch-height: 1.5rem;
+  --switch-inset: 0.1875rem;
+  width: var(--switch-width);
+  height: var(--switch-height);
+  margin: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-border-control);
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease-standard);
+}
+
+.switch__input::before {
+  content: "";
+  position: absolute;
+  top: var(--switch-inset);
+  left: var(--switch-inset);
+  width: calc(var(--switch-height) - 2 * var(--switch-inset));
+  height: calc(var(--switch-height) - 2 * var(--switch-inset));
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-thumb);
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.switch__input:checked {
+  background: var(--color-action);
+}
+
+.switch__input:checked::before {
+  transform: translateX(calc(var(--switch-width) - var(--switch-height)));
+}
+
+.switch__input:disabled {
+  background: var(--color-border);
+  cursor: not-allowed;
+}
+
+.switch__input:disabled:checked {
+  background: var(--color-border-strong);
+}
+
+.switch:has(.switch__input:disabled) {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+/* ---- Segmented control: 2-4 mutually exclusive views ------------------- */
+.segmented {
+  display: inline-flex;
+  padding: var(--space-0-5);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.segmented--block {
+  display: flex;
+}
+
+.segmented--block .segmented__label {
+  white-space: normal;
+}
+
+/* min-width: 0 lets a long label wrap (English, narrow column) instead of
+   pushing the control past its column. */
+.segmented__item {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* The invisible input is the hit area: at least --target-size tall on touch. */
+.segmented__input {
+  position: absolute;
+  inset: min(0px, calc((100% - var(--target-size)) / 2)) 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented__label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: calc(var(--control-height) - var(--space-1));
+  padding: 0 var(--space-3);
+  text-align: center;
+  border-radius: calc(var(--radius-md) - 1px);
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .segmented__input:hover + .segmented__label {
+    color: var(--color-text);
+  }
+}
+
+.segmented__input:checked + .segmented__label {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-thumb);
+}
+
+.segmented__input:disabled {
+  cursor: not-allowed;
+}
+
+.segmented__input:disabled + .segmented__label {
+  color: var(--color-text-disabled);
+}
+
+.segmented__input:focus-visible + .segmented__label {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 0;
+}
+
+/* ---- Option buttons: visible variant choices (never a drop-down) ---------- */
+.option-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.option {
+  position: relative;
+}
+
+.option__input {
+  position: absolute;
+  inset: min(0px, calc((100% - var(--target-size)) / 2)) 0;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option__label {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0;
+  min-width: 4.5rem;
+  min-height: var(--control-height);
+  padding: var(--space-1-5) var(--space-3);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  line-height: var(--text-sm-line);
+  text-align: center;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.option__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+@media (hover: hover) {
+  .option__input:hover + .option__label {
+    border-color: var(--color-border-control-hover);
+  }
+}
+
+/* Only the name turns bold (below): a bold meta would grow and wrap. */
+.option__input:checked + .option__label {
+  border-color: var(--color-border-selected);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border-selected);
+}
+
+.option__input:checked + .option__label .option__name {
+  font-weight: var(--weight-semibold);
+}
+
+.option__input:focus-visible + .option__label {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* Detailed options (sizes): equal cards, text from the start: the name,
+   what you get (weight, burn time), the price, and "Tükendi" when sold out.
+   Every difference between sizes is written, nothing is left to a symbol. */
+/* Even columns of compact buttons (gift card amounts): three a row. */
+.option-group--grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.option-group--grid .option__label {
+  width: 100%;
+}
+
+.option-group--detailed {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+}
+
+/* Three sizes stay one row at every width (none alone on a second row);
+   the meta wraps inside its card. */
+.option-group--detailed:has(> :nth-child(3):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.option-group--detailed .option__label {
+  justify-items: start;
+  align-content: start;
+  gap: var(--space-0-5);
+  height: 100%;
+  min-width: 0;
+  padding: var(--space-3);
+  text-align: start;
+}
+
+.option__name {
+  font-weight: var(--weight-medium);
+}
+
+.option-group--detailed .option__meta {
+  font-size: var(--text-xs-size);
+}
+
+.option__price {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm-size);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.option__stock {
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  font-weight: var(--weight-medium);
+  line-height: var(--text-xs-line);
+}
+
+/* Unavailable variant: still selectable (stock alert), says "Tükendi" in
+   words; a dashed edge and quieter text back it up, never a strike-through. */
+.option--unavailable .option__label {
+  border-style: dashed;
+  color: var(--color-text-secondary);
+}
+
+.option--unavailable .option__price {
+  font-weight: var(--weight-regular);
+}
+
+.option__input:disabled {
+  cursor: not-allowed;
+}
+
+.option__input:disabled + .option__label {
+  border-color: var(--color-border);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-disabled);
+}
+
+/* ---- Option card: radio inside a card (shipping, payment, address) -------- */
+.option-card-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Grid: compact, equal choices side by side (currency: TL, USD, EUR;
+   shipping). Each card reads top to bottom: title, detail, price. */
+.option-card-list--grid {
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+}
+
+/* Two columns on every screen (shipping methods). */
+.option-card-list--cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Three columns from 640px, one under it (saved addresses: long lines
+   need the full width on a phone). */
+.option-card-list--cols-3 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 640px) {
+  .option-card-list--cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.option-card-list--grid > .option-card > .option-card__body {
+  height: 100%;
+  align-content: start;
+  padding: var(--space-3);
+}
+
+.option-card-list--grid > .option-card .option-card__header {
+  display: contents;
+}
+
+.option-card-list--grid > .option-card .option-card__title {
+  align-items: start;
+  padding-inline-end: calc(var(--choice-size) + var(--space-2));
+  font-weight: var(--weight-semibold);
+}
+
+.option-card-list--grid > .option-card .option-card__title .icon {
+  margin-block-start: calc((1lh - var(--icon-box)) / 2);
+}
+
+.option-card-list--grid > .option-card .option-card__price {
+  order: 1;
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-weight: var(--weight-semibold);
+}
+
+/* The radio moves to the top end corner, so the text gets the full width;
+   it stays on the centre of the title's first line (decision 0125). */
+.option-card-list--grid > .option-card > .option-card__input {
+  top: calc(var(--border-width) + var(--space-3) + (1lh - var(--choice-size)) / 2);
+  right: var(--space-3);
+  left: auto;
+}
+
+/* Joined list: one bordered box with dividers (payment methods). */
+.option-card-list--joined {
+  gap: 0;
+}
+
+.option-card {
+  position: relative;
+  display: block;
+}
+
+/* Marker rule (decision 0125): the radio sits on the centre of the title's
+   first line: the body's border and padding, then half the difference
+   between the line (1lh, the label's line height) and the box. */
+.option-card__input {
+  position: absolute;
+  top: calc(var(--border-width) + var(--space-4) + (1lh - var(--choice-size)) / 2);
+  left: var(--space-4);
+  z-index: var(--layer-raised);
+  margin: 0;
+}
+
+.option-card__body {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-4) + var(--choice-size) + var(--space-3));
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .option-card:hover .option-card__body {
+    border-color: var(--color-border-control-hover);
+  }
+}
+
+/* In a narrow column the price moves under the title; words never break
+   letter by letter (break-word, not anywhere: min-content stays a word). */
+.option-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  font-weight: var(--weight-semibold);
+}
+
+.option-card__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.option-card__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.option-card__price {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Free: the brand colour says it; a paid option shows only its price. */
+.option-card__price--free {
+  color: var(--color-accent-strong);
+  font-weight: var(--weight-semibold);
+}
+
+/* Extra content appears only for the selected option. */
+.option-card__extra {
+  display: none;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+  cursor: auto;
+}
+
+.option-card__input:checked ~ .option-card__body {
+  border-color: var(--color-border-selected);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border-selected);
+}
+
+.option-card__input:checked ~ .option-card__body .option-card__extra {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.option-card__input:focus-visible ~ .option-card__body {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.option-card__input:disabled ~ .option-card__body {
+  border-color: var(--color-border);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+
+/* The whole card moves up (radio included), so the borders overlap and the
+   radio keeps its place on the title line. */
+.option-card-list--joined > .option-card:not(:first-child) {
+  margin-top: calc(-1 * var(--border-width));
+}
+
+.option-card-list--joined > .option-card .option-card__body {
+  border-radius: 0;
+}
+
+.option-card-list--joined > .option-card:first-child .option-card__body {
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.option-card-list--joined > .option-card:last-child .option-card__body {
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+.option-card-list--joined > .option-card:has(:checked) {
+  z-index: var(--layer-raised);
+}
+
+/* Error: no shipping or payment method chosen (the group carries aria-invalid). */
+[role="radiogroup"][aria-invalid="true"] .option-card__body {
+  border-color: var(--color-danger);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-danger);
+}
+
+/* ---- Variant links: sibling products as a choice (scents of one candle) ---
+   Links, not radios: each scent has its own page, price and stock. A small
+   picture and the name, so nothing depends on reading a colour. */
+/* As many 9.5rem columns as fit (decision 0141): three across the wide buy
+   box, two on phones, tablets and small desktops. The list is its own
+   container, so a scent left alone on the last row takes the whole row
+   (no empty column): the third of three under two, the fourth under three. */
+.variant-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--space-2);
+  container-type: inline-size;
+}
+
+@container (min-width: 21rem) and (max-width: 29.98rem) {
+  .variant-links > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (min-width: 30rem) {
+  .variant-links > :last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+}
+
+.variant-link {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--control-height);
+  height: 100%;
+  padding: var(--space-1-5) var(--space-2);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .variant-link:hover {
+    border-color: var(--color-border-control-hover);
+    color: var(--color-text);
+  }
+}
+
+/* "+3 koku": the rest of the list is a page of its own. */
+.variant-link--more {
+  justify-content: space-between;
+  padding-inline: var(--space-3);
+  border-style: dashed;
+}
+
+.variant-link[aria-current="page"] {
+  border-color: var(--color-border-selected);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border-selected);
+}
+
+.variant-link__media {
+  display: grid;
+  flex: none;
+  width: 2.5rem;
+  aspect-ratio: var(--aspect-portrait);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-subtle);
+}
+
+.variant-link__text {
+  display: grid;
+  min-width: 0;
+}
+
+.variant-link__name {
+  font-size: var(--text-sm-size);
+  font-weight: var(--weight-medium);
+  line-height: var(--text-sm-line);
+  overflow-wrap: break-word;
+}
+
+.variant-link[aria-current="page"] .variant-link__name {
+  font-weight: var(--weight-semibold);
+}
+
+.variant-link__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}

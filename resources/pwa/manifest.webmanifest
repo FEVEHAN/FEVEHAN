@@ -1,0 +1,54 @@
+{
+  "id": "/",
+  "name": "FEVEHAN",
+  "short_name": "FEVEHAN",
+  "description": "Oda kokusu, mum ve tütsü. Kokulu mum, oda spreyi, çubuklu difüzör ve hediye setleri.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "categories": ["shopping", "lifestyle"],
+  "prefer_related_applications": false,
+  "launch_handler": { "client_mode": ["navigate-existing", "auto"] },
+  "icons": [
+    { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "screenshots": [
+    { "src": "/assets/screenshots/narrow.png", "sizes": "390x844", "type": "image/png", "form_factor": "narrow", "label": "Ana sayfa, telefon" },
+    { "src": "/assets/screenshots/wide.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Ana sayfa, masaüstü" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Sepet",
+      "short_name": "Sepet",
+      "url": "/sepet/?source=shortcut",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Siparişlerim",
+      "short_name": "Siparişler",
+      "url": "/hesabim/siparisler/?source=shortcut",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Koku Bulucu",
+      "short_name": "Koku Bulucu",
+      "url": "/koku-bulucu/?source=shortcut",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Ara",
+      "short_name": "Ara",
+      "url": "/arama/?source=shortcut",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

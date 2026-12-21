@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.corporate-quote-received', get_defined_vars()) }}

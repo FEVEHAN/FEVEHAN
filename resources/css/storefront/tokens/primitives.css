@@ -1,0 +1,138 @@
+/* ==========================================================================
+   Primitive tokens (tier 1)
+   Raw values only. Components never use these: they use semantic tokens
+   (semantic.css) or their own component tokens, which point here.
+   ========================================================================== */
+
+:root {
+  /* Stone: neutrals with a slight warm cast.
+     Contrast on white: 500 = 4.57, 600 = 7.06, 900 = 17.17 */
+  --stone-0: #FFFFFF;
+  --stone-50: #F5F4F2;
+  --stone-100: #EDEBE8;
+  --stone-200: #E1DED9;
+  --stone-300: #CBC7C0;
+  --stone-400: #A39E96;
+  --stone-500: #7A756D;
+  --stone-600: #5C5852;
+  --stone-700: #45423D;
+  --stone-800: #2F2D2A;
+  --stone-900: #1D1B19;
+  --stone-950: #131211;
+
+  /* Accent: Orman (forest). 600 is the brand green #1F3A2E (fills, white text
+     12.33:1); 700 is accent text (14.7:1 on white); 800 is the pressed fill.
+     Tints 50–300 are backgrounds and decorative lines only. */
+  --forest-50: #F2F9F5;
+  --forest-100: #E4F0EA;
+  --forest-200: #C8E0D4;
+  --forest-300: #A1C4B3;
+  --forest-400: #45715E;   /* link text: 5.56:1 on white, 3.09:1 against body text */
+  --forest-500: #3B6854;
+  --forest-600: #1F3A2E;
+  --forest-700: #142D22;
+  --forest-800: #0A2017;
+
+  /* Status. Text colors pass 4.5:1 on white and on their own tint. */
+  --green-50: #EDF6EF;
+  --green-700: #2E6B3F;
+  --red-50: #FDF0EF;
+  --red-700: #B4231F;
+  --yellow-50: #FDF5E1;
+  --yellow-700: #8A5A00;
+  --blue-50: #EEF4FA;
+  --blue-700: #2A5A85;
+  --gold-500: #B7791F;
+
+  /* Season: the announcement bar on Valentine’s and Mother’s Day. 11.9:1 with white. */
+  --wine-700: #6B1F2E;
+
+  /* Placeholder product art only (mockups). Not for UI. */
+  --pigment-wax: #E7C9A5;
+  --pigment-sage: #A9B79A;
+  --pigment-clay: #C99A8A;
+  --pigment-stone: #B8B1A6;
+  --pigment-ink: #4A4541;
+  --pigment-wood: #5A4636;
+  --pigment-glass: #DCE3DE;
+
+  /* Mockup backdrops (placeholder art only) */
+  --backdrop-wax: #F6F1EA;
+  --backdrop-sage: #EFF2EB;
+  --backdrop-clay: #F5ECE8;
+  --backdrop-ink: #ECEAE7;
+  --backdrop-glass: #EEF2EF;
+  --flame-core: #FFF3D6;
+  --flame-edge: #F2A65A;
+
+  /* Scent family swatches (decorative, always paired with a text label) */
+  --scent-woody: #8B6A4F;
+  --scent-floral: #D7A1A8;
+  --scent-fresh: #A8C3B1;
+  --scent-spicy: #B5562C;
+  --scent-sweet: #E3C08F;
+  --scent-citrus: #E8C547;
+  --scent-smoky: #5D5752;
+  --scent-herbal: #7E9070;
+
+  /* Space: 4px base */
+  --space-0-5: 0.125rem;
+  --space-1: 0.25rem;
+  --space-1-5: 0.375rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Data visualisation hues (charts in the admin and reports only; never
+     for interface). Validated as one categorical set, in this order, on
+     white and stone-50: lightness band, chroma, colour-blind separation of
+     neighbours (worst 8.8 ΔE), normal-vision separation, 3:1 contrast. */
+  --viz-green: #16855F;
+  --viz-blue: #3F7FBF;
+  --viz-orange: #C2651F;
+  --viz-violet: #7262B8;
+  --viz-olive: #8C8A2A;
+  --viz-rose: #C8607E;
+
+  /* Radius */
+  --radius-2: 0.125rem;
+  --radius-4: 0.25rem;
+  --radius-10: 0.625rem;
+
+  /* Font families: system fonts only, no downloads */
+  --font-family-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+  --font-family-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Font sizes and line heights: one fixed scale, never fluid */
+  --font-size-12: 0.75rem;
+  --font-size-13: 0.8125rem;
+  --font-size-14: 0.875rem;
+  --font-size-15: 0.9375rem;
+  --font-size-16: 1rem;
+  --font-size-17: 1.0625rem;
+  --font-size-20: 1.25rem;
+
+  --line-height-16: 1rem;
+  --line-height-18: 1.125rem;
+  --line-height-20: 1.25rem;
+  --line-height-24: 1.5rem;
+  --line-height-28: 1.75rem;
+
+  --font-weight-400: 400;
+  --font-weight-500: 500;
+  --font-weight-600: 600;
+
+  /* Motion */
+  --duration-100: 100ms;
+  --duration-180: 180ms;
+  --duration-260: 260ms;
+  --duration-340: 340ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --easing-enter: cubic-bezier(0, 0, 0, 1);
+  --easing-exit: cubic-bezier(0.3, 0, 1, 1);
+}

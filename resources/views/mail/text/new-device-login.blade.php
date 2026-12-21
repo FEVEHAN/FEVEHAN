@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.new-device-login', get_defined_vars()) }}

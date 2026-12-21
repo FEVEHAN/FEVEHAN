@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.shipped', get_defined_vars()) }}

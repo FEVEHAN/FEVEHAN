@@ -1,0 +1,1 @@
+{{ App\Mail\Support\PlainText::render('mail.return-arrived', get_defined_vars()) }}

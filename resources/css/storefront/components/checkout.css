@@ -1,0 +1,636 @@
+/* ==========================================================================
+   Checkout: layout, sections, card payment, installments, bank transfer,
+   consent, payment states, order confirmation
+   One page, sections in order. Summary: sticky on desktop, collapsible on
+   phones. Header shows only the brand and "secure checkout".
+   ========================================================================== */
+
+.checkout {
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: var(--space-6) 0;
+}
+
+/* Desktop: the container splits in two equal halves. The summary half sits
+   on the panel ground (--color-bg-subtle, as the page header band), which
+   runs to the right edge of the window and down the full column; the text
+   stays on the container's lines. The shadow paints the ground outside the
+   column and clip-path keeps it to the right, so nothing scrolls sideways. */
+@media (min-width: 1024px) {
+  .checkout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0;
+    padding-block: 0;
+  }
+
+  .checkout__main {
+    padding-block: var(--space-8) var(--space-12);
+    padding-inline-end: var(--space-12);
+  }
+
+  .checkout__aside {
+    padding-block: var(--space-8) var(--space-12);
+    padding-inline-start: var(--space-12);
+    border-inline-start: var(--border-width) solid var(--color-border);
+    background: var(--color-bg-subtle);
+    box-shadow: 0 0 0 100vmax var(--color-bg-subtle);
+    clip-path: inset(0 -100vmax 0 0);
+  }
+
+  /* A long cart scrolls inside the column: the totals stay reachable. */
+  .checkout__aside > * {
+    position: sticky;
+    top: var(--space-8);
+    max-height: calc(100vh - 2 * var(--space-8));
+    max-height: calc(100dvh - 2 * var(--space-8));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* The ground meets the footer rule: no gap under the split. */
+  .app-shell--focused:has(.checkout__aside) .checkout-footer {
+    margin-top: 0;
+  }
+
+  /* The ground is the panel: the summary drops its own box. */
+  .checkout__aside .order-summary {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+}
+
+/* Checkout pages: the band meets the content, no gap under it; on desktop
+   the summary ground runs up to the band's rule. Spacing comes from the
+   content (checkout padding, payment-state padding). */
+.page-header:has(~ .container > .checkout, ~ .container > .payment-state) {
+  margin-block-end: 0;
+}
+
+.checkout__main {
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.checkout__aside {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .checkout__aside {
+    display: block;
+  }
+}
+
+/* Panels revealed by a choice in the same section; plain CSS, no script.
+   Hidden panels hold no required fields: the server validates them. A
+   payment panel outside a method choice (the payment link page) is always
+   shown. */
+.payment-panel {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.billing__corporate,
+.billing__address,
+.new-address,
+.payment .payment-panel,
+.payment-panel .card-form--new {
+  display: none;
+  gap: var(--space-4);
+}
+
+.form-section:has(input[name="shipping_address_id"][value="new"]:checked) .new-address,
+.payment-panel:has(input[name="saved_card_id"][value="new"]:checked) .card-form--new {
+  display: grid;
+}
+
+/* No number typed yet: no empty brand box in the field. */
+.input-group__brand:empty {
+  display: none;
+}
+
+.billing:has(.billing__type[value="corporate"]:checked) .billing__corporate,
+.billing:has(.billing__same:not(:checked)) .billing__address,
+.payment:has(.payment__method[value="card"]:checked) .payment-panel--card,
+.payment:has(.payment__method[value="bank_transfer"]:checked) .payment-panel--transfer,
+.payment:has(.payment__method[value="cash_on_delivery"]:checked) .payment-panel--cod {
+  display: grid;
+}
+
+.billing:has(.billing__type[value="corporate"]:checked) .billing__individual {
+  display: none;
+}
+
+/* ---- Card payment area: visually set apart, with trust cues ------------------ */
+.card-form {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+.card-form__secure {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+/* Card brands: the schemes' own marks (assets/payments.svg) in their own
+   colours and box; a method without a mark (bank transfer) is a text tag. */
+.card-brands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.card-brand {
+  display: inline-grid;
+  place-content: center;
+  min-width: 2.5rem;
+  height: 1.5rem;
+  padding: 0 var(--space-1-5);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: 1;
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.card-brand--mark {
+  min-width: 0;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+}
+
+.card-brand__mark {
+  display: block;
+  width: calc(1.5rem * 38 / 24);
+  height: 1.5rem;
+}
+
+/* The brand detected from the card number: stronger border, full text colour.
+   The other brands keep their contrast (no fading). */
+.card-brand--detected {
+  border-color: var(--color-border-selected);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border-selected);
+  color: var(--color-text);
+}
+
+/* ---- Installments: rows by card program -------------------------------------- */
+.installments {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.installments__program {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+}
+
+.installment-list {
+  display: grid;
+  padding: 0;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  list-style: none;
+  overflow: hidden;
+}
+
+.installment {
+  position: relative;
+}
+
+.installment + .installment {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+/* Marker rule (decision 0125): the radio and the total sit on the first
+   line when the plan's text wraps. */
+.installment__label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+  min-height: var(--row-height);
+  padding: var(--space-2) var(--space-3);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.installment__label:has(:checked) {
+  background: var(--color-bg-subtle);
+  font-weight: var(--weight-semibold);
+}
+
+.installment__monthly {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  font-weight: var(--weight-regular);
+}
+
+.installment__total {
+  text-align: right;
+}
+
+/* ---- Bank transfer details -------------------------------------------------- */
+/* ---- Transfer details (decision 0109) -----------------------------------
+   One panel: the fields in the order a banking app asks for them, numbered.
+   The number and the name share a line; the value sits under them at full
+   width (on phones from the panel's edge, from 640px under the name), so
+   every copy field lines up and has the room an IBAN needs. */
+.transfer-pay {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+@media (min-width: 640px) {
+  .transfer-pay {
+    padding: var(--space-6);
+  }
+}
+
+.transfer-pay__head {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.transfer-pay__steps {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.transfer-step {
+  display: grid;
+  grid-template-columns: var(--target-size-min) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.transfer-step__num {
+  display: grid;
+  place-items: center;
+  width: var(--target-size-min);
+  height: var(--target-size-min);
+  border-radius: var(--radius-full);
+  background: var(--color-accent-faint);
+  color: var(--color-accent-strong);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.transfer-step__label {
+  font-weight: var(--weight-semibold);
+}
+
+.transfer-step__body {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .transfer-step__body {
+    grid-column: 2;
+  }
+}
+
+.transfer-step__hint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.transfer-banks {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.transfer-bank {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.transfer-bank__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.transfer-pay__note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-block-start: var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.transfer-pay__note > .icon {
+  flex: none;
+  margin-block-start: calc((var(--text-sm-line) - var(--icon-size-sm)) / 2);
+}
+
+/* ---- Consent: contracts, marketing opt-in ----------------------------------- */
+.consent {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.consent__links a {
+  font-weight: var(--weight-medium);
+}
+
+/* Place order area: legal note above the button, total inside the label. */
+.place-order {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.place-order__note {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs-size);
+  line-height: var(--text-xs-line);
+}
+
+/* ---- Payment states (3-D Secure redirect, processing, failure) ---------------- */
+.payment-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: var(--space-12) var(--space-4);
+  text-align: center;
+}
+
+.payment-state__text {
+  color: var(--color-text-secondary);
+}
+
+/* ---- Confirmation ------------------------------------------------------------ */
+.confirmation {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.confirmation__number {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.confirmation__grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .confirmation__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---- Express checkout (decision 0073) ---------------------------------------
+   Wallet buttons share one row on wide screens and stack on phones. The
+   brand look comes from each provider's official asset in production; here
+   the buttons are neutral and carry the same accessible name. */
+.express-pay {
+  container: express-pay / inline-size;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.express-pay__title {
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-weight: var(--weight-semibold);
+}
+
+/* Three wallets, three equal columns (the brand alone on each button). The
+   brand needs less side padding than a sentence: the longest name (“BKM
+   Express”, 88px) fits a column once the block is 21rem wide (a 375px phone,
+   the cart's summary card). Narrower (360px Android phones, 320px zoom) the
+   three stack: one column, never two and one left alone. The block's own
+   width decides, so the cart card and the checkout page follow one rule. */
+.express-pay__buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.express-pay__button {
+  justify-content: center;
+  padding-inline: var(--space-2);
+}
+
+@container express-pay (max-width: 20.98rem) {
+  .express-pay__buttons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* After the main button: a little more air above the “ya da” rule than the
+   summary's gap gives. Inner padding, not margin (components set no outer
+   spacing). */
+.express-pay--after {
+  padding-block-start: var(--space-1);
+}
+
+/* Express checkout: its “ya da” rule takes the group's gap, no margin. */
+.express-pay .divider {
+  margin-block: 0;
+}
+
+/* Pick-up point: shown only while that delivery option is chosen. */
+.pickup-panel {
+  display: none;
+}
+
+.form-section:has(input[name="shipping_method"][value="pickup"]:checked) .pickup-panel:not(.pickup-panel--store),
+.form-section:has(input[name="shipping_method"][value="store"]:checked) .pickup-panel--store {
+  display: grid;
+}
+
+/* One-tap add-on on the confirmation page (before dispatch). */
+.addon {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.addon__media .media {
+  border-radius: var(--radius-md);
+}
+
+/* ---- Points at cart and checkout (signed in, decision 0112) -------------------
+   The balance with the tier at the top right; under a hairline, one
+   checkbox with the amount at the row's end; the total follows. */
+.points-use {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-faint);
+}
+
+.points-use:has(:checked) {
+  border-color: var(--color-action);
+}
+
+.points-use__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.points-use__balance {
+  display: grid;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+/* “Puan Bakiyeniz 1.240 puan” on one line, on one baseline; what it is
+   worth under it. */
+.points-use__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+}
+
+.points-use__label {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* The points and the amount below are one size (14px, semibold). */
+.points-use__value strong,
+.points-use__amount {
+  font-size: var(--text-md-size);
+  line-height: var(--text-md-line);
+}
+
+.points-use__value strong {
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.points-use__worth {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The tier at the end, centred on the balance. */
+.points-use__tier {
+  flex: none;
+}
+
+/* Phones: “Puan Bakiyeniz 1.240 puan” takes the full row (it stays one
+   line down to 320px); the tier sits at the end of the worth line. */
+@media (max-width: 639.98px) {
+  .points-use__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-0-5) var(--space-3);
+  }
+
+  .points-use__balance {
+    display: contents;
+  }
+
+  .points-use__value {
+    grid-column: 1 / -1;
+  }
+
+  .points-use__worth,
+  .points-use__tier {
+    grid-row: 2;
+  }
+}
+
+/* The box and its help icon at the start, the amount at the end; a
+   discount once ticked (the totals' colour). */
+.points-use__choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.points-use__amount {
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.points-use:has(:checked) .points-use__amount {
+  color: var(--color-success);
+}
+
+/* What this order earns, under the totals. */
+.order-summary__earn {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--color-accent-strong);
+  font-size: var(--text-sm-size);
+  font-weight: var(--weight-medium);
+  line-height: var(--text-sm-line);
+}
+
+/* A wrapped note keeps its icon on the first line. */
+.order-summary__earn > .icon {
+  flex: none;
+  margin-block-start: calc((var(--text-sm-line) - var(--icon-size-sm)) / 2);
+}
+
+/* The amount and the shop on the 3D Secure hand-over: the customer knows
+   what the bank will ask to approve. */
+.payment-state__amount {
+  font-size: var(--title-lg-size);
+  font-weight: var(--weight-semibold);
+  line-height: var(--title-lg-line);
+  font-variant-numeric: tabular-nums;
+}

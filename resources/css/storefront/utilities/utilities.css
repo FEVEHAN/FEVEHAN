@@ -1,0 +1,132 @@
+/* ==========================================================================
+   Utilities (last layer: they win over components by layer order).
+   Kept deliberately small. Layout belongs in layout primitives, not here.
+   ========================================================================== */
+
+/* Typography roles as classes (for non-heading elements). */
+.text-xs { font-size: var(--text-xs-size); line-height: var(--text-xs-line); }
+.text-sm { font-size: var(--text-sm-size); line-height: var(--text-sm-line); }
+.text-md { font-size: var(--text-md-size); line-height: var(--text-md-line); }
+
+.text-secondary { color: var(--color-text-secondary); }
+.text-success { color: var(--color-success); }
+.text-danger { color: var(--color-danger); }
+.text-sale { color: var(--color-sale); }
+.text-regular { font-weight: var(--weight-regular); }
+.text-medium { font-weight: var(--weight-medium); }
+.text-semibold { font-weight: var(--weight-semibold); }
+.text-center { text-align: center; }
+.text-end { text-align: end; }
+.text-nowrap { white-space: nowrap; }
+.text-mono { font-family: var(--font-mono); }
+.numeric { font-variant-numeric: tabular-nums; }
+
+.w-full { width: 100%; }
+
+/* Spacing between blocks: use .stack first; these cover the exceptions. */
+.mt-4 { margin-top: var(--space-4); }
+.mt-8 { margin-top: var(--space-8); }
+
+/* Show/hide by breakpoint (layout only). */
+@media (max-width: 639.98px) { .hide-phone { display: none !important; } }
+@media (min-width: 640px) and (max-width: 1023.98px) { .hide-tablet { display: none !important; } }
+@media (min-width: 1024px) { .hide-desktop { display: none !important; } }
+@media (max-width: 1023.98px) { .show-desktop { display: none !important; } }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* JS-only controls stay hidden until enhance.js marks the document. */
+html:not(.js) .js-only {
+  display: none !important;
+}
+
+/* Install buttons appear only when the browser offers installation. */
+html:not([data-installable]) [data-install] {
+  display: none !important;
+}
+
+/* Print: orders, invoices and legal pages print cleanly. */
+@page {
+  margin: 15mm;
+}
+
+@media print {
+  .announcement-bar,
+  .top-bar,
+  .side-rail,
+  .tab-bar,
+  .site-footer,
+  .sticky-buy,
+  .toast,
+  .offline-banner,
+  .cookie-banner,
+  .dock,
+  .skip-link,
+  [data-copy],
+  [data-print],
+  .button,
+  .icon-button,
+  .no-print {
+    display: none !important;
+  }
+
+  .app-shell {
+    padding: 0 !important;
+  }
+
+  /* Print size: a listed exception to the type scale (styleguide
+     “İstisnalar”, docs/10-design-system/20-foundations.md). */
+  body {
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+
+  /* Paper has no buttons: actions (track, download, write to us) are left
+     out. A table row never splits over two pages, and its header row repeats
+     on every page. */
+  thead {
+    display: table-header-group;
+  }
+
+  tr,
+  img,
+  svg,
+  figure {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* External links in documents print their address. */
+  .prose a[href^="http"]::after,
+  .alert a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.9em;
+  }
+
+  .card,
+  .order-card,
+  .address-card,
+  .order-summary {
+    break-inside: avoid;
+  }
+}

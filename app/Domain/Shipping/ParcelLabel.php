@@ -23,7 +23,7 @@ class ParcelLabel
             ->map(fn (array $line): string => (int) $line['quantity'].' × '.($order->items->firstWhere('id', $line['order_item_id'])?->name ?? ''))
             ->implode('<br>');
 
-        return '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>'.e($shipment->tracking_number).'</title>'
+        return '<!DOCTYPE html><html lang="'.e(app()->getLocale()).'"><head><meta charset="utf-8"><title>'.e($shipment->tracking_number).'</title>'
             .'<style>@page{size:100mm 150mm;margin:4mm}'
             .'body{font:400 12px/16px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue","Noto Sans",Arial,sans-serif;margin:0;color:#000}'
             .'.label{border:1px solid #000;padding:3mm}h1{font-size:15px;line-height:20px;font-weight:600;margin:0 0 2mm}h2{font-size:12px;line-height:16px;font-weight:600;margin:3mm 0 1mm}strong{font-weight:600}'

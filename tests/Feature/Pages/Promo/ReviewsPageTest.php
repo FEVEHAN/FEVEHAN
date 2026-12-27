@@ -3,6 +3,7 @@
 namespace Tests\Feature\Pages\Promo;
 
 use App\Enums\ReviewStatus;
+use App\Models\Coupon;
 use App\Models\Review;
 
 /**
@@ -40,6 +41,26 @@ class ReviewsPageTest extends PromoPageTestCase
             ->assertSee('?page=2#rv-list', false)
             ->assertSee('Yorumlara Neden Güvenebilirsiniz?')
             ->assertDontSee('<meta name="robots"', false);
+    }
+
+    public function test_a_rewarded_review_says_what_it_was_written_for(): void
+    {
+        $points = '<span class="review__verified"><svg class="icon icon--xs" aria-hidden="true"><use href="'.asset('assets/icons.svg').'#gift"></use></svg>Puan karşılığı yazıldı</span>';
+        $coupon = Coupon::factory()->create();
+        $reviews = Review::query()->published()->orderByDesc('published_at')->orderByDesc('id')->limit(3)->get();
+        Review::query()->update(['rewarded_points' => 0, 'reward_coupon_id' => null]);
+
+        $this->get(route('reviews'))->assertOk()
+            ->assertDontSee('karşılığı yazıldı');
+
+        $reviews[0]->forceFill(['rewarded_points' => 25])->save();
+        $reviews[1]->forceFill(['reward_coupon_id' => $coupon->getKey()])->save();
+        $reviews[2]->forceFill(['rewarded_points' => 50, 'reward_coupon_id' => $coupon->getKey()])->save();
+
+        $this->get(route('reviews'))->assertOk()
+            ->assertSee($points, false)
+            ->assertSee('Kupon karşılığı yazıldı</span>', false)
+            ->assertSee('Puan ve kupon karşılığı yazıldı</span>', false);
     }
 
     public function test_each_review_names_its_product_and_size(): void

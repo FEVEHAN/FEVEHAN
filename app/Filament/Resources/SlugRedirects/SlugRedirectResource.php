@@ -5,6 +5,7 @@ namespace App\Filament\Resources\SlugRedirects;
 use App\Filament\Resources\Shared\AuthorizesByRole;
 use App\Filament\Resources\SlugRedirects\Pages\ListSlugRedirects;
 use App\Filament\Support\CatalogRoles;
+use App\Filament\Support\Fields;
 use App\Models\Author;
 use App\Models\BlogCategory;
 use App\Models\BlogPost;
@@ -16,7 +17,6 @@ use App\Models\Scent;
 use App\Models\ScentFamily;
 use App\Models\ScentNote;
 use App\Models\SlugRedirect;
-use App\Support\Localization\Locales;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -29,8 +29,8 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Yönlendirmeler: the old root addresses that answer 301 to a record's
- * current address (App\Models\SlugRedirect). They are made when a slug is
+ * Eski Adresler: the old root addresses that lead to a record (301 to its
+ * current address; App\Models\SlugRedirect). They are made when a slug is
  * changed; here an editor sees them and an administrator removes one that
  * should no longer lead anywhere (the address then answers 404).
  */
@@ -46,12 +46,12 @@ class SlugRedirectResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return __('Yönlendirme');
+        return __('Eski Adres');
     }
 
     public static function getPluralModelLabel(): string
     {
-        return __('Yönlendirmeler');
+        return __('Eski Adresler');
     }
 
     public static function getNavigationGroup(): ?string
@@ -86,6 +86,15 @@ class SlugRedirectResource extends Resource
         };
     }
 
+    /** The record's slug today in the old address's language ("/amber-and-cedar/"), or null when the record is gone. */
+    public static function currentAddress(SlugRedirect $record): ?string
+    {
+        $target = $record->sluggable;
+        $current = $target !== null && method_exists($target, 'translate') ? $target->translate('slug', $record->locale) : null;
+
+        return is_string($current) && $current !== '' ? '/'.$current.'/' : null;
+    }
+
     public static function table(Table $table): Table
     {
         return $table
@@ -97,11 +106,11 @@ class SlugRedirectResource extends Resource
                 TextColumn::make('sluggable_type')->label(__('Tür'))->formatStateUsing(fn (?string $state): string => self::typeLabel($state)),
                 TextColumn::make('target')
                     ->label(__('Güncel Adres'))
-                    ->state(fn (SlugRedirect $record): string => ($current = data_get($record->sluggable, 'slug.'.$record->locale) ?? data_get($record->sluggable, 'slug')) && is_string($current) ? '/'.$current.'/' : __('Kayıt silinmiş')),
+                    ->state(fn (SlugRedirect $record): string => self::currentAddress($record) ?? __('Kayıt silinmiş')),
                 TextColumn::make('created_at')->label(__('Tarih'))->dateTime('d.m.Y H:i')->sortable(),
             ])
             ->filters([
-                SelectFilter::make('locale')->label(__('Dil'))->options(fn (): array => Locales::options()),
+                SelectFilter::make('locale')->label(__('Dil'))->options(fn (): array => Fields::localeOptions()),
                 SelectFilter::make('sluggable_type')->label(__('Tür'))->options(fn (): array => SlugRedirect::query()->distinct()->pluck('sluggable_type')->mapWithKeys(fn (string $type): array => [$type => self::typeLabel($type)])->all()),
             ])
             ->recordActions([DeleteAction::make()])

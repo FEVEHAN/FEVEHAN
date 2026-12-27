@@ -11,6 +11,10 @@
      * no internet.
      */
     $phone = $storefront->channel('phone', __('Hafta içi :hours · internet gerekmez', ['hours' => $storefront->hours()]));
+    /* The offline page of every language that is on: offline.js tells the languages of the stored pages apart by them. */
+    $addresses = collect(\App\Support\Localization\Locales::all())
+        ->map(fn (string $code): string => (string) parse_url(\App\Support\Localization\Locales::in($code, fn (): string => route('offline')), PHP_URL_PATH))
+        ->implode(' ');
 @endphp
 <x-layouts.system :title="__('Çevrim Dışı')">
 <x-slot:head>
@@ -23,7 +27,7 @@
       <x-slot:facts><span><x-status tone="warning" data-connection>{{ __('Bağlantı bekleniyor') }}</x-status></span></x-slot:facts>
       <x-slot:actions><x-button variant="primary" icon-start="refresh" data-reload>{{ __('Tekrar Dene') }}</x-button><x-button :href="route('home')" icon-start="home">{{ __('Ana Sayfa') }}</x-button></x-slot:actions>
     </x-shell.system-panel>
-    <section class="stack stack--md js-only" aria-labelledby="of-saved" hidden data-offline-pages>
+    <section class="stack stack--md js-only" aria-labelledby="of-saved" hidden data-offline-pages data-offline-addresses="{{ $addresses }}">
       <div class="stack stack--xs">
         <h2 class="title-md" id="of-saved">{{ __('Çevrim Dışı Açabilecekleriniz') }}</h2>
         <p class="text-sm text-secondary">{{ __('Daha önce baktığınız bu sayfalar cihazınızda kayıtlı; bağlantı olmadan da açılır.') }}</p>

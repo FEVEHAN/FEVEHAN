@@ -6,6 +6,7 @@ use App\Enums\SortOption;
 use App\Models\Product;
 use App\Models\ScentNote;
 use App\Models\Setting;
+use App\Support\Format;
 use App\Support\Localization\Locales;
 use App\View\Storefront;
 use Collator;
@@ -37,7 +38,7 @@ class ScentNoteController
         $records = ScentNote::query()->published()->with('scentFamily')->get();
         $popular = collect((array) Setting::get('popular_notes', self::POPULAR))->filter(fn (mixed $slug): bool => is_string($slug))->values();
         $bySlug = $records->keyBy(fn (ScentNote $note): string => (string) $note->translate('slug', 'tr'));
-        $collator = new Collator(app()->getLocale() === 'tr' ? 'tr_TR' : 'en_GB');
+        $collator = new Collator(Locales::collation());
 
         /* The A–Z entries: the note, its page and its family (the colour dot). */
         $notes = $records
@@ -49,7 +50,7 @@ class ScentNoteController
                     'key' => $note->scentFamily->key->value,
                     'name' => (string) $note->scentFamily->name,
                 ],
-                'term' => $note->scentFamily === null ? null : __($note->scentFamily->translate('name', 'tr').' koku notası.'),
+                'term' => $note->scentFamily === null ? null : __(':family koku notası.', ['family' => (string) $note->scentFamily->name]),
             ])
             ->values();
 
@@ -77,7 +78,7 @@ class ScentNoteController
             ->where('scent_family_id', $family->getKey())
             ->whereKeyNot($note->getKey())
             ->get();
-        $collator = new Collator(app()->getLocale() === 'tr' ? 'tr_TR' : 'en_GB');
+        $collator = new Collator(Locales::collation());
 
         return view('pages.shop.scent-note', [
             'note' => $note,
@@ -151,6 +152,11 @@ class ScentNoteController
      * note's name (the same list the search shows), in the catalogue's
      * order. Without a search engine, the products whose notes name it.
      *
+     * The list is the same in every language: the name is looked up in
+     * each language it is written in, and it must stand as whole words
+     * (“deri” is not in “derin”, “rose” not in “rosemary”, “bal” not in
+     * “baltic”).
+     *
      * @return Collection<int, Product>
      */
     private function products(ScentNote $note): Collection
@@ -158,14 +164,48 @@ class ScentNoteController
         $query = Product::query()->visible()->withCardData();
 
         try {
-            $term = app()->getLocale() === 'tr' ? tr_lower((string) $note->name) : mb_strtolower((string) $note->name);
-            $query->whereKey(Product::search($term)->take(self::PRODUCTS)->keys()->all());
+            $ids = [];
+
+            foreach ($this->spellings($note) as $term) {
+                $found = Product::search($term)->take(self::PRODUCTS * 4)->keys()->all();
+                $pattern = '/(?<![\p{L}\p{N}])'.preg_quote($term, '/').'(?![\p{L}\p{N}])/u';
+
+                foreach (Product::query()->whereKey($found)->pluck('search_text', 'id') as $id => $text) {
+                    if (preg_match($pattern, (string) $text) === 1) {
+                        $ids[$id] = true;
+                    }
+                }
+            }
+
+            $query->whereKey(array_keys($ids));
         } catch (Throwable $exception) {
             report($exception);
             $query->whereHas('notes', fn ($notes) => $notes->whereKey($note->getKey()));
         }
 
         return $query->sorted(SortOption::Featured)->take(self::PRODUCTS)->get();
+    }
+
+    /**
+     * The note's name as the search text holds it (Product::buildSearchText):
+     * lower case, in every language it has, with and without diacritics.
+     *
+     * @return list<string>
+     */
+    private function spellings(ScentNote $note): array
+    {
+        $terms = [];
+
+        foreach ($note->getTranslations('name') as $name) {
+            $term = is_string($name) ? trim(Format::lower($name)) : '';
+
+            if ($term !== '') {
+                $terms[] = $term;
+                $terms[] = Str::ascii($term);
+            }
+        }
+
+        return array_values(array_unique($terms));
     }
 
     /**

@@ -232,7 +232,7 @@ class ModerationBlueprintTest extends TestCase
         $this->assertSame('percent', $coupon->type->value);
         $this->assertSame(50000, $coupon->min_basket);
         $this->assertSame(1, $coupon->usage_limit);
-        $this->assertFalse($coupon->is_combinable);
+        $this->assertSame(1, $coupon->usesPerMember());
         $this->assertEqualsWithDelta(now()->addDays(30)->endOfDay()->timestamp, $coupon->expires_at->timestamp, 5);
         $this->assertNull($second->fresh()->reward_coupon_id);
 
@@ -257,7 +257,7 @@ class ModerationBlueprintTest extends TestCase
         $this->assertSame(1, $product->fresh()->rating_count);
         $couponId = $review->fresh()->reward_coupon_id;
 
-        Livewire::test(ViewReview::class, ['record' => $review->getRouteKey()])->callAction('remove');
+        Livewire::test(ViewReview::class, ['record' => $review->getRouteKey()])->callAction('remove', ['reason' => 'off_topic']);
 
         $this->assertSame(ReviewStatus::Removed, $review->fresh()->status);
         $this->assertSame(0, $product->fresh()->rating_count);

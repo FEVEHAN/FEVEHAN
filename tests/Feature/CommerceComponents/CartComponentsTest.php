@@ -162,6 +162,17 @@ class CartComponentsTest extends TestCase
         $this->assertStringContainsString('form="cart-discount"', $html);
     }
 
+    public function test_discount_form_opens_with_the_members_coupons_and_applies_one_in_one_press(): void
+    {
+        $html = $this->render('<x-discount-form prefix="cart" action="/sepet/indirim/" :offers="[[\'code\' => \'KARGO0\', \'label\' => \'Ücretsiz Kargo\']]" keeps="cart-form" />');
+
+        $this->assertStringContainsString('<details class="discount" open>', $html);
+        $this->assertStringContainsString('data-keeps="cart-form"', $html);
+        $this->assertStringContainsString('Sepetinize Uyan Kuponlar', $html);
+        $this->assertStringContainsString('KARGO0 · Ücretsiz Kargo</button>', $html);
+        $this->assertMatchesRegularExpression('/<button class="chip" type="submit"(?=[^>]* form="cart-discount")(?=[^>]* name="coupon_code")(?=[^>]* value="KARGO0")[^>]* formnovalidate/', $html);
+    }
+
     public function test_discount_form_accepts_a_single_code(): void
     {
         $html = $this->render('<x-discount-form prefix="as" action="/x" :applied="[\'code\' => \'KIS15\', \'label\' => \'%15 indirim\']" />');
@@ -214,7 +225,7 @@ class CartComponentsTest extends TestCase
 
     public function test_gift_note_has_a_counted_note_and_message_ideas(): void
     {
-        $html = $this->render('<x-gift-note value="Mutlu yıllar" />');
+        $html = $this->render('<x-gift-note value="Mutlu yıllar" :season="false" />');
 
         $this->assertStringContainsString('name="gift_message"', $html);
         $this->assertStringContainsString('maxlength="200"', $html);
@@ -225,6 +236,24 @@ class CartComponentsTest extends TestCase
         $this->assertStringContainsString('data-gift-ideas="gift-message"', $html);
         $this->assertStringContainsString('data-lazy="open"', $html);
         $this->assertStringContainsString('data-fill-text', $html);
+        $this->assertStringNotContainsString('Bu Dönem', $html);
+    }
+
+    public function test_gift_note_puts_the_season_first_and_marks_it_while_it_lasts(): void
+    {
+        $valentines = $this->render('<x-gift-note :season="$season" />', ['season' => ['key' => 'sevgililer-gunu', 'over' => false]]);
+        $over = $this->render('<x-gift-note :season="$season" />', ['season' => ['key' => 'sevgililer-gunu', 'over' => true]]);
+        $unknown = $this->render('<x-gift-note :season="$season" />', ['season' => ['key' => 'bahar', 'over' => false]]);
+
+        $this->assertMatchesRegularExpression('/gift-message-ideas-label">[^<]*<\/span><div class="gift-note__chips"><button class="chip"[^>]*data-fill-from="gift-message-ideas-sevgililer-gunu-1">Sevgililer Günü</', $valentines);
+        $this->assertStringContainsString('id="gift-message-ideas-sevgililer-gunu-title" tabindex="-1">Sevgililer Günü</h3><span class="badge badge--accent">Bu Dönem</span>', $valentines);
+        $this->assertSame(1, substr_count($valentines, 'Bu Dönem'));
+        $this->assertSame(4, substr_count($valentines, 'class="chip" type="button" data-fill='));
+
+        foreach ([$over, $unknown] as $html) {
+            $this->assertStringNotContainsString('Bu Dönem', $html);
+            $this->assertMatchesRegularExpression('/gift-message-ideas-label">[^<]*<\/span><div class="gift-note__chips"><button class="chip"[^>]*data-fill-from="gift-message-ideas-yilbasi-1">Yılbaşı</', $html);
+        }
     }
 
     public function test_line_item_works_inside_the_cart_form(): void

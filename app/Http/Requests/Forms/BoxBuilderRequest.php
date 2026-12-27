@@ -64,7 +64,7 @@ class BoxBuilderRequest extends FormRequest
                 $size = $this->boxSet()->size();
 
                 if (count($this->slugs()) !== $size) {
-                    $validator->errors()->add('items', __('Setiniz için :count ürün seçin.', ['count' => $size]));
+                    $validator->errors()->add('items', trans_choice('{1} Setiniz için :count ürün seçin.|[0,*] Setiniz için :count ürün seçin.', (int) $size, ['count' => $size]));
                 }
             },
         ];
@@ -78,7 +78,7 @@ class BoxBuilderRequest extends FormRequest
         $size = $this->boxSet()->size();
 
         return [
-            'items.*' => __('Setiniz için :count ürün seçin.', ['count' => $size]),
+            'items.*' => trans_choice('{1} Setiniz için :count ürün seçin.|[0,*] Setiniz için :count ürün seçin.', (int) $size, ['count' => $size]),
             'box_type.*' => __('Bir kutu seçin.'),
             'gift_message.*' => __('Not en fazla :max karakter olabilir.', ['max' => (int) config('shop.gift_wrap.note_chars', 200)]),
         ];

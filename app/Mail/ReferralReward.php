@@ -43,8 +43,8 @@ class ReferralReward extends ShopMailable
             'friend' => $this->referral->referred_name,
             'pointsText' => number_text($this->points),
             'rows' => [
-                [__('Bu Davet'), __(':count puan', ['count' => number_text($this->points)])],
-                [__('Toplam Puanınız'), __(':count puan', ['count' => number_text($balance)])],
+                [__('Bu Davet'), trans_choice(':count puan', (int) ($this->points), ['count' => number_text($this->points)])],
+                [__('Toplam Puanınız'), trans_choice(':count puan', (int) ($balance), ['count' => number_text($balance)])],
                 [__('Karşılığı'), money($balance * (int) config('loyalty.point_value'))],
             ],
             'cap' => (int) config('loyalty.referral_yearly_cap'),

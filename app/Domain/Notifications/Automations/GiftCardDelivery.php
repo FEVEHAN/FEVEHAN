@@ -7,16 +7,21 @@ use App\Domain\Notifications\Notifier;
 use App\Enums\PaymentStatus;
 use App\Mail\GiftCardReceived;
 use App\Mail\GiftCardSent;
+use App\Mail\Support\MailText;
 use App\Models\GiftCard;
 use App\Models\Order;
+use App\Support\Localization\Locales;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 /**
  * A digital gift card reaches its recipient (gift-card-received) on the
- * chosen day, or a few minutes after the payment when no day was chosen;
- * then the buyer hears it arrived (gift-card-sent: "seçtiğiniz tarihte
- * alıcıya e-postayla ulaştı"). Only a paid card goes out; a card the
- * panel issued without an order goes when it has a recipient address.
+ * chosen day, or a few minutes after the payment when no day was chosen.
+ * A short text message to the recipient's phone says the card is in their
+ * e-mail (the code is not in it), and the buyer hears it arrived
+ * (gift-card-sent); neither for a card bought for oneself. Only a paid
+ * card goes out; a card the panel issued without an order goes when it
+ * has a recipient address.
  * delivered_at marks it done; the event keys keep each e-mail single
  * even when the payment, the purchase event and the scan all ask.
  */
@@ -51,31 +56,58 @@ class GiftCardDelivery
             return false;
         }
 
-        $order = $card->orderItem?->order;
-
         $card->forceFill(['delivered_at' => now()])->save();
 
-        $received = $this->notifier->send('gift-card-received', (string) $card->recipient_email, new GiftCardReceived($card), null, 'gift-card-received:'.$card->id);
+        return $this->send($card);
+    }
 
-        if ($order !== null && filled($order->email)) {
-            $this->notifier->send('gift-card-sent', $order->email, new GiftCardSent($card), $order->user, 'gift-card-sent:'.$card->id);
+    /** The first sending: the recipient's e-mail and text message, and the buyer's e-mail. */
+    private function send(GiftCard $card): bool
+    {
+        $order = $card->orderItem?->order;
+        $mail = new GiftCardReceived($card);
+        $received = $this->notifier->send('gift-card-received', (string) $card->recipient_email, $mail, null, 'gift-card-received:'.$card->id);
+
+        if (! $card->isForBuyer()) {
+            $this->notifier->sms('gift-card-received', $card->recipient_phone, $this->smsText($card, (string) $mail->locale), null, 'gift-card-received-sms:'.$card->id);
+
+            if ($order !== null && filled($order->email)) {
+                $this->notifier->send('gift-card-sent', $order->email, new GiftCardSent($card), $order->user, 'gift-card-sent:'.$card->id);
+            }
         }
 
         return Notifier::queued($received);
     }
 
+    private function smsText(GiftCard $card, string $locale): string
+    {
+        $words = [
+            'brand' => config('shop.brand'),
+            'sender' => MailText::firstName($card->sender_name),
+        ];
+
+        return Locales::in($locale, fn (): string => Str::ascii($words['sender'] !== ''
+            ? __(':brand: :sender size :amount değerinde bir hediye kartı gönderdi. Kart e-postanızda; görünmüyorsa istenmeyen klasörüne bakın.', $words + ['amount' => money($card->initial_amount)])
+            : __(':brand: Size :amount değerinde bir hediye kartı gönderildi. Kart e-postanızda; görünmüyorsa istenmeyen klasörüne bakın.', $words + ['amount' => money($card->initial_amount)])));
+    }
+
     /**
      * The panel's "Yeniden Gönder" (GiftCardResent): gift-card-received to
      * the recipient now, whatever was sent before; a new event key, so it
-     * is a second e-mail and not a duplicate of the first.
+     * is a second e-mail and not a duplicate of the first. "Şimdi Gönder"
+     * (first) sends a card that was still waiting for its day.
      */
-    public function resend(GiftCard $card): bool
+    public function resend(GiftCard $card, bool $first = false): bool
     {
         if (! $card->is_active || blank($card->recipient_email)) {
             return false;
         }
 
         $card->forceFill(['delivered_at' => $card->delivered_at ?? now()])->save();
+
+        if ($first) {
+            return $this->send($card);
+        }
 
         $sent = $this->notifier->send(
             'gift-card-received',

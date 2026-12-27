@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Shop;
 
+use App\Domain\Orders\OrderAccess;
 use App\Enums\CouponSource;
 use App\Events\NewsletterConfirmed;
 use App\Events\NewsletterSubscribed;
@@ -63,7 +64,7 @@ class NewsletterController
                 'email' => $validated['email'],
                 'first_name' => $validated['first_name'] ?? null,
                 'user_id' => User::query()->where('email', $validated['email'])->value('id'),
-                'locale' => app()->getLocale(),
+                'locale' => User::languageOf((string) $validated['email'], app()->getLocale()),
                 'source' => $this->source($request),
                 'consented_at' => now(),
                 'ip_address' => $request->ip(),
@@ -78,7 +79,7 @@ class NewsletterController
             if (! $recentlySent) {
                 $subscriber->forceFill([
                     'first_name' => $validated['first_name'] ?? $subscriber->first_name,
-                    'locale' => app()->getLocale(),
+                    'locale' => User::languageOf((string) $validated['email'], app()->getLocale()),
                     'consented_at' => now(),
                     'confirmed_at' => null,
                     'unsubscribed_at' => null,
@@ -130,6 +131,8 @@ class NewsletterController
 
             NewsletterConfirmed::dispatch($subscriber);
         }
+
+        OrderAccess::keepSignedAcrossLanguages($request, 'newsletter-confirm', ['t' => (string) $request->query('t')]);
 
         return response()->view('pages.shop.newsletter-confirm', [
             'subscriber' => $subscriber,

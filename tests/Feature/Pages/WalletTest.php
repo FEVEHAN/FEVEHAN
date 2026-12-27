@@ -74,6 +74,9 @@ class WalletTest extends TestCase
 
         $link = URL::signedRoute('wallet.gift-card', ['wallet' => 'google', 't' => $card->token]);
         $this->get($link)->assertRedirectContains('https://pay.google.com/gp/v/save/');
+
+        $card->update(['balance' => 0]);
+        $this->get($link)->assertNotFound();
     }
 
     public function test_the_card_carries_the_value_and_no_contact_details(): void

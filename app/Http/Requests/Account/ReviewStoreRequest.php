@@ -6,6 +6,7 @@ use App\Domain\Reviews\PhotoEncoder;
 use App\Domain\Reviews\VideoCleaner;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\ValidationException;
 
 /**
  * The review form of an order (pages_account.review_write): per product
@@ -14,7 +15,8 @@ use Illuminate\Foundation\Http\FormRequest;
  * (JPEG, PNG or WebP, 10 MB each; re-encoded on save); the delivery and
  * the packaging stars; whether only the initials are shown. Who may send
  * it (the signed e-mail link or the order's customer) is checked in the
- * controller.
+ * controller, which then has ensureProductsAreIn() refuse a product the
+ * order does not have.
  */
 class ReviewStoreRequest extends FormRequest
 {
@@ -44,19 +46,50 @@ class ReviewStoreRequest extends FormRequest
         ];
     }
 
+    /**
+     * Every product sent must be one the order can review (the
+     * controller gives their address names once it knows the visitor may
+     * write, so a stranger learns nothing about the order). One unknown
+     * product refuses the whole form: nothing is saved, nobody is thanked.
+     *
+     * @param  list<string>  $slugs
+     *
+     * @throws ValidationException
+     */
+    public function ensureProductsAreIn(array $slugs): void
+    {
+        $unknown = array_diff(array_map(strval(...), array_keys((array) $this->validated('reviews'))), $slugs);
+
+        if ($unknown === []) {
+            return;
+        }
+
+        throw ValidationException::withMessages(collect($unknown)
+            ->mapWithKeys(fn (string $slug): array => ['reviews.'.$slug => __('Bu siparişte olmayan bir ürünü değerlendiremezsiniz. Sayfayı yenileyip yeniden deneyin.')])
+            ->all());
+    }
+
     /** @return array<string, string> */
     public function messages(): array
     {
         return [
+            'reviews.required' => __('Ürüne bir puan verin.'),
+            'reviews.array' => __('Ürüne bir puan verin.'),
+            'reviews.min' => __('Ürüne bir puan verin.'),
             'reviews.*.rating.required' => __('Ürüne bir puan verin.'),
             'reviews.*.rating.between' => __('Ürüne bir puan verin.'),
             'reviews.*.body.max' => __('Yorumunuz en çok :max karakter olabilir.', ['max' => self::BODY_MAX]),
-            'reviews.*.photos.max' => __('En fazla :count fotoğraf ekleyebilirsiniz.', ['count' => PhotoEncoder::MAX_FILES]),
+            'reviews.*.photos.max' => trans_choice('{1} En fazla :count fotoğraf ekleyebilirsiniz.|[0,*] En fazla :count fotoğraf ekleyebilirsiniz.', (int) (PhotoEncoder::MAX_FILES), ['count' => PhotoEncoder::MAX_FILES]),
             'reviews.*.photos.*.image' => __('Fotoğraf okunamadı. JPEG, PNG ya da WebP biçiminde bir fotoğraf seçin.'),
             'reviews.*.photos.*.mimes' => __('Fotoğraf okunamadı. JPEG, PNG ya da WebP biçiminde bir fotoğraf seçin.'),
             'reviews.*.video.mimetypes' => __('Video okunamadı. MP4 ya da MOV biçiminde bir video seçin.'),
             'reviews.*.video.max' => __('Video en çok 50 MB olabilir.'),
             'reviews.*.photos.*.max' => __('Her fotoğraf en çok 10 MB olabilir.'),
+            'reviews.*.photos.*.uploaded' => __('Her fotoğraf en çok 10 MB olabilir.'),
+            'reviews.*.photos.*.file' => __('Fotoğraf okunamadı. JPEG, PNG ya da WebP biçiminde bir fotoğraf seçin.'),
+            'reviews.*.photos.*.dimensions' => __('Fotoğraf okunamadı. JPEG, PNG ya da WebP biçiminde bir fotoğraf seçin.'),
+            'reviews.*.video.uploaded' => __('Video en çok 50 MB olabilir.'),
+            'reviews.*.video.file' => __('Video okunamadı. MP4 ya da MOV biçiminde bir video seçin.'),
         ];
     }
 }

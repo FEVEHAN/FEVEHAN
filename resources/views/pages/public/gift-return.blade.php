@@ -84,7 +84,7 @@
         <x-field :label="__('E-posta')" name="email" id="gr-email" type="email" autocomplete="email" :value="old('email')" :hint="__('İade kodu ve hediye kartı buraya gelir.')" required />
       </div>
     </fieldset>
-    <x-alert kind="info" :title="__(':carrier Şubesine Teslim', ['carrier' => $carrier])">{{ __('Kod e-postanıza gelir; ürünü :days gün içinde herhangi bir şubeye ücretsiz bırakırsınız. Etiket ve koli bandı gerekmez.', ['days' => (int) config('shop.return_code_days')]) }}</x-alert>
+    <x-alert kind="info" :title="__(':carrier Şubesine Teslim', ['carrier' => $carrier])">{{ trans_choice('{1} Kod e-postanıza gelir; ürünü :days gün içinde herhangi bir şubeye ücretsiz bırakırsınız. Etiket ve koli bandı gerekmez.|[0,*] Kod e-postanıza gelir; ürünü :days gün içinde herhangi bir şubeye ücretsiz bırakırsınız. Etiket ve koli bandı gerekmez.', (int) config('shop.return_code_days'), ['days' => (int) config('shop.return_code_days')]) }}</x-alert>
     <p class="text-xs text-secondary">{{ tagged(__('Adınız ve e-postanız yalnızca bu talebi yürütmek için işlenir. <0>Aydınlatma metni</0>'), ['<a href="'.e(route('privacy')).'">']) }}</p>
     <div class="form-actions"><x-button variant="primary" type="submit" icon-end="arrow-right">{{ $exchange ? __('Değişim Talebi Oluştur') : __('Bakiye Talebi Oluştur') }}</x-button></div>
   </form>

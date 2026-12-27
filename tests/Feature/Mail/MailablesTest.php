@@ -4,12 +4,19 @@ namespace Tests\Feature\Mail;
 
 use App\Http\Controllers\Dev\MailPreviewController;
 use App\Mail\OrderConfirmation;
+use App\Models\GiftCard;
 use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\Review;
+use App\Models\StockAlert;
+use App\Models\Subscription;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Support\Facades\Route;
 
 /**
- * All 72 e-mails with the seeded shop (the mail preview's samples): each
+ * All 74 e-mails with the seeded shop (the mail preview's samples): each
  * renders as HTML and text in Turkish and English, addresses someone, is
  * queued after the transaction, and only the commercial ones carry the
  * opt-out link and the List-Unsubscribe headers.
@@ -86,7 +93,7 @@ class MailablesTest extends MailTestCase
 
         sort($marketing);
         $this->assertSame([
-            'abandoned-cart', 'abandoned-cart-reminder', 'browse-abandonment', 'coupon-assigned', 'date-reminder', 'newsletter-welcome', 'reorder-reminder',
+            'abandoned-cart', 'abandoned-cart-reminder', 'browse-abandonment', 'coupon-assigned', 'date-reminder', 'favourites-update', 'newsletter-welcome', 'reorder-reminder',
             'satisfaction-survey',
         ], $marketing);
     }
@@ -110,6 +117,47 @@ class MailablesTest extends MailTestCase
         $document = view('mail.attachments.pre-information', ['order' => $order])->render();
         $this->assertStringContainsString('ORD-2026-000318', $document);
         $this->assertStringContainsString('Amber ve Sedir', $document);
+    }
+
+    public function test_the_preview_renders_when_the_newest_product_has_no_size_yet(): void
+    {
+        /* None of the sample products are there, and the newest one is a draft without a size. */
+        Product::query()->delete();
+        ProductVariant::factory()->create();
+        Product::factory()->create();
+
+        $this->assertNotEmpty($this->preview()->mailable('abandoned-cart')->render());
+    }
+
+    public function test_the_previews_render_without_a_subscription_a_review_a_stock_alert_or_the_ordered_products(): void
+    {
+        Subscription::query()->delete();
+        Review::query()->delete();
+        StockAlert::query()->delete();
+        OrderItem::query()->update(['product_id' => null, 'product_variant_id' => null]);
+
+        foreach (array_keys(MailPreviewController::templates()) as $template) {
+            foreach (['tr', 'en'] as $locale) {
+                $mail = $this->preview()->mailable($template);
+                $mail->locale($locale);
+
+                $this->assertStringContainsString('<html lang="'.$locale.'"', $mail->render(), "{$template} ({$locale})");
+                $this->assertNotSame('', trim($mail->renderText()), "{$template} ({$locale})");
+            }
+        }
+
+        $this->assertSame([0, 0, 0], [Subscription::query()->count(), Review::query()->count(), StockAlert::query()->count()]);
+    }
+
+    public function test_the_list_names_an_email_that_has_no_sample_record(): void
+    {
+        Route::get('_mail', [MailPreviewController::class, 'index']);
+        GiftCard::query()->delete();
+
+        $this->get('/_mail')
+            ->assertOk()
+            ->assertSee('<code>gift-card-received</code></td><td colspan="3">Örnek kayıt yok</td>', false)
+            ->assertSee('/_mail/order-confirmation/?lang=en', false);
     }
 
     public function test_the_preview_pages_render_without_writing(): void

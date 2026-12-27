@@ -25,7 +25,6 @@ class CouponFactory extends Factory
             'expires_at' => now()->addMonth(),
             'used_count' => 0,
             'single_use' => false,
-            'is_combinable' => false,
             'source' => CouponSource::Campaign,
             'description' => null,
             'is_active' => true,

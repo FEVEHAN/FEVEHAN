@@ -50,12 +50,12 @@ class ProductFactory extends Factory
             'slug' => $this->uniqueSlugs($name),
             'notes_summary' => ['tr' => 'Bergamot, amber, sedir', 'en' => 'Bergamot, amber, cedar'],
             'summary' => [
-                'tr' => 'Soya ve hindistan cevizi mumu karışımı, pamuk fitil; yaklaşık 45 saat yanar.',
-                'en' => 'A blend of soy and coconut wax with a cotton wick; burns for about 45 hours.',
+                'tr' => '<p>Soya ve hindistan cevizi mumu karışımı, pamuk fitil; yaklaşık 45 saat yanar.</p>',
+                'en' => '<p>A blend of soy and coconut wax with a cotton wick; burns for about 45 hours.</p>',
             ],
             'description' => [
-                'tr' => 'Sıcak, odunsu ve sakin bir koku. Cam kavanoz yıkanıp yeniden kullanılabilir.',
-                'en' => 'A warm, woody and calm scent. The glass jar can be washed and reused.',
+                'tr' => '<p>Sıcak, odunsu ve sakin bir koku. Cam kavanoz yıkanıp yeniden kullanılabilir.</p>',
+                'en' => '<p>A warm, woody and calm scent. The glass jar can be washed and reused.</p>',
             ],
             'status' => ProductStatus::Active,
             'availability' => Availability::Available,

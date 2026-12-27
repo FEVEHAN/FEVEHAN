@@ -127,7 +127,7 @@ class SendOrderEmails implements ShouldQueueAfterCommit
         $this->notifier->send(
             'cancel-request-received',
             (string) $order->email,
-            new CancelRequestReceived($order, $event->itemIds),
+            new CancelRequestReceived($order, $event->units),
             $order->user,
             'cancel-request-received:'.$order->number.':'.now()->format('YmdHi'),
         );
@@ -139,7 +139,7 @@ class SendOrderEmails implements ShouldQueueAfterCommit
         $order = $event->order;
         $transfer = $event->reason === 'transfer_expired';
         $template = $transfer ? 'transfer-cancelled' : 'order-cancelled';
-        $mail = $transfer ? new TransferCancelled($order) : new OrderCancelledMail($order);
+        $mail = $transfer ? new TransferCancelled($order, $event->refund) : new OrderCancelledMail($order, $event->reason, $event->refund);
 
         $this->notifier->send($template, (string) $order->email, $mail, $order->user, $template.':'.$order->number);
     }

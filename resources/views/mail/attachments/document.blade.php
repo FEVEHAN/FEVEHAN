@@ -1,7 +1,8 @@
 @use('App\Mail\Support\MailStyle')
 @php
     /*
-     * A contract document attached to the order confirmation (Mesafeli
+     * A contract document attached to the order confirmation, or to the
+     * e-mail about a product added to the order (added, its line) (Mesafeli
      * Sözleşmeler Yönetmeliği, madde 7: the pre-information form and the
      * agreement reach the buyer on a durable medium): one self-contained
      * HTML file, readable offline and printable, filled with the order.
@@ -31,9 +32,9 @@
 </head>
 <body>
 <h1>{{ $title }}</h1>
-<p class="meta">{{ __('Sipariş Numarası') }}: {{ $order->number }} · {{ __('Tarih') }}: {{ date_text($order->placed_at ?? $order->created_at) }}</p>
+<p class="meta">{{ labelled(__('Sipariş Numarası'), $order->number) }} · {{ labelled(__('Tarih'), date_text($order->placed_at ?? $order->created_at)) }}</p>
 @if ($buyer !== '')
-<p class="meta">{{ __('Alıcı') }}: {{ $buyer }}@if (filled($address['lines'] ?? null)), {{ implode(', ', $address['lines']) }}@endif</p>
+<p class="meta">{{ labelled(__ctx('contract', 'Alıcı'), $buyer) }}@if (filled($address['lines'] ?? null)), {{ implode(', ', $address['lines']) }}@endif</p>
 @endif
 @yield('document')
 <p class="meta">{{ config('shop.company.legal') }} · {{ config('shop.company.address') }} · MERSİS {{ config('shop.company.mersis') }}</p>

@@ -40,7 +40,7 @@ class AboutPage implements ContentPage
                 'year_suffix' => tr_suffix((string) $founded),
                 'founding' => $district !== '' ? $founded.', '.$district : (string) $founded,
                 'team' => $team->isNotEmpty() ? number_text($team->count()) : null,
-                'people' => $team->isNotEmpty() ? trans_choice(':count kişi', $team->count(), ['count' => number_text($team->count())]) : null,
+                'people' => $team->isNotEmpty() ? trans_choice(trans()->has(':count kişi@count') ? ':count kişi@count' : ':count kişi', $team->count(), ['count' => number_text($team->count())]) : null,
                 'notes' => number_text($noteCount),
                 'time' => $cutoff,
                 'time_suffix' => tr_suffix($cutoff, 'dative'),

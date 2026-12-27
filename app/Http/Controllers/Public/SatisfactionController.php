@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Orders\OrderAccess;
 use App\Enums\FormType;
 use App\Http\Controllers\Controller;
 use App\Models\FormSubmission;
@@ -27,6 +28,7 @@ class SatisfactionController extends Controller
     public function show(Request $request, Order $order): View
     {
         $this->authorizeLink($request, $order);
+        OrderAccess::keepSignedAcrossLanguages($request, 'satisfaction', ['order' => $order], self::UNSIGNED_QUERY);
 
         $answer = $this->answer($order);
         $score = $request->query('score');

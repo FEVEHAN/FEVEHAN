@@ -25,7 +25,7 @@
 
     $rows = [
         [__('Ürün'), ...$head],
-        [__('Fiyat'), ...$products->map(fn ($product): string => money((int) ($variantOf($product)?->price ?? 0)))->all()],
+        [__('Fiyat'), ...$products->map(fn ($product): string => price_text((int) ($variantOf($product)?->price ?? 0)))->all()],
         [__('Değerlendirme Puanı'), ...$products->map(fn ($product): HtmlString => $cell('<x-rating :value="$product->rating_avg" :count="$product->rating_count" compact />', ['product' => $product]))->all()],
         [__('Tür'), ...$products->map(fn ($product): string => $product->kind_label)->all()],
         [__('Koku'), ...$products->map(fn ($product): string => (string) ($product->scentFamily?->name ?? '–'))->all()],
@@ -45,7 +45,7 @@
 @if (session('warning'))
   <x-alert kind="warning" role="status">{{ session('warning') }}</x-alert>
 @endif
-  <div class="cluster cluster--between"><p class="text-sm text-secondary">{{ __(':count ürün, en çok :max.', ['count' => $products->count(), 'max' => $max]) }}</p><form action="{{ route('compare.store') }}" method="post">@csrf<x-button size="sm" type="submit" name="clear" value="1">{{ __('Listeyi Temizle') }}</x-button></form></div>
+  <div class="cluster cluster--between"><p class="text-sm text-secondary">{{ trans_choice('{1} :count ürün, en çok :max.|[0,*] :count ürün, en çok :max.', $products->count(), ['count' => number_text($products->count()), 'max' => $max]) }}</p><form action="{{ route('compare.store') }}" method="post">@csrf<x-button size="sm" type="submit" name="clear" value="1">{{ __('Listeyi Temizle') }}</x-button></form></div>
   <x-table :caption="__('Ürün Karşılaştırma')" id="compare-table" :columns="[$featureHead, ...$products->map(fn ($product): string => (string) $product->name)->all()]" :rows="$rows" />
 </div>
 </x-layouts.store>

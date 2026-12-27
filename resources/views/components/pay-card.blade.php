@@ -27,7 +27,7 @@
     $line = match (true) {
         $monthsLeft < 0 => __('Kartın süresi doldu. Yeni kartınızı bir sonraki ödemede kaydedin.'),
         $monthsLeft === 0 => __('Süresi bu ay doluyor. Yeni kartınızı bir sonraki ödemede kaydedin.'),
-        $expiring => __('Süresi :count ay içinde doluyor. Yeni kartınızı bir sonraki ödemede kaydedin.', ['count' => $monthsLeft]),
+        $expiring => trans_choice('Süresi :count ay içinde doluyor. Yeni kartınızı bir sonraki ödemede kaydedin.', (int) $monthsLeft, ['count' => $monthsLeft]),
         $isDefault => __('Ödemede ve aboneliğinizde seçili gelir.'),
         default => null,
     };

@@ -9,6 +9,8 @@ use App\Domain\Payments\PaymentGateway;
 use App\Domain\Payments\PaymentRedirect;
 use App\Domain\Payments\PaymentRequest;
 use App\Domain\Payments\PaymentResult;
+use App\Domain\Payments\RefundResult;
+use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -74,6 +76,11 @@ class FakeGateway implements PaymentGateway
         ];
         $fields['signature'] = self::sign($fields);
 
+        /* With the test bank's page on, the customer approves or refuses there first. */
+        if (config('payments.fake.bank_page')) {
+            return new PaymentRedirect(route('dev.fake-bank'), 'GET', $fields + ['return' => $request->callbackUrl], 'fake-'.$request->payment->getKey());
+        }
+
         return new PaymentRedirect($request->callbackUrl, 'POST', $fields, 'fake-'.$request->payment->getKey());
     }
 
@@ -99,6 +106,20 @@ class FakeGateway implements PaymentGateway
             failureMessage: $approved ? null : 'Card declined (test).',
             raw: ['status' => $approved ? 'approved' : 'declined', 'amount' => (string) $request->amount, 'merchant_initiated' => '1'],
         );
+    }
+
+    /** Sent back at once, unless config payments.fake.refund_error holds a refusal (tests of a provider that says no). */
+    public function refund(Payment $payment, int $amount): RefundResult
+    {
+        if (app()->isProduction()) {
+            throw new PaymentException('The fake payment gateway does not run in production; set PAYMENT_DRIVER and the provider keys.');
+        }
+
+        $error = config('payments.fake.refund_error');
+
+        return filled($error)
+            ? new RefundResult(false, 0, error: (string) $error)
+            : new RefundResult(true, $amount, 'fake-refund-'.$payment->getKey());
     }
 
     public function complete(Request $request): PaymentResult

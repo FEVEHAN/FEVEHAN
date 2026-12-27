@@ -4,6 +4,8 @@
     stops, when a field is left and when the session is about to end. A field
     left by pressing a button is sent once the press is over: the request
     disables the page's buttons while it runs and would swallow the click.
+    A dialog that is not part of the form says so with data-draft-ignore (the
+    safety data sheets): what is done in it starts no draft.
     wire:ignore: the text is written here, not by the server.
 --}}
 <span
@@ -41,8 +43,9 @@
     }"
     x-init="
         const page = $root.closest('.fi-page') || document;
-        page.addEventListener('input', () => later());
-        page.addEventListener('focusout', (event) => { if (event.target.matches('input, textarea, select, [contenteditable]') && timer) { if (pressed) { left = true; } else { send(); } } });
+        const apart = (event) => event.target instanceof Element && event.target.closest('[data-draft-ignore]') !== null;
+        page.addEventListener('input', (event) => { if (! apart(event)) { later(); } });
+        page.addEventListener('focusout', (event) => { if (! apart(event) && event.target.matches('input, textarea, select, [contenteditable]') && timer) { if (pressed) { left = true; } else { send(); } } });
         const released = () => { pressed = false; if (left) { left = false; setTimeout(() => send(), 0); } };
         window.addEventListener('pointerdown', () => { pressed = true; }, true);
         window.addEventListener('pointerup', released, true);

@@ -2,17 +2,17 @@
 
 namespace App\Filament\Support;
 
+use App\Domain\Content\HeadingAnchors;
 use App\Domain\Content\HtmlSanitizer;
 use Dom\Element;
 use Dom\HTMLDocument;
-use Illuminate\Support\Str;
+use Dom\Text;
 
 /**
  * Rich text saved from the panel: cleaned to the storefront's allow list
  * (App\Domain\Content\HtmlSanitizer), and every h2 and h3 given an anchor
- * (id) so the table of contents and links like #m3 keep working. An id the
- * author wrote is kept; a heading without one gets its text as a slug,
- * numbered when two headings read the same.
+ * (id) so the table of contents and links like #m3 keep working
+ * (App\Domain\Content\HeadingAnchors).
  */
 final class RichText
 {
@@ -27,7 +27,17 @@ final class RichText
         $empty = trim(html_entity_decode(strip_tags($clean), ENT_QUOTES | ENT_HTML5), " \t\n\r\0\x0B\u{A0}") === ''
             && ! preg_match('/<(img|svg|video|iframe|hr|table)\b/i', $clean);
 
-        return $empty ? null : self::captionTables(self::anchorHeadings($clean));
+        return $empty ? null : self::stored(self::captionTables(self::anchorHeadings($clean)));
+    }
+
+    /**
+     * The stored form of two things the editor and the cleaner write another
+     * way: a no-break space is the character (not the entity) and an icon's
+     * <use> closes itself, so an untouched save changes nothing.
+     */
+    private static function stored(string $html): string
+    {
+        return str_replace(['&nbsp;', '></use>'], ["\u{A0}", '/>'], $html);
     }
 
     /**
@@ -52,7 +62,11 @@ final class RichText
     /**
      * A table the editor wrote has no caption (the editor's table has none),
      * so a screen reader would meet it unnamed: the nearest heading before it
-     * becomes a visually hidden caption.
+     * becomes a visually hidden caption. The editor in turn has no place for
+     * a caption or a head: opened again, the caption's words fall out in front
+     * of the table and the heading row joins the body. Both are put right
+     * here, as are the roles of the head and the body, so a table reads the
+     * same after every save.
      */
     public static function captionTables(string $html): string
     {
@@ -76,6 +90,10 @@ final class RichText
                 continue;
             }
 
+            $changed = self::restoreCaption($document, $element, $heading) || $changed;
+            $changed = self::headRows($document, $element) || $changed;
+            $changed = self::groupRoles($element) || $changed;
+
             if ($heading === null || $heading === '' || $element->querySelector('caption') !== null) {
                 continue;
             }
@@ -90,43 +108,101 @@ final class RichText
         return $changed ? $body->innerHTML : $html;
     }
 
-    public static function anchorHeadings(string $html): string
+    /**
+     * The caption's words standing as bare text right before the table
+     * ("Ölçüler<table>") go back into a caption. Words that only repeat the
+     * caption or the heading above, once per earlier save, are dropped.
+     */
+    private static function restoreCaption(HTMLDocument $document, Element $table, ?string $heading): bool
     {
-        if (stripos($html, '<h2') === false && stripos($html, '<h3') === false) {
-            return $html;
+        $before = $table->previousSibling;
+        $words = $before instanceof Text ? trim((string) $before->textContent) : '';
+
+        if (! $before instanceof Text || $words === '') {
+            return false;
         }
 
-        $document = HTMLDocument::createEmpty();
-        $body = $document->createElement('body');
-        $document->appendChild($body);
-        $body->innerHTML = $html;
+        $caption = $table->querySelector('caption');
+        $name = trim((string) ($caption?->textContent ?? $heading));
+        $repeats = $name !== '' && preg_match('/^(?:'.preg_quote($name, '/').'\s*)+$/u', $words) === 1;
 
-        $taken = [];
+        if ($caption !== null && ! $repeats) {
+            return false;
+        }
 
-        foreach ($body->querySelectorAll('[id]') as $element) {
-            $taken[$element->getAttribute('id')] = true;
+        if ($caption === null && ! $repeats) {
+            $caption = $document->createElement('caption');
+            $caption->setAttribute('class', 'visually-hidden');
+            $caption->textContent = $words;
+            $table->insertBefore($caption, $table->firstChild);
+        }
+
+        $before->remove();
+
+        return true;
+    }
+
+    /**
+     * A table that names its roles (the stacked table of the design system)
+     * names them on its head and body too; the editor keeps the role of a
+     * row and a cell but has no place for these two.
+     */
+    private static function groupRoles(Element $table): bool
+    {
+        if ($table->getAttribute('role') !== 'table') {
+            return false;
         }
 
         $changed = false;
 
-        foreach ($body->querySelectorAll('h2, h3') as $heading) {
-            /** @var Element $heading */
-            if (filled($heading->getAttribute('id'))) {
-                continue;
+        foreach ($table->querySelectorAll('thead, tbody') as $group) {
+            if (! $group->hasAttribute('role')) {
+                $group->setAttribute('role', 'rowgroup');
+                $changed = true;
             }
-
-            $base = Str::slug((string) $heading->textContent, '-', 'tr') ?: 'bolum';
-            $id = $base;
-
-            for ($number = 2; isset($taken[$id]); $number++) {
-                $id = "{$base}-{$number}";
-            }
-
-            $heading->setAttribute('id', $id);
-            $taken[$id] = true;
-            $changed = true;
         }
 
-        return $changed ? $body->innerHTML : $html;
+        return $changed;
+    }
+
+    /** The leading rows made only of column headings go back into a <thead>. */
+    private static function headRows(HTMLDocument $document, Element $table): bool
+    {
+        $body = $table->querySelector('tbody');
+
+        if ($body === null || $table->querySelector('thead') !== null) {
+            return false;
+        }
+
+        $rows = [];
+
+        foreach ($body->children as $row) {
+            $cells = iterator_to_array($row->children);
+            $heads = array_filter($cells, fn (Element $cell): bool => strtolower($cell->localName) === 'th' && $cell->getAttribute('scope') === 'col');
+
+            if ($cells === [] || count($heads) !== count($cells)) {
+                break;
+            }
+
+            $rows[] = $row;
+        }
+
+        if ($rows === [] || count($rows) === $body->children->length) {
+            return false;
+        }
+
+        $head = $document->createElement('thead');
+        $table->insertBefore($head, $body);
+
+        foreach ($rows as $row) {
+            $head->appendChild($row);
+        }
+
+        return true;
+    }
+
+    public static function anchorHeadings(string $html): string
+    {
+        return HeadingAnchors::add($html);
     }
 }

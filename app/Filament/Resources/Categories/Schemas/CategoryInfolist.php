@@ -23,7 +23,7 @@ class CategoryInfolist
                         ...Fields::otherLanguageEntries('name', __('Ad')),
                         TextEntry::make('parent')->label(__('Üst Kategori'))->state(fn (Category $record): ?string => $record->parent?->translate('name', 'tr'))->placeholder(__('Yok (ana kategori)')),
                         TextEntry::make('products')->label(__('Ürün'))->state(fn (Category $record): int => $record->products()->count()),
-                        IconEntry::make('is_active')->label(__('Mağazada görünür'))->boolean(),
+                        IconEntry::make('is_active')->label(__('Mağazada Görünür'))->boolean(),
                         TextEntry::make('address')
                             ->label(__('Mağazadaki Adresi'))
                             ->state(fn (Category $record): string => $record->url)

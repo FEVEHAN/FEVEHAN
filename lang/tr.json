@@ -1,0 +1,16 @@
+{
+    "(and :count more error)": "(ve :count hata daha)",
+    "(and :count more errors)": "(ve :count hata daha)",
+    "The given data was invalid.": "Gönderilen bilgiler geçersiz.",
+    "Too Many Attempts.": "Çok fazla deneme yapıldı. Biraz sonra tekrar deneyin.",
+    "Too Many Requests": "Çok fazla istek gönderildi. Biraz sonra tekrar deneyin.",
+    "Unauthenticated.": "Bu işlem için giriş yapmanız gerekiyor.",
+    "Unauthorized": "Bu işlem için giriş yapmanız gerekiyor.",
+    "This action is unauthorized.": "Bu işlem için yetkiniz yok.",
+    "Forbidden": "Bu sayfaya erişim izniniz yok.",
+    "Not Found": "Aradığınız sayfa bulunamadı.",
+    "CSRF token mismatch.": "Sayfanın süresi doldu. Sayfayı yenileyip tekrar deneyin.",
+    "Page Expired": "Sayfanın süresi doldu. Sayfayı yenileyip tekrar deneyin.",
+    "Server Error": "Bir hata oluştu. Biraz sonra tekrar deneyin.",
+    "Service Unavailable": "Site şu an bakımda. Biraz sonra tekrar deneyin."
+}

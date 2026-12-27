@@ -29,6 +29,11 @@ class EditCategory extends EditRecord
         ];
     }
 
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        return CategoryForm::fill($data);
+    }
+
     protected function prepareFormData(array $data): array
     {
         return CategoryForm::prepare($data);

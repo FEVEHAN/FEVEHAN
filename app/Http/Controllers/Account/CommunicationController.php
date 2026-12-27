@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Account;
 
+use App\Domain\Notifications\MessagePreferences;
+use App\Domain\Notifications\Notifier;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\CommunicationRequest;
 use App\Models\NewsletterSubscriber;
 use App\Models\User;
+use App\Support\Localization\Locales;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -14,25 +17,32 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * İletişim Tercihlerim (pages_account.communication): the commercial
  * message consents per channel, recorded with their date (the İYS record
- * is written from users.marketing_* and marketing_consented_at), and the
- * personal reminders with their channel (notification_preferences).
+ * is written from users.marketing_* and marketing_consented_at), how
+ * often the campaign e-mails come and the personal reminders
+ * (notification_preferences, read through MessagePreferences as the
+ * e-mails do), and the language of everything the account is sent
+ * (users.locale; shown when more than one language is on).
  * Order and security messages are not a matter of consent.
  */
 class CommunicationController extends Controller
 {
+    public function __construct(private readonly Notifier $notifier) {}
+
     public function edit(Request $request): View
     {
         /** @var User $user */
         $user = $request->user();
-        $preferences = (array) ($user->notification_preferences ?? []);
+        $emailConsent = $this->notifier->hasMarketingConsent((string) $user->email, $user);
 
         return view('pages.account.communication', [
             'user' => $user,
-            'notify' => collect(CommunicationRequest::REMINDERS)
-                ->mapWithKeys(fn (string $key): array => [$key => (bool) ($preferences[$key] ?? false)])
-                ->all(),
-            'channel' => in_array($preferences['channel'] ?? null, CommunicationRequest::CHANNELS, true) ? $preferences['channel'] : 'email',
-            'consented' => (bool) ($user->marketing_email || $user->marketing_sms || $user->marketing_phone),
+            'emailConsent' => $emailConsent,
+            'preferences' => MessagePreferences::ofMember($user),
+            'consented' => $emailConsent || $user->marketing_sms || $user->marketing_phone,
+            'languages' => count(Locales::all()) > 1 && ! $user->is_admin
+                ? collect(Locales::all())->map(fn (string $code): array => [$code, Locales::name($code), ['translate' => 'no', 'lang' => $code]])->all()
+                : [],
+            'language' => Locales::isActive((string) $user->locale) ? (string) $user->locale : Locales::DEFAULT,
         ]);
     }
 
@@ -44,11 +54,16 @@ class CommunicationController extends Controller
         $granted = collect($consents)->contains(fn (bool $on, string $column): bool => $on && ! $user->{$column});
 
         $user->forceFill($consents + [
-            'notification_preferences' => array_merge((array) ($user->notification_preferences ?? []), $request->reminders()),
+            'notification_preferences' => array_merge((array) ($user->notification_preferences ?? []), $request->preferences()),
         ]);
 
         if ($granted) {
             $user->marketing_consented_at = now();
+        }
+
+        /* İletişim Dili: the member's language (User::useLanguage); the newsletter subscription follows it when the account is saved. */
+        if ($request->language() !== null) {
+            $user->locale = $request->language();
         }
 
         $user->save();

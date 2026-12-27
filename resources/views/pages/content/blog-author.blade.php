@@ -22,7 +22,7 @@
 @if ($stats['posts'] > 0)
 <div class="stat-tiles">
 <x-stat-tile :label="__('Yazı')" :value="number_text($stats['posts'])" />
-<x-stat-tile :label="__('Kategori')" :value="number_text($stats['topics'])" />
+<x-stat-tile :label="__ctx('count', 'Kategori')" :value="number_text($stats['topics'])" />
 <x-stat-tile :label="__('Ortalama Okuma')" :value="trans_choice(':count dakika', $stats['reading'], ['count' => number_text($stats['reading'])])" />
 @if ($stats['last'])
 <x-stat-tile :label="__('Son Yazı')" :value="date_text($stats['last'])" />

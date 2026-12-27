@@ -25,7 +25,7 @@
 @foreach (\App\Support\Localization\Locales::all() as $code)
 @php($name = \App\Support\Localization\Locales::name($code))
 @php($region = \App\Support\Localization\Locales::region($code))
-          <li><a class="locale-option" href="{{ locale_url($code) }}" lang="{{ $code }}" hreflang="{{ $code }}" translate="no"@if ($code === $locale) aria-current="true"@endif><span class="locale-option__code" aria-hidden="true">{{ strtoupper($code) }}</span><span class="locale-option__text"><span class="locale-option__name">{{ $name }}</span><span class="locale-option__meta">{{ $region }}</span></span>@if ($code === $locale)<x-icon name="check" class="locale-option__check" />@endif</a></li>
+          <li><a class="locale-option" href="{{ \App\Support\Localization\Locales::switchUrl($code) }}" lang="{{ $code }}" hreflang="{{ $code }}" translate="no"@if ($code === $locale) aria-current="true"@endif><span class="locale-option__code" aria-hidden="true">{{ strtoupper($code) }}</span><span class="locale-option__text"><span class="locale-option__name">{{ $name }}</span><span class="locale-option__meta">{{ $region }}</span></span>@if ($code === $locale)<x-icon name="check" class="locale-option__check" />@endif</a></li>
 @endforeach
         </ul>
       </section>

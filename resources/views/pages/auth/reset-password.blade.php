@@ -26,7 +26,7 @@
     <x-password-field id="rp-password" :label="__('Yeni Şifre')" autocomplete="new-password" :hint="__('En az 8 karakter. Uzun bir cümle en güvenlisi.')" />
     <x-password-strength for="rp-password" />
     <x-password-field id="rp-confirm" name="password_confirmation" :label="__('Yeni Şifre (Tekrar)')" autocomplete="new-password" />
-    <x-choice :label="__('Diğer cihazlardaki oturumları kapat.')" name="logout_other_devices" :checked="old('token') === null" :tip="__('Şifrenizi başkası öğrenmiş olabilir diye düşünüyorsanız açık bırakın.')" />
+    <x-choice :label="__('Diğer cihazlardaki oturumları kapat.')" name="logout_other_devices" :checked="true" sent-with="token" :tip="__('Şifrenizi başkası öğrenmiş olabilir diye düşünüyorsanız açık bırakın.')" />
     <x-button variant="primary" type="submit" block>{{ __('Şifreyi Kaydet ve Giriş Yap') }}</x-button>
   </form>
   <x-slot:aside>

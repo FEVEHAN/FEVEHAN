@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Scents\Tables;
 
 use App\Filament\Resources\Scents\ScentResource;
+use App\Filament\Resources\Shared\MissingTranslationFilter;
 use App\Filament\Support\DeleteGuard;
 use App\Filament\Support\Options;
 use App\Filament\Support\StorefrontAction;
@@ -49,6 +50,7 @@ class ScentsTable
             ])
             ->filters([
                 Trash::filter(),
+                ...MissingTranslationFilter::all(),
                 SelectFilter::make('scent_family_id')->label(__('Koku'))->options(fn (): array => Options::scentFamilies()),
                 TernaryFilter::make('is_active')->label(__('Yayında')),
             ])

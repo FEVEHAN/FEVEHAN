@@ -20,6 +20,10 @@ class ScentFinderController
 {
     public function show(Request $request, ScentFinder $finder): View
     {
+        if (! $finder->isReady()) {
+            return view('pages.shop.scent-finder-empty');
+        }
+
         return view('pages.shop.scent-finder', [
             'answers' => $finder->answers($request->query())->query(),
             'sample' => $finder->sample(),

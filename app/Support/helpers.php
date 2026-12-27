@@ -1,8 +1,11 @@
 <?php
 
+use App\Support\Currency;
 use App\Support\Format;
 use App\Support\Localization\Locales;
+use App\Support\Localization\Paths;
 use App\Support\Tagged;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
 
 if (! function_exists('money')) {
@@ -15,6 +18,35 @@ if (! function_exists('money')) {
     function money(int|float|null $minor, bool $decimals = true, ?string $locale = null): string
     {
         return Format::money((int) round((float) $minor), $decimals, $locale);
+    }
+}
+
+if (! function_exists('money_approx')) {
+    /**
+     * The same amount in the currency the visitor chose, as an estimate
+     * beside the lira price (decision 0065): "≈ 35,20 USD" (Turkish),
+     * "≈ USD 35.20" (English). Null while prices are read in Turkish lira,
+     * so the caller prints nothing. Catalogue and cart only: never at
+     * checkout, in orders, invoices or e-mails (App\Support\Currency).
+     */
+    function money_approx(int|float|null $minor, ?string $locale = null): ?string
+    {
+        return Currency::approx((int) round((float) $minor), $locale);
+    }
+}
+
+if (! function_exists('price_text')) {
+    /**
+     * A catalogue price as one line of text, with the visitor's estimate
+     * in brackets when they chose another currency: "1.250,00 TL
+     * (≈ 24,27 USD)" / "TRY 1,250.00 (≈ USD 24.27)"; money() alone in lira.
+     * For places without room for a second line (a table cell, a menu row).
+     */
+    function price_text(int|float|null $minor, ?string $locale = null): string
+    {
+        $approx = money_approx($minor, $locale);
+
+        return money($minor, true, $locale).($approx === null ? '' : ' ('.$approx.')');
     }
 }
 
@@ -38,8 +70,10 @@ if (! function_exists('lp')) {
     /**
      * Localized path while routes are registered: lp('hakkimizda', 'about').
      * The Turkish routes have no prefix, every other language lives under its
-     * own (/en/, /de/ …). A language other than Turkish and English uses the
-     * English path unless its own is given: lp('hakkimizda', 'about', ['de' => 'ueber-uns']).
+     * own (/en/, /de/ …). A language other than Turkish and English takes its
+     * words from lang/<code>/paths.php (Paths: 'about' => 'ueber-uns'), or from
+     * the call itself: lp('hakkimizda', 'about', ['de' => 'ueber-uns']). A word
+     * neither holds stays English.
      *
      * @param  array<string, string>  $others  the path in other languages, by code
      */
@@ -50,7 +84,7 @@ if (! function_exists('lp')) {
         return match ($locale) {
             Locales::DEFAULT => $turkish,
             'en' => $english,
-            default => $others[$locale] ?? $english,
+            default => $others[$locale] ?? Paths::localize($english, $locale),
         };
     }
 }
@@ -93,11 +127,53 @@ if (! function_exists('time_text')) {
     }
 }
 
+if (! function_exists('labelled')) {
+    /**
+     * A label and its value on one line, the way the language writes the
+     * colon: "Sipariş Numarası: ORD-1", French "Numéro de commande : ORD-1".
+     * Never label, colon and value put together by hand: the colon belongs
+     * to the translated line. One pass, so a value that reads like a
+     * placeholder stays as it was written.
+     */
+    function labelled(string $label, string $value): string
+    {
+        return strtr(__(':label: :value'), [':label' => $label, ':value' => $value]);
+    }
+}
+
+if (! function_exists('unbroken')) {
+    /**
+     * A text for a narrow place, escaped, whose one-letter prefix words stay
+     * whole: "e-postayla" and "e-Arşiv" never break after their hyphen
+     * ("Takip numarası e-" at the end of a row). Markup passes as it is.
+     */
+    function unbroken(Htmlable|string|null $text): HtmlString
+    {
+        if ($text instanceof Htmlable) {
+            return new HtmlString($text->toHtml());
+        }
+
+        return new HtmlString((string) preg_replace(
+            '/(?<![\p{L}\p{N}-])\p{L}-\p{L}+/u',
+            '<span class="text-nowrap">$0</span>',
+            e((string) $text),
+        ));
+    }
+}
+
 if (! function_exists('tr_lower')) {
     /** Turkish lower case: "İsli" → "isli", "IŞIK" → "ışık". */
     function tr_lower(string $text): string
     {
         return Format::lower($text);
+    }
+}
+
+if (! function_exists('in_sentence')) {
+    /** A word as it is written inside a sentence: "Lavanta" → "lavanta", "Lavender" → "lavender", "Lavendel" stays. */
+    function in_sentence(string $text, ?string $locale = null): string
+    {
+        return Format::inSentence($text, $locale);
     }
 }
 

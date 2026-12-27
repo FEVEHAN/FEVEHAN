@@ -2,6 +2,7 @@
 
 namespace App\Domain\Payments;
 
+use App\Models\Payment;
 use Illuminate\Http\Request;
 
 /**
@@ -53,6 +54,15 @@ interface PaymentGateway
      * @throws PaymentException when the charge could not be tried
      */
     public function charge(PaymentRequest $request): PaymentResult;
+
+    /**
+     * Sends a part of a captured payment, or all of it, back to the card
+     * (kuruş). A refusal is a result (successful: false) with what was sent
+     * before it stopped; only a provider that cannot be asked at all throws.
+     *
+     * @throws PaymentException when the refund could not be tried
+     */
+    public function refund(Payment $payment, int $amount): RefundResult;
 
     /**
      * What the first digits of a card (6 to 8, never the whole number) say

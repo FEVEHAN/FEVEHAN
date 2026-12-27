@@ -12,6 +12,8 @@ use App\Events\OrderDelivered;
 use App\Events\OrderPlaced;
 use App\Events\OrderShipped;
 use App\Events\OutForDelivery;
+use App\Events\ReturnApproved;
+use App\Events\ReturnCodeRenewed;
 use App\Events\ShipmentDelayed;
 use App\Events\StockReplenished;
 use App\Mail\BackInStock;
@@ -23,6 +25,7 @@ use App\Mail\OrderCancelled as OrderCancelledMail;
 use App\Mail\OrderConfirmation;
 use App\Mail\OutForDelivery as OutForDeliveryMail;
 use App\Mail\PartialShipment;
+use App\Mail\ReturnLabel;
 use App\Mail\Shipped;
 use App\Mail\ShippingDelayed;
 use App\Mail\TransferCancelled;
@@ -36,6 +39,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Reminder;
+use App\Models\ReturnRequest;
 use App\Models\Shipment;
 use App\Models\StockAlert;
 use App\Models\User;
@@ -141,9 +145,9 @@ class ListenersTest extends TestCase
         $asked = OrderItem::factory()->for($order)->create();
         OrderItem::factory()->for($order)->create();
 
-        OrderCancellationRequested::dispatch($order, null, [$asked->id]);
+        OrderCancellationRequested::dispatch($order, null, [$asked->id => 1]);
 
-        Mail::assertQueued(CancelRequestReceived::class, fn (CancelRequestReceived $mail): bool => $mail->itemIds === [$asked->id]);
+        Mail::assertQueued(CancelRequestReceived::class, fn (CancelRequestReceived $mail): bool => $mail->units === [$asked->id => 1]);
     }
 
     public function test_a_parcel_with_lines_still_to_come_is_a_partial_shipment(): void
@@ -181,6 +185,18 @@ class ListenersTest extends TestCase
 
         Mail::assertQueued(OrderCancelledMail::class, fn (OrderCancelledMail $mail): bool => $mail->order->is($cancelled));
         Mail::assertQueued(TransferCancelled::class, fn (TransferCancelled $mail): bool => $mail->order->is($expired));
+    }
+
+    public function test_a_renewed_return_code_is_mailed_beside_the_first_one(): void
+    {
+        $return = ReturnRequest::factory()->create(['return_code' => 'YK-11 111 111', 'return_code_expires_at' => '2026-12-17']);
+
+        ReturnApproved::dispatch($return);
+        $return->update(['return_code' => 'YK-22 222 222', 'return_code_expires_at' => '2026-12-25']);
+        ReturnCodeRenewed::dispatch($return);
+
+        Mail::assertQueued(ReturnLabel::class, 2);
+        Mail::assertQueued(ReturnLabel::class, fn (ReturnLabel $mail): bool => $mail->renewed && $mail->returnRequest->return_code === 'YK-22 222 222');
     }
 
     public function test_a_delivered_candle_sets_a_refill_reminder(): void

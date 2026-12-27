@@ -53,7 +53,7 @@ final class StockistsSettings
                                     ->regex('/^\+?[\d\s()\-]{7,20}$/')
                                     ->placeholder('0216 000 00 00'),
                                 Toggle::make('pickup')
-                                    ->label(__('Siparişler bu mağazadan teslim alınabilir'))
+                                    ->label(__('Siparişler bu mağazadan teslim alınabilir.'))
                                     ->helperText(__('Açıkken müşteri ödemede “Mağazadan Teslim” ile bu mağazayı seçebilir.'))
                                     ->columnSpanFull(),
                             ])
@@ -69,7 +69,7 @@ final class StockistsSettings
                             ->addActionLabel(__('Bu Şehre Mağaza Ekle'))
                             ->columnSpanFull(),
                     ])
-                    ->itemLabel(fn (array $state): string => (data_get($state, 'name.tr') ?: __('Yeni Şehir')).'  ·  '.__(':count mağaza', ['count' => count((array) ($state['shops'] ?? []))]))
+                    ->itemLabel(fn (array $state): string => (data_get($state, 'name.tr') ?: __('Yeni Şehir')).'  ·  '.trans_choice(':count mağaza', count((array) ($state['shops'] ?? []))))
                     ->collapsible()
                     ->reorderableWithButtons()
                     ->defaultItems(0)

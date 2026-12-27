@@ -125,12 +125,12 @@ class ReportsBlueprintTest extends TestCase
         }
     }
 
-    public function test_the_pending_work_cards_are_the_eight_named_and_refresh_every_two_minutes(): void
+    public function test_the_pending_work_cards_are_the_ten_named_and_refresh_every_two_minutes(): void
     {
         $this->assertSame('120s', (new \ReflectionProperty(PendingWork::class, 'pollingInterval'))->getDefaultValue());
         $widget = Livewire::test(PendingWork::class);
 
-        foreach (['Hazırlanacak Sipariş', 'Bekleyen Havale', 'Onay Bekleyen Değerlendirme'] as $card) {
+        foreach (['Hazırlanacak Sipariş', 'Bekleyen Havale', 'İptal Talebi', 'Bekleyen Para İadesi', 'Onay Bekleyen Değerlendirme'] as $card) {
             $widget->assertSee(__($card));
         }
         $source = file_get_contents(app_path('Filament/Widgets/PendingWork.php'));

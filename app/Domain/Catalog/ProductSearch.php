@@ -281,7 +281,7 @@ final class ProductSearch
                 foreach (preg_split('/[\s,·()\/]+/u', (string) $name) ?: [] as $word) {
                     $folded = SearchText::phrase($word);
 
-                    if (strlen($folded) > 2 && ! str_contains($folded, ' ') && ! isset($vocabulary[$folded])) {
+                    if (strlen($folded) > 2 && ! str_contains($folded, ' ') && ! isset($vocabulary[$folded]) && ! SearchText::isSmallWord($folded)) {
                         $vocabulary[$folded] = $locale === 'tr' ? tr_lower($word) : mb_strtolower($word);
                     }
                 }

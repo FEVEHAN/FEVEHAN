@@ -66,15 +66,15 @@ final class Topics
     /** The answer to an emergency, or null. */
     public static function emergency(string $lower): ?Reply
     {
-        return self::asks($lower, self::EMERGENCY)
-            ? self::page(__('Hemen 114 Ulusal Zehir Danışma Merkezini arayın; 7/24 ve ücretsizdir. Yutulduysa kusturmayın, göze kaçtıysa bol suyla yıkayın. <0>Ürün Güvenliği</0>'), ['product-safety'], __('Ürün Güvenliği'))
+        return self::asks($lower, [Lexicon::with('emergency', self::EMERGENCY[0])])
+            ? self::page(__('Hemen 114 Ulusal Zehir Danışma Merkezini arayın; günün her saati yanıt verir. Yutulduysa kusturmayın, göze kaçtıysa bol suyla yıkayın. <0>Ürün Güvenliği</0>'), ['product-safety'], __('Ürün Güvenliği'))
             : null;
     }
 
     /** The subject the question asks about, or null. */
     public static function subject(string $lower): ?string
     {
-        return self::first($lower, self::SUBJECTS);
+        return Lexicon::phrase($lower) ?? self::first($lower, self::SUBJECTS);
     }
 
     public static function broad(string $lower): ?string
@@ -123,11 +123,11 @@ final class Topics
             'flame' => self::care(__('Fitil mumun içinde boğulmuş olabilir. Söndürüp fazla mumu kâğıt havluyla alın, yeniden yakın. <0>Bakım Rehberi</0>')),
             'incense' => self::care(__('Ucu 10 saniye yakın, alevi üfleyip söndürün; uç kor olarak kalsın. Çubuk, tütsülükte ve havalandırılan odada yaklaşık 30 dakika yanar. <0>Bakım Rehberi</0>')),
             'spray' => self::care(__('Havaya, en az 30 cm uzaktan iki üç kez sıkın. Kumaşta ve ahşapta leke bırakabilir. <0>Bakım Rehberi</0>')),
-            'diffuser' => self::care(__('200 ml difüzör 8–10 hafta kokar. Çubukları haftada bir çevirin; dolumda yeni çubuk kullanın, eskisi kokuyu iyi taşımaz. <0>Bakım Rehberi</0>')),
+            'diffuser' => self::care(__('100 ml difüzör 4–5 hafta kokar. Çubukları haftada bir çevirin; dolumda yeni çubuk kullanın, eskisi kokuyu iyi taşımaz. <0>Bakım Rehberi</0>')),
             'refill' => self::page(__('Difüzör şişenizi dolumla yenileyebilir, boş mum kaplarınızı ücretsiz kargoyla bize gönderip puan kazanabilirsiniz. <0>Dolum Programı</0>'), ['refill-program'], __('Dolum Programı')),
             'candle' => self::care(__('İlk yakışta 2 saat yakın; yüzey kenara kadar erisin. Her yakıştan önce fitili 5 mm kesin, bir seferde en fazla 4 saat yakın. <0>Bakım Rehberi</0>')),
             'ingredients' => self::page(__('Ne kullandığımızı ve ne kullanmadığımızı <0>Malzemelerimiz ve Güvenlik</0> sayfasında yazdık.'), ['ingredients']),
-            'size', 'rooms' => self::page(__('5–15 m² oda için 90 g mum ya da 100 ml difüzör, 20–30 m² için 220 g mum, 30–40 m² için 450 g mum uygundur; bu iki boyda difüzör 200 ml olur. Odaya göre koku önerileri: <0>Koku Seçim Rehberi</0>.'), ['selection-guide'], __('Koku Seçim Rehberi')),
+            'size', 'rooms' => self::page(__('5–15 m² oda için 90 g mum ya da 100 ml difüzör, 20–30 m² için 220 g mum, 30–40 m² için 450 g mum uygundur; bu iki odada 100 ml difüzöre 6 çubuk konur. Odaya göre koku önerileri: <0>Koku Seçim Rehberi</0>.'), ['selection-guide'], __('Koku Seçim Rehberi')),
             'price' => self::page(__('Güncel fiyatlar ürün sayfalarında. Fiyatı düşen ürünler <0>İndirimler</0>, deneme boyları <1>Önce Deneyin</1> sayfasında.'), ['outlet', 'discovery-program']),
             'scent' => self::page(__('Birkaç kısa soruyla size uygun kokuyu bulmak için <0>Koku Bulucu</0>’yu deneyin; odaya göre seçmek isterseniz <1>Koku Seçim Rehberi</1>’ne bakın.'), ['scent-finder', 'selection-guide']),
             default => Reply::text(__('Rica ederiz. Başka bir sorunuz olursa buraya yazın.')),
@@ -157,7 +157,7 @@ final class Topics
     private static function first(string $lower, array $subjects): ?string
     {
         foreach ($subjects as $subject => $groups) {
-            if (self::asks($lower, $groups)) {
+            if (self::asks($lower, Lexicon::subject($subject, $groups))) {
                 return $subject;
             }
         }

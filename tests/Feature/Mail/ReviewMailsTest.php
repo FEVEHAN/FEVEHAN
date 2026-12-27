@@ -9,6 +9,7 @@ use App\Mail\DeliveredReview;
 use App\Mail\ReviewPublished;
 use App\Mail\ReviewRejected;
 use App\Mail\ReviewReminder;
+use App\Mail\ReviewRemoved;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Review;
@@ -121,5 +122,22 @@ class ReviewMailsTest extends MailTestCase
         ]);
 
         $this->assertMatchesDesign(new ReviewRejected($turkish->fresh()), 'en');
+    }
+
+    public function test_review_removed_matches_the_design_system(): void
+    {
+        $attributes = ['status' => ReviewStatus::Removed, 'created_at' => '2026-12-12 20:10'];
+
+        $turkish = $this->review([...$attributes,
+            'reject_reason' => 'Değerlendirme bir sağlık iddiası içeriyor (“baş ağrımı geçirdi”). Ürünlerimiz tıbbi ürün değildir; bu tür ifadeler yayınlanamaz.',
+        ]);
+        $this->assertMatchesDesign(new ReviewRemoved($turkish));
+
+        $turkish->update([
+            'reject_reason' => 'The review makes a health claim (“it cured my headache”). Our products are not medical products, so such statements cannot be published.',
+            'locale' => 'en',
+        ]);
+
+        $this->assertMatchesDesign(new ReviewRemoved($turkish->fresh()), 'en');
     }
 }

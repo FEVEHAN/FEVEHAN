@@ -105,6 +105,23 @@ class Review extends Model
         $query->where('status', ReviewStatus::Pending);
     }
 
+    /**
+     * What the review was written for, said beside it (Değerlendirme ve
+     * Yorum Kuralları › 4; Reklam Yönetmeliği: a review that brought its
+     * author a benefit is marked): the points, the coupon or both; null
+     * when it earned nothing. Static so the list components can ask for a
+     * review that is not a model.
+     */
+    public static function incentiveLabel(int $points, bool $coupon): ?string
+    {
+        return match (true) {
+            $points > 0 && $coupon => __('Puan ve kupon karşılığı yazıldı'),
+            $points > 0 => __('Puan karşılığı yazıldı'),
+            $coupon => __('Kupon karşılığı yazıldı'),
+            default => null,
+        };
+    }
+
     /** The customer's video for the page, or null: src, poster, captions (<x-lightbox :video>). @return array{src: string, poster: null, captions: null}|null */
     public function playableVideo(): ?array
     {

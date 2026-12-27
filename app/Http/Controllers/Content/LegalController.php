@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Content;
 use App\Domain\Content\CompanyTokens;
 use App\Domain\Content\HtmlSanitizer;
 use App\Domain\Content\SafetyNotices;
+use App\Domain\Product\SafetySheets;
 use App\Http\Controllers\Controller;
 use App\Models\Page;
 use Dom\HTMLDocument;
@@ -25,15 +26,15 @@ use Symfony\Component\HttpFoundation\Response;
  * table of contents. A version below 1.0 is a draft and says so.
  *
  * Views: pages.legal.<name> when the page adds something of its own (the
- * withdrawal form, the emergency notice, the company registry from
- * config('shop.company'), the KVKK application form), pages.legal.document
- * otherwise.
+ * withdrawal form, the emergency notice, the cookie switches, the KVKK
+ * application form), pages.legal.document otherwise.
  *
  * Files on the "local" disk (storage/app/private), offered only when present:
  * - legal/<name>/<version>/<locale>.pdf: the text of that version as PDF,
  *   downloaded from ?format=pdf (“PDF Olarak İndir”). Without one the page
  *   offers printing only (the browser can save it as PDF).
- * - legal/gbf/<sheet>.pdf: a safety data sheet, product-safety ?gbf=<sheet>.
+ * - legal/gbf/<sheet>.pdf: a safety data sheet, product-safety ?gbf=<sheet>
+ *   (SafetySheets; uploaded in the panel, decision 0175).
  */
 class LegalController extends Controller
 {
@@ -54,9 +55,9 @@ class LegalController extends Controller
 
         if ($name === 'product-safety' && $request->filled('gbf')) {
             $sheet = (string) $request->query('gbf');
-            abort_unless(preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $sheet) === 1, 404);
+            abort_unless(SafetySheets::valid($sheet), 404);
 
-            return $this->download("legal/gbf/{$sheet}.pdf", "gbf-{$sheet}.pdf");
+            return $this->download(SafetySheets::path($sheet), "gbf-{$sheet}.pdf");
         }
 
         $body = $this->withoutMissingSheets($sanitizer->clean(CompanyTokens::fill((string) $page->body)));
@@ -168,16 +169,16 @@ class LegalController extends Controller
     {
         /* A sheet that is not there yet has no version and no date either. */
         $body = (string) preg_replace_callback(
-            '#<tr\b(?:(?!</tr>).)*[?&]gbf=([a-z0-9-]+)"(?:(?!</tr>).)*</tr>#s',
-            fn (array $match): string => Storage::disk('local')->exists("legal/gbf/{$match[1]}.pdf")
+            '#<tr\b(?:(?!</tr>).)*[?&]gbf=('.SafetySheets::NAME.')"(?:(?!</tr>).)*</tr>#s',
+            fn (array $match): string => SafetySheets::exists($match[1])
                 ? $match[0]
                 : (string) preg_replace('#(<td\b[^>]*>)[^<]+(</td>)#', '$1–$2', $match[0]),
             $body,
         );
 
         return (string) preg_replace_callback(
-            '#<a\b[^>]*href="[^"]*[?&]gbf=([a-z0-9-]+)"[^>]*>.*?</a>#s',
-            fn (array $match): string => Storage::disk('local')->exists("legal/gbf/{$match[1]}.pdf")
+            '#<a\b[^>]*href="[^"]*[?&]gbf=('.SafetySheets::NAME.')"[^>]*>.*?</a>#s',
+            fn (array $match): string => SafetySheets::exists($match[1])
                 ? $match[0]
                 : '<span class="text-secondary">'.e(__('Hazırlanıyor')).'</span>',
             $body,

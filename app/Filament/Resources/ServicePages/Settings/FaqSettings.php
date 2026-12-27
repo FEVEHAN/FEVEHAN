@@ -7,6 +7,7 @@ use App\Filament\Pages\SettingsPage;
 use App\Filament\Support\ContentFields;
 use App\Filament\Support\Fields;
 use App\Filament\Support\RichText;
+use App\Support\Localization\Locales;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -39,7 +40,7 @@ final class FaqSettings
                             ->schema([
                                 Fields::translatableText('question', __('Soru'), 200, required: true),
                                 Fields::localeTabs('answer', fn (string $locale): array => [
-                                    ContentFields::body("answer.{$locale}")->required($locale === 'tr'),
+                                    ContentFields::body("answer.{$locale}", $locale === 'tr'),
                                 ]),
                             ])
                             ->itemLabel(fn (array $state): ?string => data_get($state, 'question.tr'))
@@ -98,37 +99,24 @@ final class FaqSettings
     }
 
     /**
-     * The built-in questions with both languages, group by group.
+     * The built-in questions in every known language, group by group.
      *
      * @return list<array<string, mixed>>
      */
     private static function builtInFaq(): array
     {
         $faq = app(Faq::class);
-        $built = [];
-
-        $current = app()->getLocale();
-
-        try {
-            foreach (['tr', 'en'] as $locale) {
-                app()->setLocale($locale);
-                $built[$locale] = $faq->defaults();
-            }
-        } finally {
-            app()->setLocale($current);
-        }
+        $built = Locales::each(fn (string $locale): array => Locales::in($locale, fn (): array => $faq->defaults()));
+        $html = fn (mixed $text): ?string => $text === null ? null : (string) ($text instanceof HtmlString ? $text->toHtml() : $text);
 
         return array_map(fn (array $group, int $index): array => [
             'key' => $group[0],
             'icon' => $group[1],
-            'title' => ['tr' => $group[2], 'en' => $built['en'][$index][2] ?? null],
+            'title' => Locales::each(fn (string $locale): ?string => $built[$locale][$index][2] ?? null),
             'items' => array_map(fn (array $item, int $position): array => [
-                'question' => ['tr' => $item[0], 'en' => $built['en'][$index][3][$position][0] ?? null],
-                'answer' => [
-                    'tr' => (string) ($item[1] instanceof HtmlString ? $item[1]->toHtml() : $item[1]),
-                    'en' => (string) (($english = $built['en'][$index][3][$position][1] ?? null) instanceof HtmlString ? $english->toHtml() : $english),
-                ],
+                'question' => Locales::each(fn (string $locale): ?string => $built[$locale][$index][3][$position][0] ?? null),
+                'answer' => Locales::each(fn (string $locale): ?string => $html($built[$locale][$index][3][$position][1] ?? null)),
             ], $group[3], array_keys($group[3])),
-        ], $built['tr'], array_keys($built['tr']));
+        ], $built[Locales::DEFAULT], array_keys($built[Locales::DEFAULT]));
     }
 }

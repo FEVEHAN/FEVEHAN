@@ -7,6 +7,7 @@ use App\Domain\Content\LinkTargets;
 use App\Domain\Content\Pages\HelpPage;
 use App\Filament\Pages\SettingsPage;
 use App\Filament\Support\Fields;
+use App\Support\Localization\Locales;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -150,14 +151,14 @@ final class HelpSettings
     }
 
     /**
-     * A Turkish text with its English, from the translation files.
+     * A Turkish text with its translation in every known language, from the translation files.
      *
      * @param  array<string, mixed>  $replace
-     * @return array{tr: string, en: string}
+     * @return array<string, string>
      */
     private static function both(string $text, array $replace = []): array
     {
-        return ['tr' => __($text, $replace, 'tr'), 'en' => __($text, $replace, 'en')];
+        return Locales::each(fn (string $locale): string => __($text, $replace, $locale));
     }
 
     /** @return list<array<string, mixed>> */

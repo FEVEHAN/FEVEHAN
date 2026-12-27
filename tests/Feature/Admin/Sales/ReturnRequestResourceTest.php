@@ -10,6 +10,7 @@ use App\Enums\UserRole;
 use App\Events\ExchangeShipped;
 use App\Events\ReturnApproved;
 use App\Events\ReturnArrived;
+use App\Events\ReturnCodeRenewed;
 use App\Events\ReturnRefunded;
 use App\Events\ReturnRejected;
 use App\Filament\Resources\ReturnRequests\Pages\ListReturnRequests;
@@ -146,6 +147,49 @@ class ReturnRequestResourceTest extends TestCase
         $card = GiftCard::query()->where('user_id', $return->user_id)->sole();
         $this->assertSame(125000, $card->balance);
         $this->assertSame(PaymentStatus::Paid, $return->order->refresh()->payment_status);
+    }
+
+    public function test_a_return_of_an_order_given_back_before_is_finished_without_money(): void
+    {
+        Event::fake([ReturnRefunded::class]);
+        $this->actingAsAdmin();
+        $return = $this->returnOf(['status' => ReturnStatus::Inspecting]);
+        $return->order->payments()->update(['refunded_amount' => 250000, 'status' => PaymentStatus::Refunded]);
+        $return->order->update(['payment_status' => PaymentStatus::Refunded]);
+
+        Livewire::test(ViewReturnRequest::class, ['record' => $return->getRouteKey()])
+            ->mountAction('refund')
+            ->assertMountedActionModalSee('İade edilecek tutar yok.')
+            ->callMountedAction()
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(ReturnStatus::Refunded, $return->refresh()->status);
+        $this->assertSame(0, $return->refund_amount);
+        $this->assertSame(1, $return->items()->first()->orderItem->returned_quantity);
+        $this->assertDatabaseCount('payment_refunds', 0);
+        $this->assertDatabaseMissing('order_events', ['order_id' => $return->order_id, 'status' => 'refunded']);
+        Event::assertDispatched(ReturnRefunded::class);
+    }
+
+    public function test_a_new_code_is_given_only_when_the_old_ones_days_are_over(): void
+    {
+        Event::fake([ReturnCodeRenewed::class]);
+        $this->actingAsAdmin(UserRole::Support);
+        $return = $this->returnOf(['status' => ReturnStatus::InTransit, 'return_code' => 'IADE-1111', 'return_code_expires_at' => today()]);
+
+        Livewire::test(ViewReturnRequest::class, ['record' => $return->getRouteKey()])->assertActionHidden('renewCode');
+
+        $return->update(['return_code_expires_at' => today()->subDay()]);
+
+        Livewire::test(ViewReturnRequest::class, ['record' => $return->getRouteKey()])
+            ->callAction('renewCode')
+            ->assertNotified('Yeni iade kodu verildi.')
+            ->assertActionHidden('renewCode');
+
+        $return->refresh();
+        $this->assertNotSame('IADE-1111', $return->return_code);
+        $this->assertTrue($return->return_code_expires_at->isSameDay(today()->addDays((int) config('shop.return_code_days'))));
+        Event::assertDispatched(ReturnCodeRenewed::class);
     }
 
     public function test_support_cannot_refund(): void

@@ -14,21 +14,22 @@
     $expected = $presenter?->expectedText();
     $stage = match ($status) {
         null, OrderStatus::Cancelled => null,
-        OrderStatus::PendingPayment => 0,
+        OrderStatus::PendingPayment => $presenter->isDigital() ? null : 0,
         OrderStatus::Processing => $presenter->isDigital() ? null : 1,
         OrderStatus::Shipped => 2,
-        default => 4,
+        default => $presenter->isDigital() ? null : 4,
     };
-    $special = $presenter?->pickupPanel() ?? $presenter?->carrierPanel();
+    $special = $presenter?->pickupPanel() ?? $presenter?->digitalPanel() ?? $presenter?->carrierPanel();
     $panel = match (true) {
         $order === null => null,
         $special !== null => [$special['icon'], $special['tone'], $special['text'], $special['title']],
-        $status === OrderStatus::PendingPayment => ['clock', 'warning', __('Ödemeniz gelince siparişiniz hazırlanır.')],
-        $status === OrderStatus::Processing => ['box', null, $expected ? tagged(__('Tahmini teslim <0>:date</0>; kargoya verilince SMS ve e-posta gelir.', ['date' => $expected]), ['<strong>']) : __('Kargoya verilince SMS ve e-posta gelir.')],
-        $status === OrderStatus::Shipped => ['truck', null, $expected ? tagged(__('Tahmini teslim <0>:date</0>. Kurye çıkınca telefonunuza SMS gelir.', ['date' => $expected]), ['<strong>']) : __('Kurye çıkınca telefonunuza SMS gelir.')],
+        $status === OrderStatus::PendingPayment => ['clock', 'warning', $presenter->isDigital() ? __('Ödemeniz gelince siparişiniz e-postayla teslim edilir.') : __('Ödemeniz gelince siparişiniz hazırlanır.')],
+        $status === OrderStatus::Processing => ['box', null, $expected ? tagged(__('Tahmini teslim <0>:date</0>; kargoya verilince e-posta göndeririz.', ['date' => $expected]), ['<strong>']) : __('Kargoya verilince e-posta göndeririz.')],
+        $status === OrderStatus::Shipped => ['truck', null, $expected ? tagged(__('Tahmini teslim <0>:date</0>; dağıtıma çıkınca e-posta göndeririz.', ['date' => $expected]), ['<strong>']) : __('Dağıtıma çıkınca e-posta göndeririz.')],
         in_array($status, [OrderStatus::Delivered, OrderStatus::PartiallyReturned], true) => ['check', 'success', $order->delivered_at ? __(':date:suffix teslim edildi. Paketi bulamıyorsanız 48 saat içinde bize yazın.', ['date' => date_text($order->delivered_at).', '.time_text($order->delivered_at), 'suffix' => tr_suffix(time_text($order->delivered_at))]) : __('Paketi bulamıyorsanız 48 saat içinde bize yazın.')],
-        $status === OrderStatus::Returned => ['return', null, __('Ürünler bize ulaştı ve paranız iade edildi.')],
-        default => ['close', 'danger', __('Sipariş iptal edildi. Ödeme yaptıysanız paranız aynı gün iade edildi.')],
+        $status === OrderStatus::Returned => ['return', null, __('Siparişin tamamı iade edildi; ayrıntılar e-postanızda.')],
+        /* How much went back and where stays in the e-mail (privacy). */
+        default => ['close', 'danger', $order->paid_at === null ? __('Sipariş iptal edildi; sizden ödeme alınmadı.') : __('Sipariş iptal edildi. İade ayrıntıları e-postanızda.')],
     };
     $parcels = $presenter?->parcels() ?? [];
     $heading = $panel[3] ?? ($status === OrderStatus::Shipped && $order->eta instanceof \Carbon\CarbonInterface && $order->eta->isTomorrow() ? __('Yarın Kapınızda') : $order?->status_label);
@@ -39,7 +40,11 @@
         $returnPanel = $returnPresenter->panel();
         $returnDay = date_text($return->refunded_at ?? $return->updated_at, 'day');
         $returnText = match ($return->status) {
-            ReturnStatus::Refunded => __('Para iadeniz :date:suffix yapıldı. Hesabınıza yansıması bankanıza göre 2–10 iş günü sürebilir.', ['date' => $returnDay, 'suffix' => tr_suffix($returnDay)]),
+            ReturnStatus::Refunded => match (true) {
+                $returnPresenter->destination()->money === 0 => __('İadeniz :date:suffix hediye kartı bakiyesi olarak yüklendi; ayrıntılar e-postanızda.', ['date' => $returnDay, 'suffix' => tr_suffix($returnDay)]),
+                ! $returnPresenter->isPaidOut() => __('Para iadeniz gönderiliyor; ayrıntılar e-postanızda.'),
+                default => __('Para iadeniz :date:suffix yapıldı. Hesabınıza yansıması bankanıza göre 2–10 iş günü sürebilir.', ['date' => $returnDay, 'suffix' => tr_suffix($returnDay)]),
+            },
             ReturnStatus::Rejected => __('Talebiniz kabul edilmedi; ayrıntılar e-postanızda.'),
             default => $returnPanel['text'],
         };
@@ -52,6 +57,9 @@
 <x-page-header :title="__('Sipariş Takibi')" :description="$intro" :crumbs="$crumbs" />
 <div class="container container--narrow stack stack--xl section">
   <x-outage-notice service="shipping" />
+@if (session('link_expired'))
+  <x-alert kind="info" :title="__('Bağlantının Süresi Doldu')">{{ __('Siparişinizin güncel durumu burada. E-posta adresinizi ya da telefonunuzu yazmanız yeterli.') }}</x-alert>
+@endif
   <form class="card stack stack--md" action="{{ route('order-tracking.lookup') }}" method="post" novalidate>
     @csrf
     <div class="form-row">
@@ -62,7 +70,7 @@
   </form>
 @if ($return !== null)
   <section class="stack stack--md" aria-labelledby="tr-result" aria-live="polite">
-    <div class="cluster cluster--between"><h2 class="title-md" id="tr-result" translate="no">{{ $return->number }}</h2><x-badge :variant="$return->status_tone">{{ $return->status_label }}</x-badge></div>
+    <div class="cluster cluster--between"><h2 class="title-md" id="tr-result" translate="no">{{ $return->number }}</h2><x-badge :variant="$return->status_tone">{{ $returnPresenter->statusLabel() }}</x-badge></div>
     <x-order-status :icon="$returnPanel['icon']" :tone="$returnPanel['tone']" :title="$returnPanel['title']" :text="$returnText" heading-id="tr-status">
 @if ($returnPresenter->stage() !== null)
       <x-order-track :stage="$returnPresenter->stage()" :labels="$returnPresenter::steps($return)" labelled />

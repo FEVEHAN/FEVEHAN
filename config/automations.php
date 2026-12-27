@@ -123,6 +123,11 @@ return [
         'at' => '09:00',
     ],
 
+    /* Favori Bildirimi: a member's favourites that got cheaper or can be bought again, one e-mail a day at most (11:00); marketing consent only. */
+    'favourites' => [
+        'enabled' => true,
+    ],
+
     /* Baktığınız Ürün: views of one product within window_days, delay_hours after the last view, once per cooldown_days. */
     'browse' => [
         'enabled' => true,
@@ -157,9 +162,10 @@ return [
         'days_before' => 3,
     ],
 
-    /* Hediye kartı: delivered to the recipient on deliver_at (the scan runs every few minutes). */
+    /* Hediye kartı: delivered to the recipient on deliver_at (the scan runs every few minutes); a chosen day at "at", never in the middle of the night. */
     'gift_card' => [
         'enabled' => true,
+        'at' => '10:00',
     ],
 
     /*

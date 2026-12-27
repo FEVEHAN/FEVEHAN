@@ -102,7 +102,7 @@ abstract class SettingsPage extends Page
 
         $this->afterSave();
 
-        Notification::make()->success()->title(__('Ayarlar kaydedildi'))->send();
+        Notification::make()->success()->title(__('Ayarlar kaydedildi.'))->send();
     }
 
     /** A stored value as the form shows it; null when the key is not stored. */

@@ -7,6 +7,7 @@ use App\Models\GiftReceipt;
 use App\Support\Localization\Locales;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class GiftLinksPageTest extends PromoPageTestCase
 {
@@ -58,6 +59,58 @@ class GiftLinksPageTest extends PromoPageTestCase
         $response->assertSee('There’s a Gift Card for You');
     }
 
+    public function test_what_is_left_on_a_partly_spent_card_stands_beside_its_amount(): void
+    {
+        $card = $this->card();
+
+        $this->get($card->viewUrl('tr'))->assertOk()->assertSeeInOrder(['Tutar', money(100000), 'Kalan Bakiye', money(25000), 'Son Kullanma']);
+
+        $card->forceFill(['balance' => $card->initial_amount])->save();
+
+        $this->get($card->viewUrl('tr'))->assertOk()->assertDontSee('Kalan Bakiye')->assertSee(money(100000).' bakiyeyle alabileceğiniz');
+    }
+
+    /** @param array<string, mixed> $state */
+    #[DataProvider('cardsThatCannotPay')]
+    public function test_a_card_that_can_no_longer_pay_says_why_and_shows_no_code(array $state, string $title, string $englishTitle, string $step): void
+    {
+        $card = $this->card();
+        $card->forceFill($state)->save();
+
+        $response = $this->get($card->viewUrl('tr'))->assertOk();
+
+        $this->assertTitle($response, 'Hediye Kartınız');
+        $response->assertSee($title)
+            ->assertSee($step)
+            ->assertDontSee('HK7Q-2M9X-4PLD')
+            ->assertDontSee('Hesabıma Ekle')
+            ->assertDontSee('Nasıl Kullanılır?')
+            ->assertDontSee('Kartınıza Sığan Kokular');
+
+        $this->get($card->viewUrl('en'))->assertOk()->assertSee($englishTitle)->assertDontSee('HK7Q-2M9X-4PLD');
+    }
+
+    /** @return array<string, array{array<string, mixed>, string, string, string}> */
+    public static function cardsThatCannotPay(): array
+    {
+        return [
+            'closed' => [['is_active' => false], 'Bu Kart Kullanıma Kapalı', 'This Card Is Closed', 'Bize Yazın'],
+            'expired' => [['expires_at' => '2025-11-24'], 'Kartın Süresi Doldu', 'The Card Has Expired', '24 Kasım 2025'],
+            'spent' => [['balance' => 0], 'Kartın Bakiyesi Bitti', 'The Card Is Used Up', 'Alışverişe Başla'],
+        ];
+    }
+
+    public function test_a_closed_card_names_neither_its_sender_nor_its_amount(): void
+    {
+        $card = $this->card();
+        $card->forceFill(['is_active' => false])->save();
+
+        $main = Str::between((string) $this->get($card->viewUrl('tr'))->assertOk()->getContent(), '<main', '</main>');
+
+        $this->assertStringNotContainsString('Ayşe', $main);
+        $this->assertStringNotContainsString(money(100000), $main);
+    }
+
     public function test_an_unsigned_or_altered_gift_card_link_is_refused(): void
     {
         $card = $this->card();
@@ -81,6 +134,7 @@ class GiftLinksPageTest extends PromoPageTestCase
         $response->assertSee('aria-label="Hediye fişinin karekodu, HF-2026-000012"', false);
         $response->assertSee('Değişim ya da iade için bu numara yeterli; fiş 14 Ocak 2027’ye kadar geçerli.');
         $response->assertSee('Elif’e haber verilmez; fiyat size de gösterilmez.');
+        $response->assertSee('Tutar size hediye kartı olarak gelir; 2 yıl geçerlidir.');
         $response->assertSee(route('gift-return', ['mode' => 'exchange']), false);
         $response->assertSee(route('gift-return', ['mode' => 'credit']), false);
         $response->assertSee('noindex', false);
@@ -114,6 +168,7 @@ class GiftLinksPageTest extends PromoPageTestCase
         $response->assertOk();
         $response->assertSee('Bu Fiş Kullanıldı');
         $response->assertDontSee('Bakiyeye Çevir');
+        $response->assertDontSee('kadar geçerli.');
     }
 
     public function test_an_unsigned_gift_receipt_link_is_refused(): void

@@ -100,7 +100,7 @@ class ContentSeeder extends Seeder
                 'body' => $row['body'],
                 'updated_label' => $row['updated_label'],
                 'version' => $row['version'],
-                'effective_at' => $row['version'] !== null ? '2026-12-16' : null,
+                'effective_at' => $row['version'] !== null ? ($row['effective_at'] ?? '2026-12-16') : null,
                 'history' => array_map(fn (array $entry): array => [
                     'version' => $entry['version'],
                     'date' => ['tr' => $entry['date'], 'en' => $entry['date_en']],

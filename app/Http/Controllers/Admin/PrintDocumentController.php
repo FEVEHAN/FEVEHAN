@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\ProductVariant;
 use App\Models\ReturnRequest;
+use App\Support\Localization\Locales;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -16,7 +17,9 @@ use Illuminate\Http\Response;
  * return form (A4). Each is one self-contained page in black and white with
  * the system font and its own @page size; the e-invoice, the parcel label and
  * the order summary come from elsewhere (the invoice integrator, the carrier,
- * the shop's print style). Only panel staff reach them.
+ * the shop's print style). Only panel staff reach them. They are in the
+ * panel's language, except the gift receipt, which travels with the parcel
+ * and is in the order's language.
  */
 class PrintDocumentController extends Controller
 {
@@ -58,7 +61,11 @@ class PrintDocumentController extends Controller
         $order->loadMissing('items');
         $lines = $order->items->filter(fn ($item): bool => collect((array) $receipt->items)->contains(fn ($row): bool => (int) ($row['order_item_id'] ?? 0) === $item->getKey()) || blank($receipt->items));
 
-        return $this->page('print.gift-receipt', ['receipt' => $receipt, 'lines' => $lines], 'A6');
+        /* The receipt goes into the parcel: it is in the order's language, whatever the panel speaks. */
+        return Locales::in(
+            Locales::isKnown((string) $order->locale) ? (string) $order->locale : Locales::DEFAULT,
+            fn (): Response => $this->page('print.gift-receipt', ['receipt' => $receipt, 'lines' => $lines], 'A6'),
+        );
     }
 
     public function returnForm(ReturnRequest $return): Response

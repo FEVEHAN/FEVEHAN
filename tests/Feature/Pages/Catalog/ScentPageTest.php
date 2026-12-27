@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Pages\Catalog;
 
+use App\Enums\ProductType;
+use App\Models\Product;
 use App\Models\Scent;
 
 /**
@@ -46,6 +48,19 @@ class ScentPageTest extends CatalogPageTestCase
             ->assertSee('Its Best-Loved Format')
             ->assertSee('About 45 hours (220 g)')
             ->assertSee('Comparison of Product Types');
+    }
+
+    public function test_the_collections_are_listed_in_the_alphabet_of_the_language(): void
+    {
+        foreach (['Zencefil', 'Çiçek Bahçesi', 'Deniz Tuzu'] as $name) {
+            $scent = Scent::factory()->create(['name' => ['tr' => $name, 'en' => $name]]);
+
+            Product::factory()->ofType(ProductType::Candle)->withDefaultVariant()->create(['scent_id' => $scent->getKey()]);
+            Product::factory()->ofType(ProductType::RoomSpray)->withDefaultVariant()->create(['scent_id' => $scent->getKey()]);
+        }
+
+        /* Byte order would put “Çiçek Bahçesi” after “Zencefil”. */
+        $this->get(route('scents'))->assertOk()->assertSeeInOrder(['Çiçek Bahçesi', 'Deniz Tuzu', 'Zencefil']);
     }
 
     public function test_an_inactive_scent_or_a_second_segment_is_not_found(): void

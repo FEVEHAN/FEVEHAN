@@ -184,13 +184,14 @@ class CartsReferralsRedirectsBlueprintTest extends TestCase
             ->assertTableColumnStateSet('target', 'Kayıt silinmiş', $gone);
     }
 
-    public function test_an_old_address_answers_301_and_a_deleted_one_answers_404(): void
+    public function test_an_old_address_moves_to_the_record_and_a_deleted_one_answers_404(): void
     {
         $this->actingAsAdmin();
         $product = Product::factory()->withDefaultVariant()->create();
         $redirect = SlugRedirect::factory()->create(['locale' => 'tr', 'slug' => 'eski-kok-adres', 'sluggable_type' => Product::class, 'sluggable_id' => $product->getKey()]);
 
-        $this->get('/eski-kok-adres/')->assertStatus(301)->assertRedirectContains($product->translate('slug', 'tr'));
+        $this->get('/eski-kok-adres/')->assertStatus(301)->assertRedirect('/'.$product->translate('slug', 'tr').'/');
+        $this->get('/eski-kok-adres/?view=quick')->assertStatus(301)->assertRedirect('/'.$product->translate('slug', 'tr').'/?view=quick');
 
         $redirect->delete();
 

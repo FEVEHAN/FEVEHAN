@@ -116,7 +116,7 @@ class SendShippingEmails implements ShouldQueueAfterCommit
         $this->notifier->send('delivery-failed', (string) $order->email, new DeliveryFailedMail($order, $event->branch, $event->branchAddress, $event->pickupBy), $order->user, 'delivery-failed:'.$order->number.':'.now()->format('Y-m-d'));
 
         $this->push($order, 'delivery-failed', fn (): array => [__('Paketiniz teslim edilemedi'), filled($event->branch)
-            ? __(':branch şubesinden alabilirsiniz.', ['branch' => $event->branch])
+            ? __(':branch şubesinden alabilirsiniz.', ['branch' => preg_replace('/\s+[Şş]ubesi$/u', '', (string) $event->branch)])
             : __('Ne yapabileceğinizi sipariş sayfasında görün.')], 'delivery-failed-push:'.$order->number.':'.now()->format('Y-m-d'));
     }
 

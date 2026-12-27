@@ -81,11 +81,20 @@ class ProductCardTest extends TestCase
 
     public function test_a_favourite_is_pressed_and_never_asks_for_a_stock_alert(): void
     {
-        $html = (string) $this->blade('<x-product-card :product="$product" in-wishlist />', ['product' => $this->product(['is_sold_out' => true])]);
+        $html = (string) $this->blade('<x-product-card :product="$product" in-wishlist :note="[\'Stoka girince e-postayla haber veririz\', \'info\']" />', ['product' => $this->product(['is_sold_out' => true])]);
 
         $this->assertStringContainsString('aria-label="Amber ve Sedir Kokulu Mum favorilerden çıkar"', $html);
         $this->assertStringContainsString('aria-pressed="true"', $html);
+        $this->assertStringContainsString('Stoka girince e-postayla haber veririz', $html);
         $this->assertStringNotContainsString('data-stock-alert', $html);
+    }
+
+    public function test_a_favourite_nobody_watches_offers_the_stock_alert(): void
+    {
+        $html = (string) $this->blade('<x-product-card :product="$product" in-wishlist />', ['product' => $this->product(['is_sold_out' => true])]);
+
+        $this->assertStringContainsString('aria-pressed="true"', $html);
+        $this->assertStringContainsString('data-stock-alert="amber-ve-sedir-kokulu-mum"', $html);
     }
 
     public function test_a_card_in_the_cart_stays_ticked(): void

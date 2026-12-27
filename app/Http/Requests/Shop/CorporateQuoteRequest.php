@@ -64,7 +64,7 @@ class CorporateQuoteRequest extends FormRequest
             'delivery_date' => ['nullable', 'date', 'after_or_equal:'.self::earliestDelivery(), 'before_or_equal:+1 year'],
             'products' => ['nullable', 'array', 'max:'.count(self::PRODUCTS)],
             'products.*' => ['string', Rule::in(self::PRODUCTS)],
-            'budget_per_person' => ['nullable', 'string', 'max:20', 'regex:/^\d{1,3}([.,\s]?\d{3})*([.,]\d{1,2})?\s*(TL|₺)?$/iu'],
+            'budget_per_person' => ['nullable', 'string', 'max:20', 'regex:/^((TRY|₺)\s*)?\d{1,3}([.,\s]?\d{3})*([.,]\d{1,2})?\s*(TL|TRY|₺)?$/iu'],
             'logo_print' => ['sometimes', 'accepted'],
             'message' => ['nullable', 'string', 'max:'.self::MESSAGE_LIMIT],
         ];
@@ -90,7 +90,7 @@ class CorporateQuoteRequest extends FormRequest
             'quantity.required' => __('Kaç adet hediye düşündüğünüzü seçin.'),
             'quantity.in' => __('Listeden bir seçenek seçin.'),
             'delivery_date.date' => __('Teslim tarihini gün, ay ve yıl olarak seçin.'),
-            'delivery_date.after_or_equal' => __('En erken :days iş günü sonrası.', ['days' => (int) (collect(config('shop.corporate_tiers'))->min('days') ?? 5)]),
+            'delivery_date.after_or_equal' => trans_choice('{1} En erken :days iş günü sonrası.|[0,*] En erken :days iş günü sonrası.', (int) (collect(config('shop.corporate_tiers'))->min('days') ?? 5), ['days' => (int) (collect(config('shop.corporate_tiers'))->min('days') ?? 5)]),
             'delivery_date.before_or_equal' => __('Teslim tarihi en fazla bir yıl sonrası olabilir.'),
             'products.*.in' => __('Listeden bir seçenek seçin.'),
             'budget_per_person.regex' => __('Kişi başı bütçeyi rakamla yazın. Örnek: 750 TL'),
@@ -116,7 +116,7 @@ class CorporateQuoteRequest extends FormRequest
             return null;
         }
 
-        $amount = preg_replace('/\s*(TL|₺)$/iu', '', (string) $budget);
+        $amount = preg_replace('/^\s*(TRY|₺)\s*|\s*(TL|TRY|₺)$/iu', '', (string) $budget);
 
         if (preg_match('/^(.*)[.,](\d{1,2})$/', (string) $amount, $parts) === 1 && preg_match('/[.,\s]\d{3}$/', (string) $amount) !== 1) {
             return (int) preg_replace('/\D/', '', $parts[1]) * 100 + (int) str_pad($parts[2], 2, '0');

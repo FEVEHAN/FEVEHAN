@@ -7,7 +7,8 @@ use Illuminate\Support\HtmlString;
 /**
  * The plain-text part of an e-mail (design-system/src/markup.py ›
  * email_text): the HTML e-mail read as text. Headings and paragraphs are
- * blocks, table rows read "label: value", links "label (url)", a phone
+ * blocks, table rows read "label: value" (the colon as the e-mail's
+ * language writes it), links "label (url)", a phone
  * link only its number. Same content as the HTML, so the two never drift.
  */
 final class PlainText
@@ -50,6 +51,8 @@ final class PlainText
         $text = str_replace(["\u{034F}", "\u{200C}"], '', $text);
 
         $lines = [];
+        /* What the e-mail's language puts between a label and its value: ": ", French " : ". */
+        $between = labelled('', '');
 
         foreach (explode("\n", $text) as $line) {
             $cells = array_values(array_filter(
@@ -61,7 +64,7 @@ final class PlainText
             if (count($cells) > 1 && array_all($cells, fn (string $cell): bool => preg_match(self::LINK_CELL, $cell) === 1)) {
                 array_push($lines, ...$cells);
             } else {
-                $lines[] = implode(': ', $cells);
+                $lines[] = implode($between, $cells);
             }
         }
 

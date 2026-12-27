@@ -21,12 +21,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * A discount code (decision 0102): public (KIS15) or personal (user_id:
  * DOGUMGUNU15, YORUM-8K2Q). value is a percent for "percent" and kuruş for
  * "amount"; every condition is on the coupon (min_basket, product_types:
- * null = every product, is_combinable with another coupon). order_id is
- * the order that earned it (a review coupon).
+ * null = every product). One coupon goes on an order (decision 0165);
+ * points and a gift card go with it. order_id is the order that earned it
+ * (a review coupon).
  */
 #[Fillable([
     'code', 'type', 'value', 'min_basket', 'max_discount', 'product_types', 'starts_at', 'expires_at', 'usage_limit',
-    'per_user_limit', 'used_count', 'single_use', 'is_combinable', 'user_id', 'order_id', 'source', 'source_label',
+    'per_user_limit', 'used_count', 'single_use', 'user_id', 'order_id', 'source', 'source_label',
     'description', 'is_active',
 ])]
 class Coupon extends Model
@@ -43,7 +44,6 @@ class Coupon extends Model
         'min_basket' => 0,
         'used_count' => 0,
         'single_use' => false,
-        'is_combinable' => false,
         'source' => 'campaign',
         'is_active' => true,
     ];
@@ -70,7 +70,6 @@ class Coupon extends Model
             'per_user_limit' => 'integer',
             'used_count' => 'integer',
             'single_use' => 'boolean',
-            'is_combinable' => 'boolean',
             'is_active' => 'boolean',
         ];
     }
@@ -132,6 +131,12 @@ class Coupon extends Model
             && ($this->starts_at === null || $this->starts_at->isPast())
             && ! $this->is_expired
             && ! $this->is_used_up;
+    }
+
+    /** How many orders one member may use it on: a single-use coupon once; null = as many as they like. */
+    public function usesPerMember(): ?int
+    {
+        return $this->single_use ? 1 : $this->per_user_limit;
     }
 
     /** The discount on a basket (kuruş) before shipping; free shipping gives 0 here. */

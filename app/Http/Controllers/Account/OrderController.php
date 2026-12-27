@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Account;
 
+use App\Domain\Orders\OrderStatusTransitions;
 use App\Domain\Returns\OrderCancellation;
+use App\Domain\Returns\OrderLines;
 use App\Domain\Returns\OrderPresenter;
 use App\Domain\Returns\Reorder;
 use App\Domain\Returns\ReturnWindow;
@@ -10,9 +12,11 @@ use App\Domain\Reviews\ReviewInbox;
 use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Account\OrderCancelRequest;
+use App\Models\GiftCard;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Contracts\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -55,7 +59,7 @@ class OrderController extends Controller
             ->forUser($user)
             ->when(self::TABS[$tab], fn (Builder $query, array $statuses) => $query->whereIn('status', $statuses))
             ->when($search !== '', fn (Builder $query) => $this->search($query, $search))
-            ->with(['items.product.images'])
+            ->with(['items.product.images', 'returns.items'])
             ->latestFirst()
             ->paginate(self::PER_PAGE)
             ->withQueryString();
@@ -68,7 +72,7 @@ class OrderController extends Controller
         ]);
     }
 
-    public function show(Order $order, ReviewInbox $reviews): View
+    public function show(Order $order, ReviewInbox $reviews, OrderCancellation $cancellation): View
     {
         Gate::authorize('show', $order);
 
@@ -86,7 +90,11 @@ class OrderController extends Controller
             'order' => $order,
             'presenter' => new OrderPresenter($order),
             'window' => new ReturnWindow($order),
-            'toReview' => $order->status->wasDelivered() && $order->status !== OrderStatus::Returned
+            'cancellable' => $cancellation->quantities($order) !== [],
+            'giftCards' => in_array($order->status, [OrderStatus::Cancelled, OrderStatus::Returned], true)
+                ? new Collection
+                : GiftCard::query()->whereIn('order_item_id', $order->items->modelKeys())->awaitingDelivery()->orderBy('id')->get(),
+            'toReview' => $order->status->wasDelivered() && $order->status !== OrderStatus::Returned && ReviewInbox::isOpenFor($order)
                 ? $reviews->reviewableLines($order)->reject(fn ($item): bool => $order->reviews->contains('product_id', $item->product_id))->values()
                 : collect(),
         ]);
@@ -115,16 +123,23 @@ class OrderController extends Controller
         ]);
     }
 
-    public function cancelForm(Order $order): View
+    /** Every line that can be cancelled chosen; ?summary=1 with items[] and quantities[]: the amounts of that choice (js fields › live summary). */
+    public function cancelForm(Request $request, Order $order, OrderCancellation $cancellation, OrderStatusTransitions $transitions): View
     {
         Gate::authorize('cancel', $order);
 
         $order->load(['items.product.images', 'items.variant', 'payments']);
+        $open = $cancellation->quantities($order);
+        $units = OrderLines::chosen($request, $open, $open);
 
         return view('pages.account.order-cancel', [
             'order' => $order,
             'presenter' => new OrderPresenter($order),
-            'pickup' => OrderCancellation::pickupTime(),
+            'cancellation' => $cancellation,
+            'open' => $open,
+            'units' => $units,
+            'parts' => $units === [] ? null : $transitions->cancelParts($order, $units),
+            'pickup' => OrderCancellation::pickupTime($order),
         ]);
     }
 
@@ -132,11 +147,15 @@ class OrderController extends Controller
     {
         Gate::authorize('cancel', $order);
 
-        $result = $cancellation->cancel($order, (array) $request->validated('items'), $request->validated('reason'));
+        $result = $cancellation->cancel($order, $request->units(), $request->validated('reason'));
 
-        return redirect()->route('order-detail', $order)->setStatusCode(303)->with('status', $result === OrderCancellation::CANCELLED
-            ? __('Siparişiniz iptal edildi. Ödeme yaptıysanız paranız aynı gün iade edilir.')
-            : __('İptal talebiniz alındı. Kargoya verilmeden durdurup aynı gün size e-postayla haber vereceğiz.'));
+        return redirect()->route('order-detail', $order)->setStatusCode(303)->with('status', match ($result) {
+            OrderCancellation::CANCELLED => __('Siparişiniz iptal edildi. Ayrıntıları e-postayla da gönderdik.'),
+            OrderCancellation::UPDATED => $order->refresh()->payable_amount > 0
+                ? __('Seçtiğiniz ürünler siparişten çıkarıldı. Yeni toplam: :amount.', ['amount' => money($order->payable_amount)])
+                : __('Seçtiğiniz ürünler siparişten çıkarıldı. Kalanı hediye kartınız karşıladı.'),
+            default => __('İptal talebiniz alındı. Hazırlığı durdurup aynı gün size e-postayla haber vereceğiz.'),
+        });
     }
 
     /**

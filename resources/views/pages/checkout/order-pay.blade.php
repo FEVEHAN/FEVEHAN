@@ -6,7 +6,7 @@
 @php
     $tl = fn (int $amount): string => number_format($amount / 100, 2, '.', '');
     $shipTo = (array) ($order->shipping_address ?? []);
-    $shipLine = trim(trim(($shipTo['first_name'] ?? '').' '.($shipTo['last_name'] ?? '')).', '.trim(($shipTo['district'] ?? '').' / '.($shipTo['city'] ?? ''), ' /'), ', ');
+    $shipLine = $order->isDigitalOnly() ? '' : trim(trim(($shipTo['first_name'] ?? '').' '.($shipTo['last_name'] ?? '')).', '.trim(($shipTo['district'] ?? '').' / '.($shipTo['city'] ?? ''), ' /'), ', ');
     $notice = $expires !== null
         ? __('Bu bağlantı yalnızca bu sipariş içindir ve :date, :time:suffix kadar geçerlidir. Süre içinde ödeme yapılmazsa sipariş iptal edilir; sizden ücret alınmaz.', ['date' => date_text($expires), 'time' => time_text($expires), 'suffix' => tr_suffix(time_text($expires), 'dative')])
         : __('Bu bağlantı yalnızca bu sipariş içindir. Süre içinde ödeme yapılmazsa sipariş iptal edilir; sizden ücret alınmaz.');

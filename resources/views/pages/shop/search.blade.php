@@ -9,7 +9,7 @@
      * the results page (?q=).
      *
      * idle: best sellers for the empty field; recent: this session's
-     * searches; trends: the most searched (Turkish; translated on the page).
+     * searches; trends: the most searched, in the page's language.
      */
 @endphp
 <x-layouts.store :title="__('Ara')" current="search">

@@ -19,7 +19,7 @@
 (function () {
   'use strict';
   var t = (window.Enhance && window.Enhance.t) || function (text) { return text; };
-  var english = (document.documentElement.lang || 'tr').split('-')[0] === 'en';
+  var lang = (document.documentElement.lang || 'tr').split('-')[0];
   var LIMIT = 6;
 
   function back() {
@@ -43,7 +43,22 @@
   // Opened at its own address (the preview, a bookmark), the page stands in
   // for no other: nothing to wait for, and no reload loop.
   var OWN = /\/(offline|cevrimdisi)(\.html)?\/?$/;
-  if (OWN.test(location.pathname)) {
+  // The offline page of every language (data-offline-addresses, from the
+  // server): each has its own word (/fr/hors-ligne/), and the first segment
+  // of the prefixed ones names the other languages.
+  var holder = document.querySelector('[data-offline-addresses]');
+  var ADDRESSES = holder ? holder.getAttribute('data-offline-addresses').split(' ').filter(Boolean) : [];
+  var PREFIXES = ADDRESSES.map(function (address) {
+    var parts = address.split('/').filter(Boolean);
+    return parts.length > 1 ? parts[0] : '';
+  }).filter(Boolean);
+  if (!PREFIXES.length) PREFIXES = ['en'];
+  function own(path) { return OWN.test(path) || ADDRESSES.indexOf(path.replace(/\/?$/, '/')) !== -1; }
+  function languageOf(path) {
+    var first = path.split('/')[1] || '';
+    return PREFIXES.indexOf(first) !== -1 ? first : 'tr';
+  }
+  if (own(location.pathname)) {
     var own = document.querySelector('[data-connection]');
     if (own && navigator.onLine) {
       own.className = 'status status--success';
@@ -93,7 +108,7 @@
       return cache.keys().then(function (requests) {
         var wanted = requests.slice().reverse().filter(function (request) {
           var path = new URL(request.url).pathname;
-          return /^\/en\//.test(path) === english && !OWN.test(path);
+          return languageOf(path) === lang && !own(path);
         }).slice(0, LIMIT);
         return Promise.all(wanted.map(function (request) {
           return cache.match(request).then(function (response) { return response.text(); }).then(function (html) {

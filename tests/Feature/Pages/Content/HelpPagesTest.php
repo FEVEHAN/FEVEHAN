@@ -3,6 +3,7 @@
 namespace Tests\Feature\Pages\Content;
 
 use App\Models\HelpfulVote;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -63,6 +64,18 @@ class HelpPagesTest extends ContentPageTestCase
             ->assertSee(route('journal'), false)
             ->assertSee(route('faq'), false)
             ->assertSee(route('about'), false);
+    }
+
+    #[Test]
+    public function every_link_of_the_sitemap_has_a_name(): void
+    {
+        foreach (['/site-haritasi/', '/en/sitemap/'] as $address) {
+            $list = Str::between((string) $this->get($address)->assertOk()->getContent(), '<div class="sitemap">', '</main>');
+            preg_match_all('#<a href="([^"]+)">([^<]*)</a>#', $list, $links, PREG_SET_ORDER);
+
+            $this->assertNotEmpty($links);
+            $this->assertSame([], array_filter($links, fn (array $link): bool => trim($link[2]) === ''), $address);
+        }
     }
 
     #[Test]

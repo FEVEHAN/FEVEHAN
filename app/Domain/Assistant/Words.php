@@ -14,6 +14,9 @@ final class Words
     private const STOP = [
         'tr' => ['ve', 'ile', 'bir', 'bu', 'şu', 'o', 'mi', 'mı', 'mu', 'mü', 'ne', 'de', 'da', 'ki', 'ben', 'beni', 'bana', 'benim', 'siz', 'size', 'sizin', 'sizi', 'var', 'yok', 'ya', 'çok', 'daha', 'en', 'gibi', 'olan', 'olarak', 'ama', 'veya', 'için', 'merhaba', 'lütfen', 'acaba', 'şey', 'bi', 'bunu', 'şunu', 'neyi', 'hiç', 'her', 'nasıl', 'hangi', 'olur', 'mısınız', 'misiniz', 'miyim', 'mıyım', 'istiyorum', 'arıyorum'],
         'en' => ['the', 'a', 'an', 'is', 'are', 'be', 'do', 'does', 'how', 'what', 'which', 'for', 'to', 'of', 'my', 'i', 'me', 'you', 'your', 'and', 'or', 'in', 'on', 'can', 'it', 'with', 'hello', 'hi', 'please', 'there', 'any', 'this', 'that', 'want', 'looking', 'would', 'should', 'could', 'will', 'get'],
+        'de' => ['der', 'die', 'das', 'den', 'dem', 'ein', 'eine', 'einen', 'ist', 'sind', 'sein', 'wie', 'was', 'welche', 'welcher', 'welches', 'für', 'zu', 'von', 'mein', 'meine', 'ich', 'mich', 'mir', 'sie', 'ihr', 'ihre', 'und', 'oder', 'in', 'im', 'auf', 'kann', 'es', 'mit', 'hallo', 'bitte', 'gibt', 'dies', 'diese', 'dieser', 'möchte', 'suche', 'würde', 'sollte', 'könnte', 'wird', 'bekomme'],
+        'nl' => ['de', 'het', 'een', 'is', 'zijn', 'hoe', 'wat', 'welke', 'voor', 'te', 'van', 'mijn', 'ik', 'mij', 'me', 'u', 'uw', 'je', 'jouw', 'en', 'of', 'in', 'op', 'kan', 'met', 'hallo', 'hoi', 'alstublieft', 'graag', 'er', 'dit', 'dat', 'deze', 'wil', 'zoek', 'zou', 'moet', 'zal', 'krijg'],
+        'fr' => ['le', 'la', 'les', 'un', 'une', 'des', 'du', 'de', 'est', 'sont', 'être', 'comment', 'quel', 'quelle', 'quels', 'quelles', 'que', 'quoi', 'pour', 'à', 'au', 'aux', 'mon', 'ma', 'mes', 'je', 'me', 'moi', 'vous', 'votre', 'vos', 'et', 'ou', 'en', 'dans', 'sur', 'peut', 'puis', 'il', 'elle', 'avec', 'bonjour', 'salut', 'merci', 'ce', 'cet', 'cette', 'ces', 'veux', 'voudrais', 'cherche', 'faut', 'avoir'],
     ];
 
     /**
@@ -26,7 +29,7 @@ final class Words
         $locale ??= app()->getLocale();
         $lower = $locale === 'tr' ? tr_lower($text) : mb_strtolower($text);
         $words = preg_split('/[^\p{L}\p{N}]+/u', $lower, -1, PREG_SPLIT_NO_EMPTY) ?: [];
-        $stop = self::STOP[$locale] ?? self::STOP['en'];   // any other language: the English small words
+        $stop = self::STOP[$locale] ?? self::STOP['en'];   // a language without a list: the English small words
 
         return array_values(array_unique(array_filter(
             $words,

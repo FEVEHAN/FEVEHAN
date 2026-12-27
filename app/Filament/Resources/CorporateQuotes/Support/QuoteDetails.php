@@ -29,7 +29,7 @@ final class QuoteDetails
             return __('Kademe dışı');
         }
 
-        return __('%:discount indirim · :days gün hazırlık', ['discount' => $tier['discount'], 'days' => $tier['days']]);
+        return trans_choice('%:discount indirim · :days gün hazırlık', (int) $tier['days'], ['discount' => $tier['discount'], 'days' => $tier['days']]);
     }
 
     /**

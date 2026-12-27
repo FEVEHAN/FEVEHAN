@@ -13,12 +13,7 @@
 @php
     $tiers = $tiers ?? config('loyalty.tiers', []);
     $current = $current instanceof \BackedEnum ? $current->value : $current;
-    $english = app()->getLocale() !== 'tr';
-    $lowerFirst = function (string $text) use ($english): string {
-        $first = mb_substr($text, 0, 1);
-
-        return ($english ? mb_strtolower($first) : tr_lower($first)).mb_substr($text, 1);
-    };
+    $lowerFirst = fn (string $text): string => in_sentence(mb_substr($text, 0, 1)).mb_substr($text, 1);
     $before = [];
     $steps = [];
 

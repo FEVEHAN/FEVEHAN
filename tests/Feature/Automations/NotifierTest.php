@@ -87,6 +87,20 @@ class NotifierTest extends TestCase
         $this->assertSame('consent', $log->meta['reason']);
     }
 
+    public function test_a_reminder_the_customer_switched_off_is_skipped(): void
+    {
+        Mail::fake();
+        $user = User::factory()->create(['marketing_email' => true, 'notification_preferences' => ['abandoned_cart' => false]]);
+        $subscriber = NewsletterSubscriber::factory()->create(['preferences' => ['abandoned_cart' => false]]);
+        $cart = Cart::factory()->forCustomer($user)->create();
+
+        $member = $this->notifier()->send('abandoned-cart', $user->email, new AbandonedCart($cart), $user, 'abandoned-cart:member');
+        $reader = $this->notifier()->send('abandoned-cart-reminder', $subscriber->email, new AbandonedCart($cart), null, 'abandoned-cart:reader');
+
+        Mail::assertNothingQueued();
+        $this->assertSame(['preference', 'preference'], [$member->meta['reason'], $reader->meta['reason']]);
+    }
+
     public function test_account_consent_or_a_confirmed_subscription_allows_a_commercial_email(): void
     {
         $member = User::factory()->create(['marketing_email' => true, 'marketing_consented_at' => now()->subMonth()]);

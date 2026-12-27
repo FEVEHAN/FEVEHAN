@@ -43,14 +43,14 @@
     };
 
     if ($overview) {
-        $label = __(':tier Üye', ['tier' => $tier->label()]);
+        $label = $tier->memberLabel();
         $note = $expiring && $expiresAt
-            ? __('Ödemede :amount · :count puanın süresi :date doluyor.', ['amount' => $worth, 'count' => number_text((int) $expiring), 'date' => $onDay($expiresAt)])
+            ? trans_choice('Ödemede :amount · :count puanın süresi :date doluyor.', (int) $expiring, ['amount' => $worth, 'count' => number_text((int) $expiring), 'date' => $onDay($expiresAt)])
             : __('Ödemede :amount indirim.', ['amount' => $worth]);
     } else {
-        $label = __(':tier Üye · Puan Bakiyesi', ['tier' => $tier->label()]);
+        $label = __(':member · Puan Bakiyesi', ['member' => $tier->memberLabel()]);
         $note = $pending > 0
-            ? __('Ödemede :amount indirim · :count puan bekliyor.', ['amount' => $worth, 'count' => number_text($pending)])
+            ? trans_choice('Ödemede :amount indirim · :count puan bekliyor.', (int) $pending, ['amount' => $worth, 'count' => number_text($pending)])
             : __('Ödemede :amount indirim.', ['amount' => $worth]);
     }
 
@@ -70,12 +70,12 @@
 
     if ($overview && $next) {
         $since = $next === \App\Enums\LoyaltyTier::Gold
-            ? __("Son 12 ayda :amount. Altın’da her 10\u{00A0}TL’ye :rate puan, erken erişim ve öncelikli destek.", ['amount' => $spent, 'rate' => $rate])
-            : __("Son 12 ayda :amount. Gümüş’te her 10\u{00A0}TL’ye :rate puan ve her siparişte ücretsiz kargo.", ['amount' => $spent, 'rate' => $rate]);
+            ? trans_choice("{1} Son 12 ayda :amount. Altın’da her 10\u{00A0}TL’ye :rate puan, erken erişim ve öncelikli destek.|[0,*] Son 12 ayda :amount. Altın’da her 10\u{00A0}TL’ye :rate puan, erken erişim ve öncelikli destek.", $next?->rate() ?? 0, ['amount' => $spent, 'rate' => $rate])
+            : trans_choice("{1} Son 12 ayda :amount. Gümüş’te her 10\u{00A0}TL’ye :rate puan ve her siparişte ücretsiz kargo.|[0,*] Son 12 ayda :amount. Gümüş’te her 10\u{00A0}TL’ye :rate puan ve her siparişte ücretsiz kargo.", $next?->rate() ?? 0, ['amount' => $spent, 'rate' => $rate]);
     } else {
         $since = $account->tier_valid_until
             ? __('Son 12 ayda :amount harcadınız. Seviyeniz :date kadar geçerli.', ['amount' => $spent, 'date' => $untilDate($account->tier_valid_until)])
             : __('Son 12 ayda :amount harcadınız.', ['amount' => $spent]);
     }
 @endphp
-<section {{ $attributes->class(['member-card']) }} aria-labelledby="{{ $headingId }}"><div class="member-card__tier"><p class="member-card__label" id="{{ $headingId }}">{{ $label }}</p><p class="member-card__value">{{ __(':count puan', ['count' => number_text($points)]) }}</p><p class="member-card__note">{{ $note }}</p></div><div class="member-card__next">@if ($next)<p>{{ $progress['left'] }}</p><progress class="progress__bar" max="{{ $progress['max'] }}" value="{{ $progress['value'] }}" aria-label="{{ $progress['label'] }}">{{ $progress['percent'] }}</progress>@endif<p>{{ $since }}</p></div>@if ($overview)<p class="member-card__links"><a href="{{ route('points') }}">{{ __('Puanlarım') }}</a><a href="{{ route('coupons') }}">{{ $coupons ? __(':count Kupon', ['count' => $coupons]) : __('Kuponlarım') }}</a><a href="{{ route('referral') }}">{{ __('Arkadaşını Davet Et: :points Puan', ['points' => number_text((int) config('loyalty.referral'))]) }}</a><a href="{{ route('loyalty-program') }}">{{ __('Puan Programı') }}</a></p>@endif</section>
+<section {{ $attributes->class(['member-card']) }} aria-labelledby="{{ $headingId }}"><div class="member-card__tier"><p class="member-card__label" id="{{ $headingId }}">{{ $label }}</p><p class="member-card__value">{{ trans_choice(':count puan', (int) ($points), ['count' => number_text($points)]) }}</p><p class="member-card__note">{{ $note }}</p></div><div class="member-card__next">@if ($next)<p>{{ $progress['left'] }}</p><progress class="progress__bar" max="{{ $progress['max'] }}" value="{{ $progress['value'] }}" aria-label="{{ $progress['label'] }}">{{ $progress['percent'] }}</progress>@endif<p>{{ $since }}</p></div>@if ($overview)<p class="member-card__links"><a href="{{ route('points') }}">{{ __('Puanlarım') }}</a><a href="{{ route('coupons') }}">{{ $coupons ? trans_choice(':count Kupon', (int) $coupons, ['count' => $coupons]) : __('Kuponlarım') }}</a><a href="{{ route('referral') }}">{{ trans_choice('{1} Arkadaşını Davet Et: :points Puan|[0,*] Arkadaşını Davet Et: :points Puan', (int) config('loyalty.referral'), ['points' => number_text((int) config('loyalty.referral'))]) }}</a><a href="{{ route('loyalty-program') }}">{{ __('Puan Programı') }}</a></p>@endif</section>

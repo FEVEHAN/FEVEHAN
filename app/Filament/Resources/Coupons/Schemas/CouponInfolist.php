@@ -25,7 +25,8 @@ class CouponInfolist
         return $schema
             ->components([
                 Section::make(__('Kupon'))
-                    ->columns(3)
+                    ->columns(['default' => 1, 'sm' => 2, 'lg' => 4])
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('code')
                             ->label(__('Kod'))
@@ -46,10 +47,12 @@ class CouponInfolist
                         TextEntry::make('description')
                             ->label(__('Açıklama'))
                             ->state(fn (Coupon $record): ?string => $record->description)
-                            ->placeholder(__('Yok')),
+                            ->placeholder(__('Yok'))
+                            ->columnSpan(2),
                     ]),
                 Section::make(__('Koşullar'))
-                    ->columns(3)
+                    ->columns(['default' => 1, 'sm' => 2, 'lg' => 4])
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('min_basket')
                             ->label(__('En Az Sepet'))
@@ -83,19 +86,18 @@ class CouponInfolist
                         IconEntry::make('single_use')
                             ->label(__('Tek Kullanımlık'))
                             ->boolean(),
-                        IconEntry::make('is_combinable')
-                            ->label(__('Başka Kuponla Birleşir'))
-                            ->boolean(),
                         TextEntry::make('user.full_name')
                             ->label(__('Kişiye Özel'))
                             ->state(fn (Coupon $record): ?string => $record->user !== null
                                 ? CouponForm::customerLabel($record->user)
                                 : null)
-                            ->placeholder(__('Herkese açık')),
+                            ->placeholder(__('Herkese açık'))
+                            ->columnSpan(2),
                     ]),
                 Section::make(__('Kullanım Raporu'))
                     ->description(__('Geri alınan kullanımlar (iptal edilen siparişler) sayılmaz; ciro ödenmiş ve iptal edilmemiş siparişlerin toplamıdır.'))
-                    ->columns(4)
+                    ->columns(['default' => 1, 'sm' => 2, 'lg' => 4])
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('report_uses')
                             ->label(__('Kullanım'))

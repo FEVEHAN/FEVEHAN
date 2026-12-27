@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\ReturnRequests\Actions;
 
 use App\Domain\Orders\OrderStatusTransitions;
+use App\Domain\Orders\RefundDestination;
+use App\Filament\Resources\Orders\Support\RefundText;
 use App\Filament\Resources\ReturnRequests\ReturnRequestResource;
 use App\Filament\Resources\ReturnRequests\Support\ReturnPhotos;
 use App\Filament\Resources\Shared\Display;
@@ -37,7 +39,7 @@ final class ReturnRequestActions
     /** @return array<int, Action> */
     public static function secondary(): array
     {
-        return [self::downloadPhoto(), self::reject(), self::cancel()];
+        return [self::renewCode(), self::downloadPhoto(), self::reject(), self::cancel()];
     }
 
     public static function approve(): Action
@@ -93,26 +95,24 @@ final class ReturnRequestActions
             ->icon(Heroicon::OutlinedReceiptRefund)
             ->color('success')
             ->modalHeading(__('Para İadesi Yap'))
-            ->modalDescription(fn (ReturnRequest $record): string => $record->refund_to === 'store_credit'
-                ? __('Tutar müşteriye hediye kartı bakiyesi olarak verilir.')
-                : __('Tutar ödemenin yapıldığı yönteme iade edilir; siparişte iade edilebilir tutar :amount.', [
-                    'amount' => Display::money($record->order !== null ? app(OrderStatusTransitions::class)->refundableAmount($record->order) : 0),
-                ]))
+            ->modalDescription(fn (ReturnRequest $record): string => RefundText::sentence(RefundDestination::ofReturn($record, app(OrderStatusTransitions::class)->suggestedRefund($record))))
             ->modalSubmitActionLabel(__('İade Et'))
             ->fillForm(fn (ReturnRequest $record): array => [
                 'amount' => Display::toLira(app(OrderStatusTransitions::class)->suggestedRefund($record)),
                 'restock' => true,
             ])
-            ->schema([
+            ->schema(fn (ReturnRequest $record): array => [
                 TextInput::make('amount')
                     ->label(__('Tutar (TL)'))
+                    ->helperText(__('Siparişte iade edilebilir tutar: :amount.', ['amount' => Display::money(app(OrderStatusTransitions::class)->returnableAmount($record->order))]))
                     ->numeric()
                     ->inputMode('decimal')
                     ->step(0.01)
-                    ->minValue(0.01)
+                    ->minValue(app(OrderStatusTransitions::class)->returnableAmount($record->order) > 0 ? 0.01 : 0)
+                    ->maxValue(Display::toLira(app(OrderStatusTransitions::class)->returnableAmount($record->order)))
                     ->required(),
                 Toggle::make('restock')
-                    ->label(__('Ürünleri stoka geri ekle'))
+                    ->label(__('Ürünleri stoka geri ekle.'))
                     ->helperText(__('Kontrolde satılabilir bulunan ürünler için açık bırakın.')),
             ])
             ->action(fn (array $data, ReturnRequest $record): bool => self::run($record, __('Para iadesi yapıldı.'), fn (OrderStatusTransitions $flow, User $by) => $flow->refundReturn(
@@ -121,6 +121,20 @@ final class ReturnRequestActions
                 $by,
                 (bool) ($data['restock'] ?? false),
             )));
+    }
+
+    /** A new drop-off code once the days of the old one are over; the e-mail with the code goes again. */
+    public static function renewCode(): Action
+    {
+        return self::make('renewCode', fn (OrderStatusTransitions $flow, ReturnRequest $return): bool => $flow->canRenewReturnCode($return))
+            ->label(__('Yeni İade Kodu Ver'))
+            ->icon(Heroicon::OutlinedQrCode)
+            ->color('gray')
+            ->requiresConfirmation()
+            ->modalHeading(__('Yeni İade Kodu Ver'))
+            ->modalDescription(fn (): string => trans_choice('{1} Kodun süresi doldu. Yeni kod müşteriye e-postayla gider ve :count gün geçerli olur.|[0,*] Kodun süresi doldu. Yeni kod müşteriye e-postayla gider ve :count gün geçerli olur.', (int) config('shop.return_code_days')))
+            ->modalSubmitActionLabel(__('Yeni Kod Ver'))
+            ->action(fn (ReturnRequest $record): bool => self::run($record, __('Yeni iade kodu verildi.'), fn (OrderStatusTransitions $flow, User $by) => $flow->renewReturnCode($record, $by)));
     }
 
     public static function shipExchange(): Action
@@ -147,7 +161,7 @@ final class ReturnRequestActions
                     ->maxLength(40)
                     ->regex('/^[A-Za-z0-9][A-Za-z0-9 -]*$/'),
                 Toggle::make('restock')
-                    ->label(__('Gelen ürünleri stoka geri ekle')),
+                    ->label(__('Gelen ürünleri stoka geri ekle.')),
             ])
             ->action(fn (array $data, ReturnRequest $record): bool => self::run($record, __('Değişim ürünü kargoya verildi.'), fn (OrderStatusTransitions $flow, User $by) => $flow->shipExchange(
                 $record,

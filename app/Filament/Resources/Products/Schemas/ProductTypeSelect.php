@@ -80,7 +80,7 @@ class ProductTypeSelect
 
                 if ($used > 0) {
                     Notification::make()->danger()
-                        ->title(__('Tür silinemedi.'))
+                        ->title(__('Tür Silinemedi'))
                         ->body(__('Bu türde :count ürün var. Önce o ürünlerin türünü değiştirin.', ['count' => $used]))
                         ->send();
 

@@ -3,6 +3,7 @@
 namespace App\Domain\Catalog;
 
 use App\Domain\Content\Faq;
+use App\Domain\Content\TextOverrides;
 use App\Models\BlogPost;
 use App\Models\Category;
 use App\Models\Product;
@@ -121,7 +122,7 @@ final class SearchIndex
             ->map(fn (Category $category): array => [
                 'k' => 'collection',
                 't' => (string) $category->name,
-                'm' => __(':count ürün', ['count' => number_text($this->storefront->productCount($category))]),
+                'm' => trans_choice('{1} :count ürün|[0,*] :count ürün', $this->storefront->productCount($category), ['count' => number_text($this->storefront->productCount($category))]),
                 'u' => $category->url,
                 's' => $this->keywords([$category->lead], $category, ['name']),
             ])
@@ -261,6 +262,7 @@ final class SearchIndex
             BlogPost::query()->published()->count(),
             implode(',', Locales::all()),
             json_encode(SearchText::synonyms()),
+            TextOverrides::version(),
         ]));
     }
 }

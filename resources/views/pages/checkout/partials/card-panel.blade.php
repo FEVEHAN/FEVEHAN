@@ -20,6 +20,9 @@
     $plans = collect($plans)->values();
     $plan = (string) old('installments', $plans->first()['count'] ?? 1);
 @endphp
+@if (filled($methodError = $bag?->first('payment_token') ?: $bag?->first('installments')))
+<x-alert kind="danger" role="alert">{{ $methodError }}</x-alert>
+@endif
 <div class="payment-panel payment-panel--card">
 @if ($saved)
 <fieldset class="fieldset"><legend class="fieldset__legend">{{ __('Kart') }}</legend><div class="option-card-list">@foreach ($cards as $card)<x-option-card name="saved_card_id" :value="(string) $card->id" :title="$card->brand.' · •••• '.$card->last4" :meta="__('Son kullanma :date · iyzico’da saklanıyor.', ['date' => sprintf('%02d/%02d', $card->exp_month, $card->exp_year % 100)])" icon="card" :checked="(string) $card->id === $chosenCard" />@endforeach<x-option-card name="saved_card_id" value="new" :title="__('Yeni Kart ile Öde')" :meta="__('Kart bilgilerini bu adımda girin.')" icon="plus" :checked="$chosenCard === 'new'" /></div></fieldset>

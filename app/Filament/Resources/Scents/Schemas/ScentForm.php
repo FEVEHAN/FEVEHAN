@@ -32,7 +32,7 @@ class ScentForm
                                     ->label(__('Koku'))
                                     ->options(fn (): array => Options::scentFamilies())
                                     ->native(false),
-                                Toggle::make('is_active')->label(__('Sayfası yayında'))->default(true)->inline(false),
+                                Toggle::make('is_active')->label(__('Sayfası yayında.'))->default(true)->inline(false),
                                 Fields::translatableTextarea('lead', __('Giriş Cümlesi'), 300, 2),
                             ])
                             ->columnSpanFull(),
@@ -76,6 +76,12 @@ class ScentForm
     {
         $data['pairs'] = array_values((array) data_get($data, 'content.tr.pairs', data_get($data, 'content.en.pairs', [])));
 
+        foreach ((array) ($data['content'] ?? []) as $locale => $page) {
+            if (is_array($page) && array_key_exists('faq', $page)) {
+                $data['content'][$locale]['faq'] = ContentFields::faqText($page['faq']);
+            }
+        }
+
         return $data;
     }
 
@@ -102,7 +108,7 @@ class ScentForm
                 'journey_intro' => trim((string) ($page['journey_intro'] ?? '')),
                 'rooms' => ContentFields::cleanIconRows($page['rooms'] ?? []),
                 'story' => RichText::clean($page['story'] ?? null),
-                'faq' => ContentFields::cleanFaq($page['faq'] ?? []),
+                'faq' => ContentFields::cleanFaq($page['faq'] ?? null, "content.{$locale}.faq"),
             ];
 
             $content[$locale] = array_filter($content[$locale], fn (mixed $value): bool => filled($value));

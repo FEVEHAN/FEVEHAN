@@ -55,6 +55,7 @@ class GiftCardSent extends ShopMailable
                 $sentAt !== null ? [__('Gönderim'), MailText::dateTime($sentAt)] : null,
             ])),
             'order' => $card->orderItem?->order,
+            'hadDay' => $card->deliver_at !== null,
         ];
     }
 }

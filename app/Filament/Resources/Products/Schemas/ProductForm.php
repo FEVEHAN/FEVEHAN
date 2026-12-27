@@ -10,6 +10,7 @@ use App\Enums\ProductBadge;
 use App\Enums\ProductStatus;
 use App\Enums\ProductType;
 use App\Enums\Room;
+use App\Filament\Support\ContentFields;
 use App\Filament\Support\Fields;
 use App\Filament\Support\Options;
 use App\Models\Product;
@@ -46,6 +47,8 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
  */
 class ProductForm
 {
+    private const STORED_PICTURES = 'stored-product-pictures';
+
     /** The icons a spec line can carry (the sprite's symbols). */
     public const SPEC_ICONS = ['drop', 'leaf', 'flame', 'refresh', 'percent', 'clock', 'box', 'globe'];
 
@@ -129,6 +132,7 @@ class ProductForm
                     DateTimePicker::make('published_at')
                         ->label(__('Yayın Zamanı'))
                         ->seconds(false)
+                        ->dehydrateStateUsing(Fields::keepsSeconds('published_at'))
                         ->helperText(__('Boşsa ürün yayına alınmaz; ileri bir zaman ürünü o anda yayına alır.')),
                     Select::make('badge')
                         ->label(__('Rozet'))
@@ -137,7 +141,7 @@ class ProductForm
                         ->native(false)
                         ->helperText(__('İndirim, tükendi ve ön sipariş rozetleri kendiliğinden gösterilir.')),
                     Select::make('availability')
-                        ->label(__('Erişilebilirlik'))
+                        ->label(__('Satış Durumu'))
                         ->options(Availability::class)
                         ->default(Availability::Available->value)
                         ->required()
@@ -157,7 +161,7 @@ class ProductForm
                         ->maxValue(65535)
                         ->default(0),
                     Toggle::make('is_subscribable')
-                        ->label(__('Abonelikle alınabilir'))
+                        ->label(__('Abonelikle alınabilir.'))
                         ->helperText(__('Ürün sayfasında “Abone Ol ve Kazan” seçeneği görünür.')),
                     TextInput::make('max_installments')
                         ->label(__('En Çok Taksit'))
@@ -166,7 +170,7 @@ class ProductForm
                         ->minValue(1)
                         ->maxValue(12),
                     Toggle::make('is_personalizable')
-                        ->label(__('Kişiye özel etiket'))
+                        ->label(__('Kişiye Özel Etiket'))
                         ->helperText(__('Ürün sayfasında etiket yazdırma seçeneği görünür.')),
                 ])
                 ->columnSpanFull(),
@@ -191,8 +195,8 @@ class ProductForm
             Section::make(__('Metinler'))
                 ->schema([
                     Fields::translatableText('notes_summary', __('Nota Özeti'), 160),
-                    Fields::translatableTextarea('summary', __('Kısa Özet'), 300, 2),
-                    Fields::translatableTextarea('description', __('Açıklama'), 5000, 6),
+                    Fields::translatableRichText('summary', __('Kısa Özet'), 300),
+                    Fields::translatableRichText('description', __('Açıklama'), 5000),
                 ])
                 ->columnSpanFull(),
 
@@ -231,17 +235,13 @@ class ProductForm
                 ->reorderable()
                 ->defaultItems(0)
                 ->addActionLabel(__('Özellik Ekle')),
-            Repeater::make("{$path}.care")
-                ->label(__('Bakım'))
-                ->simple(TextInput::make('line')->required()->maxLength(300))
-                ->reorderable()
-                ->defaultItems(0)
-                ->addActionLabel(__('Satır Ekle')),
+            ContentFields::lines("{$path}.care", __('Bakım')),
             Grid::make(['default' => 1, 'md' => 2])->schema([
                 Textarea::make("{$path}.warning")->label(__('Uyarı'))->rows(3)->maxLength(1000),
                 Textarea::make("{$path}.allergens")->label(__('Alerjenler'))->rows(3)->maxLength(500),
                 TextInput::make("{$path}.allergens_note")->label(__('Alerjen Notu'))->maxLength(300),
                 TextInput::make("{$path}.rooms_text")->label(__('Uygun Odalar Metni'))->maxLength(160),
+                TextInput::make("{$path}.restock")->label(__('Yeniden Stok Notu'))->maxLength(200)->helperText(__('Ürün tükendiğinde, haber bekleyen müşterinin hesabında görünür; örneğin “Yeni üretim mart ayında.”')),
                 Select::make("{$path}.safety")
                     ->label(__('Güvenlik Uyarısı'))
                     ->options([
@@ -331,6 +331,8 @@ class ProductForm
             Repeater::make('variants')
                 ->label(__('Boylar'))
                 ->relationship()
+                ->mutateRelationshipDataBeforeCreateUsing(fn (array $data): array => ProductFormData::variant($data))
+                ->mutateRelationshipDataBeforeSaveUsing(fn (array $data): array => ProductFormData::variant($data))
                 ->orderColumn('sort')
                 ->reorderable()
                 ->collapsible()
@@ -432,7 +434,16 @@ class ProductForm
 
         $extension = strtolower($file->getClientOriginalExtension() ?: 'jpg');
 
-        return "{$base}-{$number}.{$extension}";
+        $name = "{$base}-{$number}.{$extension}";
+        request()->attributes->set(self::STORED_PICTURES, [...self::storedPictures(), "products/{$name}"]);
+
+        return $name;
+    }
+
+    /** @return list<string> the picture paths this request has written itself */
+    private static function storedPictures(): array
+    {
+        return (array) request()->attributes->get(self::STORED_PICTURES, []);
     }
 
     /** @return array<int, mixed> */
@@ -464,7 +475,8 @@ class ProductForm
                         ->imagePreviewHeight('200')
                         ->imageEditor()
                         ->imageEditorAspectRatioOptions(['4:5', '1:1', '3:2'])
-                        ->preventFilePathTampering()
+                        /* A new row has no record yet, so the file this save has just stored would be taken for a tampered path. */
+                        ->preventFilePathTampering(allowFilePathUsing: fn (string $file): bool => in_array($file, self::storedPictures(), true))
                         ->required(),
                     TextInput::make('alt.tr')
                         ->label(__('Alternatif Metin (Türkçe)'))

@@ -3,9 +3,9 @@
 namespace App\Filament\Resources\StockAlerts\Tables;
 
 use App\Filament\Resources\Shared\Display;
+use App\Filament\Support\Fields;
 use App\Models\Product;
 use App\Models\StockAlert;
-use App\Support\Localization\Locales;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -80,7 +80,7 @@ class StockAlertsTable
                     ->getOptionLabelUsing(fn (mixed $value): ?string => (string) Product::query()->find($value, ['id', 'name'])?->name),
                 SelectFilter::make('locale')
                     ->label(__('Dil'))
-                    ->options(fn (): array => Locales::options()),
+                    ->options(fn (): array => Fields::localeOptions()),
             ])
             ->recordActions([
                 DeleteAction::make(),

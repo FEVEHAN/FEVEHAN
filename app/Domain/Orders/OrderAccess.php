@@ -3,7 +3,11 @@
 namespace App\Domain\Orders;
 
 use App\Models\Order;
+use App\Support\Localization\Locales;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
 
 /**
@@ -44,6 +48,23 @@ class OrderAccess
         return $request->hasValidSignature();
     }
 
+    /**
+     * A link the shop signed whose time is over (a tab opened again the next
+     * day, an old payment link): the order is looked up by its number and
+     * e-mail then, instead of a 404. An altered address is not one.
+     */
+    public static function hasExpiredLink(Request $request): bool
+    {
+        return URL::hasCorrectSignature($request) && ! URL::signatureHasNotExpired($request);
+    }
+
+    /** Where such a visitor goes on: the order tracking page with the number filled in. */
+    public static function lookUp(Order $order): RedirectResponse
+    {
+        return redirect()->route('order-tracking', ['order_number' => $order->number])
+            ->with('link_expired', true);
+    }
+
     /** The session's latest order still waiting for its card payment, if any. */
     public static function latest(Request $request): ?int
     {
@@ -56,6 +77,39 @@ class OrderAccess
     public static function signedRoute(string $name, Order $order, array $query = []): string
     {
         return URL::temporarySignedRoute($name, now()->addMinutes(self::SIGNED_MINUTES), ['order' => $order] + $query);
+    }
+
+    /**
+     * The language menu of a page opened with a signed link (an order's
+     * pages, the gift card, the gift receipt, the ticket, the review and
+     * survey forms, the e-mail preferences): a signature belongs to one
+     * address, so the same link is signed again for every language, with
+     * the expiry it came with. Without this the other language answers 403.
+     *
+     * @param  array<string, mixed>  $parameters  what the signature covers (route parameters, the token)
+     * @param  list<string>  $unsigned  query keys added to the link after it was signed (kept as they are)
+     */
+    public static function keepSignedAcrossLanguages(Request $request, string $route, array $parameters = [], array $unsigned = []): void
+    {
+        if (! $request->hasValidSignatureWhileIgnoring($unsigned)) {
+            return;
+        }
+
+        $expires = $request->query('expires');
+        $extra = Arr::query(Arr::only($request->query(), $unsigned));
+        $urls = [];
+
+        foreach (Locales::all() as $locale) {
+            $urls[$locale] = Locales::in($locale, function () use ($route, $parameters, $expires, $extra): string {
+                $url = is_numeric($expires)
+                    ? URL::temporarySignedRoute($route, Carbon::createFromTimestamp((int) $expires), $parameters)
+                    : URL::signedRoute($route, $parameters);
+
+                return $extra === '' ? $url : $url.'&'.$extra;
+            });
+        }
+
+        Locales::setSwitchUrls($urls);
     }
 
     /** @return list<int> */

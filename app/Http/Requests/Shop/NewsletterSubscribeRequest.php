@@ -19,10 +19,20 @@ class NewsletterSubscribeRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        // The footer form keeps its own errors: the page it sits on may have other "email" fields.
+        if ($this->input('form') === 'footer') {
+            $this->errorBag = 'footer';
+        }
+
         $this->merge([
             'email' => Str::lower(trim((string) $this->input('email'))),
             'first_name' => filled($this->input('first_name')) ? trim((string) $this->input('first_name')) : null,
         ]);
+    }
+
+    protected function getRedirectUrl(): string
+    {
+        return parent::getRedirectUrl().($this->errorBag === 'footer' ? '#ft-news' : '');
     }
 
     /**

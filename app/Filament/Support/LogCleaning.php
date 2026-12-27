@@ -37,7 +37,11 @@ final class LogCleaning
             ->visible(fn (): bool => $resource::allows('deleteAny'))
             ->requiresConfirmation()
             ->modalHeading(__('Tüm kayıtlar temizlensin mi?'))
-            ->modalDescription(fn (): string => __('Filtrelerden bağımsız olarak tablodaki :count kaydın tamamı silinir. Bu işlem geri alınamaz.', ['count' => number_text($model::query()->count())]))
+            ->modalDescription(function () use ($model): string {
+                $count = $model::query()->count();
+
+                return trans_choice('Filtrelerden bağımsız olarak tablodaki :count kaydın tamamı silinir. Bu işlem geri alınamaz.', $count, ['count' => number_text($count)]);
+            })
             ->modalSubmitActionLabel(__('Tümünü Temizle'))
             ->action(function () use ($model): void {
                 $count = $model::query()->count();

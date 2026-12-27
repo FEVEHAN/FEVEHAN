@@ -3,11 +3,13 @@
 
 @section('body')
 <x-mail.heading>{{ __('Teşekkürler, Siparişiniz Alındı') }}</x-mail.heading>
-<x-mail.paragraph>{{ $shop !== null
-    ? __('Siparişinizi aldık ve hazırlamaya başladık. Mağazada hazır olunca teslim kodunuzu e-postayla göndereceğiz.')
-    : (filled($firstName)
-    ? __('Merhaba :name, siparişinizi aldık ve hazırlamaya başladık. Kargoya verdiğimizde takip numarasını e-postayla göndereceğiz.', ['name' => $firstName])
-    : __('Siparişinizi aldık ve hazırlamaya başladık. Kargoya verdiğimizde takip numarasını e-postayla göndereceğiz.')) }}</x-mail.paragraph>
+<x-mail.paragraph>{{ match (true) {
+    $shop !== null => __('Siparişinizi aldık ve hazırlamaya başladık. Mağazada hazır olunca teslim kodunuzu e-postayla göndereceğiz.'),
+    $digital && filled($firstName) => __('Merhaba :name, siparişinizi aldık. Bu siparişte kargo yok; e-postayla teslim edilir.', ['name' => $firstName]),
+    $digital => __('Siparişinizi aldık. Bu siparişte kargo yok; e-postayla teslim edilir.'),
+    filled($firstName) => __('Merhaba :name, siparişinizi aldık ve hazırlamaya başladık. Kargoya verdiğimizde takip numarasını e-postayla göndereceğiz.', ['name' => $firstName]),
+    default => __('Siparişinizi aldık ve hazırlamaya başladık. Kargoya verdiğimizde takip numarasını e-postayla göndereceğiz.'),
+} }}</x-mail.paragraph>
 <x-mail.box>{{ filled($delivery)
     ? MailText::tagged(__('<0>Sipariş Numarası:</0> :number<1/><2>Tahmini Teslim:</2> :date', ['number' => $order->number, 'date' => $delivery]), ['<strong>', '<br>', '<strong>'])
     : MailText::tagged(__('<0>Sipariş Numarası:</0> :number', ['number' => $order->number]), ['<strong>']) }}</x-mail.box>
@@ -17,6 +19,9 @@
 @if ($shop !== null)
 <x-mail.subheading>{{ __('Teslim Alacağınız Mağaza') }}</x-mail.subheading>
 <x-mail.paragraph>{{ $shop['name'] }}<br>{{ $shop['address'] }}, {{ $shop['city'] }}<br>{{ $shop['hours'] }}</x-mail.paragraph>
+@elseif ($digital)
+<x-mail.subheading>{{ __('Fatura Adresi') }}</x-mail.subheading>
+<x-mail.address :address="$order->billing_address ?? $order->shipping_address" />
 @else
 <x-mail.subheading>{{ __('Teslimat Adresi') }}</x-mail.subheading>
 <x-mail.address :address="$order->shipping_address" />

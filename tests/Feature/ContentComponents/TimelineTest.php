@@ -26,6 +26,18 @@ class TimelineTest extends ContentComponentTestCase
         );
     }
 
+    public function test_a_one_letter_prefix_word_never_breaks_at_its_hyphen(): void
+    {
+        $html = $this->render('<x-timeline :items="$items" />', ['items' => [
+            ['e-Arşiv Fatura', 'Takip numarası e-postayla gelir.', null],
+            ['Teslim Edildi', '26–28 Aralık · ORD-2026-000357 <b>', null],
+        ]]);
+
+        $this->assertStringContainsString('<span class="timeline__title"><span class="text-nowrap">e-Arşiv</span> Fatura</span>', $html);
+        $this->assertStringContainsString('<span class="timeline__meta">Takip numarası <span class="text-nowrap">e-postayla</span> gelir.</span>', $html);
+        $this->assertStringContainsString('<span class="timeline__meta">26–28 Aralık · ORD-2026-000357 &lt;b&gt;</span>', $html);
+    }
+
     public function test_long_entries_stack_on_phones(): void
     {
         $this->assertStringStartsWith(

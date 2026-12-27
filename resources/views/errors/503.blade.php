@@ -15,7 +15,21 @@
      * gets $retryAfter; rendered for a 503 response it reads the
      * exception's Retry-After. The time left counts down in the browser
      * from data-until, so a page rendered earlier stays right.
+     *
+     * That one rendering is in the console's language and serves every
+     * address. So it also carries the page in each other language that is
+     * on ($otherPages, the whole document as JSON), and a script in the
+     * head swaps the document when the address starts with that
+     * language's prefix (/en/…). Without JavaScript the visitor reads the
+     * console's language.
      */
+    $otherPages = [];
+    if (! isset($exception) && ! isset($maintenanceLocale) && app()->runningInConsole()) {
+        foreach (array_diff(\App\Support\Localization\Locales::all(), [app()->getLocale()]) as $otherLocale) {
+            $otherPages[$otherLocale] = \App\Support\Localization\Locales::in($otherLocale, fn (): string => view('errors.503', ['retryAfter' => $retryAfter ?? null, 'maintenanceLocale' => $otherLocale])->render());
+        }
+    }
+
     try {
         $record = (array) \App\Models\Setting::get('maintenance', []);
     } catch (\Throwable) {
@@ -44,7 +58,10 @@
     $reopen = time_text($end).tr_suffix(time_text($end));
     $carriers = ['aras' => 'https://www.araskargo.com.tr', 'yurtici' => 'https://www.yurticikargo.com', 'mng' => 'https://www.mngkargo.com.tr'];
 @endphp
-<x-layouts.system :title="__('Bakım')">
+<x-layouts.system :title="__ctx('status', 'Bakım')">
+@if ($otherPages !== [])
+<x-slot:head><script type="application/json" id="maintenance-pages">{{ new \Illuminate\Support\HtmlString(json_encode($otherPages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) }}</script><script src="{{ asset('js/maintenance.js') }}"></script></x-slot:head>
+@endif
 <x-shell.night-hero id="mt-hero" :eyebrow="__('Planlı Bakım · :date, :start–:end', ['date' => date_text($start), 'start' => time_text($start), 'end' => time_text($end)])" :title="__('Kısa Bir Bakımdayız, :time Yeniden Açılıyoruz', ['time' => $reopen])" :lead="__('Sitemizi daha hızlı ve daha güvenli hâle getiriyoruz. Verdiğiniz siparişler bu sürede hazırlanmaya ve kargoya verilmeye devam ediyor.')" :alt="__('Gece karanlıkta yanan bir mum')" />
 <section class="section" aria-labelledby="mt-now">
   <div class="container stack stack--md">

@@ -27,7 +27,7 @@ class LowStockAlert extends ShopMailable
 
     public function subjectLine(): string
     {
-        return __('Kritik Stok: :count Ürün', ['count' => $this->variants->count()]);
+        return trans_choice('Kritik Stok: :count Ürün', $this->variants->count(), ['count' => $this->variants->count()]);
     }
 
     public function preheader(): string
@@ -109,7 +109,7 @@ class LowStockAlert extends ShopMailable
             return __('Yok');
         }
 
-        return __('~:count gün', ['count' => max(1, (int) round($stock / ($sold / self::SALES_WINDOW_DAYS)))]);
+        return trans_choice('~:count gün', max(1, (int) round($stock / ($sold / self::SALES_WINDOW_DAYS))));
     }
 
     public function isForTeam(): bool

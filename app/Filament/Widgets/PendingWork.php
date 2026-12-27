@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentRefundStatus;
 use App\Enums\RequestStatus;
 use App\Enums\ReturnStatus;
 use App\Enums\ReviewStatus;
@@ -17,6 +18,7 @@ use App\Models\ContactRequest;
 use App\Models\CorporateQuote;
 use App\Models\KvkkRequest;
 use App\Models\Order;
+use App\Models\PaymentRefund;
 use App\Models\ProductQuestion;
 use App\Models\ReturnRequest;
 use App\Models\Review;
@@ -68,6 +70,24 @@ class PendingWork extends StatsOverviewWidget
                 'status' => ['values' => [OrderStatus::PendingPayment->value]],
                 'payment_method' => ['value' => PaymentMethod::BankTransfer->value],
             ]]));
+
+        $cancellations = Order::query()->awaitingCancellation()->count();
+        $stats[] = Stat::make(__('İptal Talebi'), number_text($cancellations))
+            ->description(__('Sonucu aynı gün bekliyor'))
+            ->color($cancellations > 0 ? 'danger' : 'gray')
+            ->url(OrderResource::getUrl('index', ['filters' => ['cancellation_requested' => ['isActive' => true]]]));
+
+        $refunds = PaymentRefund::query()->open();
+        $refused = (clone $refunds)->where('status', PaymentRefundStatus::Failed->value)->count();
+        $refunds = $refunds->count();
+        $stats[] = Stat::make(__('Bekleyen Para İadesi'), number_text($refunds))
+            ->description($refused > 0 ? __(':count tanesi karta gönderilemedi', ['count' => number_text($refused)]) : __('Havalesi yapılacak'))
+            ->color(match (true) {
+                $refused > 0 => 'danger',
+                $refunds > 0 => 'warning',
+                default => 'gray',
+            })
+            ->url(OrderResource::getUrl('index', ['filters' => ['refund_waiting' => ['isActive' => true]]]));
 
         if (ReturnRequestResource::allows('viewAny')) {
             $open = [ReturnStatus::Requested->value, ReturnStatus::InTransit->value, ReturnStatus::Inspecting->value];

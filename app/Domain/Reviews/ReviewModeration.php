@@ -6,6 +6,7 @@ use App\Domain\Loyalty\LoyaltyService;
 use App\Enums\ReviewStatus;
 use App\Events\ReviewPublished;
 use App\Events\ReviewRejected;
+use App\Events\ReviewRemoved;
 use App\Models\Product;
 use App\Models\Review;
 use Illuminate\Support\Facades\DB;
@@ -20,8 +21,9 @@ use Illuminate\Support\Facades\DB;
  *   the monthly cap, once per review), then ReviewPublished (e-mail);
  * - reject: with the reason the author reads, then ReviewRejected;
  * - reply: the store's answer under a published review;
- * - remove: a published review found against the rules later; the rating
- *   is recounted and the reward taken back.
+ * - remove: a published review found against the rules later, with the
+ *   reason the author reads; the rating is recounted and the reward taken
+ *   back, then ReviewRemoved (e-mail).
  */
 class ReviewModeration
 {
@@ -84,10 +86,13 @@ class ReviewModeration
         return $review;
     }
 
-    public function remove(Review $review): Review
+    public function remove(Review $review, string $reason): Review
     {
-        DB::transaction(function () use ($review): void {
-            $review->forceFill(['status' => ReviewStatus::Removed])->save();
+        DB::transaction(function () use ($review, $reason): void {
+            $review->forceFill([
+                'status' => ReviewStatus::Removed,
+                'reject_reason' => trim($reason),
+            ])->save();
 
             $this->recountRating($review->product_id);
         });
@@ -95,6 +100,8 @@ class ReviewModeration
         if ($review->rewarded_points > 0 || $review->reward_coupon_id !== null) {
             $this->loyalty->revokeReview($review);
         }
+
+        ReviewRemoved::dispatch($review);
 
         return $review;
     }

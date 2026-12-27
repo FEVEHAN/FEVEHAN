@@ -12,12 +12,15 @@ use App\Models\Product;
 use App\Models\ScentFamily;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Currency;
 use App\Support\Localization\Locales;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 
 /**
  * The shared data of the storefront shell (docs/20-architecture/15-laravel-build.md
@@ -80,20 +83,65 @@ final class Storefront
     }
 
     /**
-     * A category's best sellers for the mega menu's showcase: the four
-     * most sold in the last 90 days, without discontinued products.
+     * A category's showcase in the mega menu: the products picked by hand
+     * in the panel first (admin › Ayarlar › Mağaza › Mega Menü, in the
+     * order chosen), then its most sold of the last 90 days up to the
+     * limit. A picked product that is no longer on sale, or left the
+     * category, is passed over; discontinued products are never shown.
      *
      * @return Collection<int, Product>
      */
     public function bestSellers(Category $category, int $limit = self::FEATURED): Collection
     {
-        return $this->remember('best-sellers.'.$category->getKey().'.'.$limit, fn (): Collection => Product::query()
+        return $this->remember('best-sellers.'.$category->getKey().'.'.$limit, function () use ($category, $limit): Collection {
+            $picked = $this->pickedProducts($category)->take($limit);
+
+            if ($picked->count() >= $limit) {
+                return $picked->values();
+            }
+
+            return $picked->concat($this->showcaseQuery($category)
+                ->whereKeyNot($picked->map(fn (Product $product): int|string => $product->getKey())->all())
+                ->orderByDesc('sales_90d')
+                ->limit($limit - $picked->count())
+                ->get())->values();
+        });
+    }
+
+    /** “Tütsü: Öne Çıkanlar” when the panel picked products for the category, else “Tütsü: Çok Satanlar”. */
+    public function showcaseTitle(Category $category): string
+    {
+        return $this->pickedProducts($category)->isNotEmpty()
+            ? __(':name: Öne Çıkanlar', ['name' => $category->name])
+            : __(':name: Çok Satanlar', ['name' => $category->name]);
+    }
+
+    /**
+     * The products picked by hand for a category's showcase that are on
+     * sale in it, in the order chosen.
+     *
+     * @return Collection<int, Product>
+     */
+    private function pickedProducts(Category $category): Collection
+    {
+        return $this->remember('picked.'.$category->getKey(), function () use ($category): Collection {
+            $slugs = array_slice($this->mega()['products'][$this->categoryKey($category)] ?? [], 0, self::FEATURED);
+
+            return $slugs === []
+                ? new Collection
+                : $this->showcaseQuery($category)->whereIn('slug->tr', $slugs)->get()
+                    ->sortBy(fn (Product $product): int => (int) array_search($product->translate('slug', 'tr'), $slugs, true))
+                    ->values();
+        });
+    }
+
+    /** @return Builder<Product> the products on sale in a top category and its subcategories, as the showcase draws them */
+    private function showcaseQuery(Category $category): Builder
+    {
+        return Product::query()
             ->visible()
             ->whereIn('category_id', $this->categoryIds($category))
-            ->orderByDesc('sales_90d')
-            ->limit($limit)
-            ->with(['variants', 'images'])
-            ->get());
+            ->with(['variants', 'images']);
     }
 
     /** The first picture of a product, or null: x-media then draws the mockup (shape, tone). */
@@ -166,12 +214,14 @@ final class Storefront
     }
 
     /**
-     * The mega menu's model (admin › Ayarlar › Menü, decision 0064): the
+     * The mega menu's model (admin › Ayarlar › Mağaza › Mega Menü, decision
+     * 0064): the
      * setting `mega` over config('shop.mega'). layout: products (category
      * list and each one's best sellers), columns or visual; counts: product
-     * count beside each category; promo: the gift guide card.
+     * count beside each category; promo: the gift guide card; products: the
+     * showcase picked by hand, product addresses (Turkish) by the category's.
      *
-     * @return array{layout: string, counts: bool, promo: bool}
+     * @return array{layout: string, counts: bool, promo: bool, products: array<string, list<string>>}
      */
     public function mega(): array
     {
@@ -183,6 +233,10 @@ final class Storefront
                 'layout' => in_array($mega['layout'], ['products', 'columns', 'visual'], true) ? $mega['layout'] : 'products',
                 'counts' => (bool) $mega['counts'],
                 'promo' => (bool) $mega['promo'],
+                'products' => array_map(
+                    fn (mixed $slugs): array => array_values(array_filter((array) $slugs, fn (mixed $slug): bool => is_string($slug) && $slug !== '')),
+                    array_filter((array) ($mega['products'] ?? []), 'is_array'),
+                ),
             ];
         });
     }
@@ -250,18 +304,29 @@ final class Storefront
     /** The approximate-price currency the visitor chose (decision 0065); payment is always TRY. */
     public function currency(): string
     {
-        $currency = (string) session('currency', config('shop.currency'));
-
-        return array_key_exists($currency, (array) config('shop.currencies')) ? $currency : (string) config('shop.currency');
+        return Currency::chosen();
     }
 
-    /** The colour of the announcement line: <html data-season> (css/tokens/semantic.css › season themes). */
+    /**
+     * What the scripts need to write an approximate amount beside a price
+     * they recount (<html data-currency data-currency-rate>); empty while
+     * the visitor reads prices in Turkish lira.
+     */
+    public function currencyAttributes(): HtmlString
+    {
+        $code = Currency::display();
+        $rate = $code === null ? null : Currency::rate($code);
+
+        return new HtmlString($code === null || $rate === null ? '' : ' data-currency="'.e($code).'" data-currency-rate="'.e((string) $rate).'"');
+    }
+
+    /** The colour of the announcement line while the season lasts: <html data-season> (css/tokens/semantic.css › season themes). */
     public function seasonTheme(): ?string
     {
         return $this->remember('season.theme', function (): ?string {
             $theme = data_get($this->setting('season'), 'theme');
 
-            return in_array($theme, ['newyear', 'love'], true) ? $theme : null;
+            return in_array($theme, ['newyear', 'love'], true) && ! $this->season()['over'] ? $theme : null;
         });
     }
 
@@ -273,7 +338,15 @@ final class Storefront
      * config('shop.season'), else Yılbaşı. A season given without a goal
      * takes the dative of its name in Turkish (“Anneler Günü’ne”).
      *
-     * @return array{name: string, last_order: CarbonImmutable, goal: string}
+     * The season ends by itself. open: its last order day is not over, so
+     * the lines that name that day are shown (the announcement, the menu,
+     * the home page's band, the gift guide, the buy box). over: its own
+     * day has passed too (the last order day when the panel names no
+     * day); its name and colour leave the shop until the panel names the
+     * next one. key: the Turkish name as an address word (“yilbasi”), the
+     * key of its ready gift messages (App\Domain\Cart\GiftMessages).
+     *
+     * @return array{name: string, key: string, last_order: CarbonImmutable, day: CarbonImmutable|null, goal: string, open: bool, over: bool}
      */
     public function season(): array
     {
@@ -282,11 +355,19 @@ final class Storefront
             $season = is_array($season) ? $season : (array) config('shop.season', self::SEASON);
             $season += ['name' => self::SEASON['name'], 'last_order' => self::SEASON['last_order']];
             $name = $this->localized($season['name']);
+            $turkish = is_array($season['name']) ? (string) ($season['name']['tr'] ?? reset($season['name'])) : (string) $season['name'];
+            $lastOrder = $this->day((string) $season['last_order'])->startOfDay();
+            $day = filled($season['day'] ?? null) ? $this->day((string) $season['day'])->startOfDay() : null;
+            $today = now()->toImmutable()->startOfDay();
 
             return [
                 'name' => $name,
-                'last_order' => $this->day((string) $season['last_order']),
+                'key' => Str::slug($turkish, '-', 'tr'),
+                'last_order' => $lastOrder,
+                'day' => $day,
                 'goal' => $this->goal($season, $name),
+                'open' => $lastOrder->greaterThanOrEqualTo($today),
+                'over' => $lastOrder->max($day ?? $lastOrder)->lessThan($today),
             ];
         });
     }
@@ -329,18 +410,29 @@ final class Storefront
         return $name.$suffix;
     }
 
-    /** “Yılbaşı · Son sipariş 22 Aralık” (menu drawer promo). */
-    public function seasonLine(): string
+    /** “Yılbaşı · Son sipariş 22 Aralık” (the menu drawer's box, the home page's band); null once that day is over: the box is not drawn, the band loses its top line. */
+    public function seasonLine(): ?string
     {
         $season = $this->season();
 
-        return __(':season · Son sipariş :date', ['season' => $season['name'], 'date' => date_text($season['last_order'], 'day')]);
+        return $season['open']
+            ? __(':season · Son sipariş :date', ['season' => $season['name'], 'date' => date_text($season['last_order'], 'day')])
+            : null;
+    }
+
+    /** “Yılbaşı Hediye Rehberi” while the season lasts, then “Hediye Rehberi” (the gift guide's title, the mega menu's card). */
+    public function giftGuideTitle(): string
+    {
+        $season = $this->season();
+
+        return $season['over'] ? __('Hediye Rehberi') : __(':season Hediye Rehberi', ['season' => $season['name']]);
     }
 
     /**
      * The announcement line: the setting `announcement` when it is a text
      * (or one text per language), nothing when it is false, otherwise free
-     * shipping and the season's last order day linking to the gift guide.
+     * shipping and the season's last order day linking to the gift guide;
+     * free shipping alone once that day is over.
      */
     public function announcement(): ?HtmlString
     {
@@ -356,6 +448,10 @@ final class Storefront
             }
 
             $season = $this->season();
+
+            if (! $season['open']) {
+                return new HtmlString(e(__(':amount üzeri ücretsiz kargo', ['amount' => money((int) config('shop.free_shipping'), false)])));
+            }
 
             return tagged(__(':amount üzeri ücretsiz kargo · <0>:season için son sipariş: :date</0>', [
                 'amount' => money((int) config('shop.free_shipping'), false),

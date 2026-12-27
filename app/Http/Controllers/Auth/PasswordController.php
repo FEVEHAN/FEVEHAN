@@ -6,6 +6,7 @@ use App\Domain\Auth\AccountSessions;
 use App\Domain\Auth\AuthLinks;
 use App\Domain\Auth\ExpiredLink;
 use App\Domain\Auth\SignInRecorder;
+use App\Domain\Auth\TwoFactor;
 use App\Events\PasswordChanged;
 use App\Events\PasswordResetRequested;
 use App\Http\Requests\Auth\EmailOnlyRequest;
@@ -30,7 +31,8 @@ use Symfony\Component\HttpFoundation\Response;
  * never given a password sets its first one here (decision 0106). A spent
  * or expired link shows link-expired. The new password signs the customer
  * in, verifies the address (the link proved it) and, unless the box was
- * cleared, signs every other device out.
+ * cleared, signs every other device out. With two-step verification on, the
+ * second step comes before the account opens (decision 0190).
  */
 class PasswordController
 {
@@ -49,7 +51,7 @@ class PasswordController
             PasswordResetRequested::dispatch($user, $broker->createToken($user));
         }
 
-        return redirect()->route('forgot-password', status: 303)->with('status', __('Bu adres kayıtlıysa şifre yenileme bağlantısını gönderdik. Bağlantı :minutes dakika geçerlidir.', [
+        return redirect()->route('forgot-password', status: 303)->with('status', trans_choice('{1} Bu adres kayıtlıysa şifre yenileme bağlantısını gönderdik. Bağlantı :minutes dakika geçerlidir.|[0,*] Bu adres kayıtlıysa şifre yenileme bağlantısını gönderdik. Bağlantı :minutes dakika geçerlidir.', (int) (AuthLinks::resetMinutes()), [
             'minutes' => AuthLinks::resetMinutes(),
         ]));
     }
@@ -67,7 +69,7 @@ class PasswordController
         return view('pages.auth.reset-password', ['email' => $user->email, 'token' => $token]);
     }
 
-    public function update(ResetPasswordRequest $request, AccountSessions $sessions): RedirectResponse|Response
+    public function update(ResetPasswordRequest $request, AccountSessions $sessions, TwoFactor $twoFactor): RedirectResponse|Response
     {
         $user = $this->userFor((string) $request->validated('email'), (string) $request->validated('token'));
 
@@ -90,6 +92,12 @@ class PasswordController
 
         PasswordChanged::dispatch($user);
         event(new PasswordReset($user));
+
+        if ($user->hasTwoFactor()) {
+            $twoFactor->hold($request->session(), $user, false);
+
+            return redirect()->route('two-factor', status: 303);
+        }
 
         SignInRecorder::method('reset');
         Auth::login($user);

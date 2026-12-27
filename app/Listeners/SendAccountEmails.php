@@ -90,7 +90,7 @@ class SendAccountEmails implements ShouldQueueAfterCommit
         $this->notifier->send('activate-account', $user->email, new ActivateAccount($user, $order), $user, 'activate-account:'.$user->id.':'.$order->number);
 
         $locale = $order->locale ?? $user->locale;
-        $message = Locales::in($locale, fn (): string => Str::ascii(__(':brand: Hesabınız açıldı. Şifrenizi belirlemek için bağlantı :days gün geçerli: :url', [
+        $message = Locales::in($locale, fn (): string => Str::ascii(trans_choice('{1} :brand: Hesabınız açıldı. Şifrenizi belirlemek için bağlantı :days gün geçerli: :url|[0,*] :brand: Hesabınız açıldı. Şifrenizi belirlemek için bağlantı :days gün geçerli: :url', (int) (SignedLinks::ACTIVATION_DAYS), [
             'brand' => config('shop.brand'),
             'days' => SignedLinks::ACTIVATION_DAYS,
             'url' => SignedLinks::activateAccount($user),

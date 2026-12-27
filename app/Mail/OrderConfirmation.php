@@ -2,20 +2,23 @@
 
 namespace App\Mail;
 
+use App\Mail\Concerns\AttachesContracts;
 use App\Mail\Support\MailLines;
 use App\Mail\Support\MailText;
 use App\Models\Order;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Attachment;
-use Illuminate\Support\Str;
 
 /**
  * Sipariş onayı (kartla ödenen ya da kapıda ödemeli sipariş). Olay: OrderPlaced.
+ * Kargosuz sipariş (hediye kartı, bilet): e-postayla teslim ve fatura adresi yazar.
  *
  * Design system: design-system/emails/order-confirmation.html (75-emails.md).
  */
 class OrderConfirmation extends ShopMailable
 {
+    use AttachesContracts;
+
     public function __construct(public Order $order)
     {
         $this->locale($order->locale);
@@ -28,7 +31,9 @@ class OrderConfirmation extends ShopMailable
 
     public function preheader(): string
     {
-        return __('Siparişinizi aldık, hazırlamaya başladık.');
+        return $this->order->isDigitalOnly()
+            ? __('Siparişinizi aldık; e-postayla teslim edilir.')
+            : __('Siparişinizi aldık, hazırlamaya başladık.');
     }
 
     /** @return array<int, Address> */
@@ -37,23 +42,10 @@ class OrderConfirmation extends ShopMailable
         return [static::orderRecipient($this->order)];
     }
 
-    /**
-     * The pre-information form and the distance sales agreement, filled
-     * with the order (Mesafeli Sözleşmeler Yönetmeliği, madde 7: on a
-     * durable medium): self-contained HTML files, readable offline and
-     * printable, in the mail's language.
-     *
-     * @return array<int, Attachment>
-     */
+    /** @return array<int, Attachment> */
     public function attachments(): array
     {
-        return collect(['pre-information' => __('Ön Bilgilendirme Formu'), 'distance-sales' => __('Mesafeli Satış Sözleşmesi')])
-            ->map(fn (string $title, string $document): Attachment => Attachment::fromData(
-                fn (): string => view('mail.attachments.'.$document, ['order' => $this->order])->render(),
-                Str::slug($title).'-'.Str::lower($this->order->number).'.html',
-            )->withMime('text/html'))
-            ->values()
-            ->all();
+        return $this->contracts($this->order);
     }
 
     protected function data(): array
@@ -64,6 +56,7 @@ class OrderConfirmation extends ShopMailable
             'lines' => MailLines::fromOrderItems($this->order->items),
             'payment' => static::paymentText($this->order),
             'shop' => $this->order->pickupShop(),
+            'digital' => $this->order->isDigitalOnly(),
         ];
     }
 }

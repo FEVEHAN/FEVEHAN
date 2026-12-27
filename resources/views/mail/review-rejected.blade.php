@@ -12,5 +12,5 @@
 @if ($review->order !== null)
 <x-mail.button :href="SignedLinks::review($review->order)">{{ __('Değerlendirmeyi Düzenle') }}</x-mail.button>
 @endif
-<x-mail.paragraph muted small>{{ MailText::tagged(__('Yayın kuralları: <0>yorum kuralları</0>. Bu karara itiraz etmek için bu e-postayı yanıtlayın.'), [MailText::link(route('review-rules'), muted: true)]) }}</x-mail.paragraph>
+<x-mail.paragraph muted small>{{ MailText::tagged(__('Yayın kuralları: <0>yorum kuralları</0>. Bu karara itiraz etmek için iletişim formunu kullanın.'), [MailText::link(route('review-rules'), muted: true)]) }}</x-mail.paragraph>
 @endsection

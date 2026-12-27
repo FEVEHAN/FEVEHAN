@@ -29,7 +29,7 @@
 <div class="grid grid--2">
 <section class="card stack stack--md" aria-labelledby="ea-you">
 @if ($member)
-<div class="cluster cluster--between"><h2 class="title-sm" id="ea-you">{{ __('Sizin Durumunuz') }}</h2><x-badge variant="info" icon="award">{{ __(':tier Üye', ['tier' => $member['tier']->label()]) }}</x-badge></div>
+<div class="cluster cluster--between"><h2 class="title-sm" id="ea-you">{{ __('Sizin Durumunuz') }}</h2><x-badge variant="info" icon="award">{{ $member['tier']->memberLabel() }}</x-badge></div>
 @if ($member['tier'] === $gold)
 <p class="text-sm">{{ $goldOpensAt->isFuture()
     ? trans_choice(':tier üyesiniz: koleksiyonu :date, :time itibarıyla herkesten :hours saat önce alabilirsiniz.', $hours, ['tier' => $goldName, 'date' => date_text($goldOpensAt), 'time' => time_text($goldOpensAt), 'hours' => $hoursText])

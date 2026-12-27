@@ -2,6 +2,7 @@
 
 namespace App\Domain\Product;
 
+use App\Domain\Catalog\CategoryListing;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\Review;
@@ -64,8 +65,8 @@ class ProductSchema
             'hasVariant' => $sizes ? $this->variants($product, $state, $offer) : null,
             'name' => $product->name,
             'sku' => $sizes ? null : $variant?->sku,
-            'description' => $product->summary,
-            'image' => $product->images->map(fn (ProductImage $image): string => $this->absolute($image->url))->values()->all() ?: null,
+            'description' => $product->summary_text ?: null,
+            'image' => $product->images->map(fn (ProductImage $image): string => $image->publicUrl())->values()->all() ?: null,
             'brand' => ['@type' => 'Brand', 'name' => config('shop.brand')],
             'aggregateRating' => $product->rating_count > 0 ? [
                 '@type' => 'AggregateRating',
@@ -142,7 +143,7 @@ class ProductSchema
         $image = $product->images->first();
 
         return array_filter([
-            'og:image' => $image instanceof ProductImage ? $this->absolute($image->url) : null,
+            'og:image' => $image instanceof ProductImage ? $image->publicUrl(1200) : null,
             'product:price:amount' => $this->amount((int) ($product->defaultVariant()?->price ?? 0)),
             'product:price:currency' => 'TRY',
             'product:availability' => match ($state) {
@@ -167,9 +168,8 @@ class ProductSchema
             '@context' => 'https://schema.org',
             '@type' => 'Product',
             'name' => $product->name,
-            'description' => __('E-postayla gönderilen dijital hediye kartı: :min–:max, :years yıl geçerli.', [
-                'min' => number_text(intdiv((int) $limits['min'], 100)),
-                'max' => money((int) $limits['max'], false),
+            'description' => trans_choice('{1} E-postayla gönderilen dijital hediye kartı: :range, :years yıl geçerli.|[0,*] E-postayla gönderilen dijital hediye kartı: :range, :years yıl geçerli.', (int) $limits['years'], [
+                'range' => CategoryListing::range(intdiv((int) $limits['min'], 100), intdiv((int) $limits['max'], 100)),
                 'years' => (int) $limits['years'],
             ]),
             'brand' => ['@type' => 'Brand', 'name' => config('shop.brand')],
@@ -178,6 +178,7 @@ class ProductSchema
                 'priceCurrency' => 'TRY',
                 'lowPrice' => $this->amount((int) $limits['min']),
                 'highPrice' => $this->amount((int) $limits['max']),
+                'offerCount' => max(1, count(GiftCardOptions::make()->amounts)),
                 'availability' => 'https://schema.org/InStock',
             ],
         ];
@@ -204,7 +205,7 @@ class ProductSchema
 
     /**
      * The shop's return policy (an offer's and the Organization's): 14 days,
-     * by post (the return shipping fee is left unsaid: the rule is open, see
+     * by post, and the return shipping is always free (decision 0151,
      * 20-legal-and-compliance.md).
      *
      * @return array<string, mixed>
@@ -217,6 +218,7 @@ class ProductSchema
             'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
             'merchantReturnDays' => (int) config('shop.return_days', 14),
             'returnMethod' => 'https://schema.org/ReturnByMail',
+            'returnFees' => 'https://schema.org/FreeReturn',
         ];
     }
 

@@ -9,8 +9,12 @@ use App\Domain\Payments\PaymentGateway;
 use App\Domain\Payments\PaymentRedirect;
 use App\Domain\Payments\PaymentRequest;
 use App\Domain\Payments\PaymentResult;
+use App\Domain\Payments\RefundResult;
+use App\Enums\PaymentRefundStatus;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
+use App\Models\ProductVariant;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Http\Client\ConnectionException;
@@ -41,6 +45,10 @@ class IyzicoGateway implements PaymentGateway
     private const CHARGE = '/payment/auth';
 
     private const INSTALLMENT = '/payment/iyzipos/installment';
+
+    private const REFUND = '/payment/refund';
+
+    private const REFUND_BY_PAYMENT = '/v2/payment/refund';
 
     public function name(): string
     {
@@ -83,11 +91,6 @@ class IyzicoGateway implements PaymentGateway
     }
 
     /**
-     * A subscription's delivery: the saved card (cardUserKey and cardToken)
-     * charged at once, no 3D Secure page (iyzico "payment/auth", paymentGroup
-     * SUBSCRIPTION). The answer carries the sale's own signature.
-     */
-    /**
      * iyzico's instalment query for a BIN: the bank, the card family and the
      * counts it allows (a debit card answers with the single payment only).
      * An answer without details, or a failed call, tells nothing.
@@ -117,6 +120,11 @@ class IyzicoGateway implements PaymentGateway
         return new CardProgram(trim($kind.' · '.trim((string) ($detail['bankName'] ?? '')), ' ·'), $counts === [] ? [1] : $counts);
     }
 
+    /**
+     * A subscription's delivery: the saved card (cardUserKey and cardToken)
+     * charged at once, no 3D Secure page (iyzico "payment/auth", paymentGroup
+     * SUBSCRIPTION). The answer carries the sale's own signature.
+     */
     public function charge(PaymentRequest $request): PaymentResult
     {
         $card = $request->savedCard ?? throw new PaymentException('A saved card is needed to charge without the customer.');
@@ -154,8 +162,147 @@ class IyzicoGateway implements PaymentGateway
             raw: array_intersect_key($answer, array_flip([
                 'status', 'paymentId', 'conversationId', 'basketId', 'price', 'paidPrice', 'currency', 'installment',
                 'fraudStatus', 'cardAssociation', 'binNumber', 'lastFourDigits', 'errorCode', 'errorMessage',
-            ])),
+            ])) + self::keptItems($answer),
         );
+    }
+
+    /**
+     * iyzico refunds a basket item by its paymentTransactionId, at most
+     * what is left on it, so the amount is taken from the items one after
+     * the other. A payment whose items were not kept is refunded by its
+     * paymentId (Refund V2), which picks them itself.
+     */
+    public function refund(Payment $payment, int $amount): RefundResult
+    {
+        $items = $this->refundableItems($payment);
+        $common = [
+            'locale' => 'tr',
+            'conversationId' => (string) $payment->getKey(),
+            'currency' => 'TRY',
+        ];
+
+        if ($items === []) {
+            $answer = $this->call(self::REFUND_BY_PAYMENT, $common + ['paymentId' => (string) $payment->reference, 'price' => self::price($amount)]);
+
+            return $this->refunded($answer)
+                ? new RefundResult(true, $amount, self::refundReference($answer))
+                : new RefundResult(false, 0, error: self::refusal($answer));
+        }
+
+        $left = $amount;
+        $parts = [];
+        $reference = null;
+
+        foreach ($items as $transaction => $open) {
+            $take = min($left, $open);
+
+            if ($take <= 0) {
+                continue;
+            }
+
+            try {
+                $answer = $this->call(self::REFUND, $common + ['paymentTransactionId' => (string) $transaction, 'price' => self::price($take)]);
+                $error = $this->refunded($answer) ? null : self::refusal($answer);
+            } catch (PaymentException $exception) {
+                report($exception);
+                $answer = [];
+                $error = RefundResult::NO_ANSWER;
+            }
+
+            if ($error !== null) {
+                return new RefundResult(false, $amount - $left, $reference, $error, $parts);
+            }
+
+            $parts[(string) $transaction] = $take;
+            $reference ??= self::refundReference($answer);
+            $left -= $take;
+        }
+
+        return $left > 0
+            ? new RefundResult(false, $amount - $left, $reference, RefundResult::NOTHING_LEFT, $parts)
+            : new RefundResult(true, $amount, $reference, null, $parts);
+    }
+
+    /**
+     * What is left to refund on each basket item of the payment, kuruş.
+     *
+     * @return array<string, int>
+     */
+    private function refundableItems(Payment $payment): array
+    {
+        $sent = [];
+
+        foreach ($payment->refunds()->where('status', PaymentRefundStatus::Done->value)->get() as $refund) {
+            foreach ((array) $refund->parts as $transaction => $amount) {
+                $sent[$transaction] = ($sent[$transaction] ?? 0) + (int) $amount;
+            }
+        }
+
+        $items = [];
+
+        foreach ((array) ($payment->raw['answer']['items'] ?? []) as $transaction => $amount) {
+            $items[(string) $transaction] = max(0, (int) $amount - ($sent[$transaction] ?? 0));
+        }
+
+        return $items;
+    }
+
+    /**
+     * The basket items iyzico charged (paymentTransactionId => kuruş), kept
+     * with the payment for a later refund.
+     *
+     * @param  array<string, mixed>  $answer
+     * @return array{items?: array<string, int>}
+     */
+    private static function keptItems(array $answer): array
+    {
+        $items = [];
+
+        foreach ((array) ($answer['itemTransactions'] ?? []) as $item) {
+            if (is_array($item) && filled($item['paymentTransactionId'] ?? null)) {
+                $items[(string) $item['paymentTransactionId']] = self::kurus($item['paidPrice'] ?? $item['price'] ?? 0);
+            }
+        }
+
+        return $items === [] ? [] : ['items' => $items];
+    }
+
+    /**
+     * iyzico says the refund was made (and, when it signs the answer, that
+     * it is iyzico saying so).
+     *
+     * @param  array<string, mixed>  $answer
+     */
+    private function refunded(array $answer): bool
+    {
+        if (($answer['status'] ?? null) !== 'success') {
+            return false;
+        }
+
+        if (filled($answer['signature'] ?? null)) {
+            $this->verify((string) $answer['signature'], [
+                $answer['paymentId'] ?? '',
+                ['price' => $answer['price'] ?? '0'],
+                $answer['currency'] ?? '',
+                $answer['conversationId'] ?? '',
+            ]);
+        }
+
+        return true;
+    }
+
+    /** @param  array<string, mixed>  $answer */
+    private static function refundReference(array $answer): ?string
+    {
+        $reference = $answer['refundHostReference'] ?? $answer['hostReference'] ?? $answer['paymentTransactionId'] ?? $answer['paymentId'] ?? null;
+
+        return filled($reference) ? (string) $reference : null;
+    }
+
+    /** @param  array<string, mixed>  $answer */
+    private static function refusal(array $answer): string
+    {
+        return trim('iyzico '.($answer['errorCode'] ?? '').' '.($answer['errorMessage'] ?? ''));
     }
 
     public function complete(Request $request): PaymentResult
@@ -208,15 +355,10 @@ class IyzicoGateway implements PaymentGateway
             raw: array_intersect_key($answer, array_flip([
                 'paymentStatus', 'paymentId', 'conversationId', 'basketId', 'price', 'paidPrice', 'currency', 'installment',
                 'fraudStatus', 'cardAssociation', 'cardFamily', 'binNumber', 'lastFourDigits', 'errorCode', 'errorMessage', 'mdStatus',
-            ])),
+            ])) + self::keptItems($answer),
         );
     }
 
-    /**
-     * A saved card's token as kept on payment_methods: "cardUserKey:cardToken".
-     *
-     * @return array{0: string, 1: string}
-     */
     /**
      * What both calls tell iyzico about the sale: the price, the buyer, the
      * addresses and the basket.
@@ -244,7 +386,7 @@ class IyzicoGateway implements PaymentGateway
                 'id' => (string) ($order->user_id ?? 'guest-'.$order->getKey()),
                 'name' => $name !== '' ? $name : '-',
                 'surname' => $surname !== '' ? $surname : '-',
-                'identityNumber' => (string) ($billing['national_id'] ?? config('shop.end_consumer_national_id', '11111111111')),
+                'identityNumber' => (string) ($order->national_id ?? config('shop.end_consumer_national_id', '11111111111')),
                 'email' => (string) $order->email,
                 'gsmNumber' => (string) $order->phone,
                 'registrationAddress' => self::addressLine($billing + $shipping),
@@ -254,11 +396,15 @@ class IyzicoGateway implements PaymentGateway
             ],
             'shippingAddress' => self::address($shipping),
             'billingAddress' => self::address($billing + $shipping),
-            'basketItems' => self::basket($order, $request->amount),
+            'basketItems' => $request->addOn !== null ? [self::addedItem($request->addOn, $order->locale, $amount)] : self::basket($order, $request->amount),
         ];
-
     }
 
+    /**
+     * A saved card's token as kept on payment_methods: "cardUserKey:cardToken".
+     *
+     * @return array{0: string, 1: string}
+     */
     public static function cardKeys(string $token): array
     {
         $parts = explode(':', $token, 2);
@@ -375,6 +521,18 @@ class IyzicoGateway implements PaymentGateway
         return trim(implode(', ', array_filter(array_map('strval', $lines)))) ?: '-';
     }
 
+    /** @return array<string, string> the basket of a payment for one more product (OrderAddOns) */
+    private static function addedItem(ProductVariant $variant, string $locale, string $price): array
+    {
+        return [
+            'id' => 'V'.$variant->getKey(),
+            'name' => Str::limit((string) $variant->product->translate('name', $locale === 'tr' ? 'tr' : 'en'), 90, ''),
+            'category1' => (string) $variant->product->type->value,
+            'itemType' => 'PHYSICAL',
+            'price' => $price,
+        ];
+    }
+
     /**
      * The basket iyzico wants: items whose prices add up to the amount
      * charged. The amount is shared over the order lines (and shipping and
@@ -385,12 +543,13 @@ class IyzicoGateway implements PaymentGateway
     private static function basket(Order $order, int $amount): array
     {
         $weights = [];
+        $locale = $order->locale === 'tr' ? 'tr' : 'en';
 
         foreach ($order->items as $item) {
             /** @var OrderItem $item */
             $weights[] = [
                 'id' => 'I'.$item->getKey(),
-                'name' => Str::limit((string) $item->name, 90, ''),
+                'name' => Str::limit((string) $item->translate('name', $locale), 90, ''),
                 'category1' => (string) ($item->product?->type?->value ?? 'product'),
                 'itemType' => ($item->product?->type?->value ?? null) === 'gift_card' ? 'VIRTUAL' : 'PHYSICAL',
                 'weight' => (int) $item->line_total,
@@ -400,7 +559,7 @@ class IyzicoGateway implements PaymentGateway
         $fees = (int) $order->shipping_total + (int) $order->cod_fee + (int) $order->gift_wrap_total;
 
         if ($fees > 0) {
-            $weights[] = ['id' => 'S'.$order->getKey(), 'name' => 'Kargo ve hizmet', 'category1' => 'shipping', 'itemType' => 'VIRTUAL', 'weight' => $fees];
+            $weights[] = ['id' => 'S'.$order->getKey(), 'name' => __('Kargo ve hizmet', [], $locale), 'category1' => 'shipping', 'itemType' => 'VIRTUAL', 'weight' => $fees];
         }
 
         $total = array_sum(array_column($weights, 'weight'));

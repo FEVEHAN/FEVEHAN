@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Orders\Tables;
 
+use App\Domain\Orders\DeliveryPlan;
 use App\Domain\Orders\StorePickup;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
@@ -43,6 +44,7 @@ class OrdersTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withExists(['events as cancellation_waits' => fn (Builder $events) => $events->unansweredCancellation()]))
             ->columns([
                 TextColumn::make('number')
                     ->label(__('Sipariş No'))
@@ -74,6 +76,11 @@ class OrdersTable
                 TextColumn::make('status')
                     ->label(__('Durum'))
                     ->formatStateUsing(fn (Order $record): string => $record->status_label)
+                    ->description(fn (Order $record): ?string => match (true) {
+                        (bool) $record->getAttribute('cancellation_waits') => __('İptal istendi'),
+                        $record->waitsForChosenDay() => __('Kargo günü: :date', ['date' => date_text(DeliveryPlan::dispatchOf($record), 'day')]),
+                        default => null,
+                    })
                     ->badge(),
                 TextColumn::make('carrier')
                     ->label(__('Kargo'))
@@ -139,6 +146,14 @@ class OrdersTable
                         ->where('status', OrderStatus::PendingPayment->value)
                         ->where('payment_method', PaymentMethod::BankTransfer->value)
                         ->where('transfer_due_at', '<', now())),
+                Filter::make('cancellation_requested')
+                    ->label(__('İptal İstenenler'))
+                    ->toggle()
+                    ->query(fn (Builder $query): Builder => $query->awaitingCancellation()),
+                Filter::make('refund_waiting')
+                    ->label(__('Para İadesi Bekleyenler'))
+                    ->toggle()
+                    ->query(fn (Builder $query): Builder => $query->whereHas('paymentRefunds', fn (Builder $refunds) => $refunds->open())),
             ])
             ->filtersLayout(FiltersLayout::AboveContentCollapsible)
             ->filtersFormColumns(['md' => 3, 'xl' => 6])

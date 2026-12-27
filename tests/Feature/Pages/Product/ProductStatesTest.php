@@ -185,9 +185,9 @@ class ProductStatesTest extends ProductPageTestCase
         $response->assertSee('aria-current="true"', false);
 
         if ($count > 10) {
-            $this->get($this->productUrl('amber-ve-sedir'))->assertSee('yorum-sayfasi=2#reviews-title', false);
+            $this->get($this->productUrl('amber-ve-sedir'))->assertSee('review_page=2#reviews-title', false);
         } else {
-            $this->get($this->productUrl('amber-ve-sedir'))->assertDontSee('yorum-sayfasi=2', false);
+            $this->get($this->productUrl('amber-ve-sedir'))->assertDontSee('review_page=2', false);
         }
     }
 

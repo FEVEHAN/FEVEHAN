@@ -61,10 +61,10 @@ class BlogDetailsSeeder extends Seeder
         BlogCategory::query()->get()
             ->first(fn (BlogCategory $category): bool => $category->translate('slug', 'tr') === 'bakim')
             ?->forceFill([
-                'lead' => $this->json([
+                'lead' => [
                     'tr' => 'Mumunuzun, difüzörünüzün ve tütsünüzün daha uzun ve temiz kullanılması için kısa rehberler.',
                     'en' => 'Short guides to help you use your candle, diffuser and incense for longer and more cleanly.',
-                ]),
+                ],
                 'seo_description' => [
                     'tr' => 'Mum, difüzör ve tütsü bakımı: tünel yapan mum, kap temizliği, çubuk çevirme.',
                     'en' => 'Candle, diffuser and incense care: tunnelling candles, cleaning vessels, flipping reeds.',
@@ -78,7 +78,7 @@ class BlogDetailsSeeder extends Seeder
                 'en' => 'A scented candle with an evenly melted surface',
             ]),
             'media_after' => 4,
-            'video' => $this->json([
+            'video' => [
                 'id' => 'v-first-burn',
                 'src' => '/assets/video/hero-glow.webm',
                 'poster' => '/assets/video/hero-glow.jpg',
@@ -92,7 +92,7 @@ class BlogDetailsSeeder extends Seeder
                     'tr' => '<p>Ses yok. Kavanozdaki mum yanıyor; alev sakin. Eriyen tabaka kabın kenarına ulaşıyor: ilk yakış tamam, mum söndürülebilir.</p>',
                     'en' => '<p>No sound. The candle burns in its jar; the flame is calm. The melt pool reaches the edge of the jar: the first burn is done and the candle can be put out.</p>',
                 ],
-            ]),
+            ],
         ])->save();
     }
 

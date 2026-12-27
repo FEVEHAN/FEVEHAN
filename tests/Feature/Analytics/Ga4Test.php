@@ -3,10 +3,20 @@
 namespace Tests\Feature\Analytics;
 
 use App\Domain\Analytics\Ga4;
+use App\Domain\Cart\CartLine;
+use App\Domain\Orders\OrderStatusTransitions;
+use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Events\OrderPaid;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\ReturnItem;
+use App\Models\ReturnRequest;
 use App\Models\User;
+use App\Support\Localization\Locales;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -21,6 +31,44 @@ class Ga4Test extends TestCase
         OrderItem::factory()->for($order)->create(['unit_price' => 125000, 'quantity' => 1, 'line_total' => 125000]);
 
         return $order;
+    }
+
+    /**
+     * A paid card order of a consenting customer: two candles of 1.000 TL
+     * and a diffuser of 500 TL, a 10 % coupon, 79,90 TL delivery.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array{Order, OrderItem, OrderItem}
+     */
+    private function cardOrder(array $attributes = []): array
+    {
+        config(['shop.ga4' => 'G-TEST123', 'shop.ga4_api_secret' => 'x']);
+        $order = Order::factory()->create([
+            'payment_method' => 'card', 'ga_client_id' => '1234567890.1700000000',
+            'subtotal' => 250000, 'discount_total' => 25000, 'shipping_total' => 7990, 'grand_total' => 232990, ...$attributes,
+        ]);
+        $candles = OrderItem::factory()->for($order)->create(['sku' => 'MUM', 'quantity' => 2, 'unit_price' => 100000, 'line_total' => 200000]);
+        $diffuser = OrderItem::factory()->for($order)->create(['sku' => 'COK', 'quantity' => 1, 'unit_price' => 50000, 'line_total' => 50000]);
+
+        if ($order->paid_at !== null) {
+            Payment::factory()->for($order)->create(['provider' => 'fake', 'amount' => $order->grand_total]);
+        }
+
+        return [$order, $candles, $diffuser];
+    }
+
+    /** The refund events sent so far: transaction, value, and units by SKU. @return list<array{string, float, array<string, int>}> */
+    private function sentRefunds(): array
+    {
+        return collect(Http::recorded())
+            ->flatMap(fn (array $sent): array => $sent[0]['events'])
+            ->where('name', 'refund')
+            ->map(fn (array $event): array => [
+                $event['params']['transaction_id'], (float) $event['params']['value'],
+                array_column($event['params']['items'] ?? [], 'quantity', 'item_id'),
+            ])
+            ->values()
+            ->all();
     }
 
     public function test_client_ids_are_checked(): void
@@ -74,6 +122,126 @@ class Ga4Test extends TestCase
         $this->assertSame(150.0, $params['tax']);
         $this->assertSame('HOSGELDIN', $params['coupon']);
         $this->assertSame($order->number, $params['transaction_id']);
+    }
+
+    public function test_a_product_added_to_the_order_is_a_purchase_of_its_own(): void
+    {
+        $order = $this->order(['subtotal' => 144000, 'grand_total' => 144000, 'tax_total' => 24000]);
+        OrderItem::factory()->for($order)->create(['sku' => 'AKS-FM', 'unit_price' => 19000, 'line_total' => 19000, 'options' => ['add_on' => true]]);
+
+        [$first, $added] = array_column(Ga4::purchaseEvents($order->fresh()), 'params');
+
+        $this->assertSame([$order->number, 1250.0, 1], [$first['transaction_id'], $first['value'], count($first['items'])]);
+        $this->assertSame(Ga4::money(125000 - intdiv(125000 * 100, 120)), $first['tax']);
+        $this->assertSame([$order->number.'-EK', 190.0, 'AKS-FM'], [$added['transaction_id'], $added['value'], $added['items'][0]['item_id']]);
+        $this->assertSame([$order->number], array_column(array_column(Ga4::purchaseEvents($this->order()->setAttribute('number', $order->number)), 'params'), 'transaction_id'));
+    }
+
+    public function test_a_return_is_a_refund_of_the_purchase_each_line_belongs_to(): void
+    {
+        Http::fake();
+        config(['shop.ga4' => 'G-TEST123', 'shop.ga4_api_secret' => 'x']);
+        $order = $this->order(['payment_method' => 'card', 'ga_client_id' => '1234567890.1700000000', 'subtotal' => 144000, 'grand_total' => 144000]);
+        $added = OrderItem::factory()->for($order)->create(['unit_price' => 19000, 'line_total' => 19000, 'options' => ['add_on' => true]]);
+        $return = ReturnRequest::factory()->for($order)->create(['refund_amount' => 144000]);
+
+        foreach ([$order->items()->first(), $added] as $item) {
+            ReturnItem::factory()->for($return)->create(['order_item_id' => $item->id, 'quantity' => 1]);
+        }
+
+        $this->assertTrue(app(Ga4::class)->refund($return->fresh()));
+
+        Http::assertSent(fn ($request): bool => array_map(fn (array $event): array => [$event['name'], $event['params']['transaction_id'], (float) $event['params']['value']], $request['events'])
+            === [['refund', $order->number, 1250.0], ['refund', $order->number.'-EK', 190.0]]);
+    }
+
+    public function test_what_the_team_keeps_of_a_return_stays_in_the_sales_and_the_delivery_is_not_counted(): void
+    {
+        Http::fake();
+        [$order, $candles, $diffuser] = $this->cardOrder(['status' => OrderStatus::Delivered]);
+        $return = ReturnRequest::factory()->for($order)->create(['refund_amount' => 222990]);
+
+        foreach ([[$candles, 2], [$diffuser, 1]] as [$item, $units]) {
+            ReturnItem::factory()->for($return)->create(['order_item_id' => $item->id, 'quantity' => $units]);
+        }
+
+        $this->assertTrue(app(Ga4::class)->refund($return->fresh()));
+
+        $this->assertSame([[$order->number, 2150.0, ['MUM' => 2, 'COK' => 1]]], $this->sentRefunds());
+    }
+
+    public function test_a_cancelled_order_takes_back_what_its_purchase_counted(): void
+    {
+        Http::fake();
+        [$order] = $this->cardOrder(['status' => OrderStatus::Processing]);
+
+        app(OrderStatusTransitions::class)->cancel($order, 'customer', 'Vazgeçtim');
+
+        $this->assertSame(2250.0, Ga4::purchaseEvent($order->refresh())['params']['value']);
+        $this->assertSame([[$order->number, 2250.0, ['MUM' => 2, 'COK' => 1]]], $this->sentRefunds());
+    }
+
+    public function test_only_an_order_whose_purchase_was_reported_is_taken_back(): void
+    {
+        Http::fake();
+        $unpaid = ['status' => OrderStatus::Processing, 'payment_status' => PaymentStatus::Pending, 'paid_at' => null];
+        [$transfer] = $this->cardOrder(['payment_method' => 'bank_transfer', ...$unpaid]);
+        [$noConsent] = $this->cardOrder(['ga_client_id' => null]);
+        [$atTheDoor] = $this->cardOrder(['payment_method' => 'cash_on_delivery', ...$unpaid]);
+
+        foreach ([$transfer, $noConsent, $atTheDoor] as $order) {
+            app(OrderStatusTransitions::class)->cancel($order, 'customer', 'Vazgeçtim');
+        }
+
+        $this->assertSame([[$atTheDoor->number, 2250.0, ['MUM' => 2, 'COK' => 1]]], $this->sentRefunds());
+    }
+
+    public function test_a_cancelled_part_and_then_the_rest_add_up_to_the_purchase(): void
+    {
+        Http::fake();
+        [$order, $candles, $diffuser] = $this->cardOrder(['status' => OrderStatus::Processing]);
+        $transitions = app(OrderStatusTransitions::class);
+
+        $transitions->cancelLines($order, [$candles->id => 1, $diffuser->id => 1], 'Vazgeçtim');
+        $transitions->cancel($order->refresh(), 'customer', 'Vazgeçtim');
+
+        $this->assertSame([
+            [$order->number, 1350.0, ['MUM' => 1, 'COK' => 1]],
+            [$order->number, 900.0, ['MUM' => 1]],
+        ], $this->sentRefunds());
+    }
+
+    public function test_money_given_back_by_hand_is_not_counted_again_when_the_order_is_cancelled(): void
+    {
+        Http::fake();
+        [$order] = $this->cardOrder(['status' => OrderStatus::Processing]);
+        $transitions = app(OrderStatusTransitions::class);
+
+        $transitions->refund($order, 25000, 'Geciken teslimat');
+        $transitions->cancel($order->refresh(), 'customer', 'Vazgeçtim');
+
+        $this->assertSame([
+            [$order->number, 250.0, []],
+            [$order->number, 2000.0, ['MUM' => 2, 'COK' => 1]],
+        ], $this->sentRefunds());
+    }
+
+    public function test_a_cart_line_is_named_as_the_purchase_names_it_whatever_the_pages_language(): void
+    {
+        $product = Product::factory()->create(['name' => ['tr' => 'Kuru Gül', 'en' => 'Dried Rose']]);
+        $variant = ProductVariant::factory()->for($product)->create(['sku' => 'MUM-KG-220']);
+        $line = fn (): CartLine => new CartLine(
+            id: 1, productId: $product->id, variantId: $variant->id, name: (string) $product->name, url: null, variantLabel: (string) $variant->label,
+            quantity: 2, unitPrice: 125000, compareAtPrice: null, stock: null, addedPrice: null, onSale: false, giftWrap: false, isGiftCard: false,
+            isPersonalized: false, subscriptionInterval: null, shape: null, tone: null, image: null, product: $product, variant: $variant,
+        );
+
+        $turkish = Ga4::line($line());
+        $english = Locales::in('en', fn (): array => Ga4::line($line()));
+
+        $this->assertSame(['item_id' => 'MUM-KG-220', 'item_name' => 'Kuru Gül', 'item_variant' => 'Orta · 220 g', 'price' => 1250.0, 'quantity' => 2], $turkish);
+        $this->assertSame($turkish, $english);
+        $this->assertSame('Kuru Gül', Locales::in('en', fn (): array => Ga4::item($product->load('variants')))['item_name']);
     }
 
     public function test_events_left_by_a_redirect_ride_on_the_next_page(): void

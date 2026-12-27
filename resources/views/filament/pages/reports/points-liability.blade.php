@@ -27,7 +27,7 @@
             <dl class="grid gap-1">
                 <dt class="text-sm text-gray-500 dark:text-gray-400">{{ __('Bakiyeli Hesap') }}</dt>
                 <dd class="text-2xl font-semibold tabular-nums text-gray-950 dark:text-white">{{ number_text($totals['holders']) }}</dd>
-                <dd class="text-sm text-gray-500 dark:text-gray-400">{{ __(':count hesaptan', ['count' => number_text($totals['accounts'])]) }}</dd>
+                <dd class="text-sm text-gray-500 dark:text-gray-400">{{ trans_choice(':count hesaptan', $totals['accounts'], ['count' => number_text($totals['accounts'])]) }}</dd>
             </dl>
         </x-filament::section>
     </div>

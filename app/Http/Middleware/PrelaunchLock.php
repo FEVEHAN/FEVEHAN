@@ -2,9 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Localization\Locales;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -56,7 +56,7 @@ class PrelaunchLock
             return true;
         }
 
-        $name = Str::after((string) $request->route()?->getName(), 'en.');
+        $name = Locales::plainRouteName((string) $request->route()?->getName());
 
         return in_array($name, self::OPEN, true);
     }

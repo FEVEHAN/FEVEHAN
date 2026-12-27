@@ -847,6 +847,20 @@
     min-width: max-content;
   }
 
+  /* The order list is never narrower than its longest choice needs, so the
+     chosen one is not cut. Beside "Filtrele" both start from a small shared
+     basis: halves stay equal while they fit, the list takes what it needs
+     and the button the rest on a phone, and where the two cannot share a
+     row each takes its own. */
+  .toolbar__actions > .field {
+    min-width: max-content;
+  }
+
+  .toolbar__actions > .facet-trigger,
+  .toolbar__actions > .facet-trigger ~ .field {
+    flex-basis: 5rem;
+  }
+
   .toolbar__actions > form {
     display: flex;
   }

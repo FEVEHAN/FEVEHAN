@@ -10,7 +10,7 @@
 <section class="sheet">
     <h1>{{ __('Paket Listesi') }}</h1>
     <div class="meta">
-        <div><strong class="mono">{{ $order->number }}</strong><br>{{ $order->placed_at?->format('d.m.Y H:i') }}</div>
+        <div><strong class="mono">{{ $order->number }}</strong><br>{{ trim(date_text($order->placed_at, 'short').' '.time_text($order->placed_at)) }}</div>
         <div style="text-align:end">{{ $order->customer_name }}<br>{{ implode(', ', array_slice((array) $order->shipping_lines, 0, 2)) }}</div>
     </div>
     <table>

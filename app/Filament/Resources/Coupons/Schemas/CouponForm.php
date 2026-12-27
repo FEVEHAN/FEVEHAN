@@ -158,10 +158,12 @@ class CouponForm
                         ->dehydrateStateUsing(fn (mixed $state): ?array => filled($state) ? array_values((array) $state) : null),
                     DateTimePicker::make('starts_at')
                         ->label(__('Başlangıç'))
-                        ->seconds(false),
+                        ->seconds(false)
+                        ->dehydrateStateUsing(Fields::keepsSeconds('starts_at')),
                     DateTimePicker::make('expires_at')
                         ->label(__('Bitiş'))
                         ->seconds(false)
+                        ->dehydrateStateUsing(Fields::keepsSeconds('expires_at', dayEnd: true))
                         ->after(fn (Get $get): ?string => filled($get('starts_at')) ? 'starts_at' : null),
                     TextInput::make('usage_limit')
                         ->label(__('Toplam Kullanım Sınırı'))
@@ -174,9 +176,8 @@ class CouponForm
                         ->minValue(1)
                         ->helperText(__('Boş bırakılırsa sınır yoktur.')),
                     Toggle::make('single_use')
-                        ->label(__('Tek Kullanımlık')),
-                    Toggle::make('is_combinable')
-                        ->label(__('Başka Kuponla Birleşir')),
+                        ->label(__('Tek Kullanımlık'))
+                        ->helperText(__('Açıksa her müşteri kuponu bir kez kullanır.')),
                 ]),
             'Kişiye Özel' => Section::make(__('Kişiye Özel'))
                 ->description(__('Bir müşteri seçilirse kupon yalnız onun hesabında geçer ve kendisine e-postayla bildirilir.'))

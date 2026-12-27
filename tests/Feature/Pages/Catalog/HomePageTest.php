@@ -3,6 +3,7 @@
 namespace Tests\Feature\Pages\Catalog;
 
 use App\Models\Setting;
+use App\Rules\ReservedSlug;
 
 /**
  * The home page (pages_shop.py › home): every section of the template,
@@ -12,6 +13,8 @@ class HomePageTest extends CatalogPageTestCase
 {
     public function test_the_home_page_shows_every_section_in_turkish(): void
     {
+        $this->travelTo('2026-12-17 10:00:00');
+
         $response = $this->get(route('home'));
 
         $response->assertOk();
@@ -44,6 +47,33 @@ class HomePageTest extends CatalogPageTestCase
             ->assertSee('Tüm Yazılar');
     }
 
+    public function test_the_gift_band_drops_its_dated_line_once_the_last_order_day_is_over(): void
+    {
+        $this->travelTo('2026-12-23 10:00:00');
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('<div class="feature-band__text"><h2 class="title-md" id="gift-band">Hediyeyi Biz Paketleyelim</h2>', false)
+            ->assertDontSee('Son sipariş 22 Aralık')
+            ->assertDontSee('son sipariş: 22 Aralık');
+    }
+
+    public function test_the_home_page_has_one_address_and_the_old_shop_addresses_are_gone(): void
+    {
+        $this->get('/')->assertOk();
+        $this->get('/en/')->assertOk();
+
+        foreach (['/magaza/', '/en/shop/'] as $address) {
+            $this->get($address)->assertNotFound();
+        }
+    }
+
+    public function test_the_words_of_the_removed_shop_addresses_cannot_become_a_slug(): void
+    {
+        $this->assertTrue(ReservedSlug::isReserved('magaza'));
+        $this->assertTrue(ReservedSlug::isReserved('shop'));
+    }
+
     public function test_the_home_page_describes_the_shop_and_its_search_for_search_engines(): void
     {
         $this->get(route('home'))
@@ -62,7 +92,7 @@ class HomePageTest extends CatalogPageTestCase
         $this->assertTitle($response, 'Home Fragrance, Candles and Incense')
             ->assertSee('<html lang="en"', false)
             ->assertSee('Explore Subscriptions')
-            ->assertSee('Bestsellers')
+            ->assertSee('Best Sellers')
             ->assertSee('/en/candles/scented-candle/', false)
             ->assertSee('"urlTemplate": "'.shop_url('/en/search/').'?q={search_term_string}"', false);
     }

@@ -18,6 +18,7 @@ use DateTimeInterface;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Session\Session;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,10 @@ use Illuminate\Support\Str;
  * the totals (docs/30-operations/30-payments-shipping.md, 50-loyalty.md).
  *
  * A guest's cart is found by a token kept in the session (carts.session_id;
- * the session id itself changes at sign-in); a member's by user_id. When a
+ * the session id itself changes at sign-in); a member's by user_id. The
+ * token is made from the session id, so a request that ran beside the first
+ * add and wrote the older session back over it does not lose the cart
+ * (decision 0186). When a
  * guest signs in, the guest cart joins the member's cart the first time the
  * cart is read: equal lines add up (never past the stock), the code and the
  * gift note move over when the member's cart has none.
@@ -45,6 +49,9 @@ final class CartService
     /** Free trial sizes per order (the sample picker's data-max). */
     public const SAMPLE_LIMIT = 2;
 
+    /** The member's coupons the code box offers, at most. */
+    public const COUPON_OFFERS = 3;
+
     /** Upper bound of one line (a corporate order may hold more than the stepper's ten). */
     public const LINE_LIMIT = 999;
 
@@ -56,6 +63,9 @@ final class CartService
     private ?Collection $lines = null;
 
     private ?CartTotals $totals = null;
+
+    /** @var list<array{code: string, label: string}>|null */
+    private ?array $offers = null;
 
     /**
      * The product types the applied coupon is limited to (null: every type), set with the totals.
@@ -336,6 +346,54 @@ final class CartService
     }
 
     /**
+     * The signed-in member's own coupons and the codes they saved that this
+     * cart can use now, the best first (x-discount-form :offers). None while
+     * a coupon is applied: one goes on an order. Free shipping is offered
+     * only while there is a delivery fee to take off.
+     *
+     * @return list<array{code: string, label: string}>
+     */
+    public function couponOffers(): array
+    {
+        $totals = $this->totals();
+        $user = $this->user();
+        $lines = $this->lines();
+
+        if ($this->offers !== null) {
+            return $this->offers;
+        }
+
+        if ($user === null || $totals->code !== null || $lines->isEmpty()) {
+            return $this->offers = [];
+        }
+
+        return $this->offers = Coupon::query()
+            ->active()
+            ->where(fn (Builder $query) => $query
+                ->where('user_id', $user->getAuthIdentifier())
+                ->orWhereIn('id', DB::table('coupon_user')->where('user_id', $user->getAuthIdentifier())->select('coupon_id')))
+            ->orderBy('expires_at')
+            ->orderBy('id')
+            ->get()
+            ->map(function (Coupon $coupon) use ($lines): ?array {
+                try {
+                    return $this->couponEffect($coupon, $lines);
+                } catch (CartException) {
+                    return null;
+                }
+            })
+            ->filter(fn (?array $effect): bool => $effect !== null && ($effect['discount'] > 0 || ($effect['free_shipping'] && ! $totals->freeShipping)))
+            ->sortByDesc(fn (array $effect): int => $effect['free_shipping'] ? $totals->shippingFee : $effect['discount'])
+            ->take(self::COUPON_OFFERS)
+            ->map(fn (array $effect): array => [
+                'code' => $effect['code'],
+                'label' => $effect['free_shipping'] ? __('Ücretsiz Kargo') : __(':amount İndirim', ['amount' => money($effect['discount'])]),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
      * “Bu siparişte kullan”: the most points the order allows (at least
      * min_redeem, at most max_redeem_share of the product amount after the coupon).
      *
@@ -519,10 +577,10 @@ final class CartService
         $pointsValue = $used * $pointValue;
 
         $physical = $lines->contains(fn (CartLine $line): bool => $line->isPhysical());
-        $freeShipping = ! $physical
-            || $goods >= $threshold
+        $waived = ! $physical
             || ($code['free_shipping'] ?? false)
             || (bool) config("loyalty.tiers.{$tier}.free_shipping", false);
+        $freeShipping = $waived || $goods >= $threshold;
         $shipping = $freeShipping ? 0 : $fee;
 
         $boxes = $lines->map(fn (CartLine $line): ?array => is_array($line->options['box'] ?? null) ? $line->options['box'] : null)->filter()->unique('id');
@@ -561,6 +619,8 @@ final class CartService
             shippingFee: $fee,
             giftCardCode: $card['code'] ?? null,
             giftCardBalance: (int) ($card['gift_card'] ?? 0),
+            ships: $physical,
+            shippingWaived: $waived,
         );
     }
 
@@ -568,10 +628,46 @@ final class CartService
     public function discountRateFor(CartLine $line): float
     {
         $totals = $this->totals();
-        $eligible = $line->isDiscountable()
-            && ($this->codeProductTypes === null || in_array(self::value($line->product?->type), $this->codeProductTypes, true));
 
-        return $eligible ? $totals->discountRate : 0.0;
+        return $this->codeCovers($line) ? $totals->discountRate : 0.0;
+    }
+
+    /**
+     * The code's amount split over the lines it applies to, kuruş (line id
+     * => share; a line it skips is not listed). The shares add up to the
+     * discount to the kuruş; the order keeps them on its lines, so a
+     * returned product gives back what was paid for it.
+     *
+     * @return array<int, int>
+     */
+    public function discountShares(): array
+    {
+        $discount = $this->totals()->discount;
+        $covered = $this->lines()->filter(fn (CartLine $line): bool => $this->codeCovers($line));
+        $total = (int) $covered->sum(fn (CartLine $line): int => $line->total());
+
+        if ($discount <= 0 || $total <= 0) {
+            return [];
+        }
+
+        $shares = [];
+        $counted = 0;
+        $given = 0;
+
+        foreach ($covered as $line) {
+            $counted += $line->total();
+            $shares[$line->id] = intdiv($discount * $counted, $total) - $given;
+            $given += $shares[$line->id];
+        }
+
+        return $shares;
+    }
+
+    /** The code applied to the cart counts on this line (read after totals()). */
+    private function codeCovers(CartLine $line): bool
+    {
+        return $line->isDiscountable()
+            && ($this->codeProductTypes === null || in_array(self::value($line->product?->type), $this->codeProductTypes, true));
     }
 
     /** The member's points account, or null for a guest. */
@@ -605,6 +701,7 @@ final class CartService
     {
         $this->lines = null;
         $this->totals = null;
+        $this->offers = null;
     }
 
     /** Reads the cart afresh, e.g. after sign-in in the same request. */
@@ -661,12 +758,30 @@ final class CartService
     private function guestCart(): ?Cart
     {
         $token = $this->session->get(self::SESSION_TOKEN);
+        $kept = is_string($token) && $token !== '';
 
-        if (! is_string($token) || $token === '') {
-            return null;
+        if (! $kept) {
+            /* A browser that sent no session cookie has no cart yet: nothing to look for. */
+            if (! request()->hasCookie((string) config('session.cookie'))) {
+                return null;
+            }
+
+            $token = $this->tokenOfSession();
         }
 
-        return Cart::query()->where('session_id', $token)->whereNull('user_id')->latest('id')->first();
+        $cart = Cart::query()->where('session_id', $token)->whereNull('user_id')->latest('id')->first();
+
+        if ($cart !== null && ! $kept) {
+            $this->session->put(self::SESSION_TOKEN, $token);
+        }
+
+        return $cart;
+    }
+
+    /** The token a cart opened in this session gets; the session id itself is not stored with the cart. */
+    private function tokenOfSession(): string
+    {
+        return substr(hash_hmac('sha256', 'cart|'.$this->session->getId(), (string) config('app.key')), 0, 40);
     }
 
     private function open(): Cart
@@ -677,6 +792,7 @@ final class CartService
             'user_id' => $user?->getAuthIdentifier(),
             'session_id' => $this->token(),
             'email' => $user?->email ?? null,
+            'locale' => app()->getLocale(),
             'points' => 0,
             'gift_wrap' => false,
         ])->save();
@@ -689,7 +805,7 @@ final class CartService
         $token = $this->session->get(self::SESSION_TOKEN);
 
         if (! is_string($token) || $token === '') {
-            $token = Str::random(40);
+            $token = $this->tokenOfSession();
             $this->session->put(self::SESSION_TOKEN, $token);
         }
 
@@ -1133,10 +1249,11 @@ final class CartService
             }
         }
 
-        if ($coupon->per_user_limit !== null && $user !== null && class_exists(CouponRedemption::class)) {
-            $used = CouponRedemption::query()->where('coupon_id', $coupon->getKey())->where('user_id', $user->getAuthIdentifier())->count();
+        if ($coupon->usesPerMember() !== null && $user !== null) {
+            /* A use given back with its cancelled order does not count (as at checkout, PlaceOrder::redeemCoupon). */
+            $used = CouponRedemption::query()->where('coupon_id', $coupon->getKey())->where('user_id', $user->getAuthIdentifier())->whereNull('reverted_at')->count();
 
-            if ($used >= (int) $coupon->per_user_limit) {
+            if ($used >= $coupon->usesPerMember()) {
                 throw CartException::usedUpCode();
             }
         }
@@ -1188,7 +1305,8 @@ final class CartService
         return [
             'code' => Str::upper((string) $coupon->code),
             'type' => $type === 'free_shipping' ? 'free_shipping' : ($type === 'amount' ? 'amount' : 'percent'),
-            'label' => filled($description) ? (string) $description : $label,
+            /* A label, not a sentence: the coupon's description is written with its full stop (“Mum ve difüzörlerde geçerli.”). */
+            'label' => filled($description) ? rtrim((string) $description, '.') : $label,
             'discount' => $discount,
             'rate' => (float) $rate,
             'free_shipping' => $type === 'free_shipping',

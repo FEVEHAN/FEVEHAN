@@ -6,8 +6,8 @@ use App\Domain\Content\ContactTopics;
 use App\Filament\Resources\ContactRequests\ContactRequestResource;
 use App\Filament\Resources\ContactRequests\Support\InboxLinks;
 use App\Filament\Resources\Shared\Display;
+use App\Filament\Support\Fields;
 use App\Models\ContactRequest;
-use App\Support\Localization\Locales;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -73,7 +73,7 @@ class ContactRequestInfolist
                             ->url(fn (ContactRequest $record): ?string => InboxLinks::customer($record->user)),
                         TextEntry::make('locale')
                             ->label(__('Dil'))
-                            ->formatStateUsing(fn (?string $state): ?string => filled($state) ? Locales::name($state) : $state),
+                            ->formatStateUsing(fn (?string $state): ?string => filled($state) ? Fields::localeLabel($state) : $state),
                     ]),
             ]);
     }

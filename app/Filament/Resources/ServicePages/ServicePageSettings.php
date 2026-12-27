@@ -42,7 +42,9 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
  * The settings edited on a service page (İçerik › Hizmet Sayfaları), under
@@ -63,7 +65,7 @@ final class ServicePageSettings
         $component = match ($key) {
             'box_builder' => Group::make()->key('box-tab')->schema([
                 Section::make(__('Kutu Oluştur Grupları'))
-                    ->description(__('“Kendi Kutunu Oluştur” sayfasında seçilebilen ürünler, gruplar hâlinde. Satışta olmayan ürün gösterilmez.'))
+                    ->description(__('“Kendi Setinizi Oluşturun” sayfasında seçilebilen ürünler, gruplar hâlinde. Satışta olmayan ürün gösterilmez.'))
                     ->schema([
                         Repeater::make('box_builder.groups')
                             ->hiddenLabel()
@@ -110,7 +112,8 @@ final class ServicePageSettings
                             ->options(fn (): array => Options::productSlugs())
                             ->multiple()
                             ->searchable()
-                            ->required()
+                            // Not required: the page's texts must be editable between two collections.
+                            ->helperText(__('Koleksiyon ürünleri henüz belli değilse boş bırakın.'))
                             ->columnSpanFull(),
                         TextInput::make('early_access.notify')
                             ->label(__('Hatırlatma Anahtarı'))
@@ -168,7 +171,7 @@ final class ServicePageSettings
                                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                 ->maxSize(10240)
                                 ->maxFiles(60)
-                                ->preserveFilenames()
+                                ->getUploadedFileNameForStorageUsing(self::freeFileName(...))
                                 ->preventFilePathTampering(allowFilePathUsing: Fields::savedInSetting(PressKit::SETTING))
                                 ->columnSpanFull(),
                             TextInput::make('folder')->label(__('Klasör'))->maxLength(120)->regex('#^assets/[A-Za-z0-9_/-]+$#')->helperText(__('İsteğe bağlı. Görsel yüklenmemişse bu klasördeki görseller kullanılır, örneğin assets/media.'))->columnSpanFull(),
@@ -195,6 +198,20 @@ final class ServicePageSettings
             ->statePath('settings')
             ->columnSpanFull()
             ->visible(fn (): bool => CatalogRoles::has(CatalogRoles::ADMIN));
+    }
+
+    /** The picture keeps its own name; a second "photo.jpg" gets a number instead of replacing the first. */
+    private static function freeFileName(TemporaryUploadedFile $file): string
+    {
+        $name = $file->getClientOriginalName();
+        $base = pathinfo($name, PATHINFO_FILENAME);
+        $extension = pathinfo($name, PATHINFO_EXTENSION);
+
+        for ($number = 2; Storage::disk(ImageVariants::DISK)->exists('press/'.$name); $number++) {
+            $name = "{$base}-{$number}.{$extension}";
+        }
+
+        return $name;
     }
 
     private static function rate(string $name, string $label): TextInput
@@ -324,7 +341,7 @@ final class ServicePageSettings
 
     /**
      * The packages of a page for the form: the panel's values over the
-     * page's own, the English from the translation file.
+     * page's own, every other language from its translation file.
      *
      * @param  list<array<string, mixed>>  $defaults
      * @return list<array<string, mixed>>
@@ -332,22 +349,21 @@ final class ServicePageSettings
     private static function packagesForm(array $defaults, mixed $stored): array
     {
         $stored = collect((array) $stored)->filter(fn (mixed $item): bool => is_array($item))->keyBy('id');
-        $english = fn (string $key): string => (string) App::make('translator')->get($key, [], 'en');
+        $written = fn (string $key, string $locale): string => (string) App::make('translator')->get($key, [], $locale);
 
-        return array_map(function (array $package) use ($stored, $english): array {
+        return array_map(function (array $package) use ($stored, $written): array {
             $own = (array) $stored->get($package['id'], []);
-            $lines = fn (string $locale, array $fallback): string => implode("\n", (array) ($own['items'][$locale] ?? $fallback));
 
             return [
                 'id' => $package['id'],
-                'title' => SettingsPage::textForm($own['title'] ?? ['tr' => $package['title'], 'en' => $english($package['title'])]),
-                'eyebrow' => SettingsPage::textForm($own['eyebrow'] ?? ['tr' => $package['eyebrow'], 'en' => $english($package['eyebrow'])]),
+                'title' => SettingsPage::textForm($own['title'] ?? Locales::each(fn (string $locale): string => $written($package['title'], $locale))),
+                'eyebrow' => SettingsPage::textForm($own['eyebrow'] ?? Locales::each(fn (string $locale): string => $written($package['eyebrow'], $locale))),
                 'price' => array_key_exists('price', $own) ? $own['price'] : $package['price'],
                 'featured' => (bool) ($own['featured'] ?? $package['featured']),
-                'items' => [
-                    'tr' => $lines('tr', $package['items']),
-                    'en' => $lines('en', array_map($english, $package['items'])),
-                ],
+                'items' => Locales::each(fn (string $locale): string => implode("\n", (array) ($own['items'][$locale] ?? array_map(
+                    fn (string $item): string => $written($item, $locale),
+                    $package['items'],
+                )))),
             ];
         }, $defaults);
     }
@@ -366,7 +382,7 @@ final class ServicePageSettings
             'eyebrow' => SettingsPage::text($state['eyebrow'] ?? null),
             'price' => filled($state['price'] ?? null) ? (int) $state['price'] : null,
             'featured' => (bool) ($state['featured'] ?? false),
-            'items' => array_filter(['tr' => $lines($state['items']['tr'] ?? ''), 'en' => $lines($state['items']['en'] ?? '')]),
+            'items' => array_filter(array_map($lines, (array) ($state['items'] ?? []))),
         ];
     }
 
@@ -459,7 +475,7 @@ final class ServicePageSettings
                 ], array_values(array_filter($value, 'is_array')))
                 : array_values(array_map(fn (array $set, string $setKey): array => [
                     'key' => $setKey,
-                    'title' => SettingsPage::textForm(['tr' => $set[1], 'en' => (string) App::make('translator')->get($set[1], [], 'en')]),
+                    'title' => SettingsPage::textForm(Locales::each(fn (string $locale): string => (string) App::make('translator')->get($set[1], [], $locale))),
                     'files' => [],
                     'folder' => $set[0],
                 ], PressKit::SETS, array_keys(PressKit::SETS))),

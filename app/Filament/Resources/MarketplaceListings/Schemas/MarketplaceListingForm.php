@@ -61,7 +61,7 @@ class MarketplaceListingForm
                         ->formatStateUsing(fn (mixed $state): ?float => Display::toLira($state))
                         ->dehydrateStateUsing(fn (mixed $state): ?int => Display::toKurus($state)),
                     Toggle::make('is_active')
-                        ->label(__('Eşitlensin'))
+                        ->label(__('Eşitlensin.'))
                         ->default(true),
                 ]),
         ]);

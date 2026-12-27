@@ -21,11 +21,13 @@ use Illuminate\Support\Str;
  * to the recipient on deliver_at, spent across orders until the balance
  * or expires_at (config shop.gift_card.years) runs out. token is the
  * recipient's link (/hediye-kartiniz/<token>/). user_id is the account
- * that holds it (the recipient once added).
+ * that holds it (the recipient once added). closed_at: the order it was
+ * bought with was cancelled or its price given back; closed for good,
+ * with nothing left on it.
  */
 #[Fillable([
-    'code', 'initial_amount', 'balance', 'expires_at', 'user_id', 'recipient_name', 'recipient_email', 'sender_name',
-    'message', 'deliver_at', 'delivered_at', 'token', 'order_item_id', 'is_active',
+    'code', 'initial_amount', 'balance', 'expires_at', 'user_id', 'recipient_name', 'recipient_email', 'recipient_phone',
+    'sender_name', 'message', 'deliver_at', 'delivered_at', 'token', 'order_item_id', 'is_active', 'closed_at',
 ])]
 #[Hidden(['token'])]
 class GiftCard extends Model
@@ -55,6 +57,7 @@ class GiftCard extends Model
             'deliver_at' => 'datetime',
             'delivered_at' => 'datetime',
             'is_active' => 'boolean',
+            'closed_at' => 'datetime',
         ];
     }
 
@@ -93,6 +96,12 @@ class GiftCard extends Model
         return Attribute::get(fn (): bool => $this->expires_at->endOfDay()->isPast());
     }
 
+    /** Somebody has paid with it: its price is not given back any more (gift card terms § 8). */
+    public function isSpentFrom(): bool
+    {
+        return $this->balance < $this->initial_amount;
+    }
+
     public function isUsable(): bool
     {
         return $this->is_active && ! $this->is_expired && $this->balance > 0;
@@ -102,6 +111,47 @@ class GiftCard extends Model
     public function scopeUsable(Builder $query): void
     {
         $query->where('is_active', true)->where('balance', '>', 0)->whereDate('expires_at', '>=', now());
+    }
+
+    /**
+     * Bought but not sent yet: the buyer may still correct the recipient.
+     *
+     * @param  Builder<GiftCard>  $query
+     */
+    public function scopeAwaitingDelivery(Builder $query): void
+    {
+        $query->whereNull('delivered_at')->whereNull('closed_at');
+    }
+
+    /**
+     * Bought in an order whose payment has not come: closed until then
+     * (ConfirmOrder::issueGiftCards opens it).
+     *
+     * @param  Builder<GiftCard>  $query
+     */
+    public function scopeAwaitingPayment(Builder $query): void
+    {
+        $query->awaitingDelivery()->where('is_active', false)
+            ->whereHas('orderItem.order', fn (Builder $order) => $order->whereNull('paid_at'));
+    }
+
+    public function isAwaitingPayment(): bool
+    {
+        return ! $this->is_active && $this->isAwaitingDelivery()
+            && $this->order_item_id !== null && $this->orderItem?->order?->paid_at === null;
+    }
+
+    public function isAwaitingDelivery(): bool
+    {
+        return $this->delivered_at === null && $this->closed_at === null;
+    }
+
+    /** Bought “for myself”: the card went to the address the order was placed with. */
+    public function isForBuyer(): bool
+    {
+        $buyer = $this->orderItem?->order?->email;
+
+        return filled($buyer) && Str::lower((string) $buyer) === Str::lower((string) $this->recipient_email);
     }
 
     /** @param  Builder<GiftCard>  $query */

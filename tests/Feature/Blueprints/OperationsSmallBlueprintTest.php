@@ -51,11 +51,11 @@ class OperationsSmallBlueprintTest extends TestCase
         $turkish = glob($root.'/templates/*.html');
         $english = glob($root.'/templates/en/*.html');
 
-        $this->assertCount(143, $turkish);
-        $this->assertCount(143, $english);
+        $this->assertCount(144, $turkish);
+        $this->assertCount(144, $english);
         $this->assertFileExists($root.'/src/registry.py');
         $this->assertFileExists($root.'/src/routes.py');
-        $this->assertStringContainsString('**143 şablon**', $this->doc('10-pages-inventory.md'));
+        $this->assertStringContainsString('**144 şablon**', $this->doc('10-pages-inventory.md'));
     }
 
     public function test_the_address_kinds_public_private_state_and_response_are_what_the_routes_say(): void

@@ -242,14 +242,6 @@
   scroll-snap-stop: always;
 }
 
-/* Phones: the picture is landscape, so the name, rating and price are on
-   the first screen with it (decision 0115); the lightbox shows it whole. */
-@media (max-width: 639.98px) {
-  .gallery__slide .media {
-    aspect-ratio: var(--aspect-landscape);
-  }
-}
-
 .gallery__zoom {
   display: block;
   width: 100%;
@@ -327,12 +319,6 @@
 
 .review__photos .gallery__still {
   aspect-ratio: 1;
-}
-
-@media (max-width: 639.98px) {
-  .gallery__slide .gallery__still {
-    aspect-ratio: var(--aspect-landscape);
-  }
 }
 
 .gallery__play {

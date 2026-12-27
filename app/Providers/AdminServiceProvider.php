@@ -36,6 +36,7 @@ use App\Models\User;
 use App\Observers\ActivityObserver;
 use App\Observers\ProductImageObserver;
 use App\Observers\ProductVariantObserver;
+use App\Observers\UnchangedValueObserver;
 use Filament\Support\Assets\Js;
 use Filament\Support\Facades\FilamentAsset;
 use Illuminate\Database\Eloquent\Model;
@@ -59,7 +60,9 @@ class AdminServiceProvider extends ServiceProvider
     /**
      * What a panel member changes is written to the activity log
      * (ActivityObserver): the catalog, the content, the sales and the inbox
-     * records, the settings and the people.
+     * records, the settings and the people. A value a save only writes
+     * another way is no change and keeps its stored form
+     * (UnchangedValueObserver).
      *
      * @var list<class-string<Model>>
      */
@@ -80,6 +83,7 @@ class AdminServiceProvider extends ServiceProvider
         Event::subscribe(NotifyPanel::class);
 
         foreach (self::AUDITED as $model) {
+            $model::observe(UnchangedValueObserver::class);
             $model::observe(ActivityObserver::class);
         }
 

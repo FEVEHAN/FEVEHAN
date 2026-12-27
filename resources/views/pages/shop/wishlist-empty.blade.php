@@ -27,7 +27,7 @@
     <h2 class="title-md" id="wl-how">{{ __('Favoriler Nasıl İşe Yarar?') }}</h2>
     <x-value-list :items="[
         ['heart', __('Kalbe Dokunun'), __('Ürün kartında ya da ürün sayfasında; beğendiğiniz burada toplanır.')],
-        ['bell', __('Fiyat Düşünce Haber Alın'), __('İndirime giren ya da stoka dönen favorinizi e-postayla bildiririz.')],
+        ['bell', __('Fiyat Düşünce Haber Alın'), __('Hesabınızda e-posta izni açıksa indirime giren ya da stoka dönen favorinizi bildiririz.')],
         ['share', __('Listenizi Paylaşın'), __('Sevdikleriniz ne istediğinizi bilsin; adresiniz görünmez.')],
     ]" />
   </div>

@@ -13,6 +13,8 @@ class GiftGuidePageTest extends PromoPageTestCase
 {
     public function test_the_gift_guide_speaks_of_the_season_in_turkish(): void
     {
+        $this->travelTo('2026-12-17 10:00:00');
+
         $response = $this->get(route('gift-guide'));
 
         $response->assertOk();
@@ -47,8 +49,56 @@ class GiftGuidePageTest extends PromoPageTestCase
             ->assertSee("Masaya sığan · 380,00\u{00A0}TL’den");
     }
 
+    public function test_between_the_last_order_day_and_the_season_the_guide_offers_the_gift_card(): void
+    {
+        $this->travelTo('2026-12-25 10:00:00');
+
+        $response = $this->get(route('gift-guide'));
+
+        $response->assertOk();
+        $this->assertTitle($response, 'Yılbaşı Hediye Rehberi')
+            ->assertSee('<meta name="description" content="Anneye, sevgiliye, yeni eve ve iş arkadaşına hediye: bütçeye göre mum, difüzör, tütsü ve hediye kartı.">', false)
+            ->assertSee('<strong class="alert__title">Yılbaşından Önce Teslimat İçin Son Gün Geçti</strong>', false)
+            ->assertSee('Bugün verilen siparişler yılbaşından önce ulaşmayabilir. Hediye kartı e-postayla hemen gider.')
+            ->assertSee('alert--info', false)
+            ->assertDontSee('alert--warning', false)
+            ->assertDontSee('Aralık saat 14:00')
+            ->assertDontSee('son sipariş', false)
+            ->assertDontSee('Hediyem yılbaşından önce gelir mi?')
+            ->assertSee('Hediyeyi doğrudan alıcıya gönderebilir miyim?');
+
+        $this->get('/en/gift-guide/')
+            ->assertOk()
+            ->assertSee('The Last Day for Delivery Before New Year Has Passed')
+            ->assertSee('Orders placed today may not arrive before New Year. A gift card goes by email at once.')
+            ->assertDontSee('Will my gift arrive before New Year?');
+    }
+
+    public function test_after_the_season_the_guide_no_longer_names_it(): void
+    {
+        $this->travelTo('2027-01-02 10:00:00');
+
+        $response = $this->get(route('gift-guide'));
+
+        $response->assertOk();
+        $this->assertTitle($response, 'Hediye Rehberi')
+            ->assertSee('<h1 class="title-lg">Hediye Rehberi</h1>', false)
+            ->assertDontSee('Yılbaşı')
+            ->assertDontSee('yılbaşı')
+            ->assertDontSee('Son Gün')
+            ->assertDontSee('alert--info', false)
+            ->assertSee('Kime Alıyorsunuz?');
+
+        $english = $this->get('/en/gift-guide/');
+
+        $english->assertOk()->assertDontSee('New Year');
+        $this->assertTitle($english, 'Gift Guide');
+    }
+
     public function test_the_gift_guide_speaks_english(): void
     {
+        $this->travelTo('2026-12-17 10:00:00');
+
         $response = $this->get('/en/gift-guide/');
 
         $response->assertOk();

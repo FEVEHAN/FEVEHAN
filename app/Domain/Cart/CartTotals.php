@@ -16,6 +16,8 @@ final readonly class CartTotals
      * @param  'percent'|'amount'|'free_shipping'|null  $codeType  the coupon's kind
      * @param  string|null  $giftCardCode  the gift card applied with (or instead of) the coupon
      * @param  int  $giftCardBalance  what is left on it before this order (kuruş)
+     * @param  bool  $ships  something in the cart is handed to a carrier (not gift cards and tickets only)
+     * @param  bool  $shippingWaived  delivery is free whatever the amount: the member's tier, a free shipping code, nothing to ship
      */
     public function __construct(
         public int $count,
@@ -41,6 +43,8 @@ final readonly class CartTotals
         public int $shippingFee,
         public ?string $giftCardCode = null,
         public int $giftCardBalance = 0,
+        public bool $ships = true,
+        public bool $shippingWaived = false,
     ) {}
 
     public static function empty(): self
@@ -127,7 +131,9 @@ final readonly class CartTotals
             $rows[] = ['label' => __('Hediye Kartı'), 'value' => '−'.money($this->giftCard), 'kind' => 'discount'];
         }
 
-        $rows[] = ['label' => __('Kargo'), 'value' => $this->shipping === 0 ? __('Ücretsiz') : money($this->shipping), 'kind' => null, 'attributes' => $mark('shipping')];
+        if ($this->ships) {
+            $rows[] = ['label' => __('Kargo'), 'value' => $this->shipping === 0 ? __('Ücretsiz') : money($this->shipping), 'kind' => null, 'attributes' => $mark('shipping')];
+        }
 
         if ($this->hasGiftWrap) {
             $rows[] = ['label' => __('Hediye Paketi'), 'value' => $this->giftWrap === 0 ? __('Ücretsiz') : money($this->giftWrap), 'kind' => null, 'attributes' => $mark('gift')];
@@ -164,7 +170,9 @@ final readonly class CartTotals
             $rows[] = ['label' => __('Hediye Kartı'), 'value' => '−'.money($this->giftCard), 'kind' => 'discount'];
         }
 
-        $rows[] = ['label' => __('Kargo'), 'value' => $this->shipping === 0 ? __('Ücretsiz') : money($this->shipping), 'kind' => null, 'value_attributes' => $live ? ['data-checkout-shipping' => true] : []];
+        if ($this->ships) {
+            $rows[] = ['label' => __('Kargo'), 'value' => $this->shipping === 0 ? __('Ücretsiz') : money($this->shipping), 'kind' => null, 'value_attributes' => $live ? ['data-checkout-shipping' => true] : []];
+        }
 
         if ($this->hasGiftWrap) {
             $rows[] = ['label' => __('Hediye Paketi'), 'value' => $this->giftWrap === 0 ? __('Ücretsiz') : money($this->giftWrap), 'kind' => null];

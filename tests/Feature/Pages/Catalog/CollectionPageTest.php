@@ -3,6 +3,8 @@
 namespace Tests\Feature\Pages\Catalog;
 
 use App\Domain\Catalog\CategoryListing;
+use App\Domain\Catalog\UseFacets;
+use App\Enums\ProductType;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -37,8 +39,7 @@ class CollectionPageTest extends CatalogPageTestCase
             ->assertSee('name="price[max]"', false)
             ->assertSee('<p class="toolbar__count" role="status">'.$total.' ürün</p>', false)
             ->assertSee('class="product-grid product-grid--3"', false)
-            ->assertSee($total.' üründen 12 tanesini görüntülüyorsunuz.')
-            ->assertSee('href="'.route('collection', $category).'sayfa-2/"', false)
+            ->assertSee($total.' üründen '.min($total, CategoryListing::PER_PAGE).' tanesini görüntülüyorsunuz.')
             ->assertSee('aria-labelledby="cg-faq"', false)
             ->assertSee('<details class="accordion__item" name="cg-faq">', false)
             ->assertSee('Hangi Koku Size Göre?')
@@ -131,15 +132,34 @@ class CollectionPageTest extends CatalogPageTestCase
         $this->assertContains('short', $listing->items()[0]['burn']);
     }
 
+    public function test_a_diffuser_fits_the_rooms_its_bottle_can_fill(): void
+    {
+        foreach (['50 ml' => ['small'], '100 ml' => ['small', 'medium'], '200 ml' => ['medium']] as $size => $rooms) {
+            $product = Product::factory()->ofType(ProductType::ReedDiffuser)->withDefaultVariant()->create();
+            $product->variants()->update(['name' => json_encode(['tr' => $size, 'en' => $size])]);
+
+            $this->assertSame($rooms, UseFacets::of($product->fresh('variants'))['room'], $size);
+        }
+    }
+
     public function test_more_products_are_added_page_by_page(): void
     {
         $category = $this->category('oda-kokusu');
+
+        /* More products than one page holds. */
+        Product::factory()->count(CategoryListing::PER_PAGE)->ofType(ProductType::RoomSpray)->withDefaultVariant()->create(['category_id' => $category->getKey()]);
+
         $total = Product::query()->visible()->inCategory($category)->count();
+
+        $this->get('/oda-kokusu/')
+            ->assertOk()
+            ->assertSee($total.' üründen '.CategoryListing::PER_PAGE.' tanesini görüntülüyorsunuz.')
+            ->assertSee('href="'.route('collection', $category).'sayfa-2/"', false);
 
         $this->followingRedirects()->get('/oda-kokusu/?page=2')
             ->assertOk()
             ->assertSee('<link rel="canonical" href="'.shop_url('/oda-kokusu/sayfa-2/').'">', false)
-            ->assertSee($total.' üründen '.min($total, 24).' tanesini görüntülüyorsunuz.');
+            ->assertSee($total.' üründen '.min($total, 2 * CategoryListing::PER_PAGE).' tanesini görüntülüyorsunuz.');
 
         $this->get('/oda-kokusu/sayfa-9/')->assertNotFound();
     }
@@ -214,20 +234,19 @@ class CollectionPageTest extends CatalogPageTestCase
             ->assertSee('<li class="breadcrumb__item"><a href="'.route('collection', $parent).'">Mum</a></li>', false);
 
         $this->get('/en/candles/scented-candles/')->assertOk();
-        $this->get('/soya-mumlari/?sort=newest')->assertMovedPermanently();
+        $this->get('/soya-mumlari/')->assertOk()->assertSee('<link rel="canonical" href="'.shop_url('/mum/soya-mumlari/').'">', false);
         $this->get('/oda-kokusu/soya-mumlari/')->assertNotFound();
     }
 
-    public function test_an_old_slug_answers_301_with_the_query_kept(): void
+    public function test_an_old_slug_moves_to_the_new_address_of_the_category(): void
     {
         $category = $this->category('tutsu');
         $category->setTranslation('slug', 'tr', 'tutsuler')->save();
 
-        $this->get('/tutsu/?sort=newest')
-            ->assertMovedPermanently()
-            ->assertRedirect(route('collection', $category).'?sort=newest');
-
-        $this->get('/tutsuler/')->assertOk();
+        $this->get('/tutsu/')->assertStatus(301)->assertRedirect('/tutsuler/');
+        $this->get('/tutsuler/')
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="'.shop_url('/tutsuler/').'">', false);
     }
 
     public function test_unknown_or_hidden_addresses_are_not_found(): void

@@ -28,7 +28,7 @@
     ];
 @endphp
 <div {{ $attributes->class(['toolbar', 'toolbar--sticky' => $sticky]) }}>
-    <p class="toolbar__count" role="status">{{ __(':count ürün', ['count' => number_text((int) $count)]) }}</p>
+    <p class="toolbar__count" role="status">{{ trans_choice('{1} :count ürün|[0,*] :count ürün', (int) $count, ['count' => number_text((int) $count)]) }}</p>
     <div class="toolbar__actions">
         @if ($drawer)
             <x-button icon-start="filter" class="facet-trigger" command="show-modal" :commandfor="$drawer" aria-haspopup="dialog">{{ __('Filtrele') }}</x-button>

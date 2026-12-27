@@ -61,7 +61,7 @@
             {{ __('Oturumunuz :minutes Dakika Sonra Kapanacak', ['minutes' => $warn]) }}
         </h2>
         <p id="session-timeout-text" class="fi-session-timeout__text">
-            {{ __('Yaklaşık :hours saattir işlem yapılmadı. Kaydedilmemiş değişiklikleriniz taslak olarak saklanır.', ['hours' => max(1, intdiv($lifetime, 60))]) }}
+            {{ trans_choice('Yaklaşık :hours saattir işlem yapılmadı. Kaydedilmemiş değişiklikleriniz taslak olarak saklanır.', max(1, intdiv($lifetime, 60)), ['hours' => max(1, intdiv($lifetime, 60))]) }}
         </p>
         <button type="button" x-ref="extend" x-on:click="extend()" x-bind:disabled="busy" class="fi-btn fi-color-primary fi-btn-color-primary fi-size-md">
             {{ __('Oturumu Uzat') }}

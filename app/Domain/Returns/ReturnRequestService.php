@@ -10,6 +10,7 @@ use App\Models\GiftReceipt;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\ReturnRequest;
+use App\Rules\Iban;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -22,7 +23,9 @@ use Illuminate\Validation\ValidationException;
  * The carrier's drop-off code is given at once, valid for
  * config shop.return_code_days; the e-mail (return-received) follows the
  * ReturnRequested event. Photos of a damaged or wrong item are kept with
- * the return (private disk) for the team.
+ * the return (private disk) for the team. A room spray line needs the
+ * customer's statement that it is unopened; an order paid by transfer or
+ * at the door keeps the IBAN the money goes back to.
  */
 class ReturnRequestService
 {
@@ -38,10 +41,12 @@ class ReturnRequestService
      * @param  array{receipt: GiftReceipt, name: string, email: string, exchange?: array<int, int>}|null  $gift  the gift's recipient,
      *                                                                                                           from the gift receipt: the receipt's lines and
      *                                                                                                           validity count instead of the order's window
+     * @param  list<int>  $unopened  order item ids the customer states are unopened (a room spray comes back only so)
+     * @param  array{iban: string, holder: string}|null  $account  where the money goes for an order paid by transfer or at the door
      *
      * @throws ValidationException
      */
-    public function create(Order $order, array $quantities, array $reasons, string $returnMethod, string $refundTo, array $photos = [], ?array $gift = null): ReturnRequest
+    public function create(Order $order, array $quantities, array $reasons, string $returnMethod, string $refundTo, array $photos = [], ?array $gift = null, array $unopened = [], ?array $account = null): ReturnRequest
     {
         $order->loadMissing(['items.product', 'returns.items']);
         $window = new ReturnWindow($order);
@@ -75,6 +80,12 @@ class ReturnRequestService
                 ]);
             }
 
+            if ($window->needsUnopenedDeclaration($item) && ! in_array((int) $item->getKey(), $unopened, true)) {
+                throw ValidationException::withMessages([
+                    'unopened.'.$item->getKey() => __('Oda spreyini iade etmek için ambalajının açılmadığını onaylayın.'),
+                ]);
+            }
+
             $lines[] = [$item, $units];
         }
 
@@ -82,7 +93,9 @@ class ReturnRequestService
             throw ValidationException::withMessages(['items' => __('İade etmek istediğiniz en az bir ürünü seçin.')]);
         }
 
-        $return = DB::transaction(function () use ($order, $lines, $reasons, $returnMethod, $refundTo, $window, $gift): ReturnRequest {
+        $toAccount = $gift === null && $refundTo === 'original' && $window->needsRefundAccount() ? $account : null;
+
+        $return = DB::transaction(function () use ($order, $lines, $reasons, $returnMethod, $refundTo, $window, $gift, $unopened, $toAccount): ReturnRequest {
             $firstReason = collect($lines)
                 ->map(fn (array $line): ?string => $reasons[(int) $line[0]->getKey()] ?? null)
                 ->first(fn (?string $reason): bool => filled($reason)) ?? 'other';
@@ -96,8 +109,10 @@ class ReturnRequestService
                 'status' => ReturnStatus::Requested,
                 'resolution' => ($gift['exchange'] ?? []) !== [] ? ReturnResolution::Exchange : ReturnResolution::Refund,
                 'reason' => $firstReason,
-                'refund_amount' => $window->refundFor(collect($lines)->mapWithKeys(fn (array $line): array => [(int) $line[0]->getKey() => $line[1]])->all()),
+                'refund_amount' => $window->refundFor(collect($lines)->mapWithKeys(fn (array $line): array => [(int) $line[0]->getKey() => $line[1]])->all(), null, $gift === null),
                 'refund_to' => $refundTo,
+                'refund_iban' => $toAccount !== null ? Iban::normalize($toAccount['iban']) : null,
+                'refund_account_holder' => $toAccount !== null ? trim($toAccount['holder']) : null,
                 'return_method' => $returnMethod,
                 'return_code' => $this->newCode(),
                 'return_code_expires_at' => now()->addDays((int) config('shop.return_code_days'))->toDateString(),
@@ -109,6 +124,7 @@ class ReturnRequestService
                 $return->items()->create([
                     'order_item_id' => $item->getKey(),
                     'quantity' => $units,
+                    'unopened' => in_array((int) $item->getKey(), $unopened, true),
                     'reason' => $reasons[(int) $item->getKey()] ?? null,
                     'refund_amount' => $window->lineRefund($item, $units),
                     'exchange_variant_id' => $gift['exchange'][(int) $item->getKey()] ?? null,

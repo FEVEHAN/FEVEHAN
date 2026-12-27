@@ -12,14 +12,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** A blog topic (/blog/bakim/): Bakım, Rehber, Koku, Hediye, Sürdürülebilirlik. */
-#[Fillable(['name', 'slug', 'description', 'icon', 'sort', 'seo_title', 'seo_description'])]
+#[Fillable(['name', 'slug', 'description', 'lead', 'icon', 'sort', 'seo_title', 'seo_description'])]
 class BlogCategory extends Model
 {
     /** @use HasFactory<BlogCategoryFactory> */
     use HasFactory, HasSectionSlug, HasTranslations;
 
     /** @var array<int, string> */
-    protected array $translatable = ['name', 'slug', 'description', 'seo_title', 'seo_description'];
+    protected array $translatable = ['name', 'slug', 'description', 'lead', 'seo_title', 'seo_description'];
 
     protected function casts(): array
     {

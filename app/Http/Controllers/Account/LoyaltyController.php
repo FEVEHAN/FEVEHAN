@@ -85,7 +85,7 @@ class LoyaltyController extends Controller
 
         $used = $coupon->redemptions()->where('user_id', $user->getKey())->whereNull('reverted_at')->count();
 
-        if ($used > 0 && ($coupon->single_use || ($coupon->per_user_limit !== null && $used >= $coupon->per_user_limit))) {
+        if ($coupon->usesPerMember() !== null && $used >= $coupon->usesPerMember()) {
             throw ValidationException::withMessages(['coupon_code' => __('Bu kuponu daha önce kullandınız.')]);
         }
 
@@ -200,7 +200,7 @@ class LoyaltyController extends Controller
                 ];
 
                 /* A code that can be used again stays among the available ones too, if it is kept in the account. */
-                $spent = $coupon->single_use || ($coupon->per_user_limit !== null && $timesUsed->get($coupon->getKey(), 0) >= $coupon->per_user_limit);
+                $spent = $coupon->usesPerMember() !== null && $timesUsed->get($coupon->getKey(), 0) >= $coupon->usesPerMember();
 
                 if ($spent || ! ($saved->contains($coupon->getKey()) || (int) $coupon->user_id === (int) $user->getKey())) {
                     continue;
@@ -274,7 +274,6 @@ class LoyaltyController extends Controller
                 default => __('Bütün ürünlerde'),
             },
             match (true) {
-                $coupon->is_combinable => __('Başka kuponla birlikte kullanılır'),
                 $coupon->source === CouponSource::Review => __('Tek kullanım'),
                 default => __('Puanla birlikte kullanılır'),
             },
@@ -301,7 +300,7 @@ class LoyaltyController extends Controller
                 'id' => 'tier-'.$index,
                 'title' => $tier->label(),
                 'eyebrow' => $tier->threshold() > 0
-                    ? __('Son :months Ayda :amount', ['months' => (int) config('loyalty.tier_window_months'), 'amount' => money($tier->threshold())])
+                    ? trans_choice('{1} Son :months Ayda :amount|[0,*] Son :months Ayda :amount', (int) config('loyalty.tier_window_months'), ['months' => (int) config('loyalty.tier_window_months'), 'amount' => money($tier->threshold())])
                     : __('Üye Olunca'),
                 'featured' => $tier === $current,
                 'flag' => match (true) {
@@ -310,8 +309,8 @@ class LoyaltyController extends Controller
                     default => null,
                 },
                 'items' => [
-                    __("Her 10\u{00A0}TL’ye :rate puan", ['rate' => number_text($rate, fmod($rate, 1.0) == 0.0 ? 0 : 1)]),
-                    __('Doğum gününde :points puan', ['points' => number_text($tier->birthdayPoints())]),
+                    trans_choice("Her 10\u{00A0}TL’ye :rate puan", $rate, ['rate' => number_text($rate, fmod($rate, 1.0) == 0.0 ? 0 : 1)]),
+                    trans_choice('{1} Doğum gününde :points puan|[0,*] Doğum gününde :points puan', (int) ($tier->birthdayPoints()), ['points' => number_text($tier->birthdayPoints())]),
                     ...$tier->benefits(),
                 ],
             ];

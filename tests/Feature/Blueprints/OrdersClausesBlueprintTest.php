@@ -92,17 +92,17 @@ class OrdersClausesBlueprintTest extends TestCase
         $this->assertFalse($this->flow()->canShip($pending));
     }
 
-    public function test_the_cancel_reasons_are_the_four_the_table_names(): void
+    public function test_the_cancel_reasons_are_the_five_the_table_names(): void
     {
-        $this->assertSame(['store', 'customer', 'transfer_expired', 'payment'], array_keys(OrderStatusTransitions::CANCEL_REASONS));
-        $this->assertSame(['Mağaza İptali', 'Müşteri İsteği', 'Havale Süresi Doldu', 'Ödeme Alınamadı'], array_values(OrderStatusTransitions::CANCEL_REASONS));
+        $this->assertSame(['store', 'customer', 'transfer_expired', 'payment', 'pickup_expired'], array_keys(OrderStatusTransitions::CANCEL_REASONS));
+        $this->assertSame(['Mağaza İptali', 'Müşteri İsteği', 'Havale Süresi Doldu', 'Ödeme Alınamadı', 'Mağazadan Teslim Süresi Doldu'], array_values(OrderStatusTransitions::CANCEL_REASONS));
     }
 
     public function test_the_events_carry_the_documented_arguments(): void
     {
         $shipped = (new \ReflectionClass(OrderShipped::class))->getConstructor()->getParameters();
         $this->assertSame(['order', 'shipment', 'partial'], array_map(fn ($parameter) => $parameter->getName(), $shipped));
-        $this->assertSame(['order', 'reason'], array_map(fn ($parameter) => $parameter->getName(), (new \ReflectionClass(OrderCancelled::class))->getConstructor()->getParameters()));
+        $this->assertSame(['order', 'reason', 'refund'], array_map(fn ($parameter) => $parameter->getName(), (new \ReflectionClass(OrderCancelled::class))->getConstructor()->getParameters()));
         $this->assertSame(['order', 'url'], array_map(fn ($parameter) => $parameter->getName(), (new \ReflectionClass(PaymentLinkSent::class))->getConstructor()->getParameters()));
         $this->assertSame(['order', 'changes'], array_map(fn ($parameter) => $parameter->getName(), (new \ReflectionClass(OrderUpdated::class))->getConstructor()->getParameters()));
         foreach ([OrderPaid::class, OrderDelivered::class, InvoiceIssued::class] as $event) {

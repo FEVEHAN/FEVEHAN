@@ -95,12 +95,16 @@ class ScentNotesPageTest extends PromoPageTestCase
             ->assertSee('Three products for now: Amber and Cedar (scented candle), Green Fig (room spray), Amber and Cedar Refill (diffuser refill). All are on this page and in search; the list updates as new products arrive.');
     }
 
-    public function test_a_note_answers_only_at_the_address_of_its_language(): void
+    public function test_a_note_answers_the_other_languages_slug_in_the_language_of_the_address(): void
     {
         $this->get('/sedir/')->assertOk();
         $this->get('/en/cedar/')->assertOk();
-        $this->get('/cedar/')->assertNotFound();
-        $this->get('/en/sedir/')->assertNotFound();
+        $this->get('/cedar/')->assertOk()
+            ->assertSee('<html lang="tr"', false)
+            ->assertSee('<link rel="canonical" href="'.shop_url('/sedir/').'">', false);
+        $this->get('/en/sedir/')->assertOk()
+            ->assertSee('<html lang="en"', false)
+            ->assertSee('<link rel="canonical" href="'.shop_url('/en/cedar/').'">', false);
     }
 
     public function test_a_note_without_its_own_page_is_short_and_listed_like_the_others(): void

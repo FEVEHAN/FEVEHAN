@@ -546,7 +546,9 @@ legend.buy-box__label {
   }
 }
 
-/* minmax(0, 1fr): a long word wraps inside the tile, never widens it. */
+/* minmax(0, 1fr): a long word wraps inside the tile, never widens it. The
+   name beside its icon is a row of its own: there a word longer than the
+   tile (“Wachsmischung” in half a 320px phone) is hyphenated. */
 .spec-grid__item {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -557,6 +559,10 @@ legend.buy-box__label {
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg-subtle);
+  hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
+  -webkit-hyphenate-limit-before: 5;
+  -webkit-hyphenate-limit-after: 5;
   overflow-wrap: break-word;
 }
 

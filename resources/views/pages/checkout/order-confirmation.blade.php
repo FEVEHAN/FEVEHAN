@@ -3,22 +3,28 @@
     on delivery; transfer: the bank details first, decision 0109). What
     comes next, the delivery and the payment, the order's summary; for an
     account the order opened (decision 0106), the password can be set here.
+    Until the parcel is closed, one more product can join the order (addOn).
+    Opened again once the parcel is on its way: what has happened so far.
+    A cancelled order has a page of its own (order-cancelled).
 --}}
 @php
     use App\Domain\Orders\DeliveryPlan;
     use App\Domain\Orders\OrderSummary;
+    use App\Domain\Orders\StorePickup;
     use App\Domain\Returns\OrderPresenter;
+    use App\Enums\OrderStatus;
     use App\Enums\PaymentMethod;
 
     $presenter = new OrderPresenter($order);
     $number = '<span class="confirmation__number" translate="no">';
     $placed = $order->placed_at ?? $order->created_at;
     $placedText = date_text($placed, 'day').', '.time_text($placed);
-    $dispatch = (new DeliveryPlan($placed))->dispatchDate();
-    $cutoff = \Illuminate\Support\Carbon::createFromFormat('H:i', (string) config('shop.cutoff_hour', '14:00'));
-    $preparing = $dispatch->isToday()
-        ? __('Bugün :time:suffix kadar kargoda', ['time' => time_text($cutoff), 'suffix' => tr_suffix(time_text($cutoff), 'dative')])
-        : __(':date kargoda', ['date' => date_text($dispatch, 'day')]);
+    $dispatch = DeliveryPlan::dispatchOf($order);
+    $preparing = match (true) {
+        $dispatch->isToday() => __('Bugün kargoda'),
+        $dispatch->isFuture() => __(':date kargoda', ['date' => date_text($dispatch, 'day')]),
+        default => null,
+    };
     $eta = $order->eta;
     $etaText = $eta instanceof \Carbon\CarbonInterface ? date_text($eta, 'day') : $eta;
     $address = (array) ($order->shipping_address ?? []);
@@ -27,28 +33,45 @@
         $order->gift_wrap ? __('Hediye paketi') : null,
     ]));
 
+    $digital = $presenter->isDigital();
+    $closed = false;
+    $placedStep = [__('Sipariş Alındı'), $placedText, 'complete'];
+    $movedOn = ! $digital && ! in_array($order->status, [OrderStatus::PendingPayment, OrderStatus::Processing], true);
+
     if ($transfer) {
         $due = $order->transfer_due_at;
         $timeline = [
-            [__('Sipariş Alındı'), $placedText, 'complete'],
+            $placedStep,
             [__('Ödeme Bekleniyor'), $due ? __(':date, :time:suffix kadar', ['date' => date_text($due, 'day'), 'time' => time_text($due), 'suffix' => tr_suffix(time_text($due), 'dative')]) : null, 'current'],
-            [__('Hazırlanıyor'), __('Ödeme ulaşınca aynı gün'), null],
-            [__('Kargoya Verildi'), __('Takip numarası e-postayla gelir.'), null],
+            ...match (true) {
+                $digital => [[__('E-postayla Gönderim'), $presenter->waitingGiftCard()?->deliver_at?->isFuture() ? date_text($presenter->waitingGiftCard()->deliver_at, 'day') : __('Ödeme ulaşınca birkaç dakika içinde'), null]],
+                $order->isStorePickup() => [[__('Hazırlanıyor'), __('Ödeme ulaşınca aynı gün'), null], [__('Mağazada Hazır'), __('Teslim kodunuz e-postayla gelir.'), null]],
+                default => [[__('Hazırlanıyor'), __('Ödeme ulaşınca aynı gün'), null], [__('Kargoya Verildi'), __('Takip numarası e-postayla gelir.'), null]],
+            },
         ];
+    } elseif ($movedOn) {
+        $timeline = $presenter->timeline();
+    } elseif ($digital) {
+        $panel = $presenter->digitalPanel() ?? $presenter->carrierPanel();
+        $closed = ($panel['tone'] ?? null) === 'success';
+        $timeline = array_values(array_filter([
+            $placedStep,
+            $panel !== null ? [$panel['title'], $panel['text'], $panel['tone'] === 'success' ? 'complete' : 'current'] : null,
+        ]));
     } elseif ($order->isStorePickup()) {
         $timeline = [
-            [__('Sipariş Alındı'), $placedText, 'complete'],
+            $placedStep,
             [__('Hazırlanıyor'), null, 'current'],
             [__('Mağazada Hazır'), __('Teslim kodunuz e-postayla gelir.'), null],
-            [__('Teslim Edildi'), __('Sipariş mağazada :days gün bekler.', ['days' => \App\Domain\Orders\StorePickup::holdDays()]), null],
+            [__('Teslim Edildi'), trans_choice('{1} Sipariş mağazada :days gün bekler.|[0,*] Sipariş mağazada :days gün bekler.', StorePickup::holdDays(), ['days' => StorePickup::holdDays()]), null],
         ];
     } else {
-        $timeline = array_values(array_filter([
-            [__('Sipariş Alındı'), $placedText, 'complete'],
-            $order->carrier !== null ? [__('Hazırlanıyor'), $preparing, 'current'] : null,
-            $order->carrier !== null ? [__('Kargoya Verildi'), __('Takip numarası e-postayla gelir.'), null] : null,
-            $order->carrier !== null ? [__('Teslim Edildi'), $etaText, null] : null,
-        ]));
+        $timeline = [
+            $placedStep,
+            [__('Hazırlanıyor'), $preparing, 'current'],
+            [__('Kargoya Verildi'), __('Takip numarası e-postayla gelir.'), null],
+            [__('Teslim Edildi'), $etaText, null],
+        ];
     }
 
     $earn = $order->pointsToEarn();
@@ -58,8 +81,11 @@
     $maskedPhone = strlen($digits) >= 4 ? trim(mb_substr($phone, 0, 7)).' *** ** '.substr($digits, -2) : $phone;
 @endphp
 <x-layouts.checkout :title="$transfer ? __('Ödeme Bekleniyor') : __('Sipariş Alındı')" :cart-count="0">
-@if (! $transfer && ($order->payment_status === \App\Enums\PaymentStatus::Paid || $order->payment_method === \App\Enums\PaymentMethod::CashOnDelivery))
-<x-shell.analytics-events :events="[\App\Domain\Analytics\Ga4::purchaseEvent($order)]" />
+@if (($addOnResult['state'] ?? null) === 'waiting')
+<x-slot:head><meta http-equiv="refresh" content="4"></x-slot:head>
+@endif
+@if (! $transfer && ($order->isPaid() || $order->payment_method === PaymentMethod::CashOnDelivery))
+<x-shell.analytics-events :events="\App\Domain\Analytics\Ga4::purchaseEvents($order)" />
 @endif
 @if ($transfer)
 <x-page-header :title="__('Siparişiniz Alındı, Ödemenizi Bekliyoruz')" :description="tagged(__('Sipariş numaranız <0>:number</0>. Havale ya da EFT ile <1>:amount</1> gönderin.', ['number' => $order->number, 'amount' => money((int) $order->payable_amount)]), [$number, '<strong>'])" :crumbs="[[__('Ana Sayfa'), route('home')], [__('Ödeme Bekleniyor'), null]]" />
@@ -73,6 +99,11 @@
 @if (session('status'))
       <x-alert kind="success" role="status">{{ session('status') }}</x-alert>
 @endif
+@if ($errors->has('add_on'))
+      <x-alert kind="danger" role="alert">{{ $errors->first('add_on') }}</x-alert>
+@elseif ($addOnResult !== null)
+@include('pages.checkout.partials.add-on-result', ['result' => $addOnResult])
+@endif
 @if ($transfer)
 @if ($order->transfer_due_at)
       <x-alert kind="warning" :title="__('Son Ödeme: :date, :time', ['date' => date_text($order->transfer_due_at), 'time' => time_text($order->transfer_due_at)])">{{ __('Üç iş günü içinde ödeme gelmezse sipariş kendiliğinden iptal edilir ve ürünler satışa döner. Ödemeniz ulaştığında e-postayla haber veririz.') }}</x-alert>
@@ -80,13 +111,16 @@
       <x-transfer-details :order="$order" />
 @endif
       <section class="stack stack--md" aria-labelledby="next-title">
-        <h2 class="title-md" id="next-title">{{ __('Sırada Ne Var?') }}</h2>
+        <h2 class="title-md" id="next-title">{{ $movedOn || $closed ? __('Hareketler') : __('Sırada Ne Var?') }}</h2>
         <x-timeline :items="$timeline" stack />
       </section>
+@if ($addOn !== null && ($addOnResult['state'] ?? null) !== 'waiting')
+@include('pages.checkout.partials.add-on')
+@endif
       <div class="confirmation__grid">
 @if ($address !== [])
         <section class="card stack stack--sm" aria-labelledby="c-addr">
-          <h2 class="title-sm" id="c-addr">{{ $order->isStorePickup() ? $presenter->addressTitle() : __('Teslimat') }}</h2>
+          <h2 class="title-sm" id="c-addr">{{ $order->isStorePickup() || $digital ? $presenter->addressTitle() : __('Teslimat') }}</h2>
           <p class="address-card__lines">{{ $presenter->addressLines() }}</p>
 @if ($delivery !== '')
           <p class="text-sm">{{ $delivery }}</p>
@@ -102,7 +136,9 @@
 @if ($newAccount)
       <section class="card stack stack--md" aria-labelledby="acc-title">
         <h2 class="title-sm" id="acc-title">{{ __('Hesabınız Açıldı') }}</h2>
-        <p class="order-summary__earn"><x-icon name="award" size="sm" />{{ __('Bu siparişten :count puan, üstüne :welcome hoş geldin puanı: sonraki alışverişinizde :amount.', ['count' => number_text($earn), 'welcome' => number_text($welcome), 'amount' => money(($earn + $welcome) * (int) config('loyalty.point_value'))]) }}</p>
+        <p class="order-summary__earn"><x-icon name="award" size="sm" />{{ (int) $earn === 0
+            ? trans_choice('Bu siparişle :welcome hoş geldin puanı: sonraki alışverişinizde :amount.', $welcome, ['welcome' => number_text($welcome), 'amount' => money($welcome * (int) config('loyalty.point_value'))])
+            : trans_choice('{1} Bu siparişten :count puan, üstüne :welcome hoş geldin puanı: sonraki alışverişinizde :amount.|[0,*] Bu siparişten :count puan, üstüne :welcome hoş geldin puanı: sonraki alışverişinizde :amount.', (int) $earn, ['count' => number_text($earn), 'welcome' => number_text($welcome), 'amount' => money(($earn + $welcome) * (int) config('loyalty.point_value'))]) }}</p>
         <p class="text-sm text-secondary">{{ filled($digits) ? tagged(__('Şifre belirleme bağlantısını <0>:email</0> adresine ve <1>:phone</1> numarasına gönderdik. İsterseniz şifrenizi şimdi belirleyin.', ['email' => $order->email, 'phone' => $maskedPhone]), ['<strong>', '<span translate="no">']) : tagged(__('Şifre belirleme bağlantısını <0>:email</0> adresine gönderdik. İsterseniz şifrenizi şimdi belirleyin.', ['email' => $order->email]), ['<strong>']) }}</p>
         <form class="stack stack--sm" action="{{ route('order-confirmation.password', $order) }}" method="post" data-submit-once>
           @csrf
@@ -124,4 +160,14 @@
     </aside>
   </div>
 </div>
+@if ($addOn !== null)
+<x-dialog id="contract-dialog" :title="__('Ön Bilgilendirme Formu')" wide>
+  <x-slot:body class="prose prose--legal">@include('pages.legal.partials.pre-information-body', ['lines' => [['name' => $addOn->variant->product->name, 'variant_name' => $addOn->variant->label, 'quantity' => 1, 'line_total' => $addOn->variant->price]], 'total' => $addOn->variant->price, 'added' => true])</x-slot:body>
+  <x-slot:footer><x-button variant="primary" command="close" commandfor="contract-dialog">{{ __('Kapat') }}</x-button></x-slot:footer>
+</x-dialog>
+<x-dialog id="sales-contract-dialog" :title="__('Mesafeli Satış Sözleşmesi')" wide>
+  <x-slot:body class="prose prose--legal">@include('pages.legal.partials.legal-body', ['total' => $addOn->variant->price])</x-slot:body>
+  <x-slot:footer><x-button variant="primary" command="close" commandfor="sales-contract-dialog">{{ __('Kapat') }}</x-button></x-slot:footer>
+</x-dialog>
+@endif
 </x-layouts.checkout>

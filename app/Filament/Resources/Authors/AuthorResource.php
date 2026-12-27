@@ -109,6 +109,7 @@ class AuthorResource extends Resource
                         ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                         ->maxSize(10240)
                         ->rule(Rule::dimensions()->minWidth(400)->minHeight(400))
+                        ->validationMessages(['dimensions' => __('Görsel en az 400 × 400 piksel olmalı.')])
                         ->imageEditor()
                         ->imageEditorAspectRatioOptions(['1:1'])
                         ->circleCropper()
@@ -218,7 +219,7 @@ class AuthorResource extends Resource
                 TextColumn::make('posts_count')->label(__('Yazı'))->numeric()->alignEnd(),
             ])
             ->filters([
-                Filter::make('has_posts')->label(__('Yazısı olanlar'))->toggle()->query(fn (Builder $query): Builder => $query->has('posts')), Trash::filter()])
+                Filter::make('has_posts')->label(__('Yazısı Olanlar'))->toggle()->query(fn (Builder $query): Builder => $query->has('posts')), Trash::filter()])
             ->recordActions([
                 Trash::restore(),
                 Trash::forceDelete(),

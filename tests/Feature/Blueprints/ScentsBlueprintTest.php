@@ -114,7 +114,7 @@ class ScentsBlueprintTest extends TestCase
     public function test_a_note_without_page_content_has_no_long_page_and_an_empty_language_is_not_written(): void
     {
         Livewire::test(CreateScentNote::class)
-            ->fillForm(['name' => ['tr' => 'Sedir'], 'slug' => ['tr' => 'sedir-notasi'], 'tier' => 2, 'content' => ['tr' => ['smell' => [['paragraph' => 'Odunsu ve sıcak.']]]]])
+            ->fillForm(['name' => ['tr' => 'Sedir'], 'slug' => ['tr' => 'sedir-notasi'], 'tier' => 2, 'content' => ['tr' => ['smell' => '<p>Odunsu ve sıcak.</p>']]])
             ->call('create')
             ->assertHasNoFormErrors();
         $note = ScentNote::query()->where('slug->tr', 'sedir-notasi')->firstOrFail();

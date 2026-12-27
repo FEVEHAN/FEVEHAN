@@ -21,6 +21,7 @@ $commands = [
     'products:release' => 'everyFifteenMinutes',
     'automations:back-in-stock' => 'everyFifteenMinutes',
     'automations:expire-transfers' => 'everyFifteenMinutes',
+    'automations:expire-pickups' => 'hourly',
     'automations:review-requests' => 'hourly',
     'automations:browse-abandonment' => 'hourly',
     'shipments:sync' => 'everyThirtyMinutes',
@@ -40,6 +41,7 @@ $daily = [
     'automations:transfer-reminders' => '10:00',
     'automations:first-burn-care' => '10:00',
     'automations:reorder-reminders' => '10:00',
+    'automations:favourites' => '11:00',
     'automations:satisfaction-survey' => '10:00',
     'automations:subscription-upcoming' => '10:00',
     'reminders:send' => '09:00',
@@ -70,3 +72,6 @@ Schedule::command('loyalty:expire')->dailyAt('00:15')->withoutOverlapping()->onO
 Schedule::command('loyalty:spend')->dailyAt('00:20')->withoutOverlapping()->onOneServer();
 Schedule::command('loyalty:tiers')->yearlyOn(1, 1, '00:30')->withoutOverlapping()->onOneServer();
 Schedule::command('orders:release-card-reservations')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+
+/* The display currencies' daily rates (decision 0065), three times a day: the central bank publishes at 15:30; the morning and midday runs cover a missed afternoon. */
+Schedule::command('currency:rates')->cron('0 9,13,16 * * *')->withoutOverlapping()->onOneServer();

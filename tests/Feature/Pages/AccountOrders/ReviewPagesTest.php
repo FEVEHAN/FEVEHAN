@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Pages\AccountOrders;
 
+use App\Domain\Reviews\ReviewInbox;
 use App\Enums\ReviewStatus;
 use App\Events\ReviewSubmitted;
+use App\Http\Controllers\Public\ReviewWriteController;
 use App\Models\Product;
 use App\Models\Review;
 use Illuminate\Http\UploadedFile;
@@ -48,7 +50,7 @@ class ReviewPagesTest extends AccountOrdersTestCase
 
         $this->actingAs($this->elif)->get(route('review-write', $order))->assertOk()
             ->assertSee('Yeşil İncir')
-            ->assertSee('enctype="multipart/form-data"', false);
+            ->assertSee('<form class="stack stack--lg" action="'.route('review-write.store', $order).'" method="post" enctype="multipart/form-data"', false);
 
         $this->actingAs($this->elif)->post(route('review-write.store', $order), [
             'reviews' => ['yesil-incir' => [
@@ -66,6 +68,37 @@ class ReviewPagesTest extends AccountOrdersTestCase
         $this->assertCount(1, (array) $review->photos);
         Storage::disk('public')->assertExists($review->photos[0]);
         Event::assertDispatched(ReviewSubmitted::class, fn (ReviewSubmitted $event): bool => $event->review->is($review));
+    }
+
+    #[Test]
+    public function a_product_that_is_not_in_the_order_is_refused_and_nothing_is_saved(): void
+    {
+        Event::fake([ReviewSubmitted::class]);
+        $order = $this->order('ORD-2026-000287');
+        $before = Review::query()->count();
+
+        $this->actingAs($this->elif)
+            ->from(route('review-write', $order))
+            ->post(route('review-write.store', $order), ['reviews' => ['boyle-bir-urun-yok' => ['rating' => 5]]])
+            ->assertRedirect(route('review-write', $order))
+            ->assertSessionHasErrors('reviews.boyle-bir-urun-yok')
+            ->assertSessionMissing('status');
+
+        /* A product on sale that this order does not have, sent beside one it has: neither is saved. */
+        $this->actingAs($this->elif)
+            ->from(route('review-write', $order))
+            ->post(route('review-write.store', $order), ['reviews' => [
+                'yesil-incir' => ['rating' => 5, 'body' => 'Salonda hafif ve ferah kokuyor.'],
+                'sicak-amber' => ['rating' => 1],
+            ]])
+            ->assertSessionHasErrors('reviews.sicak-amber')
+            ->assertSessionDoesntHaveErrors('reviews.yesil-incir');
+
+        $this->assertSame($before, Review::query()->count());
+        $this->assertDatabaseMissing('reviews', ['order_id' => $order->getKey(), 'body' => 'Salonda hafif ve ferah kokuyor.']);
+        Event::assertNothingDispatched();
+
+        $this->actingAs($this->elif)->get(route('review-write', $order))->assertOk();
     }
 
     #[Test]
@@ -169,6 +202,71 @@ class ReviewPagesTest extends AccountOrdersTestCase
         $this->post(route('review-write.store', $order), [
             'reviews' => ['beyaz-ada-cayi' => ['rating' => 4]],
         ])->assertRedirect(route('login'));
+    }
+
+    #[Test]
+    public function the_owner_cannot_write_a_first_review_after_the_review_days(): void
+    {
+        Event::fake([ReviewSubmitted::class]);
+        $order = $this->order('ORD-2026-000287');
+        $closed = 'Değerlendirme Süresi Doldu';
+        $before = Review::query()->count();
+
+        $this->travelTo($order->delivered_at->copy()->addDays(ReviewInbox::windowDays())->endOfDay());
+        $this->actingAs($this->elif)->get(route('review-write', $order))->assertOk()
+            ->assertDontSee($closed)
+            ->assertSee('name="reviews[yesil-incir][rating]"', false);
+
+        $this->travelTo($order->delivered_at->copy()->addDays(ReviewInbox::windowDays() + 1)->startOfDay());
+        $this->actingAs($this->elif)->get(route('review-write', $order))->assertOk()
+            ->assertSee($closed)
+            ->assertSee(ReviewWriteController::closedMessage())
+            ->assertDontSee('name="reviews[yesil-incir][rating]"', false);
+        $this->actingAs($this->elif)->get(route('order-detail', $order))->assertOk()
+            ->assertDontSee('Kokular Evinize Nasıl Yerleşti?');
+
+        $this->actingAs($this->elif)
+            ->from(route('review-write', $order))
+            ->post(route('review-write.store', $order), ['reviews' => ['yesil-incir' => ['rating' => 5]]])
+            ->assertRedirect(route('review-write', $order))
+            ->assertSessionHasErrors(['reviews.yesil-incir' => ReviewWriteController::closedMessage()])
+            ->assertSessionMissing('status');
+
+        $this->assertSame($before, Review::query()->count());
+        Event::assertNotDispatched(ReviewSubmitted::class);
+    }
+
+    #[Test]
+    public function the_signed_link_and_a_written_review_outlive_the_review_days(): void
+    {
+        Event::fake([ReviewSubmitted::class]);
+        $order = $this->order('ORD-2026-000287');
+        $written = $order->items->map->product->firstOrFail(fn (Product $product): bool => $product->slug === 'yesil-incir');
+        Review::factory()->create([
+            'order_id' => $order->getKey(),
+            'user_id' => $this->elif->getKey(),
+            'product_id' => $written->getKey(),
+            'status' => ReviewStatus::Rejected,
+            'body' => 'İlk yazdığım metin.',
+        ]);
+
+        $this->travelTo($order->delivered_at->copy()->addDays(ReviewInbox::windowDays() + 1)->startOfDay());
+
+        $this->actingAs($this->elif)->get(route('review-write', $order))->assertOk()
+            ->assertSee('Değerlendirme Süresi Doldu')
+            ->assertSee('İlk yazdığım metin.')
+            ->assertSee('name="reviews[yesil-incir][rating]"', false)
+            ->assertDontSee('name="reviews[beyaz-ada-cayi][rating]"', false);
+
+        $this->actingAs($this->elif)->post(route('review-write.store', $order), [
+            'reviews' => ['yesil-incir' => ['rating' => 4, 'body' => 'Düzelttiğim metin.']],
+        ])->assertStatus(303)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('reviews', ['order_id' => $order->getKey(), 'product_id' => $written->getKey(), 'body' => 'Düzelttiğim metin.']);
+
+        auth()->logout();
+        $this->get(URL::signedRoute('review-write', ['order' => $order]))->assertOk()
+            ->assertDontSee('Değerlendirme Süresi Doldu')
+            ->assertSee('name="reviews[beyaz-ada-cayi][rating]"', false);
     }
 
     #[Test]

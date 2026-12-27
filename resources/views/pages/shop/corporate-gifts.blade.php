@@ -20,7 +20,7 @@
     $tierRows = $tiers->map(fn (array $tier): array => [
         $tier['max'] ? $tier['min'].'–'.$tier['max'] : __(':min ve Üzeri', ['min' => number_text($tier['min'])]),
         percent($tier['discount']),
-        __(':count iş günü', ['count' => number_text($tier['days'])]),
+        trans_choice('{1} :count iş günü|[0,*] :count iş günü', (int) ($tier['days']), ['count' => number_text($tier['days'])]),
     ])->all();
     $quantities = collect(\App\Http\Requests\Shop\CorporateQuoteRequest::QUANTITIES)
         ->mapWithKeys(fn (int $from, string $band): array => [$band => str_ends_with($band, '+') ? __(':min ve Üzeri', ['min' => number_text($from)]) : str_replace('-', '–', $band)])
@@ -34,7 +34,7 @@
         'discovery_set' => __('Keşif Seti'),
         'gift_card' => __('Hediye Kartı'),
     ], fn (string $code): bool => in_array($code === 'discovery_set' ? 'gift_set' : $code, $sold, true), ARRAY_FILTER_USE_KEY);
-    $words = \App\Domain\Content\ServicePages\ServicePage::of('corporate-gifts', $record ?? null, ['count' => number_text($minimum), 'units' => __(number_text($minimum).' adet'), 'percent' => $topDiscount, 'suffix' => tr_suffix($topDiscount, 'dative'), 'hours' => $storefront->hours()]);
+    $words = \App\Domain\Content\ServicePages\ServicePage::of('corporate-gifts', $record ?? null, ['count' => number_text($minimum), 'units' => __ctx('corporate', ':count adet', ['count' => number_text($minimum)]), 'percent' => $topDiscount, 'suffix' => tr_suffix($topDiscount, 'dative'), 'hours' => $storefront->hours()]);
 @endphp
 <x-layouts.store :title="$errors->any() ? __('Hata: :title', ['title' => $words->title()]) : $words->title()" :description="$words->description()" current="explore">
 <x-page-header :title="$words->title()" :description="$words->lead()" :crumbs="$crumbs">
@@ -95,7 +95,7 @@
           <div class="stack stack--md">
             <div class="form-row">
               <x-field :label="__('Adet')" name="quantity" id="cg-quantity"><x-select id="cg-quantity" name="quantity" :options="$quantities" :placeholder="__('Seçin')" required /></x-field>
-              <x-field :label="__('Teslim Tarihi')" name="delivery_date" id="cg-date" optional :hint="__('En erken :days iş günü sonrası.', ['days' => number_text($leadDays)])"><x-date-input id="cg-date" name="delivery_date" :min="$earliest" /></x-field>
+              <x-field :label="__('Teslim Tarihi')" name="delivery_date" id="cg-date" optional :hint="trans_choice('{1} En erken :days iş günü sonrası.|[0,*] En erken :days iş günü sonrası.', (int) $leadDays, ['days' => number_text($leadDays)])"><x-date-input id="cg-date" name="delivery_date" :min="$earliest" /></x-field>
             </div>
             <fieldset class="fieldset" id="cg-products">
               <legend class="fieldset__legend">{{ __('İlgilendiğiniz Ürünler') }} <span class="field__optional">{{ __('(isteğe bağlı)') }}</span></legend>

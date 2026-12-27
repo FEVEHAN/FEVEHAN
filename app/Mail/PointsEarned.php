@@ -23,12 +23,12 @@ class PointsEarned extends ShopMailable
 
     public function subjectLine(): string
     {
-        return __(':count Puan Kazandınız', ['count' => number_text($this->points)]);
+        return trans_choice(':count Puan Kazandınız', $this->points, ['count' => number_text($this->points)]);
     }
 
     public function preheader(): string
     {
-        return __('Puanlarınız kullanılabilir; toplam :total puan.', ['total' => number_text($this->balance())]);
+        return trans_choice('Puanlarınız kullanılabilir; toplam :total puan.', $this->balance(), ['total' => number_text($this->balance())]);
     }
 
     /** Points the customer can spend now. */
@@ -48,11 +48,11 @@ class PointsEarned extends ShopMailable
             'pointsText' => number_text($this->points),
             'returnDays' => (int) config('loyalty.return_window_days'),
             'returned' => $this->order !== null && $this->order->returns()->exists(),
-            'tierName' => $tier->label(),
-            'rate' => number_text($rate, floor($rate) === $rate ? 0 : 1),
+            'memberPhrase' => $tier->memberPhrase(),
+            'earning' => trans_choice(':rate puan', $rate, ['rate' => number_text($rate, floor($rate) === $rate ? 0 : 1)]),
             'rows' => array_values(array_filter([
-                $this->order !== null ? [__('Bu Sipariş'), __(':count puan', ['count' => number_text($this->points)])] : null,
-                [__('Toplam Puanınız'), __(':count puan', ['count' => number_text($this->balance())])],
+                $this->order !== null ? [__('Bu Sipariş'), trans_choice(':rate puan', $this->points, ['rate' => number_text($this->points)])] : null,
+                [__('Toplam Puanınız'), trans_choice(':count puan', (int) ($this->balance()), ['count' => number_text($this->balance())])],
                 [__('Karşılığı'), money($this->balance() * $pointValue)],
             ])),
             'minimum' => number_text($minimum),

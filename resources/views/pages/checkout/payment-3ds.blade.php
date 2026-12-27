@@ -5,11 +5,10 @@
     No breadcrumb: leaving now is what the text warns against.
 --}}
 @php
-    use App\Domain\Returns\OrderPresenter;
     use Illuminate\Support\Facades\Vite;
 
     $installments = (int) ($payment?->installments ?? 1);
-    $card = filled($payment?->card_last4) ? trim((OrderPresenter::BRANDS[strtolower((string) $payment->card_brand)] ?? (string) $payment->card_brand).' •••• '.$payment->card_last4) : null;
+    $card = $payment?->card_label;
     $meta = implode(' · ', array_filter([
         config('shop.company.legal'),
         $card,
@@ -23,7 +22,9 @@
     <span class="spinner" aria-hidden="true"></span>
     <p class="payment-state__amount">{{ money((int) ($payment?->amount ?? $order->payable_amount)) }}</p>
     <p class="text-sm text-secondary">{{ $meta }}</p>
-    <p class="payment-state__text">{{ __('Bankanızın sayfası açılınca telefonunuza gelen kodu orada girin. Bu sayfayı kapatmayın ve geri tuşuna basmayın; onaydan sonra siparişiniz kendiliğinden tamamlanır.') }}</p>
+    <p class="payment-state__text">{{ $addsProduct
+        ? __('Bankanızın sayfası açılınca telefonunuza gelen kodu orada girin. Bu sayfayı kapatmayın ve geri tuşuna basmayın; onaydan sonra ürün siparişinize eklenir.')
+        : __('Bankanızın sayfası açılınca telefonunuza gelen kodu orada girin. Bu sayfayı kapatmayın ve geri tuşuna basmayın; onaydan sonra siparişiniz kendiliğinden tamamlanır.') }}</p>
     <form id="bank-form" action="{{ $action }}" method="{{ strtolower($method) }}" data-submit-once>
 @foreach ($fields as $field => $value)
       <input type="hidden" name="{{ $field }}" value="{{ $value }}">

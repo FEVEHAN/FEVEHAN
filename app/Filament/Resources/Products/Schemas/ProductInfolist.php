@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
+use App\Domain\Content\EditorText;
 use App\Domain\Media\ImageVariants;
 use App\Enums\Availability;
 use App\Enums\ProductStatus;
@@ -38,7 +39,7 @@ class ProductInfolist
                                 TextEntry::make('scent')->label(__('Koku Koleksiyonu'))->state(fn (Product $record): ?string => $record->scent?->translate('name', 'tr'))->placeholder(__('Yok')),
                                 TextEntry::make('scentFamily')->label(__('Koku'))->state(fn (Product $record): ?string => $record->scentFamily?->translate('name', 'tr'))->placeholder(__('Yok')),
                                 TextEntry::make('notes_summary')->label(__('Nota Özeti'))->placeholder(__('Yok'))->columnSpanFull(),
-                                TextEntry::make('summary')->label(__('Kısa Özet'))->placeholder(__('Yok'))->columnSpanFull(),
+                                TextEntry::make('summary')->label(__('Kısa Özet'))->state(fn (Product $record): string => EditorText::plain($record->summary))->placeholder(__('Yok'))->columnSpanFull(),
                                 TextEntry::make('address')
                                     ->label(__('Mağazadaki Adresi'))
                                     ->state(fn (Product $record): string => $record->url)
@@ -58,7 +59,7 @@ class ProductInfolist
                                         ProductStatus::Archived => 'gray',
                                     }),
                                 TextEntry::make('availability')
-                                    ->label(__('Erişilebilirlik'))
+                                    ->label(__('Satış Durumu'))
                                     ->badge()
                                     ->color(fn (Availability $state): string => $state === Availability::Discontinued ? 'gray' : (string) $state->getColor()),
                                 TextEntry::make('available_at')->label(__('Tarih'))->date('d.m.Y')->placeholder(__('Yok')),

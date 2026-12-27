@@ -34,7 +34,7 @@ final class MemberPerks
             ])],
             ['truck', __('Sipariş ve İade Tek Yerde'), __('Kargo takibi, fatura ve iki adımda ücretsiz iade.')],
             ['card', __('Bir Dakikada Ödeme'), __('Kayıtlı adres ve kartla; kart numaranız bizde tutulmaz.')],
-            ['gift', __('Doğum Günü Hediyesi'), __('Doğum gününüzde :first puan; :silver:at1 :second, :gold:at2 :third.', [
+            ['gift', __('Doğum Günü Hediyesi'), trans_choice('{1} Doğum gününüzde :first puan; :silver:at1 :second, :gold:at2 :third.|[0,*] Doğum gününüzde :first puan; :silver:at1 :second, :gold:at2 :third.', (int) ($first['birthday'] ?? 0), [
                 'first' => number_text((int) ($first['birthday'] ?? 0)),
                 'second' => number_text((int) ($second['birthday'] ?? 0)),
                 'third' => number_text((int) ($third['birthday'] ?? 0)),

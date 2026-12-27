@@ -71,6 +71,9 @@ class CampaignsPageTest extends PromoPageTestCase
 
     public function test_an_ended_campaign_speaks_english(): void
     {
+        // The seeded "Delivery Before New Year" offer runs 1–22 December 2026.
+        $this->travelTo('2026-12-15 12:00:00');
+
         $response = $this->get('/en/offers/new-year-2025/');
 
         $response->assertOk();
@@ -83,14 +86,20 @@ class CampaignsPageTest extends PromoPageTestCase
             ->assertSee('Delivery Before New Year');
     }
 
-    public function test_the_other_languages_slug_answers_301_to_this_languages_address(): void
+    public function test_the_other_languages_slug_answers_in_the_language_of_the_address(): void
     {
-        $this->get('/en/offers/yilbasi-2025/')->assertRedirect('/en/offers/new-year-2025/')->assertStatus(301);
+        $this->get('/en/offers/yilbasi-2025/')
+            ->assertOk()
+            ->assertSee('<html lang="en"', false)
+            ->assertSee('<link rel="canonical" href="'.shop_url('/en/offers/new-year-2025/').'">', false);
     }
 
-    public function test_a_running_campaigns_address_leads_where_its_card_leads(): void
+    public function test_a_running_campaigns_address_shows_it_first_on_the_campaigns_page(): void
     {
-        $this->get('/kampanyalar/kis-kokularinda-15/')->assertStatus(302)->assertRedirect('/mum/');
+        $this->get('/kampanyalar/kis-kokularinda-15/')
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="'.shop_url('/kampanyalar/').'">', false)
+            ->assertSeeInOrder(['campaign-card campaign-card--featured', 'Kış Kokularında %15', 'Yılbaşından Önce Teslimat'], false);
     }
 
     public function test_an_inactive_or_unknown_campaign_is_not_found(): void

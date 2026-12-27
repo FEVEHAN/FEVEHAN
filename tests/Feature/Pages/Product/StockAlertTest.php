@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Pages\Product;
 
+use App\Domain\Notifications\Automations\BackInStockAlerts;
 use App\Events\StockAlertRegistered;
 use App\Models\StockAlert;
 use Illuminate\Support\Facades\Event;
@@ -53,6 +54,37 @@ class StockAlertTest extends ProductPageTestCase
 
         $this->assertSame(1, StockAlert::query()->where('email', 'deniz@fevehan.com')->count());
         Event::assertDispatchedTimes(StockAlertRegistered::class, 1);
+    }
+
+    public function test_the_dialog_sends_the_sold_out_size_chosen_in_the_buy_box(): void
+    {
+        $this->get($this->productUrl('amber-ve-sedir'))
+            ->assertOk()
+            ->assertSee('<input type="hidden" name="product" value="" data-stock-alert-input>', false)
+            ->assertSee('<input type="hidden" name="size" value="" data-stock-alert-size-input>', false)
+            ->assertSee('buy-box__notify" href="#stock-alert"', false);
+    }
+
+    public function test_an_alert_for_a_size_waits_for_that_size_while_the_others_are_on_sale(): void
+    {
+        Event::fake([StockAlertRegistered::class]);
+        $product = $this->product('amber-ve-sedir');
+        $sizes = $product->variants()->orderBy('sort')->get();
+        $this->assertGreaterThan(1, $sizes->count());
+        $wanted = $sizes->last();
+        $wanted->forceFill(['stock' => 0])->save();
+
+        $this->postJson(route('stock-alert.store'), ['product' => 'amber-ve-sedir', 'size' => $wanted->size_code ?? $wanted->sku, 'email' => 'deniz@fevehan.com'])
+            ->assertCreated()
+            ->assertJsonPath('message', fn (string $message): bool => str_contains($message, (string) $wanted->name));
+
+        $this->assertSame(0, app(BackInStockAlerts::class)->run());
+        $this->assertNull(StockAlert::query()->where('email', 'deniz@fevehan.com')->firstOrFail()->notified_at);
+
+        $wanted->forceFill(['stock' => 5])->save();
+        app(BackInStockAlerts::class)->run();
+
+        $this->assertNotNull(StockAlert::query()->where('email', 'deniz@fevehan.com')->firstOrFail()->notified_at);
     }
 
     public function test_without_javascript_the_form_returns_to_the_product(): void

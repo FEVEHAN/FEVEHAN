@@ -26,7 +26,7 @@
             ? [true, __('Güçlü şifre'), $changed !== null ? __('Son değişiklik :date; sızdırılmış şifre listelerinde yok.', ['date' => date_text($changed)]) : __('Sızdırılmış şifre listelerinde yok.')]
             : [false, __('Şifre belirlenmedi'), __('Şimdilik e-postaya gelen kodla giriyorsunuz; Hesap Bilgilerim’den bir şifre belirleyin.')],
         $passkeys->isNotEmpty()
-            ? [true, __('Geçiş anahtarı eklendi'), __(':count geçiş anahtarı', ['count' => $passkeys->count()])]
+            ? [true, __('Geçiş anahtarı eklendi'), trans_choice(':count geçiş anahtarı', $passkeys->count(), ['count' => $passkeys->count()])]
             : [false, __('Geçiş anahtarı eklenmedi'), __('Parmak izi ya da yüzle, şifresiz ve oltalamaya dayanıklı giriş.')],
         $user->hasTwoFactor()
             ? [true, __('İki adımlı doğrulama açık'), __('Doğrulama uygulamasındaki kodla giriş yapılır.')]
@@ -131,7 +131,7 @@
 @endif
 @if ($user->hasTwoFactor())
                   <div><x-badge variant="success">{{ __('Açık') }}</x-badge></div>
-                  <p class="text-sm text-secondary">{{ __('Girişte doğrulama uygulamasındaki 6 haneli kodu yazarsınız. :count kurtarma kodunuz kaldı.', ['count' => $recoveryLeft]) }}</p>
+                  <p class="text-sm text-secondary">{{ trans_choice('Girişte doğrulama uygulamasındaki 6 haneli kodu yazarsınız. :count kurtarma kodunuz kaldı.', $recoveryLeft, ['count' => $recoveryLeft]) }}</p>
                   <form class="stack stack--md" action="{{ route('two-factor.regenerate') }}" method="post">
                     @csrf
                     <x-field :label="$hasPassword ? __('Şifreniz') : __('Doğrulama Kodu')" name="confirm" id="tf-regen" :type="$hasPassword ? 'password' : 'text'" :autocomplete="$hasPassword ? 'current-password' : 'one-time-code'" required />

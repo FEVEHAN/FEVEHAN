@@ -23,7 +23,8 @@ class GiftCardInfolist
         return $schema
             ->components([
                 Section::make(__('Kart'))
-                    ->columns(3)
+                    ->columns(['default' => 1, 'sm' => 2, 'lg' => 4])
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('code')
                             ->label(__('Kod'))
@@ -52,15 +53,25 @@ class GiftCardInfolist
                             ->fontFamily(FontFamily::Mono)
                             ->url(fn (GiftCard $record): ?string => self::orderUrl(self::order($record)))
                             ->placeholder(__('İade alacağı')),
+                        TextEntry::make('closed_at')
+                            ->label(__('Kapatıldı'))
+                            ->formatStateUsing(fn (mixed $state): ?string => Display::dateTime($state))
+                            ->visible(fn (GiftCard $record): bool => $record->closed_at !== null),
                     ]),
                 Section::make(__('Alıcı ve Gönderen'))
-                    ->columns(3)
+                    ->columns(['default' => 1, 'sm' => 2, 'lg' => 3])
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('recipient_name')
                             ->label(__('Alıcı'))
                             ->placeholder(__('Yok')),
                         TextEntry::make('recipient_email')
                             ->label(__('Alıcı E-postası'))
+                            ->copyable()
+                            ->columnSpan(['default' => 1, 'sm' => 2])
+                            ->placeholder(__('Yok')),
+                        TextEntry::make('recipient_phone')
+                            ->label(__('Alıcı Telefonu'))
                             ->copyable()
                             ->placeholder(__('Yok')),
                         TextEntry::make('sender_name')
@@ -76,8 +87,8 @@ class GiftCardInfolist
                             ->placeholder(__('Gönderilmedi')),
                         TextEntry::make('user.full_name')
                             ->label(__('Hesabına Ekleyen'))
-                            ->state(fn (GiftCard $record): ?string => $record->user !== null
-                                ? $record->user->full_name.' · '.$record->user->customer_number
+                            ->helperText(fn (GiftCard $record): ?string => $record->user !== null
+                                ? __('Müşteri no: :number', ['number' => $record->user->customer_number])
                                 : null)
                             ->placeholder(__('Henüz eklenmedi')),
                         TextEntry::make('message')

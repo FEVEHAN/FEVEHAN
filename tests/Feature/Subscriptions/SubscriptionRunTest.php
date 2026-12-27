@@ -12,6 +12,7 @@ use App\Events\OrderPlaced;
 use App\Events\SubscriptionPaymentFailed;
 use App\Models\Address;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\PaymentMethod;
 use App\Models\Subscription;
 use App\Models\User;
@@ -64,6 +65,38 @@ class SubscriptionRunTest extends TestCase
         $this->assertSame(0, $subscription->payment_attempts);
         Event::assertDispatched(OrderPlaced::class);
         Event::assertNotDispatched(SubscriptionPaymentFailed::class);
+    }
+
+    public function test_a_renewal_is_invoiced_as_the_order_before_it(): void
+    {
+        $subscription = $this->subscription(['next_delivery_at' => '2026-12-18', 'billed_for' => '2026-10-18']);
+        $company = ['billing_type' => 'corporate', 'company' => 'Demir Mimarlık Ltd. Şti.', 'tax_office' => 'Kadıköy', 'tax_number' => '1234567890', 'e_invoice' => true];
+        $office = $company + ['first_name' => 'Elif', 'last_name' => 'Demir', 'lines' => ['Levent Mah. Büyükdere Cad. No.: 185', 'Beşiktaş / İstanbul']];
+        $first = Order::factory()->for($subscription->user)->delivered()->create(['subscription_id' => $subscription->getKey(), 'billing_address' => $office]);
+
+        app(SubscriptionRun::class)->handle();
+
+        $renewal = Order::query()->whereKeyNot($first->getKey())->sole();
+        $this->assertSame('Moda Cad. No.: 12 D.: 4', $renewal->shipping_address['line']);
+        $this->assertEquals($office, $renewal->billing_address);
+    }
+
+    public function test_an_invoice_address_that_is_the_delivery_address_moves_with_it(): void
+    {
+        $subscription = $this->subscription(['next_delivery_at' => '2026-12-18', 'billed_for' => '2026-10-18']);
+        $before = $subscription->address->toSnapshot();
+        $item = OrderItem::factory()
+            ->for(Order::factory()->for($subscription->user)->delivered()->state(['shipping_address' => $before, 'billing_address' => $before + ['billing_type' => 'individual'], 'national_id' => '10000000146']))
+            ->create();
+        $subscription->forceFill(['first_order_item_id' => $item->getKey()])->save();
+        $subscription->address->update(['line' => 'Bahariye Cad. No.: 45']);
+
+        app(SubscriptionRun::class)->handle();
+
+        $renewal = Order::query()->whereKeyNot($item->order_id)->sole();
+        $this->assertSame('Bahariye Cad. No.: 45', $renewal->billing_address['line']);
+        $this->assertSame('individual', $renewal->billing_address['billing_type']);
+        $this->assertSame('10000000146', $renewal->national_id);
     }
 
     public function test_a_delivery_further_off_is_left_alone(): void

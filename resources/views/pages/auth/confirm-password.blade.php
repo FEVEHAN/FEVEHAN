@@ -9,7 +9,7 @@
   <div class="auth-layout__head">
     <span class="icon-well"><x-icon name="shield" /></span>
     <h2 class="title-md">{{ __('Şifrenizi Yeniden Yazın') }}</h2>
-    <p class="auth-layout__lead">{{ __('Son :minutes dakikada giriş yapmadınız. Güvenliğiniz için bu değişiklikten önce şifrenizi yeniden isteriz.', ['minutes' => $minutes]) }}</p>
+    <p class="auth-layout__lead">{{ trans_choice('{1} Son :minutes dakikada giriş yapmadınız. Güvenliğiniz için bu değişiklikten önce şifrenizi yeniden isteriz.|[0,*] Son :minutes dakikada giriş yapmadınız. Güvenliğiniz için bu değişiklikten önce şifrenizi yeniden isteriz.', (int) $minutes, ['minutes' => $minutes]) }}</p>
   </div>
   <form class="form" action="{{ route('password.confirm.store') }}" method="post" data-submit-once>
     @csrf

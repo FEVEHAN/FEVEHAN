@@ -48,7 +48,7 @@ final class PageHelp
         'FaqPageResource' => 'Sitedeki Sıkça Sorulan Sorular sayfasıdır. Soru ve yanıt ekler, değiştirirsiniz.',
         'StockistsPageResource' => 'Sitedeki Satış Noktaları sayfasını düzenlersiniz: şehirler, mağazalar ve sayfanın yazıları.',
         'HelpPageResource' => 'Sitedeki Yardım Merkezi sayfasını düzenlersiniz. Müşteri yardım ararken ilk buraya bakar.',
-        'SlugRedirectResource' => 'Bir sayfanın adresi değişince eski adresi yenisine yönlendirir. Kendiliğinden dolar.',
+        'SlugRedirectResource' => 'Bir kaydın adresi değişince eski adresi burada saklanır. Eski adresi açan ziyaretçi ve arama motoru kalıcı olarak (301) güncel adrese yönlendirilir. Liste kendiliğinden dolar; sildiğiniz eski adres artık hiçbir yere gitmez.',
         'ContactRequestResource' => 'İletişim formundan gelen mesajlardır. Okur, e-postayla yanıtlar ve durumunu işaretlersiniz.',
         'LiveChatResource' => 'Sitede canlı yardım isteyen kişilerle yazıştığınız yerdir. Bekleyen kişi en üstte durur.',
         'CorporateQuoteResource' => 'Şirketlerin toplu hediye için fiyat istekleridir. Okur ve e-postayla teklif gönderirsiniz.',

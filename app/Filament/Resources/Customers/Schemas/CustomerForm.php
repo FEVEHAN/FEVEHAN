@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Customers\Schemas;
 
-use App\Support\Localization\Locales;
+use App\Filament\Support\Fields;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -45,7 +45,7 @@ class CustomerForm
                             ->maxLength(20),
                         Select::make('locale')
                             ->label(__('Dil'))
-                            ->options(fn (): array => Locales::options())
+                            ->options(fn (): array => Fields::localeOptions())
                             ->required(),
                         DatePicker::make('birth_date')
                             ->label(__('Doğum Günü'))

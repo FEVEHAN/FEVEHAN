@@ -5,6 +5,14 @@
    States: default, hover, pressed, focus-visible, disabled, loading.
    ========================================================================== */
 
+/* One line wherever the button fits: its least width is its whole label
+   (fit-content) in a row, a grid cell and a table alike, so its neighbours
+   give way first. Only a button that alone is wider than the place it
+   stands in (“Auf der Website des Versanddienstes verfolgen” on a 320px
+   phone) breaks its label between words and grows by a line; it never
+   pushes the page sideways (WCAG 1.4.10). The block padding is the air a
+   second line needs: one line stays the control height through min-height,
+   whatever stands beside the label (an icon taller than the line). */
 .button {
   --button-bg: var(--color-surface);
   --button-fg: var(--color-text);
@@ -19,8 +27,10 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
+  min-width: fit-content;
+  max-width: 100%;
   min-height: var(--button-height);
-  padding: 0 var(--space-4);
+  padding: var(--space-1-5) var(--space-4);
   border: var(--border-width) solid var(--button-border);
   border-radius: var(--radius-md);
   background: var(--button-bg);
@@ -30,7 +40,8 @@
   font-weight: var(--weight-semibold);
   text-align: center;
   text-decoration: none;
-  white-space: nowrap;
+  white-space: normal;
+  text-wrap: balance;
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
@@ -128,7 +139,7 @@
 
 .button--sm {
   --button-height: var(--control-height-sm);
-  padding-inline: var(--space-3);
+  padding: var(--space-1) var(--space-3);
   font-size: var(--text-sm-size);
   line-height: var(--text-sm-line);
 }
@@ -145,9 +156,8 @@
 .button--block {
   display: flex;
   width: 100%;
+  min-width: auto;                    /* its share of a row may be narrower than its label: the label wraps */
   padding-block: calc((var(--button-height) - 1lh) / 2 - var(--border-width));
-  white-space: normal;
-  text-wrap: balance;
 }
 
 .button--block > .icon {

@@ -70,7 +70,7 @@ class StockAlertRegistered extends ShopMailable
     /** "oda spreyi" / "room spray": the kind inside a sentence. */
     public static function kindText(Product $product): string
     {
-        return app()->getLocale() === 'tr' ? tr_lower($product->kind_label) : Str::lower($product->kind_label);
+        return in_sentence((string) $product->kind_label);
     }
 
     private function launchText(?CarbonInterface $date): ?string

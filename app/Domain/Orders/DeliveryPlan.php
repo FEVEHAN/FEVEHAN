@@ -2,6 +2,7 @@
 
 namespace App\Domain\Orders;
 
+use App\Models\Order;
 use App\Support\Format;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -11,8 +12,9 @@ use Carbon\CarbonInterface;
  * orders placed on a weekday before shop.cutoff_hour leave the same day,
  * the rest the next weekday; each carrier then takes its transit days
  * (config payments.carriers; Sunday never, Saturday only where the carrier
- * delivers). The shipping step's choices, the gift's delivery day and the
- * confirmation's timeline read from here.
+ * delivers). The shipping step's choices, the gift's delivery day, the day
+ * an order leaves (its confirmation, how long it can be cancelled or take
+ * one more product, the panel) read from here.
  */
 class DeliveryPlan
 {
@@ -65,6 +67,53 @@ class DeliveryPlan
         }
 
         return $day;
+    }
+
+    /**
+     * The day an order's parcel leaves the workshop: in time for the
+     * delivery day the customer chose, else the first day it can.
+     */
+    public static function dispatchOf(Order $order): CarbonImmutable
+    {
+        $city = data_get($order->shipping_address, 'city_id');
+        $plan = new self($order->paid_at ?? $order->placed_at ?? $order->created_at, filled($city) ? (int) $city : null);
+        $chosen = $order->getAttribute('delivery_date');
+
+        return $chosen === null
+            ? $plan->dispatchDate()
+            : $plan->dispatchFor(CarbonImmutable::parse($chosen), (string) ($order->getAttribute('shipping_method') ?? $order->carrier));
+    }
+
+    /**
+     * When an order's parcel sent today arrives: on the day the customer
+     * chose when that is still ahead, else in its carrier's window.
+     *
+     * @return array{0: CarbonImmutable, 1: CarbonImmutable}
+     */
+    public static function arrivalOf(Order $order, string $carrier): array
+    {
+        $chosen = $order->getAttribute('delivery_date');
+        $city = data_get($order->shipping_address, 'city_id');
+
+        if ($chosen !== null && CarbonImmutable::parse($chosen)->isFuture()) {
+            return [CarbonImmutable::parse($chosen), CarbonImmutable::parse($chosen)];
+        }
+
+        return (new self(cityId: filled($city) ? (int) $city : null))->window($carrier, CarbonImmutable::today());
+    }
+
+    /** The last working day a parcel can leave and still arrive by a day when the carrier takes its longest; never before it is ready. */
+    public function dispatchFor(CarbonImmutable $delivery, string $carrier): CarbonImmutable
+    {
+        $first = $this->dispatchDate();
+
+        for ($day = $delivery->startOfDay()->subDay(); $day->greaterThan($first); $day = $day->subDay()) {
+            if (! $day->isWeekend() && $this->window($carrier, $day)[1]->lessThanOrEqualTo($delivery)) {
+                return $day;
+            }
+        }
+
+        return $first;
     }
 
     /**
@@ -136,7 +185,7 @@ class DeliveryPlan
             $methods[] = [
                 'value' => self::PICKUP,
                 'title' => __('Teslimat Noktası'),
-                'meta' => __('Kargomat veya şube, :days gün bekler', ['days' => (int) config('payments.pickup.hold_days', 7)]),
+                'meta' => trans_choice('Kargomat veya şube, :days gün bekler', (int) config('payments.pickup.hold_days', 7), ['days' => (int) config('payments.pickup.hold_days', 7)]),
                 'fee' => $shippingFee,
             ];
         }
@@ -241,14 +290,10 @@ class DeliveryPlan
         return $chosen;
     }
 
-    /** "18–19 Aralık", "31 Aralık–4 Ocak". */
+    /** "18–19 Aralık", "31 Aralık–4 Ocak"; each language in its own form (Format::dayRange). */
     public static function range(CarbonInterface $from, CarbonInterface $to): string
     {
-        if ($from->month === $to->month) {
-            return $from->day.'–'.Format::date($to, 'day');
-        }
-
-        return Format::date($from, 'day').'–'.Format::date($to, 'day');
+        return Format::dayRange($from, $to);
     }
 
     private static function addDeliveryDays(CarbonImmutable $from, int $days, bool $saturday): CarbonImmutable

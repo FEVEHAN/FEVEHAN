@@ -45,7 +45,7 @@ class CartUpdateRequest extends FormRequest
     {
         return [
             'items.*.quantity.*' => __('Adet 1 ile :max arasında olmalı.', ['max' => CartService::LINE_LIMIT]),
-            'samples.max' => __('En fazla :count deneme boyu seçebilirsiniz.', ['count' => CartService::SAMPLE_LIMIT]),
+            'samples.max' => trans_choice('{1} En fazla :count deneme boyu seçebilirsiniz.|[0,*] En fazla :count deneme boyu seçebilirsiniz.', (int) (CartService::SAMPLE_LIMIT), ['count' => CartService::SAMPLE_LIMIT]),
             'samples.*' => __('Listeden bir seçenek seçin.'),
             'gift_message.*' => __('Not en fazla :max karakter olabilir.', ['max' => (int) config('shop.gift_wrap.note_chars', 200)]),
         ];

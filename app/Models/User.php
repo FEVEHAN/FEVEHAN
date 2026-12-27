@@ -7,6 +7,7 @@ use App\Enums\LoyaltyTier;
 use App\Enums\UserRole;
 use App\Models\Concerns\Audited;
 use App\Support\Format;
+use App\Support\Localization\Locales;
 use Database\Factories\UserFactory;
 use DateTimeInterface;
 use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
@@ -37,10 +38,12 @@ use Illuminate\Support\Str;
  * with no password (decision 0106): password and email_verified_at are
  * null until the customer sets a password from the e-mailed link. Not
  * MustVerifyEmail: verification is asked where it matters, not on login.
+ * is_admin and role are not fillable: only the panel's user pages write
+ * them (CreateAdmin, EditAdmin; decision 0190).
  */
 #[Fillable([
     'customer_number', 'first_name', 'last_name', 'email', 'phone', 'phone_country', 'password', 'locale',
-    'birth_date', 'email_verified_at', 'phone_verified_at', 'is_admin', 'role', 'marketing_email', 'marketing_sms',
+    'birth_date', 'email_verified_at', 'phone_verified_at', 'marketing_email', 'marketing_sms',
     'marketing_phone', 'marketing_consented_at', 'referral_code', 'referred_by_id', 'notification_preferences',
     'scent_profile', 'password_changed_at', 'last_login_at',
 ])]
@@ -66,6 +69,16 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             if ($user->isDirty('birth_date')) {
                 $user->birth_date_set_at = $user->birth_date === null ? null : now();
             }
+        });
+
+        static::saved(function (User $user): void {
+            if ($user->wasChanged(['locale', 'email'])) {
+                $user->alignNewsletterLanguage();
+            }
+        });
+
+        static::created(function (User $user): void {
+            $user->alignNewsletterLanguage();
         });
 
         static::created(function (User $user): void {
@@ -337,6 +350,56 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function scopeAdmins(Builder $query): void
     {
         $query->where('is_admin', true);
+    }
+
+    /**
+     * The member's language (users.locale): the language of every message
+     * the account receives later (e-mail, SMS, push, the newsletter). It is
+     * written when the account opens, when the member signs in on a page of
+     * another language (App\Listeners\RecordSignIn) and when they choose one
+     * in İletişim Tercihlerim. Only a language that is on is taken; staff
+     * keep theirs (for them the column is the panel's language). Written
+     * without touching updated_at or raising model events.
+     */
+    public function useLanguage(string $locale): bool
+    {
+        if ($this->is_admin || ! Locales::isActive($locale)) {
+            return false;
+        }
+
+        if ($this->locale !== $locale) {
+            $this->newQuery()->toBase()->where($this->getKeyName(), $this->getKey())->update(['locale' => $locale]);
+            $this->setAttribute('locale', $locale)->syncOriginalAttribute('locale');
+        }
+
+        $this->alignNewsletterLanguage();
+
+        return true;
+    }
+
+    /**
+     * The newsletter subscription of the same address speaks the member's
+     * language: otherwise the address would be in the audience of both
+     * languages (AudienceQuery reads the subscriber's and the member's).
+     */
+    public function alignNewsletterLanguage(): void
+    {
+        if ($this->is_admin || blank($this->email) || blank($this->locale)) {
+            return;
+        }
+
+        NewsletterSubscriber::query()
+            ->forEmail((string) $this->email)
+            ->where('locale', '!=', $this->locale)
+            ->update(['locale' => $this->locale]);
+    }
+
+    /** The language kept for an address that has a customer account; else the given one (the page's). */
+    public static function languageOf(string $email, string $fallback): string
+    {
+        $locale = static::query()->customers()->where('email', Str::lower(trim($email)))->value('locale');
+
+        return is_string($locale) && Locales::isActive($locale) ? $locale : $fallback;
     }
 
     /** @param  Builder<User>  $query */

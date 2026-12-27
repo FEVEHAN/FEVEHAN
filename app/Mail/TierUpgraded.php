@@ -58,7 +58,7 @@ class TierUpgraded extends ShopMailable
             'months' => (int) config('loyalty.tier_window_months'),
             'threshold' => money($tier->threshold()),
             'perks' => [
-                __("Her 10\u{00A0}TL’ye :rate puan", ['rate' => number_text($tier->rate(), $this->rateDecimals())]),
+                trans_choice("Her 10\u{00A0}TL’ye :rate puan", $tier->rate(), ['rate' => number_text($tier->rate(), $this->rateDecimals())]),
                 ...$tier->benefits(),
                 __('Doğum gününüzde :count puan', ['count' => number_text($tier->birthdayPoints())]),
             ],

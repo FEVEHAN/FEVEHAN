@@ -20,7 +20,7 @@
               <section class="stack stack--md" aria-labelledby="rv-pending">
                 <div class="stack stack--xs">
                   <h2 class="title-md" id="rv-pending">{{ __('Sizi Bekleyenler') }}</h2>
-                  <p class="text-sm text-secondary">{{ __(':count ürün · :points puana ve :percent kupona kadar. Yıldıza dokunun; yorum sayfası o puanla açılır.', ['count' => $pending->count(), 'points' => number_text($upTo), 'percent' => percent((int) $loyaltyConfig['review_coupon_percent'])]) }}</p>
+                  <p class="text-sm text-secondary">{{ trans_choice(':count ürün · :points puana ve :percent kupona kadar. Yıldıza dokunun; yorum sayfası o puanla açılır.', $pending->count(), ['count' => $pending->count(), 'points' => number_text($upTo), 'percent' => percent((int) $loyaltyConfig['review_coupon_percent'])]) }}</p>
                 </div>
                 <div class="card">
                   <ul class="rate-list" role="list">
@@ -45,9 +45,9 @@
                 <p class="text-sm text-secondary">{{ __('Henüz değerlendirme yazmadınız. Teslim edilen siparişlerinizdeki ürünler burada sizi bekler.') }}</p>
 @else
                 <div class="stat-tiles">
-                  <x-stat-tile :label="__('Yayında')" :value="__(':count değerlendirme', ['count' => $stats['published']])" />
-                  <x-stat-tile :label="__('Kazandığınız')" :value="$stats['coupons'] > 0 ? __(':points puan, :coupons kupon', ['points' => number_text($stats['points']), 'coupons' => $stats['coupons']]) : __(':count puan', ['count' => number_text($stats['points'])])" />
-                  <x-stat-tile :label="__('Yol Gösterdiğiniz')" :value="__(':count kişi', ['count' => number_text($stats['helped'])])" />
+                  <x-stat-tile :label="__('Yayında')" :value="trans_choice('{1} :count değerlendirme|[0,*] :count değerlendirme', (int) $stats['published'], ['count' => $stats['published']])" />
+                  <x-stat-tile :label="__('Kazandığınız')" :value="$stats['coupons'] > 0 ? trans_choice(':points puan, :coupons kupon', (int) $stats['coupons'], ['points' => number_text($stats['points']), 'coupons' => $stats['coupons']]) : trans_choice(':count puan', (int) ($stats['points']), ['count' => number_text($stats['points'])])" />
+                  <x-stat-tile :label="__('Yol Gösterdiğiniz')" :value="trans_choice('{1} :count kişi|[0,*] :count kişi', (int) $stats['helped'], ['count' => number_text($stats['helped'])])" />
                 </div>
                 <ul class="review-list review-list--cards" role="list">
 @foreach ($written as $review)
@@ -55,7 +55,7 @@
     $product = $review->product;
     $hasPhotos = ! empty($review->photos);
     $reward = collect([
-        (int) $review->rewarded_points > 0 ? __('+:count Puan', ['count' => number_text((int) $review->rewarded_points)]) : null,
+        (int) $review->rewarded_points > 0 ? trans_choice('{1} +:count Puan|[0,*] +:count Puan', (int) $review->rewarded_points, ['count' => number_text((int) $review->rewarded_points)]) : null,
         $review->reward_coupon_id ? __(':percent Kupon', ['percent' => percent((int) $loyaltyConfig['review_coupon_percent'])]) : null,
     ])->filter()->implode(' · ');
     $heading = filled($review->title) ? $review->title : null;
@@ -64,10 +64,10 @@
                     <div class="review__top"><a class="review__product" href="{{ $product->url }}#reviews-title"><x-media :image="$product->images->first()" :shape="$product->shape" :tone="$product->tone" ratio="1x1" place="thumb-56" alt="" />{{ $product->name }}</a><x-badge :variant="$review->status->badgeVariant()">{{ $review->status === ReviewStatus::Published ? __('Yayında') : $review->status->label() }}</x-badge></div>
                     <div class="review__header"><x-rating :value="$review->rating" /><span class="review__meta">{{ date_text($review->published_at ?? $review->created_at) }}{{ $hasPhotos ? ' · '.__('fotoğraflı') : '' }}</span></div>
 @if ($heading)
-                    <h3 class="review__title">{{ $heading }}</h3>
+                    <h3 class="review__title"{{ filled($review->locale ?? null) && $review->locale !== app()->getLocale() ? new \Illuminate\Support\HtmlString(' lang="'.e($review->locale).'"') : '' }}>{{ $heading }}</h3>
 @endif
 @if (filled($review->body))
-                    <p class="text-sm">{{ $review->body }}</p>
+                    <p class="text-sm"{{ filled($review->locale ?? null) && $review->locale !== app()->getLocale() ? new \Illuminate\Support\HtmlString(' lang="'.e($review->locale).'"') : '' }}>{{ $review->body }}</p>
 @endif
 @if ($review->status === ReviewStatus::Rejected && filled($review->reject_reason))
                     <p class="text-sm text-secondary">{{ __('Yayınlanmama nedeni: :reason', ['reason' => $review->reject_reason]) }}</p>

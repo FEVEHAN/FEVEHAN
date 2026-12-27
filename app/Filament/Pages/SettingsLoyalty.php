@@ -24,36 +24,36 @@ class SettingsLoyalty extends SettingsPage
     /** Whole-number keys: label, lowest, highest. */
     private const NUMBERS = [
         'earning' => [
-            'welcome' => ['İlk sipariş hoş geldin puanı', 0, 100000],
-            'referral' => ['Davet puanı', 0, 100000],
-            'referral_yearly_cap' => ['Yılda en çok ödüllendirilen davet', 0, 1000],
-            'container' => ['Geri gönderilen her boş kap için puan', 0, 100000],
-            'review_points' => ['Değerlendirme puanı', 0, 100000],
-            'review_photo_points' => ['Fotoğraflı değerlendirme puanı', 0, 100000],
-            'review_monthly_cap' => ['Ayda en çok ödüllendirilen değerlendirme', 0, 100],
-            'review_coupon_percent' => ['Değerlendirme kuponu (%)', 0, 100],
-            'review_coupon_days' => ['Değerlendirme kuponunun süresi (gün)', 1, 365],
+            'welcome' => ['İlk Sipariş Hoş Geldin Puanı', 0, 100000],
+            'referral' => ['Davet Puanı', 0, 100000],
+            'referral_yearly_cap' => ['Yılda En Çok Ödüllendirilen Davet', 0, 1000],
+            'container' => ['Geri Gönderilen Her Boş Kap İçin Puan', 0, 100000],
+            'review_points' => ['Değerlendirme Başına Puan', 0, 100000],
+            'review_photo_points' => ['Fotoğraflı Değerlendirme Puanı', 0, 100000],
+            'review_monthly_cap' => ['Ayda En Çok Ödüllendirilen Değerlendirme', 0, 100],
+            'review_coupon_percent' => ['Değerlendirme Kuponu (%)', 0, 100],
+            'review_coupon_days' => ['Değerlendirme Kuponunun Süresi (gün)', 1, 365],
         ],
         'spending' => [
-            'min_redeem' => ['Bir siparişte en az kullanılacak puan', 0, 1000000],
-            'reservation_minutes' => ['Sepette ayrılan puanın süresi (dakika)', 1, 1440],
+            'min_redeem' => ['Bir Siparişte En Az Kullanılacak Puan', 0, 1000000],
+            'reservation_minutes' => ['Sepette Ayrılan Puanın Süresi (dakika)', 1, 1440],
         ],
         'periods' => [
-            'expiry_months' => ['Puanın geçerlilik süresi (ay)', 1, 120],
-            'expiry_notice_days' => ['Süre dolmadan bildirim (gün önce)', 1, 365],
-            'return_window_days' => ['Siparişin kesinleşmesi (teslimden gün sonra)', 0, 90],
-            'guest_claim_days' => ['Hesapsız siparişi sahiplenme süresi (gün)', 0, 365],
-            'refund_grace_days' => ['İadede geri dönen puana ek süre (gün)', 0, 365],
-            'tier_window_months' => ['Seviye harcaması (son kaç ay)', 1, 36],
-            'early_access_hours' => ['Altın seviyede erken erişim (saat)', 0, 720],
+            'expiry_months' => ['Puanın Geçerlilik Süresi (ay)', 1, 120],
+            'expiry_notice_days' => ['Süre Dolmadan Bildirim (gün önce)', 1, 365],
+            'return_window_days' => ['Siparişin Kesinleşmesi (teslimden gün sonra)', 0, 90],
+            'guest_claim_days' => ['Hesapsız Siparişi Sahiplenme Süresi (gün)', 0, 365],
+            'refund_grace_days' => ['İadede Geri Dönen Puana Ek Süre (gün)', 0, 365],
+            'tier_window_months' => ['Seviye Harcaması (son kaç ay)', 1, 36],
+            'early_access_hours' => ['Altın Seviyede Erken Erişim (saat)', 0, 720],
         ],
     ];
 
     /** Amounts in kuruş: label. */
     private const AMOUNTS = [
-        'point_value' => 'Bir puanın değeri',
-        'referral_friend_discount' => 'Davet edilen arkadaşa indirim',
-        'review_coupon_min' => 'Değerlendirme kuponunun en düşük sepeti',
+        'point_value' => 'Bir Puanın Değeri',
+        'referral_friend_discount' => 'Davet Edilen Arkadaşa İndirim',
+        'review_coupon_min' => 'Değerlendirme Kuponunun En Düşük Sepeti',
     ];
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedGift;
@@ -98,7 +98,7 @@ class SettingsLoyalty extends SettingsPage
                 ->schema([
                     Fields::money('loyalty.point_value', __(self::AMOUNTS['point_value']))->required(),
                     TextInput::make('loyalty.max_redeem_share')
-                        ->label(__('Puanla ödenebilecek en çok pay (%)'))
+                        ->label(__('Puanla Ödenebilecek En Çok Pay (%)'))
                         ->numeric()
                         ->minValue(0)
                         ->maxValue(100)
@@ -118,6 +118,7 @@ class SettingsLoyalty extends SettingsPage
                 ->columnSpanFull()
                 ->schema($numbers('periods')),
             Section::make(__('Seviyeler'))
+                ->description(__('Seviye adı ve ayrıcalıklar Türkçe yazılır; öteki dillerdeki karşılıkları Ayarlar › Çeviriler’de yazılır.'))
                 ->columnSpanFull()
                 ->schema([
                     Repeater::make('loyalty.tiers')
@@ -125,17 +126,17 @@ class SettingsLoyalty extends SettingsPage
                         ->schema([
                             Hidden::make('key'),
                             TextInput::make('name')->label(__('Seviye Adı'))->required()->maxLength(30),
-                            Fields::money('threshold', __('Son dönem harcaması (en az)'))->required(),
-                            TextInput::make('rate')->label(__('Her 10 TL’ye puan'))->numeric()->minValue(0)->maxValue(10)->required(),
-                            TextInput::make('birthday')->label(__('Doğum günü puanı'))->integer()->minValue(0)->maxValue(100000)->required(),
-                            Toggle::make('free_shipping')->label(__('Her siparişte ücretsiz kargo'))->inline(false),
+                            Fields::money('threshold', __('Son Dönem Harcaması (en az)'))->required(),
+                            TextInput::make('rate')->label(__('Her 10 TL’ye Puan'))->numeric()->minValue(0)->maxValue(10)->required(),
+                            TextInput::make('birthday')->label(__('Doğum Günü Puanı'))->integer()->minValue(0)->maxValue(100000)->required(),
+                            Toggle::make('free_shipping')->label(__('Her Siparişte Ücretsiz Kargo'))->inline(false),
                             Textarea::make('benefits')
                                 ->label(__('Ayrıcalıklar'))
                                 ->helperText(__('Her satıra bir ayrıcalık.'))
                                 ->rows(3)
                                 ->columnSpanFull(),
                         ])
-                        ->columns(['default' => 1, 'md' => 5])
+                        ->columns(['default' => 1, 'lg' => 2, 'xl' => 3])
                         ->itemLabel(fn (array $state): ?string => $state['name'] ?? null)
                         ->addable(false)
                         ->deletable(false)

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Campaigns\Tables;
 
 use App\Filament\Resources\Campaigns\CampaignResource;
 use App\Filament\Resources\Campaigns\Schemas\CampaignForm;
+use App\Filament\Resources\Shared\MissingTranslationFilter;
 use App\Filament\Support\BulkUndo;
 use App\Filament\Support\Duplicate;
 use App\Filament\Support\StorefrontAction;
@@ -52,6 +53,7 @@ class CampaignsTable
             ])
             ->filters([
                 Trash::filter(),
+                ...MissingTranslationFilter::all(),
                 SelectFilter::make('state')
                     ->label(__('Durum'))
                     ->options(CampaignForm::stateLabels())

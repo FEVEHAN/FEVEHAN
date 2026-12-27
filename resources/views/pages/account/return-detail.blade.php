@@ -2,18 +2,41 @@
     One return (pages_account.return_detail): where it is in four steps,
     every movement, the products sent back with their reason, the carrier's
     drop-off code as text and QR; beside it the refund, the order and help.
+    A rejected or withdrawn return and an exchange pay nothing back.
 --}}
 @php
     use App\Domain\Returns\ReturnPresenter;
-    use App\Domain\Returns\ReturnWindow;
+    use App\Enums\ReturnResolution;
 
     $view = new ReturnPresenter($return);
     $panel = $view->panel();
     $stage = $view->stage();
     $order = $return->order;
-    $points = (new ReturnWindow($order))->pointsFor((int) $return->refund_amount);
     $code = (string) $return->return_code;
     $expires = $return->return_code_expires_at;
+    $refunds = $stage !== null && $return->resolution !== ReturnResolution::Exchange;
+    $done = $stage === 4;
+
+    if ($refunds) {
+        $rows = array_values(array_filter([
+            [__('Ürün Bedeli'), money($parts['goods'])],
+            $parts['gift_wrap'] > 0 ? [__('Hediye Paketi'), money($parts['gift_wrap'])] : null,
+            $parts['delivery'] > 0 ? [__('Teslimat Ücreti'), money($parts['delivery'])] : null,
+            [__('İade Kargosu'), __('Ücretsiz')],
+            [$view->isPaidOut() ? __('İade Edildi') : __('İade Edilecek'), money($parts['total']), 'total'],
+        ]));
+        $notes = [
+            ...$view->refundNotes(),
+            ...array_filter([
+                $points['taken'] > 0 ? ($done
+                    ? trans_choice('{1} İadeyle birlikte :count puan düşüldü.|[0,*] İadeyle birlikte :count puan düşüldü.', $points['taken'], ['count' => number_text($points['taken'])])
+                    : trans_choice('{1} :count puan iadeyle birlikte düşer.|[0,*] :count puan iadeyle birlikte düşer.', $points['taken'], ['count' => number_text($points['taken'])])) : null,
+                $points['returned'] > 0 ? ($done
+                    ? trans_choice('{1} Siparişte kullandığınız :count puan hesabınıza geri döndü.|[0,*] Siparişte kullandığınız :count puan hesabınıza geri döndü.', $points['returned'], ['count' => number_text($points['returned'])])
+                    : trans_choice('{1} Siparişte kullandığınız :count puan hesabınıza geri döner.|[0,*] Siparişte kullandığınız :count puan hesabınıza geri döner.', $points['returned'], ['count' => number_text($points['returned'])])) : null,
+            ]),
+        ];
+    }
 @endphp
 <x-layouts.account :title="$return->number" current="returns" :facts="[__('Sipariş :number', ['number' => $order->number]), __('Talep :date', ['date' => date_text($return->created_at)])]">
 @include('pages.account.partials.flash')
@@ -55,27 +78,33 @@
                       <div class="stack stack--sm">
                         <x-copy-field :value="$code" :label="__('İade Kodu')" />
                         <p class="text-sm text-secondary">{{ $view->codeUsable()
-                            ? __('Kod :date:suffix kadar geçerli; :carrier şubesinde okutun.', ['date' => date_text($expires, 'day'), 'suffix' => tr_suffix(date_text($expires, 'day'), 'dative'), 'carrier' => $view->carrierName()])
-                            : ($expires
-                                ? __('Kod :date:suffix kadar geçerli; paket yolda olduğu için yeniden kullanılamaz.', ['date' => date_text($expires, 'day'), 'suffix' => tr_suffix(date_text($expires, 'day'), 'dative')])
-                                : __('Paket yolda olduğu için kod yeniden kullanılamaz.')) }}</p>
+                            ? ($return->return_method === 'pickup'
+                                ? __('Kod :date:suffix kadar geçerli; kurye paketi alırken gösterin.', ['date' => date_text($expires, 'day'), 'suffix' => tr_suffix(date_text($expires, 'day'), 'dative')])
+                                : __('Kod :date:suffix kadar geçerli; :carrier şubesinde okutun.', ['date' => date_text($expires, 'day'), 'suffix' => tr_suffix(date_text($expires, 'day'), 'dative'), 'carrier' => $view->carrierName()]))
+                            : ($return->received_at !== null
+                                ? __('Paketiniz bize ulaştı; kod yeniden kullanılamaz.')
+                                : __('Kodun süresi doldu. Paketi henüz vermediyseniz yeni kod alın.')) }}</p>
+@if ($renewable)
+                        <form action="{{ route('return-code.renew', $return) }}" method="post" data-submit-once>
+                          @csrf
+                          <x-button type="submit" size="sm" icon-start="refresh">{{ __('Yeni Kod Al') }}</x-button>
+                        </form>
+@endif
                       </div>
                     </div>
                   </section>
 @endif
                 </div>
-                <aside class="stack stack--md split__sticky" aria-label="{{ __('Para iadesi') }}">
+                <aside class="stack stack--md split__sticky" aria-label="{{ $refunds ? __('Para iadesi') : __('Sipariş ve yardım') }}">
+@if ($refunds)
                   <section class="card stack stack--md" aria-labelledby="rd-refund">
                     <h2 class="title-sm" id="rd-refund">{{ __('Para İadesi') }}</h2>
-                    <x-totals :rows="[
-                        [__('Ürün Bedeli'), money((int) $return->refund_amount)],
-                        [__('İade Kargosu'), __('Ücretsiz')],
-                        [$stage === 4 ? __('İade Edildi') : __('İade Edilecek'), money((int) $return->refund_amount), 'total'],
-                    ]" :note="$view->refundNote()" />
-@if ($points > 0)
-                    <p class="text-sm text-secondary">{{ __(':count puan iadeyle birlikte düşer.', ['count' => number_text($points)]) }}</p>
-@endif
+                    <x-totals :rows="$rows" :note="$notes[0] ?? null" />
+@foreach (array_slice($notes, 1) as $note)
+                    <p class="text-sm text-secondary">{{ $note }}</p>
+@endforeach
                   </section>
+@endif
                   <div class="stack stack--sm"><x-button block :href="route('order-detail', $order)">{{ __('Siparişi Görüntüle') }}</x-button></div>
                   @include('pages.account.partials.help-card', ['number' => $order->number])
                 </aside>

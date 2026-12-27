@@ -86,6 +86,25 @@ class GalleryAndReviewsTest extends TestCase
         $this->assertStringNotContainsString('<track', $html);
     }
 
+    public function test_a_review_written_for_a_reward_says_so_beside_the_verified_mark(): void
+    {
+        $product = $this->product(['rating_avg' => 4.5, 'rating_count' => 4]);
+        $reviews = [
+            $this->review(['rewarded_points' => 25]),
+            $this->review(['id' => 8, 'author_name' => 'Deniz A.', 'reward_coupon_id' => 3, 'variant_name' => null]),
+            $this->review(['id' => 9, 'author_name' => 'Mert K.', 'rewarded_points' => 50, 'reward_coupon_id' => 4, 'is_verified' => false, 'variant_name' => null]),
+            $this->review(['id' => 10, 'author_name' => 'Selin Y.', 'rewarded_points' => 0, 'reward_coupon_id' => null, 'variant_name' => null]),
+        ];
+
+        $html = $this->squish((string) $this->blade('<x-reviews :product="$product" :reviews="$reviews" />', ['product' => $product, 'reviews' => $reviews]));
+        $mark = fn (string $icon, string $text): string => '<span class="review__verified"><svg class="icon icon--xs" aria-hidden="true"><use href="'.asset('assets/icons.svg').'#'.$icon.'"></use></svg>'.$text.'</span>';
+
+        $this->assertStringContainsString('Ayşe T.</span> · 220 g</p>'.$mark('verified', 'Doğrulanmış alıcı').$mark('gift', 'Puan karşılığı yazıldı').'<form', $html);
+        $this->assertStringContainsString('Deniz A.</span></p>'.$mark('verified', 'Doğrulanmış alıcı').$mark('gift', 'Kupon karşılığı yazıldı').'<form', $html);
+        $this->assertStringContainsString('Mert K.</span></p>'.$mark('gift', 'Puan ve kupon karşılığı yazıldı').'<form', $html);
+        $this->assertStringContainsString('Selin Y.</span></p>'.$mark('verified', 'Doğrulanmış alıcı').'<form', $html);
+    }
+
     public function test_reviews_summarise_and_list_with_votes_and_reports(): void
     {
         $product = $this->product(['rating_avg' => 4.5, 'rating_count' => 2]);
@@ -123,7 +142,7 @@ class GalleryAndReviewsTest extends TestCase
 
         $this->blade('<x-reviews :product="$product" :reviews="[$review]" />', ['product' => $product, 'review' => $this->review()])
             ->assertSee('Daha Fazla Değerlendirme')
-            ->assertSee('href="https://shop.test/amber-ve-sedir-kokulu-mum?yorum-sayfasi=2#reviews-title"', false);
+            ->assertSee('href="https://shop.test/amber-ve-sedir-kokulu-mum?review_page=2#reviews-title"', false);
     }
 
     public function test_a_product_without_reviews_invites_the_first_one(): void

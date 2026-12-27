@@ -81,9 +81,9 @@ final class Faq
                 [__('Hediye olarak gönderebilir miyim?'), tagged(__('Evet; ödeme adımında “Hediye olarak gönder”i seçin. Pakette fiyat yazmaz, notunuz basılı karta yazılır. <0>Hediye Paketleme</0>'), [$this->link('gift-wrapping')])],
             ]],
             ['return', 'return', __('İade ve Değişim'), [
-                [__('İade süresi kaç gün?'), e(__('Teslimden itibaren :days gün içinde, gerekçe göstermeden iade edebilirsiniz. İade kargosu ücretsizdir.', ['days' => (int) config('shop.return_days')]))],
+                [__('İade süresi kaç gün?'), e(trans_choice('{1} Teslimden itibaren :days gün içinde, gerekçe göstermeden iade edebilirsiniz. İade kargosu ücretsizdir.|[0,*] Teslimden itibaren :days gün içinde, gerekçe göstermeden iade edebilirsiniz. İade kargosu ücretsizdir.', (int) config('shop.return_days'), ['days' => (int) config('shop.return_days')]))],
                 [__('Hangi ürünler iade edilemez?'), e(__('Ambalajı açılmış oda spreyleri hijyen nedeniyle, etiketine isim yazdırılan ürünler kişiye özel üretildiği için iade edilemez.'))],
-                [__('Param ne zaman iade edilir?'), e(__('Ürün bize ulaşınca, en geç iade bildiriminizden sonraki :days gün içinde, ödemeyi yaptığınız yönteme iade ederiz. Kartınıza yansıma süresi bankanıza bağlıdır.', ['days' => (int) config('shop.return_days')]))],
+                [__('Param ne zaman iade edilir?'), e(trans_choice('{1} Ürün bize ulaşınca, en geç iade bildiriminizden sonraki :days gün içinde, ödemeyi yaptığınız yönteme iade ederiz. Kartınıza yansıma süresi bankanıza bağlıdır.|[0,*] Ürün bize ulaşınca, en geç iade bildiriminizden sonraki :days gün içinde, ödemeyi yaptığınız yönteme iade ederiz. Kartınıza yansıma süresi bankanıza bağlıdır.', (int) config('shop.return_days'), ['days' => (int) config('shop.return_days')]))],
                 [__('Ürünü başka bir kokuyla değiştirebilir miyim?'), tagged(__('Evet; iade talebinde “Değişim” seçin. Paketiniz şubede okutulduğu gün yeni ürün kargoya verilir. <0>Kargo ve İade</0>'), [$this->link('shipping-returns')])],
             ]],
             ['products', 'leaf', __('Ürünler'), [
@@ -100,7 +100,7 @@ final class Faq
                 [__('Faturam nereye gelir?'), e(__('E-Arşiv Faturanız sipariş kargoya verildiğinde e-postanıza gelir; Hesabım › Siparişlerim’den de indirebilirsiniz.'))],
             ]],
             ['loyalty', 'award', __('Puan ve Üyelik'), [
-                [__('Puanlarımı nasıl kullanırım?'), e(__('Sepette ya da ödeme adımında, puan kutusundaki “Bu siparişte kullan”ı işaretleyin. En az :min puan kullanılır; puanla en çok ürün tutarının yarısı ödenir.', ['min' => number_text((int) config('loyalty.min_redeem'))]))],
+                [__('Puanlarımı nasıl kullanırım?'), e(trans_choice('{1} Sepette ya da ödeme adımında, puan kutusundaki “Bu siparişte kullan”ı işaretleyin. En az :min puan kullanılır; puanla en çok ürün tutarının yarısı ödenir.|[0,*] Sepette ya da ödeme adımında, puan kutusundaki “Bu siparişte kullan”ı işaretleyin. En az :min puan kullanılır; puanla en çok ürün tutarının yarısı ödenir.', (int) config('loyalty.min_redeem'), ['min' => number_text((int) config('loyalty.min_redeem'))]))],
                 [__('Puanlar ne zaman yüklenir?'), tagged(__('Siparişin :days günlük iade süresi bitince bekleyen puanınız kullanılabilir olur. <0>Puan Programı</0>', ['days' => (int) config('loyalty.return_window_days')]), [$this->link('loyalty-program')])],
             ]],
             ['app', 'device', __('Uygulama'), [

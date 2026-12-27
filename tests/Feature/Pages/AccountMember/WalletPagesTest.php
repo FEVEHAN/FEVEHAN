@@ -26,7 +26,7 @@ class WalletPagesTest extends AccountMemberTestCase
         $response->assertSee('4242')
             ->assertSee('1881')
             ->assertSee('name="gift_card_code"', false)
-            ->assertSee('Son gün 24 Kasım 2028');
+            ->assertSee('Son Gün 24 Kasım 2028');
 
         $english = $this->actingAs($this->elif)->get(route('en.payment-methods'))->assertOk();
         $this->assertTitle($english, $this->english('Kayıtlı Kartlarım'));

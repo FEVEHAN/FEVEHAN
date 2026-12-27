@@ -12,7 +12,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * The panel speaks the language of the signed-in staff member (users.locale:
  * tr or en; the user menu switches it). Before sign-in, and for anyone
- * whose language is not one of the shop's, it stays Turkish.
+ * whose language is not one the panel is written in (Locales::panel():
+ * a customer language such as German has no panel), it stays Turkish.
  */
 class SetAdminLocale
 {
@@ -20,7 +21,7 @@ class SetAdminLocale
     {
         $locale = $request->user()?->locale;
 
-        if (in_array($locale, Locales::all(), true)) {
+        if (is_string($locale) && Locales::hasPanel($locale)) {
             app()->setLocale($locale);
             Carbon::setLocale($locale);
             CarbonImmutable::setLocale($locale);

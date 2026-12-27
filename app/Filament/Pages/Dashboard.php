@@ -28,6 +28,7 @@ class Dashboard extends BaseDashboard
     {
         return $schema->components([
             Section::make()
+                ->columnSpanFull()
                 ->columns(['default' => 1, 'md' => 3])
                 ->schema([
                     Select::make('period')

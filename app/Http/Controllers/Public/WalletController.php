@@ -10,6 +10,7 @@ use App\Models\GiftCard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 
 /**
  * Adds a card to the phone's wallet: the signed-in member's own card, or a
@@ -24,19 +25,24 @@ class WalletController
     {
         $user = $request->user();
 
-        return $this->add($wallet, fn (): WalletCard => WalletCard::loyalty($user, $loyalty->account($user)), 'uyelik-karti');
+        return $this->add($wallet, fn (): WalletCard => WalletCard::loyalty($user, $loyalty->account($user)), Str::slug(__('Üyelik Kartı')));
     }
 
     public function giftCard(Request $request, string $wallet): Response|RedirectResponse
     {
         abort_unless($request->hasValidSignature(), 403);
 
-        $card = GiftCard::query()->where('token', (string) $request->query('t'))->where('is_active', true)->firstOrFail();
+        $card = GiftCard::query()->where('token', (string) $request->query('t'))->firstOrFail();
 
-        return $this->add($wallet, fn (): WalletCard => WalletCard::giftCard($card), 'hediye-karti');
+        abort_unless($card->isUsable(), 404);
+
+        return $this->add($wallet, fn (): WalletCard => WalletCard::giftCard($card), Str::slug(__('Hediye Kartı')));
     }
 
-    /** @param callable(): WalletCard $card */
+    /**
+     * @param  callable(): WalletCard  $card
+     * @param  string  $file  the downloaded file's name in the page's language (uyelik-karti, membership-card)
+     */
     private function add(string $wallet, callable $card, string $file): Response|RedirectResponse
     {
         if ($wallet === 'google') {

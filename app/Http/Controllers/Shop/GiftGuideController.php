@@ -142,13 +142,17 @@ class GiftGuideController
     }
 
     /**
-     * The season in this language: its name, the forms the copy needs (TR:
-     * “Yılbaşından”, “yılbaşından”, “yılbaşı hediyesi”; EN: “New Year”,
-     * “New Year gifts”), and its days: delivered before `day` when ordered
-     * by `last_order` at `cutoff`; personalised labels by `label_last`
-     * (default: the label's working days before the last order day).
+     * The season in this language: the page's title, the season's name,
+     * the forms the copy needs (TR: “Yılbaşından”, “yılbaşından”, “yılbaşı
+     * hediyesi”; EN: “New Year”, “New Year gifts”), and its days:
+     * delivered before `day` (before the season itself when the panel
+     * names no day) when ordered by `last_order` at `cutoff`; personalised
+     * labels by `label_last` (default: the label's working days before the
+     * last order day). open: the last order day is still ahead, so the
+     * page speaks of it; over: the season's own day has passed, so the
+     * page no longer names it.
      *
-     * @return array{name: string, from: string, from_lower: string, gift: string, day: CarbonImmutable, last_order: CarbonImmutable, cutoff: string, label_last: CarbonImmutable}
+     * @return array{title: string, name: string, from: string, from_lower: string, gift: string, day: CarbonImmutable|null, last_order: CarbonImmutable, cutoff: string, label_last: CarbonImmutable, open: bool, over: bool}
      */
     private function season(Storefront $storefront): array
     {
@@ -156,7 +160,6 @@ class GiftGuideController
         $setting = (array) (Setting::get('season') ?? []);
         $name = $base['name'];
         $lastOrder = $base['last_order'];
-        $day = filled($setting['day'] ?? null) ? CarbonImmutable::parse((string) $setting['day']) : $lastOrder->endOfYear()->startOfDay();
         $labelLast = filled($setting['label_last'] ?? null)
             ? CarbonImmutable::parse((string) $setting['label_last'])
             : $lastOrder->subWeekdays((int) config('shop.label.days', 2));
@@ -169,14 +172,17 @@ class GiftGuideController
         };
 
         return [
+            'title' => $storefront->giftGuideTitle(),
             'name' => $name,
             'from' => $from,
             'from_lower' => $tr && $default ? tr_lower($from) : $from,
             'gift' => $tr ? ($default ? 'yılbaşı hediyesi' : $name.' hediyesi') : __(':season hediyesi', ['season' => $name]),
-            'day' => $day,
+            'day' => $base['day'],
             'last_order' => $lastOrder,
             'cutoff' => (string) ($setting['cutoff'] ?? config('shop.cutoff_hour')),
             'label_last' => $labelLast,
+            'open' => $base['open'],
+            'over' => $base['over'],
         ];
     }
 

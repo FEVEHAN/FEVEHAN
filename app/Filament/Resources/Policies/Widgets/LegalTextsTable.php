@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Policies\Widgets;
 
 use App\Filament\Resources\Pages\Tables\PagesTable;
 use App\Filament\Resources\Policies\PolicyResource;
+use App\Filament\Resources\Shared\MissingTranslationFilter;
 use App\Filament\Support\StorefrontAction;
 use App\Filament\Support\Trash;
 use App\Models\Page;
@@ -42,7 +43,7 @@ abstract class LegalTextsTable extends TableWidget
             ->defaultSort('key')
             ->paginated(false)
             ->columns(PagesTable::columns())
-            ->filters([Trash::filter()])
+            ->filters([...MissingTranslationFilter::all(), Trash::filter()])
             ->recordUrl(fn (Page $record): string => PolicyResource::getUrl(PolicyResource::canEdit($record) ? 'edit' : 'view', ['record' => $record]))
             ->recordActions([
                 Trash::restore()->authorize(fn (): bool => PolicyResource::allows('restore')),

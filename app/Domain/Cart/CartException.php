@@ -58,6 +58,6 @@ final class CartException extends RuntimeException
 
     public static function notEnoughPoints(int $minimum): self
     {
-        return new self(__('Puan kullanmak için en az :count puanınız olmalı.', ['count' => number_text($minimum)]), 'use_points');
+        return new self(trans_choice('{1} Puan kullanmak için en az :count puanınız olmalı.|[0,*] Puan kullanmak için en az :count puanınız olmalı.', (int) $minimum, ['count' => number_text($minimum)]), 'use_points');
     }
 }

@@ -15,12 +15,13 @@ use DateTimeInterface;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 /**
- * sitemap.xml (index) and sitemap-{tr|en}.xml with the seed data: public
- * pages only, product photos, lastmod from the
- * records; rebuilt when a record changes.
+ * Each language's sitemap with the seed data: its index (/sitemap.xml,
+ * /en/sitemap.xml) and the files of its groups; public pages only, product
+ * photos, lastmod from the records; rebuilt when a record changes.
  */
 class SitemapTest extends TestCase
 {
@@ -34,24 +35,34 @@ class SitemapTest extends TestCase
         $this->seed([SettingsSeeder::class, CatalogSeeder::class, ContentSeeder::class]);
     }
 
-    public function test_the_index_lists_every_group_of_every_language_under_its_own_prefix(): void
+    public function test_each_language_has_its_own_index_under_its_own_prefix(): void
     {
-        $response = $this->get('/sitemap.xml');
+        $files = [
+            '/sitemap.xml' => ['sitemap-pages.xml', 'sitemap-products.xml', 'sitemap-product-categories.xml', 'sitemap-scents.xml', 'sitemap-scent-collections.xml', 'sitemap-notes.xml', 'sitemap-blog-posts.xml', 'sitemap-blog-categories.xml', 'sitemap-blog-authors.xml', 'sitemap-services.xml', 'sitemap-corporate.xml', 'sitemap-stockists.xml', 'sitemap-help.xml', 'sitemap-contracts.xml', 'sitemap-policies.xml'],
+            '/en/sitemap.xml' => ['en/sitemap-pages.xml', 'en/sitemap-products.xml', 'en/sitemap-product-categories.xml', 'en/sitemap-scents.xml', 'en/sitemap-scent-collections.xml', 'en/sitemap-notes.xml', 'en/sitemap-blog-posts.xml', 'en/sitemap-blog-categories.xml', 'en/sitemap-blog-authors.xml', 'en/sitemap-services.xml', 'en/sitemap-corporate.xml', 'en/sitemap-stockists.xml', 'en/sitemap-help.xml', 'en/sitemap-contracts.xml', 'en/sitemap-policies.xml'],
+        ];
 
-        $response->assertOk()->assertHeader('Content-Type', 'application/xml; charset=utf-8');
+        foreach ($files as $address => $expected) {
+            $response = $this->get($address);
 
-        $xpath = $this->xpath($response->getContent());
-        $locs = $this->texts($xpath, '//s:sitemap/s:loc');
+            $response->assertOk()->assertHeader('Content-Type', 'application/xml; charset=utf-8');
 
-        $this->assertSame('sitemapindex', $xpath->document->documentElement->localName);
-        $this->assertSame(
-            array_map('shop_url', [
-                'sitemap-pages.xml', 'sitemap-products.xml', 'sitemap-product-categories.xml', 'sitemap-scents.xml', 'sitemap-scent-collections.xml', 'sitemap-notes.xml', 'sitemap-blog-posts.xml', 'sitemap-blog-categories.xml', 'sitemap-blog-authors.xml', 'sitemap-services.xml', 'sitemap-corporate.xml', 'sitemap-stockists.xml', 'sitemap-help.xml', 'sitemap-contracts.xml', 'sitemap-policies.xml',
-                'en/sitemap-pages.xml', 'en/sitemap-products.xml', 'en/sitemap-product-categories.xml', 'en/sitemap-scents.xml', 'en/sitemap-scent-collections.xml', 'en/sitemap-notes.xml', 'en/sitemap-blog-posts.xml', 'en/sitemap-blog-categories.xml', 'en/sitemap-blog-authors.xml', 'en/sitemap-services.xml', 'en/sitemap-corporate.xml', 'en/sitemap-stockists.xml', 'en/sitemap-help.xml', 'en/sitemap-contracts.xml', 'en/sitemap-policies.xml',
-            ]),
-            $locs,
-        );
-        $this->assertNotEmpty($this->texts($xpath, '//s:sitemap/s:lastmod'));
+            $xpath = $this->xpath($response->getContent());
+
+            $this->assertSame('sitemapindex', $xpath->document->documentElement->localName);
+            $this->assertSame(array_map('shop_url', $expected), $this->texts($xpath, '//s:sitemap/s:loc'));
+            $this->assertNotEmpty($this->texts($xpath, '//s:sitemap/s:lastmod'));
+        }
+    }
+
+    public function test_a_languages_index_names_no_file_of_another_language(): void
+    {
+        $turkish = $this->texts($this->xpath($this->get('/sitemap.xml')->assertOk()->getContent()), '//s:sitemap/s:loc');
+        $english = $this->texts($this->xpath($this->get('/en/sitemap.xml')->assertOk()->getContent()), '//s:sitemap/s:loc');
+
+        $this->assertSame([], array_filter($turkish, fn (string $loc): bool => str_starts_with($loc, shop_url('en/'))), 'no English file in the Turkish index');
+        $this->assertSame([], array_filter($english, fn (string $loc): bool => ! str_starts_with($loc, shop_url('en/'))), 'only English files in the English index');
+        $this->assertSame([], array_intersect($turkish, $english));
     }
 
     public function test_every_file_holds_only_its_own_group_and_language(): void
@@ -66,12 +77,16 @@ class SitemapTest extends TestCase
         $this->assertSame([], array_filter($english, fn (string $loc): bool => ! str_starts_with($loc, shop_url('en/'))), 'only English addresses in the English file');
     }
 
-    public function test_unknown_files_and_the_old_per_language_files(): void
+    public function test_unknown_files_and_the_old_per_language_indexes(): void
     {
         $this->get('/sitemap-nothing.xml')->assertNotFound();
         $this->get('/sitemap-products-2.xml')->assertNotFound();
         $this->get('/sitemap-products-1.xml')->assertNotFound();
-        $this->get('/sitemap-de.xml')->assertNotFound();
+        $this->get('/de/sitemap.xml')->assertNotFound();
+
+        /* The indexes that listed a language's files from the root are gone: a language's index is sitemap.xml under its prefix. */
+        $this->get('/sitemap-tr.xml')->assertNotFound();
+        $this->get('/sitemap-en.xml')->assertNotFound();
     }
 
     public function test_a_group_is_split_when_it_is_long(): void
@@ -151,6 +166,30 @@ class SitemapTest extends TestCase
         }
     }
 
+    public function test_the_home_page_is_listed_once_and_the_removed_shop_addresses_are_not(): void
+    {
+        foreach (['tr' => ['', 'magaza/'], 'en' => ['en/', 'en/shop/']] as $locale => [$home, $removed]) {
+            $locs = $this->locsOf($locale);
+
+            $this->assertCount(1, array_keys($locs, shop_url($home), true));
+            $this->assertNotContains(shop_url($removed), $locs);
+        }
+    }
+
+    public function test_a_route_without_a_name_stays_out_when_the_routes_are_cached(): void
+    {
+        /* Another address of a page that is listed under its own: a public route without a name. */
+        $other = Route::get('ikinci-adres', fn (): string => '')->kind('public');
+        $other->action['storefront'] = true;
+
+        /* What "php artisan route:cache" does to a route without a name: it names it "generated::…". */
+        Route::getRoutes()->compile();
+
+        $this->assertStringStartsWith('generated::', (string) $other->getName());
+        $this->assertNotContains(shop_url('ikinci-adres/'), $this->locsOf('tr'));
+        $this->assertStringNotContainsString(shop_url('ikinci-adres/'), $this->get('/llms.txt')->assertOk()->getContent());
+    }
+
     public function test_drafts_and_future_posts_are_left_out(): void
     {
         $post = BlogPost::query()->latestPublished()->firstOrFail();
@@ -177,15 +216,6 @@ class SitemapTest extends TestCase
         $etag = $this->get('/sitemap-pages.xml')->assertHeader('Cache-Control', 'max-age=0, public')->headers->get('ETag');
 
         $this->get('/sitemap-pages.xml', ['If-None-Match' => $etag])->assertStatus(304);
-    }
-
-    public function test_each_language_has_its_own_index_with_only_its_own_files(): void
-    {
-        $turkish = $this->texts($this->xpath($this->get('/sitemap-tr.xml')->assertOk()->getContent()), '//s:sitemap/s:loc');
-        $english = $this->texts($this->xpath($this->get('/sitemap-en.xml')->assertOk()->getContent()), '//s:sitemap/s:loc');
-
-        $this->assertSame(array_map('shop_url', ['sitemap-pages.xml', 'sitemap-products.xml', 'sitemap-product-categories.xml', 'sitemap-scents.xml', 'sitemap-scent-collections.xml', 'sitemap-notes.xml', 'sitemap-blog-posts.xml', 'sitemap-blog-categories.xml', 'sitemap-blog-authors.xml', 'sitemap-services.xml', 'sitemap-corporate.xml', 'sitemap-stockists.xml', 'sitemap-help.xml', 'sitemap-contracts.xml', 'sitemap-policies.xml']), $turkish);
-        $this->assertSame(array_map('shop_url', ['en/sitemap-pages.xml', 'en/sitemap-products.xml', 'en/sitemap-product-categories.xml', 'en/sitemap-scents.xml', 'en/sitemap-scent-collections.xml', 'en/sitemap-notes.xml', 'en/sitemap-blog-posts.xml', 'en/sitemap-blog-categories.xml', 'en/sitemap-blog-authors.xml', 'en/sitemap-services.xml', 'en/sitemap-corporate.xml', 'en/sitemap-stockists.xml', 'en/sitemap-help.xml', 'en/sitemap-contracts.xml', 'en/sitemap-policies.xml']), $english);
     }
 
     public function test_a_record_without_text_in_a_language_is_not_in_that_languages_files(): void

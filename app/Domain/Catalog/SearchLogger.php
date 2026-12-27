@@ -34,14 +34,17 @@ class SearchLogger
     }
 
     /**
-     * The week's most searched, as the shoppers wrote them (the commonest
-     * spelling of each phrase).
+     * The week's most searched in the page's language, as the shoppers
+     * wrote them (the commonest spelling of each phrase): a Turkish word is
+     * not a suggestion on the English page.
      *
      * @return list<string>
      */
     public static function weekly(int $limit = 8): array
     {
+        $locale = app()->getLocale();
         $phrases = SearchLog::query()
+            ->where('locale', $locale)
             ->where('created_at', '>=', now()->subDays(self::WEEK_DAYS))
             ->where('results_count', '>', 0)
             ->selectRaw('phrase, count(*) as searches')
@@ -55,6 +58,7 @@ class SearchLogger
 
         return array_map(fn (string $phrase): string => (string) SearchLog::query()
             ->where('phrase', $phrase)
+            ->where('locale', $locale)
             ->where('created_at', '>=', now()->subDays(self::WEEK_DAYS))
             ->selectRaw('query, count(*) as uses')
             ->groupBy('query')

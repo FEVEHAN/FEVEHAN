@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ReturnRequests\Schemas;
 use App\Domain\Orders\OrderStatusTransitions;
 use App\Enums\ReturnStatus;
 use App\Filament\Resources\Orders\OrderResource;
+use App\Filament\Resources\Orders\Schemas\RefundsSection;
 use App\Filament\Resources\ReturnRequests\Support\ReturnPhotos;
 use App\Filament\Resources\Shared\Display;
 use App\Models\ReturnItem;
@@ -27,7 +28,7 @@ class ReturnRequestInfolist
             ->columns(3)
             ->components([
                 Section::make(__('Özet'))
-                    ->columns(['default' => 2, 'lg' => 4])
+                    ->columns(['default' => 1, 'sm' => 2, 'lg' => 4])
                     ->columnSpanFull()
                     ->schema([
                         TextEntry::make('status')
@@ -81,7 +82,7 @@ class ReturnRequestInfolist
                             ->columnSpanFull(),
                     ]),
                 Section::make(__('İade Edilen Ürünler'))
-                    ->columnSpan(['default' => 3, 'xl' => 2])
+                    ->columnSpan(['default' => 'full', 'xl' => 2])
                     ->schema([
                         RepeatableEntry::make('items')
                             ->hiddenLabel()
@@ -96,6 +97,7 @@ class ReturnRequestInfolist
                                     ->helperText(fn (ReturnItem $record): ?string => collect([
                                         $record->orderItem?->variant_name,
                                         $record->exchangeVariant !== null ? __('Değişim: :variant', ['variant' => $record->exchangeVariant->name]) : null,
+                                        $record->unopened ? __('Müşteri beyanı: ambalajı açılmadı') : null,
                                     ])->filter()->implode(' · ') ?: null),
                                 TextEntry::make('reason')->label(__('Neden'))
                                     ->formatStateUsing(fn (?string $state): ?string => isset(ReturnRequest::REASONS[$state]) ? __(ReturnRequest::REASONS[$state]) : $state)
@@ -109,7 +111,7 @@ class ReturnRequestInfolist
                             ]),
                     ]),
                 Section::make(__('Para'))
-                    ->columnSpan(['default' => 3, 'xl' => 1])
+                    ->columnSpan(['default' => 'full', 'xl' => 1])
                     ->schema([
                         TextEntry::make('suggested')
                             ->label(__('Satırların İade Tutarı'))
@@ -132,9 +134,19 @@ class ReturnRequestInfolist
                         TextEntry::make('order.payment_method')
                             ->label(__('Ödeme Yöntemi'))
                             ->alignEnd(),
+                        TextEntry::make('refund_iban')
+                            ->label(__('İade IBAN’ı'))
+                            ->fontFamily(FontFamily::Mono)
+                            ->copyable()
+                            ->alignEnd()
+                            ->visible(fn (ReturnRequest $record): bool => filled($record->refund_iban)),
+                        TextEntry::make('refund_account_holder')
+                            ->label(__('Hesap Sahibi'))
+                            ->alignEnd()
+                            ->visible(fn (ReturnRequest $record): bool => filled($record->refund_account_holder)),
                         TextEntry::make('refundable')
                             ->label(__('Siparişte İade Edilebilir'))
-                            ->state(fn (ReturnRequest $record): int => $record->order !== null ? app(OrderStatusTransitions::class)->refundableAmount($record->order) : 0)
+                            ->state(fn (ReturnRequest $record): int => $record->order !== null ? app(OrderStatusTransitions::class)->returnableAmount($record->order) : 0)
                             ->formatStateUsing(fn (int $state): string => Display::money($state))
                             ->alignEnd(),
                         TextEntry::make('customer')
@@ -147,6 +159,7 @@ class ReturnRequestInfolist
                                 ? __(':count fotoğraf', ['count' => number_text($count)])
                                 : __('Fotoğraf yok')),
                     ]),
+                RefundsSection::make()->columnSpanFull(),
             ]);
     }
 }

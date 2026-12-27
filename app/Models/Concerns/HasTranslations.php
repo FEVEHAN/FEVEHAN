@@ -49,13 +49,14 @@ trait HasTranslations
      * entry for a language that is off. That language's text is not erased:
      * a saved map keeps the stored value of every language that is off
      * (Ayarlar › Diller) and was left out. A language that is on and sent
-     * empty is still cleared.
+     * empty is still cleared. The same holds when the form sends nothing at
+     * all (every shown language emptied: null).
      */
     public function setAttribute($key, $value)
     {
-        if (is_string($key) && $this->isTranslatableAttribute($key) && is_array($value) && $this->exists) {
+        if (is_string($key) && $this->isTranslatableAttribute($key) && (is_array($value) || $value === null) && $this->exists) {
             foreach ($this->getTranslations($key) as $locale => $stored) {
-                if (! array_key_exists($locale, $value) && ! Locales::isActive((string) $locale)) {
+                if (! array_key_exists($locale, $value ?? []) && ! Locales::isActive((string) $locale) && filled($stored)) {
                     $value[$locale] = $stored;
                 }
             }

@@ -2,6 +2,7 @@
 
 namespace App\View\Components\Support;
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\View\ComponentAttributeBag;
@@ -108,18 +109,26 @@ final class FormMarkup
         return is_array($value) ? $default : $value;
     }
 
+    /** Whether the page comes back with the form this field belongs to; the field itself may have been empty. */
+    public static function sent(string $name): bool
+    {
+        return Arr::has((array) old(), (string) self::key($name));
+    }
+
     /**
      * Whether a checkbox or radio is checked: after a failed request the
      * value the customer sent wins (a list for name[] checkboxes; a box
      * without a value sends "on"), otherwise the component's own state.
+     * The browser sends nothing for an empty box: sentWith names a field of
+     * the same form that is always sent, so an unticked box stays unticked.
      */
-    public static function isChecked(?string $name, mixed $value, bool $default = false): bool
+    public static function isChecked(?string $name, mixed $value, bool $default = false, ?string $sentWith = null): bool
     {
         $key = self::key($name);
         $sent = $key === null ? null : old($key);
 
         if ($sent === null) {
-            return $default;
+            return $default && ($sentWith === null || ! self::sent($sentWith));
         }
 
         $value = $value === null ? 'on' : (string) $value;

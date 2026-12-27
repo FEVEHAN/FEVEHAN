@@ -20,7 +20,9 @@ use XMLWriter;
  * text file (/feeds/products-tr.csv) and as JSON (/feeds/products-tr.json). Turkish and English text; prices in Turkish
  * lira (TRY) in both, VAT included.
  *
- * - Listed: published products on sale or on pre-order. Products not yet
+ * - Listed: published products on sale or on pre-order, in a language other
+ *   than Turkish only those whose name is written in it
+ *   (PublicAddresses::hasText). Products not yet
  *   orderable (upcoming), no longer made (discontinued) and the digital gift
  *   card (no fixed price, not a physical product) are left out.
  * - A product with more than one size is an item group (item_group_id) and
@@ -166,6 +168,11 @@ final class ProductFeed
             $items = [];
 
             foreach ($products as $product) {
+                /* A language lists what is written in it (the sitemaps do the same): a product with no name there stays out of its feed. */
+                if (! PublicAddresses::hasText($product, $locale)) {
+                    continue;
+                }
+
                 foreach ($product->variants as $variant) {
                     $items[] = $this->item($product, $variant, $locale);
                 }
@@ -194,14 +201,14 @@ final class ProductFeed
     {
         $grouped = $product->variants->count() > 1;
         $link = shop_url((string) parse_url(route('product', $product), PHP_URL_PATH));
-        $images = $product->images->map(fn (ProductImage $image): string => PublicAddresses::absolute($image->path))->values()->all();
+        $images = $product->images->map(fn (ProductImage $image): string => $image->publicUrl())->values()->all();
         $discounted = $variant->compare_at_price !== null && $variant->compare_at_price > $variant->price;
 
         $item = [
             'id' => $variant->sku,
             'title' => $this->title($product, $grouped ? $variant : null),
             'description' => $this->description($product),
-            'link' => $grouped ? $link.'?'.http_build_query(['size' => $variant->size_code]) : $link,
+            'link' => $grouped ? $link.'?'.http_build_query(['size' => $variant->size_code ?? $variant->sku]) : $link,
         ];
 
         if ($images !== []) {
@@ -276,9 +283,9 @@ final class ProductFeed
 
     private function description(Product $product): string
     {
-        $text = implode("\n\n", $product->description_paragraphs) ?: (string) ($product->summary ?: $product->notes_summary);
+        $text = implode("\n\n", $product->description_paragraphs) ?: (string) ($product->summary_text ?: $product->notes_summary);
 
-        return mb_substr(trim(strip_tags($text)), 0, self::MAX_DESCRIPTION);
+        return mb_substr(trim($text), 0, self::MAX_DESCRIPTION);
     }
 
     private function availability(Product $product, ProductVariant $variant): string

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Orders\OrderAccess;
 use App\Domain\Reviews\ReviewInbox;
 use App\Domain\Reviews\ReviewSubmission;
 use App\Enums\OrderStatus;
@@ -14,6 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -40,12 +42,18 @@ class ReviewWriteController extends Controller
             return $denied;
         }
 
+        OrderAccess::keepSignedAcrossLanguages($request, 'review-write', ['order' => $order], self::UNSIGNED_QUERY);
+
         $order->load(['items.product.images', 'items.variant', 'reviews', 'user']);
-        $lines = $inbox->reviewableLines($order);
         $reviews = $order->reviews->keyBy('product_id');
+        $closed = $this->windowClosed($request, $order);
+        $lines = $inbox->reviewableLines($order)
+            ->when($closed, fn (Collection $lines): Collection => $lines->filter(fn (OrderItem $item): bool => $reviews->has($item->product_id))->values());
 
         return view('pages.public.review-write', [
             'order' => $order,
+            'closed' => $closed,
+            'windowDays' => ReviewInbox::windowDays(),
             'lines' => $lines,
             'reviews' => $reviews,
             'ratings' => $this->ratings($request, $lines, $reviews),
@@ -62,14 +70,16 @@ class ReviewWriteController extends Controller
 
         $order->load(['items.product', 'items.variant', 'reviews', 'user']);
         $bySlug = $inbox->reviewableLines($order)->keyBy(fn (OrderItem $item): string => (string) $item->product->slug);
+        $request->ensureProductsAreIn($bySlug->keys()->all());
+
+        if ($this->windowClosed($request, $order)) {
+            $this->ensureOnlyEdits($request, $order, $bySlug);
+        }
+
         $entries = [];
 
         foreach ((array) $request->validated('reviews') as $slug => $entry) {
             $item = $bySlug->get((string) $slug);
-
-            if ($item === null) {
-                continue;
-            }
 
             $entries[(int) $item->getKey()] = [
                 'rating' => (int) $entry['rating'],
@@ -120,6 +130,53 @@ class ReviewWriteController extends Controller
         abort_unless($order->status->wasDelivered() && $order->status !== OrderStatus::Returned, 404);
 
         return null;
+    }
+
+    /**
+     * Whether the time for a first review has passed for this visit: the
+     * order's customer coming without the e-mail's signed link, after the
+     * days the account lists the order's products (ReviewInbox::isOpenFor,
+     * config shop.review_days). The signed link keeps its own life
+     * (SignedLinks::REVIEW_DAYS); a review already written stays editable.
+     */
+    private function windowClosed(Request $request, Order $order): bool
+    {
+        return ! $request->hasValidSignatureWhileIgnoring(self::UNSIGNED_QUERY) && ! ReviewInbox::isOpenFor($order);
+    }
+
+    /**
+     * After the window only a review already written may be sent again;
+     * a first review refuses the whole form, with the reason.
+     *
+     * @param  Collection<string, OrderItem>  $bySlug
+     *
+     * @throws ValidationException
+     */
+    private function ensureOnlyEdits(ReviewStoreRequest $request, Order $order, Collection $bySlug): void
+    {
+        $late = collect(array_keys((array) $request->validated('reviews')))
+            ->map(strval(...))
+            ->reject(fn (string $slug): bool => $order->reviews->contains('product_id', $bySlug->get($slug)?->product_id));
+
+        if ($late->isEmpty()) {
+            return;
+        }
+
+        throw ValidationException::withMessages($late
+            ->mapWithKeys(fn (string $slug): array => ['reviews.'.$slug => self::closedMessage()])
+            ->all());
+    }
+
+    /** Why a first review can no longer be written from the account. */
+    public static function closedMessage(): string
+    {
+        $days = ReviewInbox::windowDays();
+
+        return trans_choice(
+            '{1} Ürünler, teslimat gününü izleyen :count gün içinde değerlendirilebilir; bu siparişin süresi doldu.|[0,*] Ürünler, teslimat gününü izleyen :count gün içinde değerlendirilebilir; bu siparişin süresi doldu.',
+            $days,
+            ['count' => $days],
+        );
     }
 
     /** The form's address: the plain route for the owner, a signed one from an e-mail link. */

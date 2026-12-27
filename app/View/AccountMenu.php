@@ -50,14 +50,14 @@ class AccountMenu
         return $this->user;
     }
 
-    /** "Gümüş Üye · 1.240 puan". */
+    /** "Gümüş Üye · 1.240 puan"; the first tier reads "Üye · 120 puan". */
     public function memberLine(): string
     {
         $account = $this->user?->loyaltyAccount;
         $tier = $account?->tier ?? LoyaltyTier::Member;
 
-        return __(':tier Üye · :points puan', [
-            'tier' => $tier->label(),
+        return trans_choice('{1} :member · :points puan|[0,*] :member · :points puan', (int) ($account?->balance_available ?? 0), [
+            'member' => $tier->memberLabel(),
             'points' => number_text((int) ($account?->balance_available ?? 0)),
         ]);
     }

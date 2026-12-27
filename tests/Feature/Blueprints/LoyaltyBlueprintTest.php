@@ -134,7 +134,7 @@ class LoyaltyBlueprintTest extends TestCase
         $this->assertSame([25, 50, 10, 30, 50000, 5], [config('loyalty.review_points'), config('loyalty.review_photo_points'), config('loyalty.review_coupon_percent'), config('loyalty.review_coupon_days'), config('loyalty.review_coupon_min'), config('loyalty.review_monthly_cap')]);
         $this->assertTrue(method_exists(LoyaltyService::class, 'rewardReview'));
         $this->assertTrue(method_exists(LoyaltyService::class, 'revokeReview'));
-        $this->assertFileExists(app_path('Domain/Loyalty/Listeners/RewardPublishedReview.php'));
+        $this->assertStringContainsString('$this->loyalty->rewardReview($review)', (string) file_get_contents(app_path('Domain/Reviews/ReviewModeration.php')));
     }
 
     public function test_points_are_not_cashed_transferred_or_merged_and_the_balance_goes_with_a_deleted_account(): void
@@ -168,7 +168,7 @@ class LoyaltyBlueprintTest extends TestCase
         foreach (['spend', 'earnPending', 'finalize', 'finalizeDue', 'revert', 'refund', 'expire'] as $method) {
             $this->assertTrue(method_exists(LoyaltyService::class, $method), $method);
         }
-        $this->assertFileExists(app_path('Domain/Loyalty/Listeners/RevertReturnedPoints.php'));
+        $this->assertStringContainsString('$this->loyalty->revert(', file_get_contents(app_path('Domain/Orders/OrderStatusTransitions.php')));
         $this->assertStringContainsString("Schedule::command('loyalty:release')->dailyAt('00:05')", file_get_contents(base_path('routes/console.php')));
         $this->assertStringContainsString("'loyalty:notify-expiring' => '10:00'", file_get_contents(base_path('routes/console.php')));
     }

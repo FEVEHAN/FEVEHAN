@@ -58,7 +58,9 @@
       <x-qr :value="str_replace('-', '', $number)" :label="__('Hediye fişinin karekodu, :number', ['number' => $number])" />
       <div class="stack stack--sm">
         <x-copy-field :value="$number" :label="__('Hediye Fişi Numarası')" />
+@if ($receipt->isValid())
         <p class="text-sm text-secondary">{{ __('Değişim ya da iade için bu numara yeterli; fiş :date:suffix kadar geçerli.', ['date' => $until, 'suffix' => tr_suffix($until, 'dative')]) }}</p>
+@endif
       </div>
     </div>
   </section>
@@ -80,7 +82,7 @@
       <li class="card stack stack--md">
         <span class="icon-well"><x-icon name="wallet" /></span>
         <h3 class="title-sm" id="gr-swap-2">{{ __('Hediye Kartı Bakiyesi') }}</h3>
-        <p class="text-sm text-secondary">{{ __('Tutar size bakiye olarak yüklenir; dilediğiniz zaman harcarsınız.') }}</p>
+        <p class="text-sm text-secondary">{{ trans_choice('{1} Tutar size hediye kartı olarak gelir; :count yıl geçerlidir.|[0,*] Tutar size hediye kartı olarak gelir; :count yıl geçerlidir.', (int) config('shop.gift_card.years', 2), ['count' => (int) config('shop.gift_card.years', 2)]) }}</p>
         <x-button :href="$creditUrl" aria-describedby="gr-swap-2">{{ __('Bakiyeye Çevir') }}</x-button>
       </li>
     </ul>

@@ -16,12 +16,7 @@
    "counts": true,
    "promo": true,
    "products": {
-    "oda-kokusu": [
-     "gul-oda-kokusu",
-     "mango-oda-kokusu",
-     "lavanta-oda-kokusu",
-     "vanilya-oda-kokusu"
-    ],
+    "oda-kokusu": [],
     "mum": [],
     "tutsu": []
    }
@@ -32,120 +27,7 @@
    "Hediye Seti",
    "Difüzör Dolumu",
    "Tütsü"
-  ],
-  "gift_messages": {
-   "occasions": [
-    {
-     "key": "yilbasi",
-     "name": "Yılbaşı",
-     "messages": [
-      "Yeni yıl evine sıcak bir koku, kalbine huzur getirsin. Mutlu yıllar.",
-      "Bu mum yandıkça yeni yılın güzel günlerini hatırla. Yeni yılın kutlu olsun.",
-      "Eski yılın yorgunluğunu bırak, yeni yıla güzel kokularla başla.",
-      "Yılbaşı gecesi için küçük bir ışık: yeni yılın aydınlık olsun.",
-      "Birlikte nice yeni yıllara, nice güzel akşamlara. Mutlu yıllar."
-     ]
-    },
-    {
-     "key": "dogum-gunu",
-     "name": "Doğum Günü",
-     "messages": [
-      "Yeni yaşın bu koku kadar sıcak olsun. İyi ki doğdun.",
-      "Mumu yak, dileğini tut; gerisini yeni yaşına bırak. Doğum günün kutlu olsun.",
-      "Bugün senin günün: evin güzel koksun, yüzün hep gülsün. İyi ki varsın.",
-      "Pastadaki mumlar bir nefeste söner, bu mum uzun süre yanar. Nice mutlu yıllara.",
-      "Yeni yaşında seni mutlu eden her şey çoğalsın."
-     ]
-    },
-    {
-     "key": "sevgililer-gunu",
-     "name": "Sevgililer Günü",
-     "messages": [
-      "Seninle her gün biraz daha güzel kokuyor. Sevgililer Günün kutlu olsun.",
-      "Bu kokuyu her duyduğunda beni hatırla. Seni seviyorum.",
-      "Evimizin en güzel kokusu sensin; bu da ona eşlik etsin.",
-      "Mum yandıkça aklına gel diye. Sevgiyle."
-     ]
-    },
-    {
-     "key": "tesekkur",
-     "name": "Teşekkür",
-     "messages": [
-      "Küçük bir teşekkür, büyük bir minnetle. Her şey için sağ ol.",
-      "Yanımda olduğun için teşekkürler. Bu kokuyu her duyduğunda gülümse.",
-      "Emeğin, sabrın ve desteğin için. İyi ki varsın."
-     ]
-    },
-    {
-     "key": "anneler-gunu",
-     "name": "Anneler Günü",
-     "messages": [
-      "Çocukluğumun en güzel kokusu senin evin. Anneler Günün kutlu olsun, anneciğim.",
-      "Bana verdiğin sıcaklığın küçük bir karşılığı. İyi ki annemsin.",
-      "Kendine ayıracağın sakin bir akşam için. Anneler Günün kutlu olsun.",
-      "Her şeyi düşünen sana, bu kez biz düşündük. Seni çok seviyoruz."
-     ]
-    },
-    {
-     "key": "babalar-gunu",
-     "name": "Babalar Günü",
-     "messages": [
-      "Sessiz gücün ve sıcak kalbin için teşekkürler, babacığım. Babalar Günün kutlu olsun.",
-      "Çalışma odana biraz huzur. İyi ki babamsın.",
-      "Bana hep yol gösteren sana, akşamların için küçük bir ışık.",
-      "Sedir, tütün ve deri: senin kokun. Babalar Günün kutlu olsun."
-     ]
-    },
-    {
-     "key": "yeni-ev",
-     "name": "Yeni Ev",
-     "messages": [
-      "Yeni evin ilk kokusu bizden olsun. Bol huzurlu, bol kahkahalı günlere.",
-      "Kapınız hep açık, eviniz hep güzel koksun. Yeni evinize hayırlı olsun.",
-      "Bir ev, içinde yaşanan anlarla yuva olur. Hepsi güzel olsun."
-     ]
-    },
-    {
-     "key": "gecmis-olsun",
-     "name": "Geçmiş Olsun",
-     "messages": [
-      "Çabucak iyileş diye odana biraz huzur gönderdim. Geçmiş olsun.",
-      "Dinlen, kendine iyi bak; seni çok özledik. Geçmiş olsun."
-     ]
-    },
-    {
-     "key": "tebrikler",
-     "name": "Tebrikler",
-     "messages": [
-      "Emeğinin karşılığını aldın; yeni yolun açık olsun. Tebrikler.",
-      "Yeni masana, yeni başlangıcına güzel bir koku. Başarılar.",
-      "Seninle gurur duyuyoruz. Bu başarı nice yenilerinin habercisi olsun."
-     ]
-    },
-    {
-     "key": "yil-donumu",
-     "name": "Yıl Dönümü",
-     "messages": [
-      "Birlikte geçen her yıl en sevdiğim koku gibi: hep tanıdık, hep yeni. Nice yıllara.",
-      "Aynı evde, aynı sofrada, nice yıl dönümlerine. Seni seviyorum."
-     ]
-    },
-    {
-     "key": "ogretmenler-gunu",
-     "name": "Öğretmenler Günü",
-     "messages": [
-      "Öğrettiğiniz her şey için teşekkürler. Öğretmenler Gününüz kutlu olsun.",
-      "Sınıfımızı aydınlatan size küçük bir ışık. İyi ki öğretmenimizsiniz."
-     ]
-    }
-   ],
-   "quick": [
-    "yilbasi",
-    "dogum-gunu",
-    "sevgililer-gunu",
-    "tesekkur"
-   ]
-  }
+  ]
  },
  "occasions": [
   {

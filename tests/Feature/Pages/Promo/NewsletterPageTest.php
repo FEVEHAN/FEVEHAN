@@ -99,6 +99,17 @@ class NewsletterPageTest extends PromoPageTestCase
         Event::assertNotDispatched(NewsletterSubscribed::class);
     }
 
+    public function test_an_error_of_the_footer_form_is_shown_at_the_footer_form(): void
+    {
+        $this->from('/hakkimizda/')->post(route('newsletter.store'), ['form' => 'footer', 'email' => 'yanlis', 'marketing_consent' => '1'])
+            ->assertRedirect(url('/hakkimizda').'#ft-news')
+            ->assertSessionHasErrorsIn('footer', ['email'])
+            ->assertSessionDoesntHaveErrors(['email']);
+
+        $this->followingRedirects()->from('/hakkimizda/')->post(route('newsletter.store'), ['form' => 'footer', 'email' => 'yanlis', 'marketing_consent' => '1'])
+            ->assertSee('id="nl-error"', false);
+    }
+
     public function test_the_confirmation_link_confirms_once_and_shows_the_welcome_code(): void
     {
         $user = User::query()->where('email', 'elif.demir@fevehan.com')->firstOrFail();

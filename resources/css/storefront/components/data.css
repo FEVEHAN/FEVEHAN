@@ -184,8 +184,11 @@
     white-space: nowrap;
   }
 
+  /* minmax(0, 1fr): the card keeps to the screen; a word longer than
+     its value column (“Verbraucherschiedsausschuss”) is hyphenated. */
   .table--stack tbody tr {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1);
     padding: var(--space-3) var(--space-4);
     border-bottom: var(--border-width) solid var(--color-border);
@@ -204,6 +207,11 @@
     background: none;
     text-align: start;
     white-space: normal;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 4 4;
+    -webkit-hyphenate-limit-before: 6;
+    -webkit-hyphenate-limit-after: 6;
+    overflow-wrap: break-word;
   }
 
   .table--stack tbody th[scope="row"] {
@@ -394,7 +402,9 @@
    title and time are centred under it. Words wrap between words; a word
    longer than its column (“December,” in five columns at 320px) is
    hyphenated in the page's language, and broken as a last resort, so the
-   timeline never pushes the page sideways. */
+   timeline never pushes the page sideways. Each step measures itself
+   (timeline-step): the wider it is, the longer a word has to be before it
+   may be hyphenated. */
 .timeline {
   display: grid;
   grid-auto-flow: column;
@@ -415,6 +425,7 @@
   text-align: center;
   hyphens: auto;
   overflow-wrap: break-word;
+  container: timeline-step / inline-size;
 }
 
 /* The connector: from this marker's centre to the next one's. */
@@ -461,6 +472,46 @@
 .timeline__meta {
   font-size: var(--text-xs-size);
   line-height: var(--text-xs-line);
+}
+
+/* A line that wraps in a narrow step shares its words evenly between its
+   rows: no "e-" left alone at the end of one, no row that starts with the
+   dot between two facts. */
+.timeline__title,
+.timeline__meta {
+  text-wrap: balance;
+}
+
+/* Hyphenation fills a row before it looks for a space: “Bestellung
+   eingegangen” broke as “Bestel-” / “lung eingegangen” in a step wide
+   enough for either word. So a word that fits its step by itself is never
+   hyphenated: the limit grows with the step (about 7.5px a letter at this
+   size), and only in the narrowest steps may every word be divided. */
+@container timeline-step (min-width: 4.25rem) {
+  .timeline__title,
+  .timeline__meta {
+    hyphenate-limit-chars: 10 4 4;
+    -webkit-hyphenate-limit-before: 5;
+    -webkit-hyphenate-limit-after: 5;
+  }
+}
+
+@container timeline-step (min-width: 5.25rem) {
+  .timeline__title,
+  .timeline__meta {
+    hyphenate-limit-chars: 12 4 4;
+    -webkit-hyphenate-limit-before: 6;
+    -webkit-hyphenate-limit-after: 6;
+  }
+}
+
+@container timeline-step (min-width: 6.25rem) {
+  .timeline__title,
+  .timeline__meta {
+    hyphenate-limit-chars: 14 4 4;
+    -webkit-hyphenate-limit-before: 7;
+    -webkit-hyphenate-limit-after: 7;
+  }
 }
 
 @media (min-width: 640px) {

@@ -7,6 +7,7 @@ use App\Domain\Content\ContactTopics;
 use App\Domain\Content\LinkTargets;
 use App\Filament\Support\Fields;
 use App\Models\BlogCategory;
+use App\Support\Localization\Locales;
 use BackedEnum;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -108,14 +109,14 @@ class SettingsPageLists extends SettingsPage
     }
 
     /**
-     * A Turkish text with its English, from the translation files.
+     * A Turkish text with its translation in every known language, from the translation files.
      *
      * @param  array<string, mixed>  $replace
-     * @return array{tr: string, en: string}
+     * @return array<string, string>
      */
     private static function both(string $text, array $replace = []): array
     {
-        return ['tr' => __($text, $replace, 'tr'), 'en' => __($text, $replace, 'en')];
+        return Locales::each(fn (string $locale): string => __($text, $replace, $locale));
     }
 
     protected function toForm(string $key, mixed $value): mixed

@@ -50,11 +50,9 @@
     $next = $cycle['ship'];
     $daysTo = (int) $today->diffInDays($next, false);
     $card = $subscription->paymentMethod;
-    $cardName = $card ? trim((\App\Domain\Returns\OrderPresenter::BRANDS[strtolower((string) $card->brand)] ?? (string) $card->brand).' •••• '.$card->last4) : null;
+    $cardName = $card ? trim(\App\Models\Payment::brandName($card->brand).' •••• '.$card->last4) : null;
     $address = $subscription->address;
-    $range = $cycle['delivery_from']->month === $cycle['delivery_to']->month
-        ? $cycle['delivery_from']->day.'–'.date_text($cycle['delivery_to'], 'day')
-        : date_text($cycle['delivery_from'], 'day').'–'.date_text($cycle['delivery_to'], 'day');
+    $range = \App\Domain\Orders\DeliveryPlan::range($cycle['delivery_from'], $cycle['delivery_to']);
     $panel = match ($status) {
         SubscriptionStatus::Active => [
             'icon' => 'refresh',
@@ -92,7 +90,7 @@
     $history = $subscription->orders->map(fn ($order): array => [
         'label' => date_text($order->placed_at),
         'href' => route('order-detail', $order),
-        'meta' => $order->number.' · '.money((int) $order->grand_total),
+        'meta' => $order->number.' · '.\App\Domain\Orders\OrderSummary::total($order),
         'end' => new \Illuminate\Support\HtmlString(\Illuminate\Support\Facades\Blade::render('<x-badge :variant="$variant">{{ $label }}</x-badge>', ['variant' => $order->status->badgeVariant(), 'label' => $order->status->label()])),
     ])->all();
 @endphp
@@ -118,7 +116,7 @@
                         <div class="line-item__top">
                           <div class="stack stack--xs">
                             <h2 class="line-item__title" id="sub-{{ $loop->iteration }}">@if ($product)<a href="{{ $product->url }}">{{ $product->name }}</a>@else{{ $subscription->number }}@endif</h2>
-                            <span class="line-item__meta">{{ __('Dolum aboneliği · :interval', ['interval' => tr_lower($subscription->interval_label)]) }}</span>
+                            <span class="line-item__meta">{{ __('Dolum aboneliği · :interval', ['interval' => in_sentence((string) $subscription->interval_label)]) }}</span>
                           </div>
                           <x-badge :variant="$status->badgeVariant()">{{ $status->label() }}</x-badge>
                         </div>
@@ -154,7 +152,7 @@
                     <h2 class="title-md" id="sub-faq">{{ __('Sık Sorulanlar') }}</h2>
                     <div class="accordion">
                       <x-accordion-item :title="__('Kartımdan ödeme alınamazsa ne olur?')"><p>{{ __('Üç gün boyunca günde bir kez yeniden deneriz ve e-postayla haber veririz. Ödeme alınamazsa o gönderim atlanır; abonelik iptal olmaz.') }}</p></x-accordion-item>
-                      <x-accordion-item :title="__('Gelen ürünü iade edebilir miyim?')"><p>{{ __('Evet. Her gönderim ayrı bir sipariştir; teslimden itibaren :days gün içinde ücretsiz iade edebilirsiniz.', ['days' => (int) config('shop.return_days')]) }}</p></x-accordion-item>
+                      <x-accordion-item :title="__('Gelen ürünü iade edebilir miyim?')"><p>{{ trans_choice('{1} Evet. Her gönderim ayrı bir sipariştir; teslimden itibaren :days gün içinde ücretsiz iade edebilirsiniz.|[0,*] Evet. Her gönderim ayrı bir sipariştir; teslimden itibaren :days gün içinde ücretsiz iade edebilirsiniz.', (int) config('shop.return_days'), ['days' => (int) config('shop.return_days')]) }}</p></x-accordion-item>
                       <x-accordion-item :title="__('Tatildeyken gönderim ne olur?')"><p>{{ __('Gönderimi atlayın ya da duraklatın. Ya da yalnız bu gönderim için başka adres seçin; abonelik adresi değişmez.') }}</p></x-accordion-item>
                       <x-accordion-item :title="__('Birden fazla ürüne abone olabilir miyim?')"><p>{{ __('Evet. Aynı gün gönderilen abonelikler tek kolide gelir.') }} <a href="{{ route('refill-program') }}">{{ __('Abone olunabilen ürünler') }}</a></p></x-accordion-item>
                     </div>
@@ -171,7 +169,7 @@
                         [__('Kargo'), money($shippingSaved)],
                         [__('Kazanılan Puan'), number_text($points)],
                     ]" />
-                    <p class="text-sm text-secondary">{{ $tier ? __('Bugüne kadar tasarrufunuz. Her gönderim, :tier üyeliğiniz için harcamaya da sayılır.', ['tier' => $tier->label()]) : __('Bugüne kadar tasarrufunuz.') }}</p>
+                    <p class="text-sm text-secondary">{{ match (true) { $tier === null => __('Bugüne kadar tasarrufunuz.'), $tier->hasOwnName() => __('Bugüne kadar tasarrufunuz. Her gönderim, :tier üyeliğiniz için harcamaya da sayılır.', ['tier' => $tier->label()]), default => __('Bugüne kadar tasarrufunuz. Her gönderim, üyeliğiniz için harcamaya da sayılır.') } }}</p>
                   </section>
 @if ($helpNumber)
                   @include('pages.account.partials.help-card', ['number' => $helpNumber])

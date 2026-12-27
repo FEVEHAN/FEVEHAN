@@ -53,6 +53,44 @@ class TranslationsTest extends TestCase
         $this->assertSame([], array_map(fn (string $key, string $file): string => "{$file}: {$key}", array_keys($missing), $missing));
     }
 
+    public function test_an_english_line_with_singular_and_plural_halves_is_only_asked_for_with_its_number(): void
+    {
+        $halves = array_filter($this->english(), fn (string $english): bool => preg_match('/^\s*(\{\d+\}|\[\d)/', $english) === 1);
+        $raw = [];
+
+        foreach ([...File::allFiles(app_path()), ...File::allFiles(resource_path('views'))] as $file) {
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+
+            preg_match_all("/(?<![A-Za-z_])__\\(\s*'((?:[^'\\\\]|\\\\.)*)'/u", $file->getContents(), $matches);
+
+            foreach ($matches[1] as $key) {
+                if (isset($halves[str_replace(["\\'", '\\\\'], ["'", '\\'], $key)])) {
+                    $raw[] = $file->getRelativePathname().': '.$key;
+                }
+            }
+        }
+
+        $this->assertSame([], $raw);
+    }
+
+    public function test_an_english_line_with_a_last_hour_names_its_time_zone(): void
+    {
+        $silent = [];
+
+        foreach ($this->english() as $turkish => $english) {
+            $isDeadline = preg_match('/(?::time|:cutoff|:deadline|\d{1,2}:\d{2})[^.;]{0,20}\bkadar\b|\bson (?:ödeme|gün)\b/iu', $turkish) === 1;
+            $hasHour = preg_match('/:time\b|:cutoff\b|:deadline\b|\b\d{1,2}:\d{2}\b/', $english) === 1;
+
+            if ($isDeadline && $hasHour && ! str_contains(strtolower($english), 'istanbul time')) {
+                $silent[] = "“{$turkish}” → “{$english}”";
+            }
+        }
+
+        $this->assertSame([], $silent);
+    }
+
     public function test_every_english_line_keeps_the_placeholders_and_tags(): void
     {
         $broken = [];

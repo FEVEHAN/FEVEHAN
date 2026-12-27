@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Domain\Catalog\StrikethroughPrice;
+use App\Domain\Product\SafetySheets;
 use App\Events\StockReplenished;
 use App\Models\PriceHistory;
 use App\Models\ProductVariant;
@@ -36,10 +37,15 @@ class ProductVariantObserver
         $this->recordPrice($variant);
     }
 
+    /** A new price enters the history; a new code takes the size's safety data sheet along. */
     public function updated(ProductVariant $variant): void
     {
         if ($variant->wasChanged('price')) {
             $this->recordPrice($variant);
+        }
+
+        if ($variant->wasChanged('sku')) {
+            SafetySheets::rename($variant->getOriginal('sku'), $variant->sku);
         }
 
         if (! $variant->wasChanged('stock')) {

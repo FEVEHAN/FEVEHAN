@@ -8,9 +8,10 @@ namespace App\Domain\Cart;
  * limit; the customer edits it freely after choosing. The texts are Turkish
  * translation keys (lang/en.json translates them).
  *
- * The admin may override both lists (Ayarlar › Hediye Mesajları) through
- * config('gift-messages.occasions') and config('gift-messages.quick'); the quick
- * picks follow the season and the first of them is "this season".
+ * The lists are built in; config('gift-messages.occasions') and
+ * config('gift-messages.quick') replace them when set. The shop's season
+ * (App\View\Storefront::season) comes first among the quick picks and is
+ * marked "Bu Dönem" while it lasts.
  */
 final class GiftMessages
 {
@@ -95,22 +96,38 @@ final class GiftMessages
     }
 
     /**
-     * The quick picks under the note, in season order (keys of occasions()).
+     * The quick picks under the note (keys of occasions()); the season's
+     * occasion comes first, in place of the last pick.
      *
+     * @param  string|null  $season  season() of the moment
      * @return list<array{key: string, name: string, messages: list<string>}>
      */
-    public static function quick(): array
+    public static function quick(?string $season = null): array
     {
         $keys = config('gift-messages.quick');
-        $keys = is_array($keys) && $keys !== [] ? $keys : self::QUICK;
+        $keys = is_array($keys) && $keys !== [] ? array_values($keys) : self::QUICK;
         $byKey = array_column(self::occasions(), null, 'key');
+
+        if ($season !== null && isset($byKey[$season])) {
+            $keys = array_slice(array_values(array_unique([$season, ...$keys])), 0, count($keys));
+        }
 
         return array_values(array_filter(array_map(fn (string $key): ?array => $byKey[$key] ?? null, $keys)));
     }
 
-    /** The occasion of this season: marked “Bu Dönem” in the dialog. */
-    public static function season(): ?string
+    /**
+     * The occasion of the shop's season, marked “Bu Dönem” in the dialog:
+     * the one whose key is the season's (Storefront::season › key). Null
+     * when the season is over or has no messages of its own.
+     *
+     * @param  array{key: string, over: bool}|null  $season
+     */
+    public static function season(?array $season): ?string
     {
-        return self::quick()[0]['key'] ?? null;
+        if ($season === null || $season['over']) {
+            return null;
+        }
+
+        return in_array($season['key'], array_column(self::occasions(), 'key'), true) ? $season['key'] : null;
     }
 }

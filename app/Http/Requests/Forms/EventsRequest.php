@@ -82,7 +82,7 @@ class EventsRequest extends FormRequest
             'event_type.*' => __('Listeden bir seçenek seçin.'),
             'quantity.required' => __('Kaç adet istediğinizi yazın.'),
             'quantity.integer' => __('Adedi rakamla yazın.'),
-            'quantity.min' => __('En az :min adet.', ['min' => self::MIN_QUANTITY]),
+            'quantity.min' => trans_choice('{1} En az :min adet.|[0,*] En az :min adet.', (int) (self::MIN_QUANTITY), ['min' => self::MIN_QUANTITY]),
             'quantity.*' => __('Adedi rakamla yazın.'),
             'event_date.required' => __('Etkinlik tarihini seçin.'),
             'event_date.after_or_equal' => __('En erken 8 hafta sonrası.'),

@@ -50,7 +50,7 @@ class TwoFactorChallengeController
             : $twoFactor->verifyCode($held['user'], (string) $request->input('code'));
 
         if (! $right) {
-            return redirect()->route('two-factor', $recovery ? ['kurtarma' => 1] : [], 303)
+            return redirect()->route('two-factor', $recovery ? ['recovery' => 1] : [], 303)
                 ->withErrors([$recovery ? 'recovery_code' : 'code' => $recovery
                     ? __('Kurtarma kodu yanlış ya da daha önce kullanılmış.')
                     : __('Kod yanlış ya da süresi doldu. Uygulamadaki yeni kodu yazın.')]);

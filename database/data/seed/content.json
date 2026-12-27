@@ -615,8 +615,8 @@
                 "en": "Refill Subscription"
             },
             "cta_url": {
-                "tr": "/amber-ve-sedir-dolum/",
-                "en": "/en/amber-and-cedar-refill/"
+                "tr": "/dolum-programi/",
+                "en": "/en/refill-programme/"
             },
             "starts_at": "2026-01-01 00:00:00",
             "ends_at": null,
@@ -650,8 +650,8 @@
                 "en": "Discovery Set"
             },
             "cta_url": {
-                "tr": "/kesif-seti/",
-                "en": "/en/discovery-set/"
+                "tr": "/once-deneyin/",
+                "en": "/en/try-first/"
             },
             "starts_at": "2026-01-01 00:00:00",
             "ends_at": null,

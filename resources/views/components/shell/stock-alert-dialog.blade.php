@@ -1,8 +1,9 @@
 {{--
     Back-in-stock sign-up from any list (shell.py › stock_alert_dialog;
     decision 0069). enhance.js fills the product from the trigger's
-    data-stock-alert; the server keeps one alert per e-mail and product and
-    sends one e-mail when stock returns.
+    data-stock-alert and, for a link in a buy box, the sold-out size chosen
+    there (name="size"); the server keeps one alert per e-mail and product
+    (and size) and sends one e-mail when stock returns.
 --}}
 <dialog {{ $attributes->class(['dialog']) }} id="stock-alert" aria-labelledby="stock-alert-title" closedby="any" data-stock-alert-dialog>
   <div class="overlay__header">
@@ -13,6 +14,7 @@
     @csrf
     <p>{{ tagged(__('<0>Bu ürün</0> satın alınabilir olduğunda size tek bir e-posta gönderelim.'), ['<strong data-stock-alert-product>']) }}</p>
     <input type="hidden" name="product" value="" data-stock-alert-input>
+    <input type="hidden" name="size" value="" data-stock-alert-size-input>
     <x-field :label="__('E-posta Adresiniz')" name="email" id="stock-alert-email" type="email" autocomplete="email" required />
     <p class="text-xs text-secondary">{{ tagged(__('Kampanya iletisi değildir; bildirim gönderildikten sonra kaydınız silinir. <0>Stok Bildirimlerim</0>'), ['<a href="'.e(route('stock-alerts')).'">']) }}</p>
   </form>

@@ -55,7 +55,7 @@ final class JarsReceivedAction
                     $record,
                     [RequestStatus::Received, RequestStatus::InProgress],
                     RequestStatus::Answered,
-                    __(':jars kap kontrol edildi; :points puan yazıldı.', ['jars' => $jars, 'points' => $points]),
+                    trans_choice(':jars kap kontrol edildi; :points puan yazıldı.', $jars, ['jars' => $jars, 'points' => $points]),
                 );
                 $livewire->dispatch('admin-notes-updated');
 

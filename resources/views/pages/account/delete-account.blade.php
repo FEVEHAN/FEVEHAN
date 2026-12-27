@@ -19,7 +19,7 @@
     $kept[] = [__('Değerlendirmeler'), __('Adınız kaldırılır; yorum “Silinmiş kullanıcı” olarak kalır. İsterseniz önce siz silin.')];
     $kept[] = [__('İYS kaydı'), __('Ret kaydınız, size yeniden ileti gönderilmesin diye tutulur.')];
     $balanceText = $points > 0 || $coupons > 0
-        ? __(':points puan, :coupons kupon ve hediye kartı bakiyesi.', ['points' => number_text($points), 'coupons' => number_text($coupons)])
+        ? trans_choice(':points puan, :coupons kupon ve hediye kartı bakiyesi.', (int) $coupons, ['points' => number_text($points), 'coupons' => number_text($coupons)])
         : __('Puanlar, kuponlar ve hediye kartı bakiyesi.');
     $gone = [
         [__('Hesap ve profil'), __('Ad, e-posta, telefon, doğum tarihi, şifre ve geçiş anahtarları.')],
@@ -42,7 +42,7 @@
     }
 
     if ($points > 0) {
-        $open[] = ['award', __(':points Puan · :value', ['points' => number_text($points), 'value' => money($pointsValue)]), __('Silinince kullanılamaz; önce bir siparişte harcayın.'), __('Puanlarım'), route('points')];
+        $open[] = ['award', trans_choice('{1} :points Puan · :value|[0,*] :points Puan · :value', (int) $points, ['points' => number_text($points), 'value' => money($pointsValue)]), __('Silinince kullanılamaz; önce bir siparişte harcayın.'), __('Puanlarım'), route('points')];
     }
 
     if ($giftBalance > 0) {
@@ -72,7 +72,7 @@
     ];
 @endphp
 <x-layouts.account :title="__('Hesabı Sil')" current="profile" :description="__('Neyin silinip neyin kaldığını görün; açık işlerinizi kapatın, sonra karar verin.')">
-              <x-alert kind="warning" :title="__(':days Gün İçinde Fikrinizi Değiştirebilirsiniz', ['days' => $graceDays])">{{ __('Hesabınız hemen kapanır ve :days gün sonra kalıcı olarak silinir. Bu sürede giriş yaparsanız silme iptal olur; sonra geri alınamaz.', ['days' => $graceDays]) }}</x-alert>
+              <x-alert kind="warning" :title="trans_choice('{1} :days Gün İçinde Fikrinizi Değiştirebilirsiniz|[0,*] :days Gün İçinde Fikrinizi Değiştirebilirsiniz', (int) $graceDays, ['days' => $graceDays])">{{ trans_choice('{1} Hesabınız hemen kapanır ve :days gün sonra kalıcı olarak silinir. Bu sürede giriş yaparsanız silme iptal olur; sonra geri alınamaz.|[0,*] Hesabınız hemen kapanır ve :days gün sonra kalıcı olarak silinir. Bu sürede giriş yaparsanız silme iptal olur; sonra geri alınamaz.', (int) $graceDays, ['days' => $graceDays]) }}</x-alert>
               <section class="stack stack--md" aria-labelledby="da-what">
                 <h2 class="title-md" id="da-what">{{ __('Neler Silinir, Neler Kalır?') }}</h2>
                 <x-contrast :yes="['title' => __('Saklananlar'), 'items' => $kept]" :no="['title' => __('Silinenler'), 'items' => $gone]" />

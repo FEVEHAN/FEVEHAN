@@ -7,12 +7,11 @@
     'optional' => true,
 ])
 @php
-    $english = app()->getLocale() !== 'tr';
     $weekdays = \App\Support\Format::days();
     $months = \App\Support\Format::months();
-    // Turkish short names as written in Turkish (TDK): Pzt, Cmt; English: the first three letters.
-    $shortWeekdays = $english ? array_map(fn (string $day): string => mb_substr($day, 0, 3), $weekdays) : [1 => 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-    $shortMonths = $english ? array_map(fn (string $month): string => mb_substr($month, 0, 3), $months) : [1 => 'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+    // Short names as each language writes them: Pzt, Cmt (TDK); Mon; Mo; lun.
+    $shortWeekdays = \App\Support\Format::shortDays();
+    $shortMonths = \App\Support\Format::shortMonths();
     $days = array_values(collect($days)->all());
     $sent = \App\View\Components\Support\FormMarkup::old($name);
     if ($sent !== null) {

@@ -28,8 +28,9 @@ Route::post(lp('odeme/3d-secure/donus/{provider}', 'checkout/3d-secure/return/{p
 Route::get(lp('odeme/basarisiz', 'checkout/failed'), [PaymentController::class, 'failed'])->name('payment-failed')->kind('private');
 Route::get(lp('odeme/tamamlandi/{order}', 'checkout/complete/{order}'), [CheckoutController::class, 'complete'])->name('order-confirmation')->kind('private');
 Route::post(lp('odeme/tamamlandi/{order}/sifre', 'checkout/complete/{order}/password'), [CheckoutController::class, 'setPassword'])->name('order-confirmation.password');
+Route::post(lp('odeme/tamamlandi/{order}/ek-urun', 'checkout/complete/{order}/add-on'), [PaymentController::class, 'addOn'])->middleware('throttle:forms')->name('order-confirmation.add-on');
 /* The card's programme and instalment counts from its first digits (js/modules/fields.js). */
-Route::get(lp('odeme/taksit', 'checkout/installments'), CardProgramController::class)->middleware('throttle:30,1')->name('card-program')->kind('data');
+Route::get(lp('odeme/taksit', 'checkout/instalments'), CardProgramController::class)->middleware('throttle:30,1')->name('card-program')->kind('data');
 Route::get(lp('odeme/{order}', 'checkout/{order}'), [PaymentController::class, 'pay'])->name('order-pay')->kind('private');
 Route::post(lp('odeme/{order}', 'checkout/{order}'), [PaymentController::class, 'retry'])->name('order-pay.store');
 
@@ -38,5 +39,5 @@ Route::get(lp('siparis-takip', 'order-tracking'), [OrderTrackingController::clas
 /* Address picker data and "Konumumu Kullan" (decision 0106). */
 /* Paths as js/modules/address.js asks for them: {endpoint}/provinces.json, {endpoint}/district/<id>.json. */
 Route::get(lp('adres/provinces.json', 'address/provinces.json'), [AddressLookupController::class, 'provinces'])->name('address.provinces')->kind('data');
-Route::get(lp('adres/district/{district}.json', 'address/district/{district}.json'), [AddressLookupController::class, 'district'])->whereNumber('district')->name('address.district')->kind('data');
+Route::get(lp('adres/district/{district}.json', 'address/district/{district}.json'), [AddressLookupController::class, 'district'])->where('district', '[0-9]{1,9}')->name('address.district')->kind('data');
 Route::get(lp('adres/konum', 'address/locate'), [AddressLookupController::class, 'locate'])->middleware('throttle:locate')->name('address.locate');

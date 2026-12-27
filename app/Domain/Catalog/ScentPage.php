@@ -68,7 +68,7 @@ final class ScentPage
     {
         $notes = $this->featured()?->notes ?? collect();
         $tiers = $notes->groupBy(fn (ScentNote $note): string => (string) data_get($note, 'pivot.tier', 'heart'));
-        $lower = fn (string $text): string => app()->getLocale() === 'tr' ? tr_lower($text) : mb_strtolower($text);
+        $lower = fn (string $text): string => in_sentence($text);
         $steps = [];
 
         foreach (NoteTier::cases() as $tier) {

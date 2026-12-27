@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Mail\Concerns\DescribesShipment;
 use App\Models\Order;
+use App\Models\OrderEvent;
 use Carbon\CarbonInterface;
 use Illuminate\Mail\Mailables\Address;
 
@@ -51,7 +52,7 @@ class DeliveryFailed extends ShopMailable
     {
         return [
             'rows' => static::filledRows([
-                [__('Şube'), (string) $this->branch],
+                [__('Şube'), OrderEvent::place($this->branch)],
                 [__('Adres'), (string) $this->branchAddress],
                 [__('Son Teslim Alma'), $this->pickupBy !== null ? date_text($this->pickupBy) : ''],
                 [__('Takip Numarası'), $this->trackingText($this->order)],

@@ -13,7 +13,7 @@
   <div class="auth-layout__head">
     <span class="icon-well"><x-icon name="mail" /></span>
     <h2 class="title-md">{{ __('E-postanızı Kontrol Edin') }}</h2>
-    <p class="auth-layout__lead">{{ tagged(__('<0>:email</0> adresine :length haneli bir kod gönderdik. Kod :minutes dakika geçerlidir.', ['email' => $email, 'length' => \App\Domain\Auth\LoginCodes::LENGTH, 'minutes' => \App\Domain\Auth\LoginCodes::LIFETIME_MINUTES]), ['<strong>']) }}</p>
+    <p class="auth-layout__lead">{{ tagged(trans_choice('{1} <0>:email</0> adresine :length haneli bir kod gönderdik. Kod :minutes dakika geçerlidir.|[0,*] <0>:email</0> adresine :length haneli bir kod gönderdik. Kod :minutes dakika geçerlidir.', (int) (\App\Domain\Auth\LoginCodes::LIFETIME_MINUTES), ['email' => $email, 'length' => \App\Domain\Auth\LoginCodes::LENGTH, 'minutes' => \App\Domain\Auth\LoginCodes::LIFETIME_MINUTES]), ['<strong>']) }}</p>
   </div>
 @if (session('status'))
   <x-alert kind="success" role="status">{{ session('status') }}</x-alert>
@@ -36,7 +36,7 @@
   <div class="auth-layout__head">
     <span class="icon-well"><x-icon name="mail" /></span>
     <h2 class="title-md">{{ __('E-postanıza Kod Gönderelim') }}</h2>
-    <p class="auth-layout__lead">{{ __('Hesabınızın e-posta adresini yazın; :length haneli bir giriş kodu gönderelim. Kod :minutes dakika geçerlidir.', ['length' => \App\Domain\Auth\LoginCodes::LENGTH, 'minutes' => \App\Domain\Auth\LoginCodes::LIFETIME_MINUTES]) }}</p>
+    <p class="auth-layout__lead">{{ trans_choice('{1} Hesabınızın e-posta adresini yazın; :length haneli bir giriş kodu gönderelim. Kod :minutes dakika geçerlidir.|[0,*] Hesabınızın e-posta adresini yazın; :length haneli bir giriş kodu gönderelim. Kod :minutes dakika geçerlidir.', (int) (\App\Domain\Auth\LoginCodes::LIFETIME_MINUTES), ['length' => \App\Domain\Auth\LoginCodes::LENGTH, 'minutes' => \App\Domain\Auth\LoginCodes::LIFETIME_MINUTES]) }}</p>
   </div>
   <form class="form" action="{{ route('verify-code.resend') }}" method="post" data-submit-once>
     @csrf

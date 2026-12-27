@@ -22,12 +22,13 @@ use Throwable;
  * (docs/30-operations/40-automations.md): every message is written to
  * notification_log under an event key that is unique, so the same event
  * never goes twice; commercial e-mails (75-emails.md "(İzinli)") need
- * marketing consent, respect the sending hours and the frequency limits;
- * the e-mail itself is queued (after the open transaction commits).
+ * marketing consent and the reminder's own switch (MessagePreferences),
+ * respect the sending hours and the frequency limits; the e-mail itself
+ * is queued (after the open transaction commits).
  *
  * send() returns null when the event key was already used (or the
  * address is unusable), otherwise the log row: status queued, or skipped
- * with meta.reason consent|frequency|monthly, or failed.
+ * with meta.reason consent|preference|frequency|monthly, or failed.
  */
 class Notifier
 {
@@ -41,6 +42,7 @@ class Notifier
         'browse-abandonment',
         'reorder-reminder',
         'date-reminder',
+        'favourites-update',
         'newsletter-welcome',
         'coupon-assigned',
         'satisfaction-survey',
@@ -84,6 +86,7 @@ class Notifier
         if ($this->isMarketing($template) || ($mail instanceof ShopMailable && $mail->isMarketing())) {
             $reason = match (true) {
                 ! $this->hasMarketingConsent($email, $user, $mail instanceof NewsletterIssue && $mail->reachesPending()) => 'consent',
+                ! MessagePreferences::allows($template, $email, $user) => 'preference',
                 $template === self::NEWSLETTER && $this->overMonthlyLimit($email, $user, $log) => 'monthly',
                 ! $this->isImmediate($template) && $this->overFrequencyLimit($email, $log) => 'frequency',
                 default => null,
@@ -300,9 +303,7 @@ class Notifier
     /** Newsletters in one calendar month: two, or one for a person who asked for one (E-posta Tercihleri). */
     private function overMonthlyLimit(string $email, ?User $user, NotificationLog $log): bool
     {
-        $frequency = $user?->notification_preferences['marketing_frequency']
-            ?? NewsletterSubscriber::query()->where('email', $email)->first()?->preferences['marketing_frequency']
-            ?? 'twice';
+        $frequency = MessagePreferences::of($user, NewsletterSubscriber::query()->where('email', $email)->first())['marketing_frequency'];
 
         return NotificationLog::query()
             ->where('email', $email)

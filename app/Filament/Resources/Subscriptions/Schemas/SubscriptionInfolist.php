@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Subscriptions\Schemas;
 
+use App\Domain\Subscriptions\SubscriptionManager;
 use App\Filament\Resources\Shared\Display;
 use App\Filament\Resources\Subscriptions\SubscriptionResource;
 use App\Models\Subscription;
@@ -79,6 +80,7 @@ class SubscriptionInfolist
                             ->placeholder(__('Yok')),
                         TextEntry::make('cancel_reason')
                             ->label(__('İptal Gerekçesi'))
+                            ->formatStateUsing(fn (?string $state): ?string => SubscriptionManager::cancelReasonText($state))
                             ->placeholder(__('Yok'))
                             ->columnSpan(2),
                     ]),

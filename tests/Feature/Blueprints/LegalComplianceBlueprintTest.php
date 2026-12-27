@@ -51,7 +51,7 @@ class LegalComplianceBlueprintTest extends TestCase
 
         $this->assertStringContainsString('pages.legal.partials.pre-information', $checkout);
         $this->assertStringContainsString('pages.legal.partials.legal-body', $checkout.$this->views('pages/checkout'));
-        $this->assertStringContainsString("view('mail.attachments.'.\$document", file_get_contents(app_path('Mail/OrderConfirmation.php')));
+        $this->assertStringContainsString("view('mail.attachments.'.\$document", file_get_contents(app_path('Mail/Concerns/AttachesContracts.php')));
         $this->assertFileExists(resource_path('views/mail/attachments/document.blade.php'));
     }
 
@@ -72,8 +72,8 @@ class LegalComplianceBlueprintTest extends TestCase
         $terms = file_get_contents(database_path('data/seed/pages.json'));
         $product = file_get_contents(resource_path('views/pages/shop/product.blade.php'));
 
-        $this->assertStringContainsString('Teslimden sonra ambalajı açılmış oda spreyleri', $terms);
-        $this->assertStringContainsString('kişiye özel üretilen ürünler', $terms);
+        $this->assertStringContainsString('Teslimden sonra ambalajı açılan oda spreyi, hijyen nedeniyle kapsam dışıdır.', $terms);
+        $this->assertStringContainsString('Etiketine isim, tarih ya da mesaj yazdırılan ürün Alıcı’nın isteğine göre hazırlanır; iadesi yoktur.', $terms);
         $this->assertStringContainsString('Hijyen nedeniyle ambalajı açılmış oda spreyleri iade alınmaz.', $product);
         $this->assertStringContainsString('Teslimden itibaren 14 gün', file_get_contents(resource_path('views/pages/legal/partials/legal-body.blade.php')));
     }
@@ -130,7 +130,9 @@ class LegalComplianceBlueprintTest extends TestCase
         foreach (['sign_up', 'login', 'generate_lead', 'stock_alert_signup'] as $event) {
             $this->assertStringContainsString($event, $js.$this->views().collect(File::allFiles(app_path()))->map->getContents()->implode("\n"), $event);
         }
-        $this->assertStringContainsString("['t', 'order_number', 'gift_receipt'].forEach(function (key) { url.searchParams.delete(key); });", $js);
+        $this->assertStringContainsString("['t', 'signature', 'expires', 'order_number', 'gift_receipt', 'added', 'refused'].forEach(function (key) { url.searchParams.delete(key); });", $js);
+        $this->assertStringContainsString('page_location: gaAddress(window.location.href)', $js);
+        $this->assertStringContainsString('page_referrer = gaAddress(document.referrer)', $js);
         $this->assertStringContainsString('data-ga-events', $this->views('components/shell'));
     }
 
@@ -183,7 +185,7 @@ class LegalComplianceBlueprintTest extends TestCase
     {
         $source = collect(File::allFiles(app_path('Filament/Resources/SearchLogs')))->map->getContents()->implode("\n");
 
-        $this->assertStringContainsString('Sonuç bulunamadı', $source);
+        $this->assertStringContainsString('Sonuç Bulunamadı', $source);
         $this->assertStringContainsString("__('Raporlar')", $source);
         $this->assertStringContainsString('Aramalar', $source);
     }

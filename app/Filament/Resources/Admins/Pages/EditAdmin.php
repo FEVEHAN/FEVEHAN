@@ -6,6 +6,7 @@ use App\Filament\Resources\Admins\AdminResource;
 use App\Models\User;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Database\Eloquent\Model;
 
 class EditAdmin extends EditRecord
 {
@@ -42,6 +43,18 @@ class EditAdmin extends EditRecord
         }
 
         return $data;
+    }
+
+    /**
+     * The role is not fillable (decision 0190): written here on purpose.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    protected function handleRecordUpdate(Model $record, array $data): Model
+    {
+        $record->forceFill($data)->save();
+
+        return $record;
     }
 
     protected function getRedirectUrl(): string

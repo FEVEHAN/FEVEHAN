@@ -11,10 +11,10 @@
      * query: as typed; guess: the closest spelling with results, or null;
      * guessed: its results (App\Domain\Catalog\SearchResults); row: cards,
      * notes (slug → [text, tone]), near, fill, rest; popular: the most
-     * searched (Turkish; translated here).
+     * searched, in the page's language.
      */
     $title = __('“:query” İçin Sonuç Bulunamadı', ['query' => $query]);
-    $lower = fn (string $text): string => app()->getLocale() === 'tr' ? tr_lower($text) : mb_strtolower($text);
+    $lower = fn (string $text): string => in_sentence($text);
     $searchUrl = fn (string $text): string => route('search', ['q' => $lower($text)]);
     $ways = [
         ['compass', __('Koku Bulucuyu Dene'), __('Beş soruda evinize ve zevkinize uyan üç kokuyu nedenleriyle önerelim; yaklaşık bir dakika.'), __('Koku Bulucuyu Başlat'), route('scent-finder')],
@@ -23,8 +23,8 @@
 
     if ($guessed !== null) {
         $foundText = $guessed->notes->isNotEmpty()
-            ? __(':products ürün ve :notes koku notası', ['products' => number_text($guessed->products->count()), 'notes' => number_text($guessed->notes->count())])
-            : __(':count ürün', ['count' => number_text($guessed->products->count())]);
+            ? __(':products ve :notes', ['products' => trans_choice('{1} :count ürün|[0,*] :count ürün', $guessed->products->count(), ['count' => number_text($guessed->products->count())]), 'notes' => trans_choice('{1} :count koku notası|[0,*] :count koku notası', $guessed->notes->count(), ['count' => number_text($guessed->notes->count())])])
+            : trans_choice('{1} :count ürün|[0,*] :count ürün', $guessed->products->count(), ['count' => number_text($guessed->products->count())]);
         $guessText = __('“:query” için :found bulundu', ['query' => $guess, 'found' => $foundText])
             .($row['near'] ? __('; yanlarında aynı ailenin kokuları.') : ($row['fill'] ? __('; yanlarında en çok tercih edilenler.') : '.'));
     }
@@ -33,7 +33,7 @@
 @endphp
 <x-layouts.store :title="__('Sonuç Yok')" current="search" :drawer="true">
 <x-page-header :title="$title" :description="__('Yazdığınıza en yakın kelimenin sonuçları aşağıda; başka bir şey arıyorsanız yeniden yazın.')" :crumbs="[[__('Ana Sayfa'), route('home')], [__('Ara'), route('search')], [$title, null]]">
-  <x-slot:nav><div class="stack stack--sm">@include('pages.shop.search-form', ['value' => $query, 'fieldId' => 'se-q'])@if ($popular !== [])<div class="cluster cluster--xs"><span class="text-sm text-secondary" id="se-popular">{{ __('Sık arananlar:') }}</span><ul class="chip-list" role="list" aria-labelledby="se-popular">@foreach ($popular as $text)<li><x-chip :href="$searchUrl(__($text))">{{ __($text) }}</x-chip></li>@endforeach</ul></div>@endif</div></x-slot:nav>
+  <x-slot:nav><div class="stack stack--sm">@include('pages.shop.search-form', ['value' => $query, 'fieldId' => 'se-q'])@if ($popular !== [])<div class="cluster cluster--xs"><span class="text-sm text-secondary" id="se-popular">{{ __('Sık arananlar:') }}</span><ul class="chip-list" role="list" aria-labelledby="se-popular">@foreach ($popular as $text)<li><x-chip :href="$searchUrl($text)">{{ \App\Domain\Catalog\SearchText::display($text) }}</x-chip></li>@endforeach</ul></div>@endif</div></x-slot:nav>
 </x-page-header>
 @if ($guessed !== null && $row['cards']->isNotEmpty())
 <section class="section" aria-labelledby="se-guess">

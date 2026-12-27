@@ -17,7 +17,7 @@
 <x-layouts.auth :title="__('Şifre Yenileme')" :description="__('Şifrenizi unuttuysanız e-posta adresinize bir yenileme bağlantısı gönderelim.')" :crumbs="[[__('Ana Sayfa'), route('home')], [__('Giriş Yap'), route('login')], [__('Şifre Yenileme'), null]]">
   <div class="auth-layout__head">
     <h2 class="title-md">{{ __('Şifrenizi mi Unuttunuz?') }}</h2>
-    <p class="auth-layout__lead">{{ __('E-posta adresinizi yazın; şifre yenileme bağlantısı gönderelim. Bağlantı :minutes dakika geçerlidir.', ['minutes' => $minutes]) }}</p>
+    <p class="auth-layout__lead">{{ trans_choice('{1} E-posta adresinizi yazın; şifre yenileme bağlantısı gönderelim. Bağlantı :minutes dakika geçerlidir.|[0,*] E-posta adresinizi yazın; şifre yenileme bağlantısı gönderelim. Bağlantı :minutes dakika geçerlidir.', (int) $minutes, ['minutes' => $minutes]) }}</p>
   </div>
 @if (session('status'))
   <x-alert kind="success" role="status" :title="__('E-postanızı Kontrol Edin')">{{ session('status') }}</x-alert>

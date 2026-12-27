@@ -52,7 +52,7 @@ final class OrderBulkActions
                     ->required()
                     ->live(),
                 Toggle::make('create_label')
-                    ->label(__('Kargo firmasında paketleri aç ve etiketleri oluştur'))
+                    ->label(__('Kargo firmasında paketleri aç ve etiketleri oluştur.'))
                     ->helperText(__('Takip numaraları firmadan alınır; etiketleri sipariş sayfalarından yazdırırsınız.'))
                     ->visible(fn ($get): bool => filled($get('carrier')) && app(CarrierManager::class)->connected((string) $get('carrier'))),
                 Textarea::make('tracking')
@@ -88,7 +88,7 @@ final class OrderBulkActions
             ->color('danger')
             ->authorize(fn (): bool => OrderResource::allows('cancel'))
             ->modalHeading(fn (Collection $records): string => trans_choice(':count siparişi iptal et', $records->count()))
-            ->modalDescription(fn (Collection $records): string => self::listing($records, __('Stok geri eklenir; ödenmişse tutarın tamamı iade edilir. Bu işlem geri alınamaz.')))
+            ->modalDescription(fn (Collection $records): string => self::listing($records, __('Karttan alınan tutar karta iade edilir; havaleleri sipariş sayfalarındaki “Para İadeleri” bölümünden siz yaparsınız. Bu işlem geri alınamaz.')))
             ->modalSubmitActionLabel(fn (Collection $records): string => trans_choice(':count siparişi iptal et', $records->count()))
             ->modalWidth(Width::TwoExtraLarge)
             ->schema([
@@ -104,7 +104,7 @@ final class OrderBulkActions
                     ->maxLength(255)
                     ->rows(3),
                 Toggle::make('restock')
-                    ->label(__('Ürünleri stoka geri ekle'))
+                    ->label(__('Ürünleri stoka geri ekle.'))
                     ->default(true),
             ])
             ->action(function (Collection $records, array $data): void {
@@ -132,7 +132,7 @@ final class OrderBulkActions
 
             Notification::make()
                 ->info()
-                ->title(__(':count sipariş sıraya alındı.', ['count' => count($ids)]))
+                ->title(__(':count Sipariş Sıraya Alındı', ['count' => count($ids)]))
                 ->body(__('İşlem bitince panel bildirimi gelir.'))
                 ->send();
 

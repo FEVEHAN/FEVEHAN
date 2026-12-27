@@ -8,6 +8,7 @@ use App\Models\Concerns\Audited;
 use App\Models\Concerns\HasRecordNumber;
 use Database\Factories\ReturnRequestFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -23,12 +24,18 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * Codes are the return form's values: reason (disliked_scent, damaged,
  * wrong_item, changed_mind, other), return_method (drop_off, pickup),
  * refund_to (original: the card paid with; store_credit: gift card balance).
+ * An order paid by transfer or at the door has no card to pay back:
+ * refund_iban and refund_account_holder (encrypted, never in the activity
+ * log) say where the money goes. gift_card_amount is the part of
+ * refund_amount that went back to the gift card the order was paid with.
  */
 #[Fillable([
-    'number', 'order_id', 'user_id', 'gift_receipt_id', 'contact_name', 'contact_email', 'status', 'resolution', 'reason', 'reason_note', 'refund_amount', 'refund_to',
+    'number', 'order_id', 'user_id', 'gift_receipt_id', 'contact_name', 'contact_email', 'status', 'resolution', 'reason', 'reason_note', 'refund_amount', 'gift_card_amount', 'refund_to',
+    'refund_iban', 'refund_account_holder',
     'return_method', 'return_code', 'return_code_expires_at', 'carrier', 'tracking_number', 'reject_reason',
     'received_at', 'inspect_by', 'refunded_at',
 ])]
+#[Hidden(['refund_iban', 'refund_account_holder'])]
 #[Table(name: 'returns')]
 class ReturnRequest extends Model
 {
@@ -42,6 +49,7 @@ class ReturnRequest extends Model
         'status' => 'requested',
         'resolution' => 'refund',
         'refund_amount' => 0,
+        'gift_card_amount' => 0,
         'return_method' => 'drop_off',
     ];
 
@@ -72,6 +80,9 @@ class ReturnRequest extends Model
             'status' => ReturnStatus::class,
             'resolution' => ReturnResolution::class,
             'refund_amount' => 'integer',
+            'gift_card_amount' => 'integer',
+            'refund_iban' => 'encrypted',
+            'refund_account_holder' => 'encrypted',
             'return_code_expires_at' => 'date',
             'received_at' => 'datetime',
             'inspect_by' => 'datetime',
@@ -113,6 +124,12 @@ class ReturnRequest extends Model
     public function items(): HasMany
     {
         return $this->hasMany(ReturnItem::class, 'return_id');
+    }
+
+    /** The money it sent back to the order's payments. @return HasMany<PaymentRefund, $this> */
+    public function paymentRefunds(): HasMany
+    {
+        return $this->hasMany(PaymentRefund::class, 'return_id');
     }
 
     /** The panel team's internal notes, newest first. @return MorphMany<AdminNote, $this> */

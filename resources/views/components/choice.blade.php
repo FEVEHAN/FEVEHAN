@@ -1,4 +1,4 @@
-{{-- ui.choice: a checkbox or radio with its label. hint: what it costs or binds the customer to; it stays in view. tip: why or what happens; a help icon after the label opens it in a bubble and the box reads it as its description (decision 0075). input-class: an extra class on the box (CSS :has() hooks). After a failed request the sent value wins over checked. wire:model, x-model, wire:change and the form attributes go to the box; class and data-* to the label. --}}
+{{-- ui.choice: a checkbox or radio with its label. hint: what it costs or binds the customer to; it stays in view. tip: why or what happens; a help icon after the label opens it in a bubble and the box reads it as its description (decision 0075). input-class: an extra class on the box (CSS :has() hooks). After a failed request the sent value wins over checked; a box that starts ticked names an always-sent field of its form in sent-with, so an unticked one stays unticked. wire:model, x-model, wire:change and the form attributes go to the box; class and data-* to the label. --}}
 @use('App\View\Components\Support\Attributes')
 @use('App\View\Components\Support\FormMarkup')
 @props([
@@ -14,6 +14,7 @@
     'compact' => false,
     'indeterminate' => false,
     'inputClass' => null,
+    'sentWith' => null,
 ])
 @php
     $tipId = filled($tip) ? FormMarkup::tipId($name, $value) : null;
@@ -23,7 +24,7 @@
         'type' => $type,
         'name' => $name,
         'value' => $value,
-        'checked' => FormMarkup::isChecked($name, $value, (bool) $checked),
+        'checked' => FormMarkup::isChecked($name, $value, (bool) $checked, $sentWith),
         'disabled' => (bool) $disabled,
         'data-indeterminate' => (bool) $indeterminate,
         'aria-describedby' => $tipId,

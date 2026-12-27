@@ -8,6 +8,7 @@ use App\Models\GiftReceipt;
 use App\Models\OrderItem;
 use App\Models\ProductVariant;
 use App\Models\ReturnRequest;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
@@ -110,6 +111,29 @@ class GiftReturnPageTest extends PromoPageTestCase
         $return = ReturnRequest::query()->with('items')->latest('id')->firstOrFail();
         $this->assertSame(ReturnResolution::Exchange, $return->resolution);
         $this->assertSame($other->getKey(), $return->items->first()->exchange_variant_id);
+    }
+
+    /** Most of the catalogue has no stock count (null: sold without counting): it is offered, a counted zero is not. */
+    public function test_an_exchange_offers_uncounted_stock_and_not_a_sold_out_variant(): void
+    {
+        $item = $this->firstItem();
+        [$uncounted, $soldOut] = ProductVariant::query()->whereHas('product', fn (Builder $product) => $product->visible())
+            ->whereKeyNot($item->product_variant_id)->take(2)->get()->all();
+        $uncounted->forceFill(['price' => $item->unit_price, 'stock' => null])->save();
+        $soldOut->forceFill(['price' => $item->unit_price, 'stock' => 0])->save();
+
+        $this->get($this->receipt()->viewUrl('tr'));
+        $this->get(route('gift-return', ['mode' => 'exchange']))->assertOk()
+            ->assertSee('<option value="'.$uncounted->getKey().'"', false)
+            ->assertDontSee('<option value="'.$soldOut->getKey().'"', false);
+
+        $form = ['mode' => 'exchange', 'items' => [$item->getKey()], 'name' => 'Deniz Kaya', 'email' => 'deniz@fevehan.com'];
+        $this->post(route('gift-return.store'), $form + ['exchange' => [$item->getKey() => $soldOut->getKey()]])
+            ->assertSessionHasErrors('exchange.'.$item->getKey());
+        $this->post(route('gift-return.store'), $form + ['exchange' => [$item->getKey() => $uncounted->getKey()]])
+            ->assertRedirect(route('gift-return'));
+
+        $this->assertSame($uncounted->getKey(), ReturnRequest::query()->with('items')->latest('id')->firstOrFail()->items->first()->exchange_variant_id);
     }
 
     public function test_a_dearer_variant_is_refused(): void

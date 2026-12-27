@@ -105,7 +105,7 @@ class OccasionResource extends Resource
                     ContentFields::icon(),
                     TextInput::make('sort')->label(__('Sıralama'))->integer()->minValue(0)->maxValue(65535)->default(0),
                     Toggle::make('default_on')
-                        ->label(__('Yeni müşteriler için açık'))
+                        ->label(__('Yeni müşteriler için açık.'))
                         ->helperText(__('Müşteri kayıt olduğunda bu gün için hatırlatıcı açık gelir.'))
                         ->columnSpanFull(),
                 ]),

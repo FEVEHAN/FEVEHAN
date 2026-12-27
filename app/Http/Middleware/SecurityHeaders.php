@@ -21,6 +21,9 @@ class SecurityHeaders
     {
         $nonce = Vite::useCspNonce();
 
+        /* The storefront's policy has no unsafe-eval: Livewire serves its CSP-safe script here (the panel keeps the full one). */
+        config(['livewire.csp_safe' => true]);
+
         $response = $next($request);
 
         $socket = LiveSupport::socket();

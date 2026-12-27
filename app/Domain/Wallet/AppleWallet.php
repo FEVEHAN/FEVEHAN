@@ -61,7 +61,7 @@ class AppleWallet
             'teamIdentifier' => (string) config('wallet.apple.team_id'),
             'serialNumber' => $card->serial,
             'organizationName' => (string) config('shop.brand'),
-            'description' => config('shop.brand').': '.$card->title,
+            'description' => labelled((string) config('shop.brand'), (string) $card->title),
             'logoText' => (string) config('shop.brand'),
             'foregroundColor' => $this->rgb((string) config('wallet.foreground')),
             'labelColor' => $this->rgb((string) config('wallet.foreground')),

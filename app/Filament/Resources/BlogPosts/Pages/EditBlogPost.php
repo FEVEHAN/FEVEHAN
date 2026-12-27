@@ -42,7 +42,10 @@ class EditBlogPost extends EditRecord
 
     protected function prepareFormData(array $data): array
     {
-        return BlogPostForm::prepare($data);
+        /** @var BlogPost $post */
+        $post = $this->getRecord();
+
+        return BlogPostForm::prepare($data, $post);
     }
 
     protected function afterSave(): void

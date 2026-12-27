@@ -4,6 +4,7 @@ namespace App\Filament\Resources\ProductQuestions\Schemas;
 
 use App\Enums\ReviewStatus;
 use App\Filament\Resources\Reviews\Tables\ReviewsTable;
+use App\Filament\Support\Fields;
 use App\Models\ProductQuestion;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -26,7 +27,7 @@ class ProductQuestionInfolist
                         TextEntry::make('author_name')->label(__('Soran')),
                         TextEntry::make('email')->label(__('E-posta'))->placeholder(__('Yok'))->copyable(),
                         TextEntry::make('created_at')->label(__('Soruldu'))->dateTime('d.m.Y H:i'),
-                        TextEntry::make('locale')->label(__('Dil')),
+                        TextEntry::make('locale')->label(__('Dil'))->formatStateUsing(fn (string $state): string => Fields::localeLabel($state)),
                         TextEntry::make('status')
                             ->label(__('Durum'))
                             ->badge()

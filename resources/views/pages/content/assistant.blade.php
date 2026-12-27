@@ -81,7 +81,7 @@
 </section>
 <section class="card stack stack--sm" aria-labelledby="as-data">
 <h2 class="title-sm" id="as-data">{{ __('Bu Konuşma') }}</h2>
-<p class="text-sm text-secondary">{{ __(':days gün saklanır ve yapay zekâ eğitiminde kullanılmaz.', ['days' => \App\Models\AssistantConversation::KEEP_DAYS]) }}</p>
+<p class="text-sm text-secondary">{{ trans_choice('{1} :days gün saklanır ve yapay zekâ eğitiminde kullanılmaz.|[0,*] :days gün saklanır ve yapay zekâ eğitiminde kullanılmaz.', (int) (\App\Models\AssistantConversation::KEEP_DAYS), ['days' => \App\Models\AssistantConversation::KEEP_DAYS]) }}</p>
 @if (session('status'))
 <x-alert kind="success" role="status">{{ session('status') }}</x-alert>
 @endif

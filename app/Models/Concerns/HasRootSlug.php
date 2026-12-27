@@ -3,6 +3,7 @@
 namespace App\Models\Concerns;
 
 use App\Domain\Catalog\FilterPath;
+use App\Domain\Catalog\SlugReferences;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Scent;
@@ -27,12 +28,17 @@ use Illuminate\Validation\ValidationException;
  *
  * - rejects a malformed slug, a long number (App\Rules\SlugWithoutNumber),
  *   a reserved word (App\Rules\ReservedSlug) and
- *   a slug another record holds in the same language (the message names it);
+ *   a slug another record holds in any language (the message names it): an
+ *   address answers in both languages whichever language's slug it is
+ *   written with (Slug::resolve), so one word belongs to one record;
  * - writes the slugs table (one row per language, unique(locale, slug)),
  *   which SlugController reads to resolve an address;
- * - keeps a changed slug as a redirect (301). A redirect points at the
- *   record, not at a slug, so there are never chains; a slug taken again
- *   drops its old redirect.
+ * - keeps a changed slug (slug_redirects): the old address answers 301 to
+ *   the record's current address (SlugController, decision 0184). It points
+ *   at the record, not at a slug, so nothing chains; a slug taken again
+ *   drops its old row;
+ * - moves what the panel picked by the old Turkish slug to the new one
+ *   (SlugReferences, decision 0189).
  *
  * @mixin Model
  */
@@ -53,6 +59,7 @@ trait HasRootSlug
             /** @var Model&HasRootSlug $model */
             if ($model->wasRecentlyCreated || $model->wasChanged('slug')) {
                 $model->syncRootSlugs();
+                SlugReferences::follow($model);
             }
         });
 
@@ -158,7 +165,6 @@ trait HasRootSlug
             }
 
             $taken = Slug::query()
-                ->where('locale', $locale)
                 ->where('slug', $slug)
                 ->where(fn (Builder $query) => $query
                     ->where('sluggable_type', '!=', $this->getMorphClass())
@@ -177,7 +183,7 @@ trait HasRootSlug
         }
     }
 
-    /** Writes the slugs table after a save; a changed slug becomes a redirect. */
+    /** Writes the slugs table after a save; a changed slug becomes an old address (301 to the current one). */
     public function syncRootSlugs(): void
     {
         $slugs = $this->rootSlugValues();
@@ -196,7 +202,7 @@ trait HasRootSlug
             }
 
             foreach ($slugs as $locale => $slug) {
-                SlugRedirect::query()->where('locale', $locale)->where('slug', $slug)->delete();
+                SlugRedirect::query()->where('slug', $slug)->delete();
 
                 $this->rootSlugs()->updateOrCreate(['locale' => $locale], ['slug' => $slug]);
             }
@@ -208,7 +214,7 @@ trait HasRootSlug
     {
         $kind = match ($model !== null ? $model::class : $type) {
             Product::class => __('Ürün'),
-            Category::class => __('Kategori'),
+            Category::class => __ctx('record', 'Kategori'),
             Scent::class => __('Koku koleksiyonu'),
             ScentFamily::class => __('Koku'),
             ScentNote::class => __('Koku notası'),

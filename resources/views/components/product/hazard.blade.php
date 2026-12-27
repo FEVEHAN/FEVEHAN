@@ -27,6 +27,7 @@
         ->filter()
         ->map(fn (string $name) => tr_ucfirst($name));
     $company = config('shop.company');
+    $sheet = \App\Domain\Product\SafetySheets::nameOf($sku);
 @endphp
 <div {{ $attributes->class(['stack', 'stack--md']) }}>
     @if ($marks->isNotEmpty())
@@ -46,6 +47,6 @@
     @endif
     <dl class="kv kv--stacked"><div class="kv__row"><dt>{{ __('İmalatçı') }}</dt><dd>{{ $company['legal'] }}, {{ $company['address'] }}</dd></div><div class="kv__row"><dt>{{ __('İletişim') }}</dt><dd>{{ $company['recall'] }}</dd></div><div class="kv__row"><dt>{{ __('Menşe') }}</dt><dd>{{ __('Türkiye') }}</dd></div>@if ($sku)<div class="kv__row"><dt>{{ __('Ürün Kodu ve Parti') }}</dt><dd>{{ __(':sku · parti numarası ürünün altında', ['sku' => $sku]) }}</dd></div>@endif
 </dl>
-    <div class="cluster cluster--lg">@if ($sku && \Illuminate\Support\Facades\Storage::disk('local')->exists('legal/gbf/'.mb_strtolower($sku).'.pdf'))<x-button variant="tertiary" size="sm" icon-start="download" :href="route('product-safety', ['gbf' => mb_strtolower($sku)])" download>{{ __('Güvenlik Bilgi Formu (PDF)') }}</x-button>@endif
+    <div class="cluster cluster--lg">@if (\App\Domain\Product\SafetySheets::exists($sheet))<x-button variant="tertiary" size="sm" icon-start="download" :href="route('product-safety', ['gbf' => $sheet])" download>{{ __('Güvenlik Bilgi Formu (PDF)') }}</x-button>@endif
 <a class="text-link text-sm" href="{{ route('product-safety') }}">{{ __('Ürün Güvenliği') }}</a></div>
 </div>

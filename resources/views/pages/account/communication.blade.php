@@ -1,13 +1,16 @@
 @php
     /*
      * İletişim Tercihlerim (pages_account.communication): the commercial
-     * consents per channel (written to İYS; the alert says when), the
-     * personal reminders and where they come, and the messages that need
-     * no consent (order and security). One Save; "Tüm Kampanya
-     * İletilerinden Çık" turns every consent off.
+     * consents per channel (written to İYS; the alert says when) and how
+     * often the e-mails come, the personal reminders (by e-mail, while the
+     * e-mail consent is on), and the messages that need no consent (order
+     * and security). One Save; "Tüm Kampanya İletilerinden Çık" turns every
+     * consent off.
      *
-     * user; notify: reminder key => on; channel: email | sms | both;
-     * consented: some commercial consent is on.
+     * user; emailConsent: the e-mail consent in force; preferences:
+     * MessagePreferences; consented: some commercial consent is on;
+     * languages: the select's rows (empty with one language on: no field);
+     * language: the member's.
      */
     $consentDate = $user->marketing_consented_at;
 @endphp
@@ -19,11 +22,11 @@
                 @csrf
                 @method('PUT')
                 <x-settings-section :title="__('Kampanya ve Yenilikler')" id="cm-promo" :text="__('Yeni kokular, sınırlı seriler, size özel indirimler. Ayda en fazla iki e-posta, yılda en fazla altı SMS.')">
-                    <div class="choice-list"><x-switch :label="__('E-posta')" name="marketing[email]" :hint="__('Ayda en fazla iki')" :checked="(bool) $user->marketing_email" /><x-switch :label="__('SMS')" name="marketing[sms]" :hint="__('Yalnız büyük kampanyalar')" :checked="(bool) $user->marketing_sms" /><x-switch :label="__('Telefon')" name="marketing[call]" :hint="__('Yalnız kurumsal hediye teklifleri')" :checked="(bool) $user->marketing_phone" /></div>
+                    <div class="choice-list"><x-switch :label="__('E-posta')" name="marketing[email]" :checked="$emailConsent" /><x-switch :label="__('SMS')" name="marketing[sms]" :hint="__('Yalnız büyük kampanyalar')" :checked="(bool) $user->marketing_sms" /><x-switch :label="__('Telefon')" name="marketing[call]" :hint="__('Yalnız kurumsal hediye teklifleri')" :checked="(bool) $user->marketing_phone" /></div>
+                    <x-segmented name="marketing_frequency" :legend="__('E-postalar Ne Sıklıkla Gelsin?')" :value="old('marketing_frequency', $preferences['marketing_frequency'])" :options="['twice' => __('Ayda En Fazla İki'), 'once' => __('Ayda Bir')]" />
                 </x-settings-section>
-                <x-settings-section :title="__('Size Özel Hatırlatmalar')" id="cm-remind" :text="__('Bitmek üzere olan ürün, stoka giren favori, düşen fiyat, yaklaşan önemli gün.')">
-                    <div class="choice-list"><x-switch :label="__('Bitmek üzere olan ürünler')" name="notify[refill]" :hint="__('Difüzör ve mum bitmeden önce')" :checked="$notify['refill']" /><x-switch :label="__('Stoka giren favoriler')" name="notify[back_in_stock]" :checked="$notify['back_in_stock']" /><x-switch :label="__('Fiyatı düşen favoriler')" name="notify[price_drop]" :checked="$notify['price_drop']" /><x-switch :label="__('Önemli günler')" name="notify[occasions]" :hint="__('Hatırlatıcılarınızda açtığınız günler')" :checked="$notify['occasions']" /></div>
-                    <x-segmented name="notify_channel" :legend="__('Hatırlatmalar nereden gelsin?')" :value="old('notify_channel', $channel)" :options="['email' => __('E-posta'), 'sms' => __('SMS'), 'both' => __('İkisi de')]" />
+                <x-settings-section :title="__('Size Özel Hatırlatmalar')" id="cm-remind" :text="__('Hepsi e-postayla gelir. Yalnız yukarıdaki e-posta izni açıkken göndeririz.')">
+                    <div class="choice-list"><x-switch :label="__('Bitmek üzere olan ürünler')" name="notify[refill]" :hint="__('Difüzör ve mum bitmeden önce')" :checked="$preferences['refill']" /><x-switch :label="__('Stoka giren favoriler')" name="notify[back_in_stock]" :checked="$preferences['back_in_stock']" /><x-switch :label="__('Fiyatı düşen favoriler')" name="notify[price_drop]" :checked="$preferences['price_drop']" /><x-switch :label="__('Önemli günler')" name="notify[occasions]" :hint="__('Hatırlatıcılarınızda açtığınız günler')" :checked="$preferences['occasions']" /><x-switch :label="__('Yarım kalan sepet')" name="notify[abandoned_cart]" :hint="__('Aynı sepet için en fazla iki e-posta.')" :checked="$preferences['abandoned_cart']" /></div>
                 </x-settings-section>
 @if (\App\Domain\Notifications\Push\WebPushes::enabled())
                 <x-settings-section :title="__('Anlık Bildirimler')" id="cm-push" :text="__('Kargonuz yola çıkınca, kapınıza gelince ve beklediğiniz ürün stoka girince bu cihaza kısa bir bildirim.')">
@@ -41,10 +44,15 @@
                     <noscript><p class="text-sm text-secondary">{{ __('Bildirimleri açmak için tarayıcınızda JavaScript açık olmalı.') }}</p></noscript>
                 </x-settings-section>
 @endif
+@if ($languages !== [])
+                <x-settings-section :title="__('İletişim Dili')" id="cm-language" :text="__('E-posta, SMS ve bildirimleri bu dilde göndeririz. Sayfaların dili adresle değişir; bu seçim yalnız size gönderdiklerimizi belirler.')">
+                    <x-field :label="__('Dil')" name="language" id="cm-lang" :hint="__('Başka bir dilde giriş yaptığınızda bu seçim o dile döner.')"><x-select name="language" id="cm-lang" :options="$languages" :value="old('language', $language)" autocomplete="language" /></x-field>
+                </x-settings-section>
+@endif
                 <x-settings-section :title="__('Sipariş ve Güvenlik')" id="cm-order" :text="__('Yasal olarak işlem bildirimidir; izninize bağlı değildir ve kapatılamaz.')">
                     <ul class="earn-list earn-list--stacked" role="list">
 @foreach ([
-    __('Sipariş onayı, kargo ve teslimat (e-posta ve SMS)'),
+    __('Sipariş onayı, kargo ve teslimat'),
     __('İade ve para iadesi'),
     __('Yeni cihazdan giriş ve şifre değişikliği'),
     __('Abonelik ödemesinden 3 gün önce'),

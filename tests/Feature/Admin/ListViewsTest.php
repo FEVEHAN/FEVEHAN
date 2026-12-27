@@ -73,6 +73,39 @@ class ListViewsTest extends TestCase
         }
     }
 
+    public function test_saving_an_untouched_campaign_or_coupon_keeps_the_last_second_of_its_last_day(): void
+    {
+        $end = now()->addWeek()->setTime(23, 59, 59);
+        $campaign = Campaign::factory()->create(['ends_at' => $end]);
+        $coupon = Coupon::factory()->create(['expires_at' => $end]);
+
+        Livewire::test(EditCampaign::class, ['record' => $campaign->getRouteKey()])->call('save')->assertHasNoFormErrors();
+        Livewire::test(EditCoupon::class, ['record' => $coupon->getKey()])->call('save')->assertHasNoFormErrors();
+
+        $this->assertSame('23:59:59', $campaign->refresh()->ends_at->format('H:i:s'));
+        $this->assertSame('23:59:59', $coupon->refresh()->expires_at->format('H:i:s'));
+    }
+
+    public function test_saving_untouched_keeps_stored_seconds_and_a_newly_picked_time_is_saved_as_picked(): void
+    {
+        $coupon = Coupon::factory()->create(['starts_at' => now()->subDay()->setTime(10, 30, 25), 'expires_at' => now()->addWeek()->setTime(18, 15, 40)]);
+
+        Livewire::test(EditCoupon::class, ['record' => $coupon->getKey()])->call('save')->assertHasNoFormErrors();
+
+        $this->assertSame('10:30:25', $coupon->refresh()->starts_at->format('H:i:s'));
+        $this->assertSame('18:15:40', $coupon->expires_at->format('H:i:s'));
+
+        $day = now()->addWeeks(2)->format('Y-m-d');
+
+        Livewire::test(EditCoupon::class, ['record' => $coupon->getKey()])
+            ->fillForm(['starts_at' => now()->subDay()->format('Y-m-d').' 11:00', 'expires_at' => "{$day} 23:59"])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('11:00:00', $coupon->refresh()->starts_at->format('H:i:s'));
+        $this->assertSame("{$day} 23:59:59", $coupon->expires_at->format('Y-m-d H:i:s'));
+    }
+
     public function test_a_coupon_a_campaign_and_an_article_can_be_duplicated_switched_off(): void
     {
         $coupon = Coupon::factory()->create(['code' => 'YAZ10', 'is_active' => true, 'used_count' => 3]);

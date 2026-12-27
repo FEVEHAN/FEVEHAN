@@ -10,6 +10,7 @@ use App\Domain\Loyalty\LoyaltyService;
 use App\Domain\Payments\BankTransfer;
 use App\Domain\Payments\Installments;
 use App\Domain\Payments\PaymentManager;
+use App\Domain\Product\GiftCardOptions;
 use App\Domain\Tickets\Tickets;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
@@ -101,7 +102,9 @@ class PlaceOrder
         [$from, $to] = $carrier !== null ? $plan->window($method ?? $carrier) : [null, null];
         $deliveryDate = $physical ? $plan->chosenDate($data->deliveryDate?->toDateString() ?? null, null, $carrier ?? null) : null;
 
-        $order = DB::transaction(function () use ($data, $signedIn, $lines, $cart, $totals, $method, $carrier, $shipping, $cardOnGoods, $cardOnShipping, $transfer, $interest, $cod, $grand, $from, $to, $deliveryDate): Order {
+        $shares = $this->cart->discountShares();
+
+        $order = DB::transaction(function () use ($data, $signedIn, $lines, $shares, $cart, $totals, $method, $carrier, $shipping, $cardOnGoods, $cardOnShipping, $transfer, $interest, $cod, $grand, $from, $to, $deliveryDate, $physical): Order {
             [$user, $created] = $signedIn !== null ? [$signedIn, false] : $this->accountFor($data);
 
             $this->takeStock($lines);
@@ -131,11 +134,12 @@ class PlaceOrder
                 'locale' => app()->getLocale(),
                 'shipping_address' => $data->shipping,
                 'billing_address' => $data->billing,
+                'national_id' => $data->nationalId,
                 'coupon_code' => $totals->code,
-                'gift_wrap' => $totals->hasGiftWrap || $data->giftWrap,
-                'gift_message' => $data->giftWrap ? $data->giftMessage : null,
-                'gift_receipt' => $data->giftReceiptEmail !== null || (bool) $cart->gift_receipt,
-                'gift_receipt_email' => $data->giftReceiptEmail,
+                'gift_wrap' => $physical && ($totals->hasGiftWrap || $data->giftWrap),
+                'gift_message' => $physical && $data->giftWrap ? $data->giftMessage : null,
+                'gift_receipt' => $physical && ($data->giftReceiptEmail !== null || (bool) $cart->gift_receipt),
+                'gift_receipt_email' => $physical ? $data->giftReceiptEmail : null,
                 'carrier' => $carrier,
                 'shipping_method' => $method,
                 'pickup_point' => in_array($method, [DeliveryPlan::PICKUP, StorePickup::METHOD], true) ? $data->pickupPoint : null,
@@ -148,7 +152,7 @@ class PlaceOrder
             ])->save();
 
             foreach ($lines as $line) {
-                $this->addItem($order, $line);
+                $this->addItem($order, $line, $shares[$line->id] ?? 0);
             }
 
             $this->redeemCoupon($order, $totals->code, $totals->discount, $user);
@@ -163,7 +167,7 @@ class PlaceOrder
             }
 
             if ($data->newAddress !== null) {
-                $this->keepAddress($user, $data->newAddress, $created);
+                $this->keepAddresses($user, $data);
             }
 
             if ($data->marketing && ! $user->marketing_email) {
@@ -314,7 +318,8 @@ class PlaceOrder
         }
     }
 
-    private function addItem(Order $order, CartLine $line): OrderItem
+    /** @param  int  $discount  the line's own share of the coupon (CartService::discountShares) */
+    private function addItem(Order $order, CartLine $line, int $discount = 0): OrderItem
     {
         $variant = $line->variant;
         $names = $line->product?->getTranslations('name') ?: [app()->getLocale() => $line->name];
@@ -340,6 +345,7 @@ class PlaceOrder
             'compare_at_price' => $line->compareAtPrice,
             'quantity' => $line->quantity,
             'line_total' => $line->total(),
+            'discount_total' => $discount,
             'options' => $line->options === [] ? null : $line->options,
             'returned_quantity' => 0,
         ])->save();
@@ -364,18 +370,22 @@ class PlaceOrder
         $sender = trim(($order->shipping_address['first_name'] ?? '').' '.($order->shipping_address['last_name'] ?? ''));
         $options = (array) ($line->options['gift_card'] ?? []);
         $amount = (int) ($options['amount'] ?? $line->unitPrice);
-        $sendDate = filled($options['send_date'] ?? null) ? $options['send_date'] : null;
+        $sendAt = filled($options['send_date'] ?? null) ? GiftCardOptions::sendAt((string) $options['send_date']) : null;
+        /* “Kendime Gönder”: no recipient was asked for, the card goes to the buyer and into the buyer's account. */
+        $toBuyer = blank($options['recipient_email'] ?? null);
 
         for ($i = 0; $i < $line->quantity; $i++) {
             GiftCard::query()->create([
                 'initial_amount' => $amount,
                 'balance' => $amount,
                 'expires_at' => now()->addYears((int) config('shop.gift_card.years', 2))->toDateString(),
-                'recipient_name' => $options['recipient_name'] ?? null,
-                'recipient_email' => $options['recipient_email'] ?? null,
+                'user_id' => $toBuyer ? $order->user_id : null,
+                'recipient_name' => $options['recipient_name'] ?? ($toBuyer && $sender !== '' ? $sender : null),
+                'recipient_email' => $toBuyer ? $order->email : $options['recipient_email'],
+                'recipient_phone' => $toBuyer ? null : ($options['recipient_phone'] ?? null),
                 'sender_name' => $sender !== '' ? $sender : null,
                 'message' => $options['message'] ?? null,
-                'deliver_at' => $sendDate,
+                'deliver_at' => $sendAt,
                 'order_item_id' => $item->getKey(),
                 'is_active' => false,
             ]);
@@ -395,8 +405,8 @@ class PlaceOrder
             return;
         }
 
-        if ($coupon->per_user_limit !== null
-            && CouponRedemption::query()->where('coupon_id', $coupon->getKey())->where('user_id', $user->getKey())->whereNull('reverted_at')->count() >= $coupon->per_user_limit) {
+        if ($coupon->usesPerMember() !== null
+            && CouponRedemption::query()->where('coupon_id', $coupon->getKey())->where('user_id', $user->getKey())->whereNull('reverted_at')->count() >= $coupon->usesPerMember()) {
             throw OrderException::codeUsedUp();
         }
 
@@ -440,25 +450,35 @@ class PlaceOrder
             'order_id' => $order->getKey(),
             'amount' => -$amount,
             'balance_after' => (int) $card->balance - $amount,
-            'note' => [
-                'tr' => __(':number siparişinde kullanıldı', ['number' => $order->number], 'tr'),
-                'en' => __(':number siparişinde kullanıldı', ['number' => $order->number], 'en'),
-            ],
+            'note' => Locales::each(fn (string $locale): string => __(':number siparişinde kullanıldı', ['number' => $order->number], $locale)),
         ]);
     }
 
     /**
-     * A new delivery address goes into the account: always for the account
-     * the order opened (its first, default address), on request for a member.
-     *
-     * @param  array<string, mixed>  $address
+     * A new delivery address goes into the account: always with a guest's
+     * order, on request for a member. The account's first address becomes
+     * its default for deliveries and invoices; a different invoice address
+     * typed with it (the company, its tax details) is kept too, as the one
+     * for invoices, so the next order finds it filled in. An account that
+     * already has addresses keeps its own invoice address.
      */
-    private function keepAddress(User $user, array $address, bool $first): void
+    private function keepAddresses(User $user, CheckoutData $data): void
     {
-        $address['user_id'] = $user->getKey();
-        $address['is_default'] = $first || ! Address::query()->where('user_id', $user->getKey())->exists();
-        $address['is_billing_default'] = $address['is_default'];
+        $first = ! $user->addresses()->exists();
+        $delivery = $this->keepAddress($user, (array) $data->newAddress);
 
-        Address::query()->create($address);
+        if (! $first) {
+            return;
+        }
+
+        $invoice = $data->newBillingAddress !== null ? $this->keepAddress($user, $data->newBillingAddress) : $delivery;
+        $delivery->forceFill(['is_default' => true])->save();
+        $invoice->forceFill(['is_billing_default' => true])->save();
+    }
+
+    /** @param  array<string, mixed>  $address */
+    private function keepAddress(User $user, array $address): Address
+    {
+        return $user->addresses()->sameAs($address)->first() ?? $user->addresses()->create($address);
     }
 }

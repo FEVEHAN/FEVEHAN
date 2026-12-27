@@ -29,6 +29,10 @@
     # Trailing slashes are kept: every storefront address ends with one
     # (decision 0058). App\Http\Middleware\EnsureTrailingSlash adds it.
 
+    # The service worker and the manifests come from routes (decision 0177),
+    # also where an older release left files with these names.
+    RewriteRule ^(sw\.js|manifest(\.[a-z]{2})?\.webmanifest)$ index.php [L]
+
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f

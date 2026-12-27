@@ -7,8 +7,9 @@ use App\Filament\Resources\ContactRequests\Support\InboxLinks;
 use App\Filament\Resources\KvkkRequests\KvkkRequestResource;
 use App\Filament\Resources\KvkkRequests\Support\KvkkLabels;
 use App\Filament\Resources\Shared\Display;
+use App\Filament\Support\Fields;
 use App\Models\KvkkRequest;
-use App\Support\Localization\Locales;
+use App\Support\Format;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -79,7 +80,7 @@ class KvkkRequestInfolist
                             ->label(__('Ad Soyad')),
                         TextEntry::make('masked_identity')
                             ->label(__('Kimlik Numarası'))
-                            ->state(fn (KvkkRequest $record): ?string => KvkkLabels::maskedIdentity($record))
+                            ->state(fn (KvkkRequest $record): ?string => Format::maskedIdentity($record->national_id))
                             ->fontFamily(FontFamily::Mono)
                             ->visible(fn (): bool => KvkkRequestResource::allows('revealIdentity')),
                         TextEntry::make('email')
@@ -99,7 +100,7 @@ class KvkkRequestInfolist
                             ->url(fn (KvkkRequest $record): ?string => InboxLinks::customer($record->user)),
                         TextEntry::make('locale')
                             ->label(__('Dil'))
-                            ->formatStateUsing(fn (?string $state): ?string => filled($state) ? Locales::name($state) : $state),
+                            ->formatStateUsing(fn (?string $state): ?string => filled($state) ? Fields::localeLabel($state) : $state),
                         TextEntry::make('ip_address')
                             ->label(__('IP Adresi'))
                             ->fontFamily(FontFamily::Mono)

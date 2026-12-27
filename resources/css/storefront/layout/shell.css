@@ -653,9 +653,13 @@ img.brand-mark {
     flex-wrap: wrap;
   }
 
+  /* The field gives way before the menu wraps: it starts at its shortest
+     useful width and takes the room the menu leaves, up to 16rem. A language
+     with longer menu words (French) gets a narrower field, not a second row. */
   .top-bar__search {
-    flex: 0 1 16rem;
+    flex: 1 1 var(--container-3xs);
     min-width: 0;
+    max-width: 16rem;
   }
 
   .top-bar__action--desktop {
@@ -668,10 +672,15 @@ img.brand-mark {
 }
 
 /* Small desktop: the seven menu items need the room; search is the icon
-   (it opens the same palette) until the field fits again at 1280. */
+   (it opens the same palette) until the field fits again at 1280, and the
+   items stand closer so the menu stays on one row in every language. */
 @media (min-width: 1024px) and (max-width: 1279.98px) {
   .top-bar__search {
     display: none;
+  }
+
+  .top-nav__link {
+    padding-inline: var(--space-2);
   }
 
   .top-bar__search-button {
@@ -1024,11 +1033,20 @@ img.brand-mark {
   font-weight: var(--weight-semibold);
 }
 
+/* One column that never grows past its place: a long word
+   (“Lidmaatschapsovereenkomst”) is hyphenated inside it, it does not push
+   the list out of the page. */
 .site-footer__list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0 0 var(--space-3);
   list-style: none;
+  hyphens: auto;
+  hyphenate-limit-chars: 14 4 4;
+  -webkit-hyphenate-limit-before: 7;
+  -webkit-hyphenate-limit-after: 7;
+  overflow-wrap: break-word;
 }
 
 @media (min-width: 768px) {

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Shop;
 
 use App\Models\Campaign;
-use Illuminate\Http\RedirectResponse;
+use App\Support\Localization\Locales;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -20,10 +20,12 @@ use Illuminate\View\View;
  * show (/kampanyalar/{campaign}/): an ended campaign's address keeps
  * working for the links in old e-mails and ads: it says so at once and
  * offers everything valid now (campaign-expired). A running campaign has
- * no page of its own: its address leads where its card leads (cta_url,
- * else the campaigns page), with 302 so the address can become the ended
- * page later. An address in the other language's slug answers 301 to this
- * language's address; an inactive or not yet started campaign is 404.
+ * no page of its own: its address shows the campaigns page with that
+ * campaign large (200, no redirect before launch; the canonical address is
+ * the campaigns page), and becomes the ended page later. An address written with the other language's slug answers as
+ * this language's address does (200 in the language of the address, its
+ * canonical the campaign's own address; no redirect between the two); an
+ * inactive or not yet started campaign is 404.
  */
 class CampaignController
 {
@@ -38,19 +40,21 @@ class CampaignController
         ]);
     }
 
-    public function show(Request $request, Campaign $campaign): View|RedirectResponse
+    public function show(Request $request, Campaign $campaign): View
     {
-        if ($request->route()?->originalParameter('campaign') !== $campaign->getRouteKey()) {
-            return redirect()->route('campaign', $campaign, 301);
-        }
-
         abort_unless($campaign->is_active && ($campaign->starts_at === null || $campaign->starts_at->isPast()), 404);
 
-        if (! $campaign->is_ended) {
-            return redirect()->to(filled($campaign->cta_url) ? (string) $campaign->cta_url : route('campaigns'), 302);
-        }
-
         [$featured, $others] = $this->running();
+
+        if (! $campaign->is_ended) {
+            Locales::setAlternates(collect(Locales::all())->mapWithKeys(fn (string $code): array => [$code => Locales::in($code, fn (): string => route('campaigns'))])->all());
+
+            return view('pages.shop.campaigns', [
+                'featured' => $campaign,
+                'campaigns' => collect([$featured])->filter()->merge($others)->reject(fn (Campaign $other): bool => $other->is($campaign))->values(),
+                'ended' => Campaign::query()->ended()->where('is_active', true)->get(),
+            ]);
+        }
 
         return view('pages.shop.campaign-expired', [
             'campaign' => $campaign,

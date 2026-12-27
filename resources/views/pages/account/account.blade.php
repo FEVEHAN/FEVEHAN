@@ -48,7 +48,7 @@
                     <div class="stack stack--xs">
                       <p class="text-xs text-secondary">{{ __('Yaklaşan Gün') }}</p>
                       <h3 class="title-sm">{{ $upcoming['name'] }}</h3>
-                      <p class="text-sm text-secondary">{{ $upcoming['days'] === 0 ? __(':date · bugün.', ['date' => date_text($upcoming['date'], 'day')]) : __(':date · :count gün kaldı.', ['date' => date_text($upcoming['date'], 'day'), 'count' => $upcoming['days']]) }}@if ($upcoming['last_order']) {{ __('Hediye siparişi için son gün :date.', ['date' => date_text($upcoming['last_order'], 'day')]) }}@endif</p>
+                      <p class="text-sm text-secondary">{{ $upcoming['days'] === 0 ? __(':date · bugün.', ['date' => date_text($upcoming['date'], 'day')]) : trans_choice(':date · :count gün kaldı.', (int) $upcoming['days'], ['date' => date_text($upcoming['date'], 'day'), 'count' => $upcoming['days']]) }}@if ($upcoming['last_order']) {{ __('Hediye siparişi için son gün :date.', ['date' => date_text($upcoming['last_order'], 'day')]) }}@endif</p>
                     </div>
                     <div><x-button size="sm" :href="route('gift-guide')">{{ __('Hediye Seç') }}</x-button></div>
                   </li>
@@ -58,7 +58,7 @@
                     <div class="stack stack--xs">
                       <p class="text-xs text-secondary">{{ __('Değerlendirme') }}</p>
                       <h3 class="title-sm">{{ trans_choice(':count Ürün Sizi Bekliyor', $pendingReviews, ['count' => $pendingReviews]) }}</h3>
-                      <p class="text-sm text-secondary">{{ __('Her değerlendirmeye :points puan; ilkiyle sonraki siparişe :percent kupon.', ['points' => number_text((int) $loyaltyConfig['review_points']), 'percent' => percent((int) $loyaltyConfig['review_coupon_percent'])]) }}</p>
+                      <p class="text-sm text-secondary">{{ trans_choice('{1} Her değerlendirmeye :points puan; ilkiyle sonraki siparişe :percent kupon.|[0,*] Her değerlendirmeye :points puan; ilkiyle sonraki siparişe :percent kupon.', (int) $loyaltyConfig['review_points'], ['points' => number_text((int) $loyaltyConfig['review_points']), 'percent' => percent((int) $loyaltyConfig['review_coupon_percent'])]) }}</p>
                     </div>
                     <div><x-button size="sm" :href="route('account-reviews')">{{ __('Değerlendir') }}</x-button></div>
                   </li>

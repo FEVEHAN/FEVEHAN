@@ -98,7 +98,7 @@
     $applied = $listing->applied();
     $count = $listing->count();
 @endphp
-<x-layouts.store :title="$title" :description="$description" :current="'explore/'.$storefront->navKey($parent ?? $category)" :back="$parent !== null ? route('collection', $parent) : route('home')" :back-top="! $empty" :drawer="true" :canonical="! $empty || ! $listing->isFiltered()" :robots="$listing->isFiltered() || $listing->sort() !== \App\Enums\SortOption::Featured ? 'noindex, follow' : null">
+<x-layouts.store :title="$title" :description="$description" :current="'explore/'.$storefront->navKey($parent ?? $category)" :back="$parent !== null ? route('collection', $parent) : route('home')" :back-top="! $empty" :drawer="true" :canonical="! $empty || ! $listing->isFiltered()" :robots="$listing->robots()">
 <x-slot:head>
 @foreach ($structured as $data)
 <x-json-ld :data="$data" />
@@ -119,7 +119,7 @@
       <div class="stack stack--xl">
         <x-empty-state icon="filter" :title="__('Filtreyi Biraz Gevşetelim')">
           {{ $listing->emptyReason() }}
-          <x-slot:actions>@if ($listing->total() > 0)<x-button :href="$listing->baseUrl()">{{ __(':count Ürünün Tümünü Gör', ['count' => number_text($listing->total())]) }}</x-button>@endif<x-button :href="route('scent-finder')" icon-start="compass">{{ __('Koku Bulucuyu Dene') }}</x-button></x-slot:actions>
+          <x-slot:actions>@if ($listing->total() > 0)<x-button :href="$listing->baseUrl()">{{ trans_choice('{1} :count Ürünün Tümünü Gör|[0,*] :count Ürünün Tümünü Gör', $listing->total(), ['count' => number_text($listing->total())]) }}</x-button>@endif<x-button :href="route('scent-finder')" icon-start="compass">{{ __('Koku Bulucuyu Dene') }}</x-button></x-slot:actions>
         </x-empty-state>
 @php($nearby = $listing->nearby($giftCard))
 @if ($nearby !== [])
@@ -172,7 +172,7 @@
 <x-slot:after>
 <x-drawer id="filters" :title="__('Filtrele')" side="start" split>
   <x-slot:body id="filter-form-mobile" action="{{ $listing->baseUrl() }}" data-facet-count="{{ route('collection.facets', ['category' => $category->getKey()]) }}"><x-facets prefix="m" :facets="$facets" /></x-slot:body>
-  <x-slot:footer><x-button :href="$listing->clearUrl()">{{ __('Temizle') }}</x-button><x-button variant="primary" type="submit" form="filter-form-mobile" :disabled="$count === 0">{{ __(':count Ürünü Göster', ['count' => number_text($count)]) }}</x-button></x-slot:footer>
+  <x-slot:footer><x-button :href="$listing->clearUrl()">{{ __('Temizle') }}</x-button><x-button variant="primary" type="submit" form="filter-form-mobile" :disabled="$count === 0">{{ trans_choice('{1} :count Ürünü Göster|[0,*] :count Ürünü Göster', $count, ['count' => number_text($count)]) }}</x-button></x-slot:footer>
 </x-drawer>
 </x-slot:after>
 </x-layouts.store>

@@ -32,7 +32,7 @@
                     <x-field :label="__('Adres Başlığı')" id="addr-title" name="label" :value="old('label', $address?->title)" :hint="__('Örnek: Ev, İş, Annem')" maxlength="40" optional />
                     <x-field :label="__('Teslimat Notu')" id="addr-note" name="delivery_note" :value="old('delivery_note', $address?->delivery_note)" :placeholder="__('Örnek: Zili çalışmıyor, arayın.')" :hint="__('Kuryeye iletilir.')" maxlength="120" optional />
                   </div>
-                  <div class="choice-list"><x-choice :label="__('Varsayılan teslimat adresim olsun.')" name="is_default" :checked="$defaults['is_default']" /><x-choice :label="__('Fatura adresim de bu olsun.')" name="is_billing" :checked="$defaults['is_billing']" /></div>
+                  <div class="choice-list"><x-choice :label="__('Varsayılan teslimat adresim olsun.')" name="is_default" :checked="$defaults['is_default']" sent-with="first_name" /><x-choice :label="__('Fatura adresim de bu olsun.')" name="is_billing" :checked="$defaults['is_billing']" sent-with="first_name" /></div>
                 </x-settings-section>
                 <x-settings-section class="billing" :title="__('Fatura Bilgileri')" id="af-billing" :text="__('Bu adrese fatura kesildiğinde kullanılır. Bireysel faturada kimlik numarası isteğe bağlıdır.')">
                   <x-segmented name="billing_type" :options="['individual' => __('Bireysel'), 'corporate' => __('Kurumsal')]" :value="$billingType" :legend="__('Fatura Türü')" hide-legend input-class="billing__type" />
@@ -45,7 +45,7 @@
                       <x-field :label="__('Vergi Dairesi')" id="addr-tax-office" name="tax_office"><x-input id="addr-tax-office" name="tax_office" :value="old('tax_office', $address?->tax_office)" maxlength="80" data-required-if="billing_type=corporate" /></x-field>
                       <x-field :label="__('Vergi Numarası')" id="addr-tax-number" name="tax_number" :tip="__('10 hane. Şahıs şirketinde 11 haneli T.C. kimlik numarası.')"><x-input id="addr-tax-number" name="tax_number" :value="old('tax_number', $address?->tax_number)" inputmode="numeric" maxlength="11" pattern="[0-9]{10,11}" data-required-if="billing_type=corporate" data-validate="tax-id" /></x-field>
                     </div>
-                    <x-choice :label="__('e-Fatura mükellefiyim.')" name="e_invoice" :checked="(bool) $address?->e_invoice" :tip="__('Faturanız GİB üzerinden e-Fatura olarak kesilir.')" />
+                    <x-choice :label="__('e-Fatura mükellefiyim.')" name="e_invoice" :checked="(bool) $address?->e_invoice" sent-with="first_name" :tip="__('Faturanız GİB üzerinden e-Fatura olarak kesilir.')" />
                   </div>
                 </x-settings-section>
                 <div class="form-actions"><x-button variant="primary" type="submit">{{ __('Adresi Kaydet') }}</x-button><x-button variant="tertiary" :href="route('addresses')">{{ __('Vazgeç') }}</x-button></div>

@@ -69,7 +69,7 @@ class SettingsRules extends SettingsPage
                 ->columnSpanFull()
                 ->schema([
                     self::percent('rules.vat_rate', __('KDV Oranı (%)')),
-                    TimePicker::make('rules.pickup_hour')->label(__('Mağazadan Teslim İçin Hazır Olma Saati'))->seconds(false)->required(),
+                    TimePicker::make('rules.pickup_hour')->label(__('Kargonun Paketleri Aldığı Saat'))->helperText(__('Sipariş iptal sayfası son saat olarak bunu yazar.'))->seconds(false)->required(),
                     self::days('rules.return_days', __('İade Süresi (gün)')),
                     self::days('rules.return_code_days', __('İade Kodu Geçerlilik Süresi (gün)')),
                     self::days('rules.review_days', __('Teslimden Sonra Değerlendirme Süresi (gün)')),

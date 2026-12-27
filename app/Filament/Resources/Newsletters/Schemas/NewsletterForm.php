@@ -7,6 +7,7 @@ use App\Domain\Newsletter\AudienceQuery;
 use App\Enums\NewsletterAudience;
 use App\Filament\Resources\Campaigns\Schemas\CampaignForm;
 use App\Filament\Support\ContentFields;
+use App\Filament\Support\Fields;
 use App\Filament\Support\Options;
 use App\Filament\Support\RichText;
 use App\Support\Localization\Locales;
@@ -44,7 +45,7 @@ class NewsletterForm
                         ->live(),
                     TextEntry::make('audience_total')
                         ->label(__('Toplam Alıcı'))
-                        ->state(fn (Get $get): string => __(':count kişi', ['count' => number_text(self::total($get))])),
+                        ->state(fn (Get $get): string => trans_choice(':count kişi', self::total($get), ['count' => number_text(self::total($get))])),
                     TextEntry::make('pending_warning')
                         ->hiddenLabel()
                         ->color('warning')
@@ -52,7 +53,7 @@ class NewsletterForm
                         ->visible(fn (Get $get): bool => in_array(NewsletterAudience::Pending->value, (array) $get('audiences'), true)),
                     Select::make('locale')
                         ->label(__('Dil'))
-                        ->options(fn (): array => collect(Locales::all())->mapWithKeys(fn (string $locale): array => [$locale => mb_strtoupper($locale)])->all())
+                        ->options(fn (): array => Fields::localeOptions(true))
                         ->default(Locales::DEFAULT)
                         ->selectablePlaceholder(false)
                         ->required()
@@ -91,6 +92,7 @@ class NewsletterForm
                         ->acceptedFileTypes(['image/jpeg', 'image/png'])
                         ->maxSize(5120)
                         ->rule(Rule::dimensions()->minWidth(600)->maxWidth(8000))
+                        ->validationMessages(['dimensions' => __('Görsel en az 600, en çok 8000 piksel genişliğinde olmalı.')])
                         ->automaticallyResizeImagesMode('contain')
                         ->automaticallyResizeImagesToWidth('1200')
                         ->automaticallyUpscaleImagesWhenResizing(false)
@@ -103,7 +105,7 @@ class NewsletterForm
                         ->maxLength(160)
                         ->required(fn (Get $get): bool => filled($get('image')))
                         ->helperText(__('Görseli kapalı olan e-posta programlarında bunun yerine görünür.')),
-                    ContentFields::body('body')
+                    ContentFields::editor('body')
                         ->hiddenLabel(false)
                         ->label(__('Metin'))
                         ->toolbarButtons([

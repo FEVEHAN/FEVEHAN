@@ -75,18 +75,18 @@ class DsReadmeBlueprintTest extends TestCase
 
     public function test_the_templates_folder_holds_one_hundred_and_forty_three_pages_with_markdown_mirrors_and_the_english_copies(): void
     {
-        $this->assertCount(143, glob($this->ds('templates/*.html')));
+        $this->assertCount(144, glob($this->ds('templates/*.html')));
         $this->assertNotEmpty(glob($this->ds('templates/*.md')));
         $this->assertNotEmpty(glob($this->ds('templates/en/*.html')));
         $this->assertSame(count(glob($this->ds('templates/*.html'))), count(glob($this->ds('templates/en/*.html'))));
     }
 
-    public function test_the_emails_folder_holds_seventy_two_mails_in_two_languages_as_html_and_text(): void
+    public function test_the_emails_folder_holds_seventy_three_mails_in_two_languages_as_html_and_text(): void
     {
-        $this->assertCount(72, glob($this->ds('emails/*.html')));
-        $this->assertCount(72, glob($this->ds('emails/*.txt')));
-        $this->assertCount(72, glob($this->ds('emails/en/*.html')));
-        $this->assertCount(72, glob($this->ds('emails/en/*.txt')));
+        $this->assertCount(74, glob($this->ds('emails/*.html')));
+        $this->assertCount(74, glob($this->ds('emails/*.txt')));
+        $this->assertCount(74, glob($this->ds('emails/en/*.html')));
+        $this->assertCount(74, glob($this->ds('emails/en/*.txt')));
     }
 
     public function test_the_site_summaries_for_ai_and_search_tools_are_generated(): void
@@ -260,6 +260,20 @@ class DsReadmeBlueprintTest extends TestCase
         $this->assertStringContainsString('i18n:start', $this->file($this->ds('tools/build.py')).$this->file($this->ds('src/i18n.py')));
     }
 
+    public function test_the_legal_templates_carry_the_texts_the_shop_publishes(): void
+    {
+        $published = json_decode((string) file_get_contents(database_path('data/seed/pages.json')), true, flags: JSON_THROW_ON_ERROR);
+        $templates = json_decode((string) file_get_contents($this->ds('data/legal.json')), true, flags: JSON_THROW_ON_ERROR);
+        $fields = array_flip(['title', 'description', 'lead', 'summary', 'body', 'updated_label', 'version']);
+        $texts = array_filter(array_column($published, null, 'key'), fn (array $page): bool => filled($page['body']));
+
+        $this->assertSame(array_keys($texts), array_keys($templates));
+
+        foreach ($texts as $key => $page) {
+            $this->assertEquals(array_intersect_key($page, $fields), array_intersect_key($templates[$key], $fields), $key.': python3 tools/legal_import.py');
+        }
+    }
+
     public function test_the_store_is_blade_livewire_alpine_with_our_own_css_and_no_tailwind(): void
     {
         $package = json_decode(file_get_contents(base_path('package.json')), true);
@@ -293,13 +307,19 @@ class DsReadmeBlueprintTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/^\s*(import|export)\s/m', $this->file($this->ds('js/address.js')));
     }
 
-    public function test_the_service_worker_is_written_to_public_at_build_with_the_offline_addresses_the_hashed_precache_and_a_version_per_build(): void
+    public function test_the_service_worker_is_answered_by_a_route_with_the_offline_addresses_the_hashed_precache_and_a_version_per_build(): void
     {
         $worker = $this->file($this->ds('sw.js'));
 
         $this->assertStringContainsString('OFFLINE_URL', $worker);
         $this->assertStringContainsString('VERSION', $worker);
-        $this->assertFileExists(public_path('sw.js'));
-        $this->assertStringContainsString('/cevrimdisi/', file_get_contents(public_path('sw.js')));
+        $this->assertFileDoesNotExist(public_path('sw.js'));
+
+        $answered = (string) $this->get('/sw.js')->assertOk()->getContent();
+
+        $this->assertStringContainsString('/cevrimdisi/', $answered);
+        $this->assertStringContainsString('/en/offline/', $answered);
+        $this->assertMatchesRegularExpression("#'/build/assets/storefront-[A-Za-z0-9_-]{8}\.css'#", $answered);
+        $this->assertMatchesRegularExpression("/const VERSION = '[0-9a-f]{10}';/", $answered);
     }
 }

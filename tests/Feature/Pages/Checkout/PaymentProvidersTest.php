@@ -73,6 +73,24 @@ class PaymentProvidersTest extends CheckoutTestCase
         $this->assertSame('1881', Payment::query()->firstOrFail()->card_last4);
     }
 
+    public function test_iyzico_is_told_the_identity_number_of_the_invoice_or_the_end_consumers(): void
+    {
+        config([
+            'payments.driver' => 'iyzico',
+            'shop.payment.iyzico' => ['api_key' => 'iyzico-key', 'secret_key' => self::SECRET, 'base_url' => 'https://sandbox-api.iyzipay.com'],
+        ]);
+        Http::fake(['*' => Http::response(['status' => 'success', 'token' => 'tok-1', 'paymentPageUrl' => 'https://sandbox-cpp.iyzipay.com?token=tok-1'])]);
+
+        $this->addToCart($this->variant());
+        $this->post(route('checkout.store'), $this->guestForm(['payment_method' => 'card', 'billing' => ['national_id' => '10000000146']]))->assertRedirect(route('payment-3ds'));
+        $this->addToCart($this->variant());
+        $this->post(route('checkout.store'), $this->guestForm(['payment_method' => 'card']))->assertRedirect(route('payment-3ds'));
+
+        $numbers = Http::recorded()->map(fn (array $pair): mixed => $pair[0]->data()['buyer']['identityNumber'] ?? null)->filter()->values()->all();
+
+        $this->assertSame(['10000000146', '11111111111'], $numbers);
+    }
+
     public function test_an_iyzico_answer_with_a_wrong_signature_is_refused(): void
     {
         config([

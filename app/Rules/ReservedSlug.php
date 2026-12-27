@@ -24,7 +24,7 @@ class ReservedSlug implements ValidationRule
         'sitemap.xml', 'robots.txt', 'llms.txt', 'llms-full.txt', 'sw.js', 'manifest.webmanifest', 'favicon.ico',
         'blog', 'notalar', 'hesabim', 'odeme', 'sepet', 'arama', 'giris', 'kayit', 'cikis', 'favoriler',
         'siparis-takip', 'degerlendir', 'sifremi-unuttum', 'sifre-yenile', 'e-posta-dogrula', 'hesap-etkinlestir',
-        'e-posta-tercihleri', 'hediye-kartiniz', 'cevrimdisi', 'magaza', 'urun', 'urunler', 'kategori',
+        'e-posta-tercihleri', 'hediye-kartiniz', 'cevrimdisi', 'magaza', 'shop', 'urun', 'urunler', 'kategori',
         'koleksiyonlar', 'yasal', 'sayfa', 'etiket', 'marka', 'en-yeniler', 'cok-satanlar', 'davet',
     ];
 

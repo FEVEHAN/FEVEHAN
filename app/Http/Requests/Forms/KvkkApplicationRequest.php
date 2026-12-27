@@ -92,7 +92,7 @@ class KvkkApplicationRequest extends FormRequest
             'requests.*' => __('En az bir talep seçin.'),
             'details.required' => __('Talebinizi, ilgili sipariş ya da hesap bilgisiyle birlikte yazın.'),
             'details.*' => __('Açıklama en fazla :max karakter olabilir.', ['max' => self::DETAILS_LIMIT]),
-            'attachments.max' => __('En çok :max belge ekleyebilirsiniz.', ['max' => self::ATTACHMENT_LIMIT]),
+            'attachments.max' => trans_choice('{1} En çok :max belge ekleyebilirsiniz.|[0,*] En çok :max belge ekleyebilirsiniz.', (int) (self::ATTACHMENT_LIMIT), ['max' => self::ATTACHMENT_LIMIT]),
             'attachments.*' => __('Belgeyi PDF ya da fotoğraf olarak ekleyin; en çok 10 MB.'),
             'reply_by.*' => __('Yanıtı nasıl almak istediğinizi seçin.'),
             'declaration.*' => __('Başvuruyu göndermek için beyanı onaylayın.'),

@@ -39,6 +39,15 @@ class LoyaltyPagesTest extends AccountMemberTestCase
     }
 
     #[Test]
+    public function no_coupon_promises_a_second_coupon_on_the_same_order(): void
+    {
+        $this->actingAs($this->elif)->get(route('coupons'))->assertOk()
+            ->assertSee('data-copy="KARGO0"', false)
+            ->assertSee('Puanla birlikte kullanılır')
+            ->assertDontSee('Başka kuponla birlikte kullanılır');
+    }
+
+    #[Test]
     public function a_public_coupon_is_kept_in_the_account(): void
     {
         $this->actingAs($this->elif)

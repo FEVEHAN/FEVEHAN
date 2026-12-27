@@ -15,7 +15,9 @@ use Illuminate\Validation\ValidationException;
  * route key is the slug in the page's language (Turkish when the
  * translation has none) and route binding finds the record by that slug.
  * A slug may appear once among the records sharing the section
- * (sectionSlugSiblings(): posts, categories and authors share /blog/).
+ * (sectionSlugSiblings(): posts, categories and authors share /blog/), in
+ * whichever language: an address answers in both languages with either
+ * language's slug (findBySlug), so one word belongs to one record.
  *
  * @mixin Model
  */
@@ -49,9 +51,10 @@ trait HasSectionSlug
 
     /**
      * The page's language first, then any language: an English page whose
-     * record has no English slug links with the Turkish one, and an old
-     * link in the other language still finds the record (the controller
-     * redirects to the canonical address).
+     * record has no English slug links with the Turkish one, and an
+     * address written with the other language's slug still finds the
+     * record: the page answers 200 in the language of the address and
+     * names the record's own address as canonical (no redirect).
      */
     public function resolveRouteBinding($value, $field = null): ?Model
     {
@@ -122,7 +125,7 @@ trait HasSectionSlug
             foreach (static::sectionSlugSiblings() as $class) {
                 $taken = $class::query()
                     ->withoutGlobalScope(SoftDeletingScope::class)
-                    ->where('slug->'.$locale, $slug)
+                    ->where(fn (Builder $query) => collect(Locales::known())->each(fn (string $known) => $query->orWhere('slug->'.$known, $slug)))
                     ->when($class === static::class && $this->exists, fn (Builder $query) => $query->whereKeyNot($this->getKey()))
                     ->first();
 
@@ -133,11 +136,27 @@ trait HasSectionSlug
                     throw ValidationException::withMessages([
                         "slug.{$locale}" => __('“:slug” adresi zaten kullanılıyor: :record.', [
                             'slug' => $slug,
-                            'record' => class_basename($class).' “'.$label.'” (#'.$taken->getKey().')',
+                            'record' => self::sectionRecordKind($class).' “'.$label.'” (#'.$taken->getKey().')',
                         ]),
                     ]);
                 }
             }
         }
+    }
+
+    /**
+     * "Blog yazısı", "Kampanya": what kind of record holds a slug, for the conflict message.
+     *
+     * @param  class-string<Model>  $class
+     */
+    private static function sectionRecordKind(string $class): string
+    {
+        return match (class_basename($class)) {
+            'BlogPost' => __('Blog yazısı'),
+            'BlogCategory' => __('Blog konusu'),
+            'Author' => __('Blog yazarı'),
+            'Campaign' => __('Kampanya'),
+            default => class_basename($class),
+        };
     }
 }

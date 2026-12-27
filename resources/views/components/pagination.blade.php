@@ -32,7 +32,7 @@
 @php
     $total = method_exists($paginator, 'total') ? $paginator->total() : $paginator->count();
     $shown = (int) ($paginator->lastItem() ?? 0);
-    $status ??= __(':total üründen :shown tanesini görüntülüyorsunuz.', ['total' => number_text($total), 'shown' => number_text($shown)]);
+    $status ??= trans_choice(':total üründen :shown tanesini görüntülüyorsunuz.', (int) $total, ['total' => number_text($total), 'shown' => number_text($shown)]);
 @endphp
 <div {{ $attributes->class(['load-more']) }}>
   <p class="load-more__status" aria-live="polite">{{ $status }}</p>

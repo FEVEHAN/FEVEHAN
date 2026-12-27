@@ -786,6 +786,8 @@
         count += qty;
         var totalEl = $('[data-line-total]', line);
         if (totalEl) totalEl.textContent = money(sum, true);
+        var approxEl = $('[data-line-approx]', line);
+        if (approxEl) approxEl.textContent = E.approx(sum);
         var unitEl = $('[data-line-unit]', line);
         if (unitEl) {
           unitEl.hidden = qty < 2;
@@ -805,6 +807,7 @@
       setRow('shipping', shipping ? money(shipping, true) : t('Ücretsiz'));
       var text = money(total, true);
       $$('[data-cart-total]').forEach(function (el) { el.textContent = text; });
+      $$('[data-cart-approx]').forEach(function (el) { el.textContent = E.approx(total); });
       $$('[data-cart-count]').forEach(function (el) { el.textContent = String(count); });
       $$('a[href$="/cart.html"] .badge--count').forEach(function (el) { el.textContent = String(count); });
       var meter = $('[data-shipping-meter]');
@@ -836,7 +839,7 @@
 
   /* ---- Gift card: form[data-gift-card] (decision 0123) -------------------
      The card beside the form follows it: the amount (a chosen one or the
-     one typed), who it is for, the expiry two years from the send date.
+     one typed), who it is for, the expiry two years from the purchase day (today).
      The summary under it repeats the recipient, the day it goes, until
      when it lasts and the note; a row not filled in yet is data-empty.
      The server renders the first state; Livewire may re-render it, this
@@ -847,12 +850,11 @@
     form.setAttribute('data-gift-card-ready', '');
     var money = E.money;
     var lang = (document.documentElement.lang || 'tr').split('-')[0];
-    var locale = lang === 'en' ? 'en-GB' : 'tr-TR';
+    var locale = lang === 'en' ? 'en-GB' : lang === 'tr' ? 'tr-TR' : lang;
     var min = Number(form.getAttribute('data-gift-card-min'));
     var max = Number(form.getAttribute('data-gift-card-max'));
-    var range = lang === 'en'
-      ? 'TRY ' + min.toLocaleString(locale) + '–' + max.toLocaleString(locale)
-      : min.toLocaleString(locale) + '–' + max.toLocaleString(locale) + ' TL';
+    var span = min.toLocaleString(locale) + '–' + max.toLocaleString(locale);
+    var range = lang === 'tr' ? span + ' TL' : E.codeFirst(lang) ? 'TRY ' + span : span + ' TRY';
     var card = $('[data-gc-card]');
     function field(name) { var el = form.elements[name]; return el && el.value ? el.value.trim() : ''; }
     function set(key, text, empty) {
@@ -862,7 +864,7 @@
       });
     }
     function day(date, withDay) {
-      return date.toLocaleDateString(locale, withDay ? { day: 'numeric', month: 'long', year: 'numeric' } : { month: 'long', year: 'numeric' });
+      return E.dateText(date, lang, withDay ? { day: 'numeric', month: 'long', year: 'numeric' } : { month: 'long', year: 'numeric' });
     }
     function sync() {
       var chosen = form.querySelector('input[name="amount"]:checked');
@@ -874,6 +876,7 @@
       }
       set('[data-gc-amount]', amount ? money(amount) : range);
       set('[data-gc-price]', amount ? money(amount, true) : range);
+      set('[data-gc-approx]', amount ? E.approx(amount) : '');
       var delivery = form.querySelector('input[name="delivery"]:checked');
       var self = delivery && delivery.value === 'self';
       var name = field('recipient_name');
@@ -891,7 +894,7 @@
       var sendDate = self ? '' : field('send_date');
       var date = sendDate ? new Date(sendDate + 'T12:00:00') : new Date();
       set('[data-gc-when]', sendDate ? day(date, true) : t('Ödeme onaylanınca, birkaç dakika içinde'));
-      var ends = new Date(date.getTime());
+      var ends = new Date();
       ends.setFullYear(ends.getFullYear() + 2);
       set('[data-gc-expires]', day(ends, false));
       set('[data-gc-until]', t(':date tarihine kadar', { date: day(ends, true) }));
@@ -907,9 +910,80 @@
     form.addEventListener('change', sync);
     sync();
   }
+  /* ---- Live summary: form[data-live-summary="region id"] -------------------
+     The cancel and the return form: the amounts beside the form follow the
+     chosen products and quantities. The page answers them itself
+     (?summary=1&items[]=…) and only the region is swapped, so the sums stay
+     the server's. When they cannot be read, no old amount is left standing. */
+  function mountLiveSummary(form) {
+    var region = document.getElementById(form.getAttribute('data-live-summary'));
+    if (!region || form.hasAttribute('data-live-summary-ready') || typeof window.fetch !== 'function') return;
+    form.setAttribute('data-live-summary-ready', '');
+    var choice = /^(items|quantities)\[/;
+    var requestId = 0;
+    function refresh() {
+      var seq = ++requestId;
+      var query = new URLSearchParams('summary=1');
+      new FormData(form).forEach(function (value, name) { if (choice.test(name)) query.append(name, value); });
+      region.setAttribute('aria-busy', 'true');
+      fetch(window.location.pathname + '?' + query, { credentials: 'same-origin' }).then(function (response) {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.text();
+      }).then(function (html) {
+        if (seq !== requestId) return;
+        var next = new DOMParser().parseFromString(html, 'text/html').getElementById(region.id);
+        // The order moved on meanwhile (shipped, cancelled): the page says so itself.
+        if (!next) { window.location.reload(); return; }
+        region.innerHTML = next.innerHTML;
+        region.removeAttribute('aria-busy');
+        var total = $('.totals__row--total', region);
+        if (total) E.announce(t(':label: :value', { label: $('dt', total).textContent, value: $('dd', total).textContent }));
+      }).catch(function () {
+        if (seq !== requestId) return;
+        var note = document.createElement('p');
+        note.className = 'text-sm text-secondary';
+        note.textContent = t('Tutar şu an hesaplanamadı; seçiminiz yine de geçerli.');
+        $$('dl, p', region).forEach(function (el) { el.parentNode.removeChild(el); });
+        region.appendChild(note);
+        region.removeAttribute('aria-busy');
+        E.announce(note.textContent);
+      });
+    }
+    form.addEventListener('change', function (event) { if (choice.test(event.target.name || '')) refresh(); });
+    // The browser put an earlier choice back (Back, reload): the amounts follow it.
+    if (Array.prototype.some.call(form.elements, function (el) {
+      if (!choice.test(el.name || '')) return false;
+      return el.type === 'checkbox' ? el.checked !== el.defaultChecked
+        : !!(el.selectedOptions && el.selectedOptions[0]) && !el.selectedOptions[0].defaultSelected;
+    })) refresh();
+  }
+  /* ---- Typed fields: form[data-keeps="form id"] ---------------------------
+     The code box and the sign-in dialog are forms of their own on the cart
+     and the checkout: what was typed in the page's form goes along with
+     them, so the page comes back with it. Card details stay behind. */
+  function mountKeeper(form) {
+    if (form.hasAttribute('data-keeps-ready')) return;
+    form.setAttribute('data-keeps-ready', '');
+    form.addEventListener('submit', function () {
+      var page = document.getElementById(form.getAttribute('data-keeps'));
+      if (!page) return;
+      var typed = new FormData(page);
+      ['_token', 'card_number', 'card_holder', 'card_expiry', 'card_cvc', 'payment_token'].forEach(function (name) { typed.delete(name); });
+      var kept = $('input[name="typed_fields"]', form);
+      if (!kept) {
+        kept = document.createElement('input');
+        kept.type = 'hidden';
+        kept.name = 'typed_fields';
+        form.appendChild(kept);
+      }
+      kept.value = new URLSearchParams(typed).toString();
+    });
+  }
   window.EnhanceModules.fields = function (scope) {
     $$('form[data-checkout]', scope).forEach(mountCheckout);
     $$('form[data-cart]', scope).forEach(mountCart);
+    $$('form[data-live-summary]', scope).forEach(mountLiveSummary);
+    $$('form[data-keeps]', scope).forEach(mountKeeper);
     $$('[data-engrave]', scope).forEach(function (field) { if (field.value) engrave(field); });
     $$('[data-validate]', scope).forEach(function (input) { if (input.value) validate(input); });
     $$('[data-countdown]', scope).forEach(mountCountdown);

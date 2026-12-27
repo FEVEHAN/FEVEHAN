@@ -4,7 +4,9 @@
     important days of the year to switch on; the customer's own days (each
     row its own form: the switch saves at once with JavaScript, "Sil"
     deletes); a new day or the one being changed (?edit=id); refills
-    (estimated run-out day). Reminder e-mails are not marketing messages.
+    (estimated run-out day). Reminder e-mails carry gift ideas, so they need
+    the e-mail consent (emailConsent) and their switch in İletişim
+    Tercihlerim (switchedOff: one of the two is off); the alert says so.
 --}}
 @php
     $hidden = ['<span class="visually-hidden">'];
@@ -25,6 +27,11 @@
 <x-layouts.account :title="__('Hatırlatıcılar')" current="reminders" :description="__('Önemli günler ve sizin günleriniz; hediyeyi zamanında seçmeniz için.')">
 @if (session('status'))
               <x-alert kind="success" role="status">{{ session('status') }}</x-alert>
+@endif
+@if (! $emailConsent)
+              <x-alert kind="warning" :title="__('E-posta İzniniz Kapalı')">{{ __('Hatırlatmalar yalnız e-posta izniniz açıkken gider; günleriniz burada kayıtlı kalır.') }}<x-slot:actions><x-button size="sm" :href="route('communication').'#cm-promo'">{{ __('İzni Aç') }}</x-button></x-slot:actions></x-alert>
+@elseif ($switchedOff)
+              <x-alert kind="info" :title="__('Bazı Hatırlatmalar Kapalı')">{{ __('Önemli gün ya da bitmeden önce hatırlatmasını İletişim Tercihlerim’den kapattınız; açana kadar yazmayız.') }}<x-slot:actions><x-button size="sm" :href="route('communication').'#cm-remind'">{{ __('Tercihleri Aç') }}</x-button></x-slot:actions></x-alert>
 @endif
               <section class="card stack stack--md" aria-labelledby="rm-up">
                 <h2 class="title-md" id="rm-up">{{ __('Yaklaşanlar') }}</h2>
@@ -71,7 +78,7 @@
                     <x-field :label="__('Ne Zaman Hatırlatalım?')" id="rm-before" name="remind_days_before" required><x-select id="rm-before" name="remind_days_before" :options="$daysBefore" :value="old('remind_days_before', $editing?->days_before ?? 7)" :placeholder="__('Seçin')" required /></x-field>
                     <x-field :label="__('Kimin İçin?')" id="rm-for" name="recipient" :hint="__('Hediye önerilerini buna göre seçeriz.')" optional><x-select id="rm-for" name="recipient" :options="$recipients" :value="old('recipient', $editing?->recipient)" :placeholder="__('Seçin')" /></x-field>
                   </div>
-                  <x-choice :label="__('Her yıl tekrarla.')" name="yearly" :checked="$editing ? $editing->repeats_yearly : true" />
+                  <x-choice :label="__('Her yıl tekrarla.')" name="yearly" :checked="$editing ? $editing->repeats_yearly : true" sent-with="title" />
                   @if ($editing)<div class="cluster">@else<div>@endif
 @if ($editing)
                     <x-button variant="primary" type="submit">{{ __('Hatırlatıcıyı Kaydet') }}</x-button><x-button variant="tertiary" :href="route('reminders')">{{ __('Vazgeç') }}</x-button>
@@ -97,5 +104,5 @@
                 </x-date-list>
 @endif
               </x-settings-section>
-              <p class="text-sm text-secondary">{{ tagged(__('Hatırlatma e-postası kampanya iletisi değildir; içinde hediye önerileri ve hediye paketi bağlantısı bulunur. <0>İletişim Tercihlerim</0>'), ['<a href="'.e(route('communication')).'">']) }}</p>
+              <p class="text-sm text-secondary">{{ tagged(__('Hatırlatma e-postalarında hediye önerileri de bulunur; bu yüzden yalnız e-posta izniniz açıkken göndeririz. <0>İletişim Tercihlerim</0>'), ['<a href="'.e(route('communication')).'">']) }}</p>
 </x-layouts.account>

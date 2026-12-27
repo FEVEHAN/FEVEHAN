@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Account;
 
+use App\Domain\Orders\OrderStatusTransitions;
+use App\Domain\Orders\RefundDestination;
+use App\Domain\Returns\OrderLines;
 use App\Domain\Returns\OrderPresenter;
 use App\Domain\Returns\ReturnRequestService;
 use App\Domain\Returns\ReturnWindow;
@@ -13,10 +16,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Account\ReturnStoreRequest;
 use App\Models\FormSubmission;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\ReturnRequest;
 use App\Models\User;
+use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -28,16 +34,27 @@ use Illuminate\View\View;
  */
 class ReturnController extends Controller
 {
-    public function create(Order $order): View
+    /** The first line that can be returned chosen; ?summary=1 with items[] and quantities[]: the amounts of that choice (js fields › live summary). */
+    public function create(Request $request, Order $order): View
     {
         Gate::authorize('requestReturn', $order);
 
         $order->load(['items.product.images', 'items.variant', 'returns.items', 'payments']);
+        $window = new ReturnWindow($order);
+        $open = $order->items->mapWithKeys(fn (OrderItem $item): array => [(int) $item->getKey() => $window->returnableQuantity($item)])->filter()->all();
+        $units = OrderLines::chosen($request, $open, array_slice($open, 0, 1, true));
+        $parts = $window->refundParts($units);
 
         return view('pages.account.return-request', [
             'order' => $order,
-            'window' => new ReturnWindow($order),
+            'window' => $window,
             'presenter' => new OrderPresenter($order),
+            'units' => $units,
+            'parts' => $parts,
+            'points' => $window->points($units),
+            'destination' => RefundDestination::ofAmount($order, $parts['total'], $window->addedPart($units)),
+            'toGiftCard' => $window->returnsToGiftCard(),
+            'needsAccount' => $window->needsRefundAccount(),
         ]);
     }
 
@@ -52,10 +69,12 @@ class ReturnController extends Controller
             (string) $request->validated('return_method'),
             (string) $request->validated('refund_method'),
             array_values((array) $request->file('photos', [])),
+            unopened: $request->unopened(),
+            account: $request->account(),
         );
 
         return redirect()->route('return-detail', $return)->setStatusCode(303)
-            ->with('status', __('İade talebiniz alındı. İade kodunuz aşağıda; e-posta ve SMS ile de gönderdik.'));
+            ->with('status', __('İade talebiniz alındı. İade kodunuz aşağıda; e-postayla da gönderdik.'));
     }
 
     public function index(Request $request): View
@@ -65,7 +84,7 @@ class ReturnController extends Controller
 
         $returns = ReturnRequest::query()
             ->where('user_id', $user->getKey())
-            ->with(['order.payments', 'items.orderItem.product.images'])
+            ->with(['order.payments', 'items.orderItem.product.images', 'paymentRefunds'])
             ->latest()
             ->latest('id')
             ->get();
@@ -124,15 +143,33 @@ class ReturnController extends Controller
             ->with('status', __('Boş kap gönderiminiz alındı. Kurye için size e-postayla gün ve saat önereceğiz.'));
     }
 
-    public function show(ReturnRequest $return): View
+    public function show(ReturnRequest $return, OrderStatusTransitions $transitions): View
     {
         Gate::authorize('show', $return);
 
-        $return->load(['order.payments', 'order.items', 'items.orderItem.product.images', 'items.orderItem.variant']);
+        $return->load(['order.payments', 'order.items.product', 'order.returns.items', 'items.orderItem.product.images', 'items.orderItem.variant', 'paymentRefunds']);
+        $units = $return->items->groupBy('order_item_id')->map(fn (Collection $lines): int => (int) $lines->sum('quantity'))->all();
 
         return view('pages.account.return-detail', [
             'return' => $return,
-            'presenter' => new OrderPresenter($return->order),
+            'parts' => $transitions->refundParts($return),
+            'points' => (new ReturnWindow($return->order))->points($units, $return),
+            'renewable' => $transitions->canRenewReturnCode($return),
         ]);
+    }
+
+    /** “Yeni Kod Al”: the drop-off code's days are over and the parcel is still with the customer. */
+    public function renewCode(ReturnRequest $return, OrderStatusTransitions $transitions): RedirectResponse
+    {
+        Gate::authorize('show', $return);
+
+        try {
+            $transitions->renewReturnCode($return);
+        } catch (DomainException) {
+            return redirect()->route('return-detail', $return)->setStatusCode(303);
+        }
+
+        return redirect()->route('return-detail', $return)->setStatusCode(303)
+            ->with('status', __('Yeni iade kodunuz hazır; e-postayla da gönderdik.'));
     }
 }

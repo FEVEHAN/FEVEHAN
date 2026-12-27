@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Domain\Auth\LoginCodes;
 use App\Domain\Auth\SignInRecorder;
+use App\Domain\Auth\TwoFactor;
 use App\Http\Requests\Auth\EmailOnlyRequest;
 use App\Http\Requests\Auth\LoginCodeRequest;
 use App\Models\User;
@@ -15,7 +16,9 @@ use Illuminate\View\View;
  * Sign in without a password (pages_account.verify_code): the address
  * gets a six-digit code (LoginCodes: ten minutes, hashed, five tries);
  * the same page answers whether the address has an account or not. The
- * code proves the inbox, so an unverified address becomes verified.
+ * code proves the inbox, so an unverified address becomes verified. It
+ * stands for the password only: with two-step verification on, the second
+ * step still comes (decision 0190).
  * Limiters: "code" for the tries, "resend" for new codes.
  */
 class LoginCodeController
@@ -28,7 +31,7 @@ class LoginCodeController
         ]);
     }
 
-    public function store(LoginCodeRequest $request, LoginCodes $codes): RedirectResponse
+    public function store(LoginCodeRequest $request, LoginCodes $codes, TwoFactor $twoFactor): RedirectResponse
     {
         if ($codes->pendingEmail() === null) {
             return redirect()->route('verify-code', status: 303)
@@ -45,6 +48,12 @@ class LoginCodeController
 
         if ($result->email_verified_at === null) {
             $result->forceFill(['email_verified_at' => now()])->save();
+        }
+
+        if ($result->hasTwoFactor()) {
+            $twoFactor->hold($request->session(), $result, false);
+
+            return redirect()->route('two-factor', status: 303);
         }
 
         SignInRecorder::method('code');

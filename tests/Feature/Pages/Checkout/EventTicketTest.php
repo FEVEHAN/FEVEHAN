@@ -155,10 +155,24 @@ class EventTicketTest extends CheckoutTestCase
     {
         $order = $this->placeTransferOrder($this->seats());
         $flow = app(OrderStatusTransitions::class);
+        $this->assertFalse($flow->canShip($order));
+
         $flow->markPaid($order, User::factory()->create());
 
         $order = $order->fresh();
+        $this->assertSame('delivered', $order->status->value);
         $this->assertFalse($flow->canShip($order));
+        $this->assertFalse($flow->canDeliver($order));
+    }
+
+    public function test_the_team_can_close_one_the_workshop_took_up_before_its_payment(): void
+    {
+        $order = $this->placeTransferOrder($this->seats());
+        $flow = app(OrderStatusTransitions::class);
+        $flow->process($order, User::factory()->create());
+
+        $order = $order->fresh();
+        $this->assertSame('processing', $order->status->value);
         $this->assertTrue($flow->canDeliver($order));
 
         $flow->deliver($order);

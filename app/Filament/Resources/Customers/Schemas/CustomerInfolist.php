@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Customers\Schemas;
 
 use App\Filament\Resources\Shared\Display;
+use App\Filament\Support\Fields;
 use App\Models\User;
 use App\Support\Localization\Locales;
 use Filament\Infolists\Components\IconEntry;
@@ -25,7 +26,7 @@ class CustomerInfolist
             ->components([
                 Section::make(__('Profil'))
                     ->columns(2)
-                    ->columnSpan(['default' => 3, 'xl' => 2])
+                    ->columnSpan(['default' => 'full', 'xl' => 2])
                     ->schema([
                         TextEntry::make('customer_number')
                             ->label(__('Müşteri No'))
@@ -45,7 +46,7 @@ class CustomerInfolist
                                 : ($record->phone_verified_at !== null ? __('Doğrulandı.') : __('Doğrulanmadı.'))),
                         TextEntry::make('locale')
                             ->label(__('Dil'))
-                            ->formatStateUsing(fn (?string $state): string => Locales::name($state ?: Locales::DEFAULT)),
+                            ->formatStateUsing(fn (?string $state): string => Fields::localeLabel($state ?: Locales::DEFAULT)),
                         TextEntry::make('birth_date')
                             ->label(__('Doğum Günü'))
                             ->formatStateUsing(fn ($state): ?string => Display::date($state))
@@ -73,7 +74,7 @@ class CustomerInfolist
                             ->columnSpanFull(),
                     ]),
                 Section::make(__('Sadakat'))
-                    ->columnSpan(['default' => 3, 'xl' => 1])
+                    ->columnSpan(['default' => 'full', 'xl' => 1])
                     ->schema([
                         TextEntry::make('loyaltyAccount.tier')
                             ->label(__('Seviye'))
@@ -81,7 +82,7 @@ class CustomerInfolist
                             ->placeholder(__('Üye')),
                         TextEntry::make('loyaltyAccount.balance_available')
                             ->label(__('Kullanılabilir Puan'))
-                            ->formatStateUsing(fn (?int $state): string => __(':points puan (:value)', [
+                            ->formatStateUsing(fn (?int $state): string => trans_choice(':points puan (:value)', (int) $state, [
                                 'points' => number_text((int) $state),
                                 'value' => Display::money((int) $state * (int) config('loyalty.point_value')),
                             ]))
@@ -101,7 +102,7 @@ class CustomerInfolist
                     ]),
                 Section::make(__('İletişim İzinleri'))
                     ->description(__('Ticari elektronik ileti izinleri; panelden verilmez, yalnız geri çekilir.'))
-                    ->columns(['default' => 2, 'lg' => 4])
+                    ->columns(['default' => 1, 'sm' => 2, 'lg' => 4])
                     ->columnSpanFull()
                     ->schema([
                         IconEntry::make('marketing_email')

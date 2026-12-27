@@ -61,7 +61,7 @@ final class ReviewActions
 
                 Notification::make()
                     ->success()
-                    ->title(__('Değerlendirme yayınlandı'))
+                    ->title(__('Değerlendirme Yayınlandı'))
                     ->body($review->rewarded_points > 0 ? __(':points puan verildi.', ['points' => $review->rewarded_points]) : null)
                     ->send();
             });
@@ -81,7 +81,7 @@ final class ReviewActions
             ->action(function (Review $record, array $data): void {
                 app(ReviewModeration::class)->reject($record, self::reason($data['reason'], $data['note'] ?? null));
 
-                Notification::make()->success()->title(__('Değerlendirme reddedildi'))->send();
+                Notification::make()->success()->title(__('Değerlendirme reddedildi.'))->send();
             });
     }
 
@@ -104,7 +104,7 @@ final class ReviewActions
             ->action(function (Review $record, array $data): void {
                 app(ReviewModeration::class)->reply($record, $data['reply'] ?? null);
 
-                Notification::make()->success()->title(__('Yanıt kaydedildi'))->send();
+                Notification::make()->success()->title(__('Yanıt kaydedildi.'))->send();
             });
     }
 
@@ -116,12 +116,13 @@ final class ReviewActions
             ->color('danger')
             ->visible(fn (Review $record): bool => $record->status === ReviewStatus::Published)
             ->authorize(fn (): bool => ReviewResource::allows('moderate'))
-            ->requiresConfirmation()
-            ->modalDescription(__('Kurallara aykırı olduğu sonradan anlaşılan değerlendirme kaldırılır; verilen puan geri alınır, kullanılmamış kupon kapanır.'))
-            ->action(function (Review $record): void {
-                app(ReviewModeration::class)->remove($record);
+            ->modalHeading(__('Değerlendirmeyi Yayından Kaldır'))
+            ->modalDescription(__('Kurallara aykırı olduğu sonradan anlaşılan değerlendirme kaldırılır; verilen puan geri alınır, kullanılmamış kupon kapanır.').' '.__('Müşteriye gerekçeyle birlikte e-posta gider.'))
+            ->schema(self::reasonFields())
+            ->action(function (Review $record, array $data): void {
+                app(ReviewModeration::class)->remove($record, self::reason($data['reason'], $data['note'] ?? null));
 
-                Notification::make()->success()->title(__('Değerlendirme yayından kaldırıldı'))->send();
+                Notification::make()->success()->title(__('Değerlendirme yayından kaldırıldı.'))->send();
             });
     }
 

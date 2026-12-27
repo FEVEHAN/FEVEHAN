@@ -20,6 +20,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 use Propaganistas\LaravelPhone\PhoneNumber;
 use Symfony\Component\HttpFoundation\Response;
@@ -44,7 +45,10 @@ class ProfileController extends Controller
             'phone' => self::nationalPhone($user->phone, $user->phone_country),
             'birthMax' => now()->subYears(16)->toDateString(),
             'export' => $export,
-            'exportUrl' => $export !== null ? AuthLinks::dataExport($export) : null,
+            /* On the page the link speaks the page's language (the e-mail's link speaks the member's: AuthLinks::dataExport). */
+            'exportUrl' => $export !== null
+                ? URL::temporarySignedRoute('data-export', $export->expires_at ?? now()->addDays(DataExport::DOWNLOAD_DAYS), ['t' => $export->token])
+                : null,
             'exportPending' => $export === null && $user->dataExports()->whereNull('ready_at')->exists(),
         ]);
     }
@@ -95,7 +99,7 @@ class ProfileController extends Controller
         $exports->request($user);
 
         return redirect()->to(route('profile').'#pf-data', Response::HTTP_SEE_OTHER)
-            ->with('status', __('Veri kopyanızı hazırlıyoruz. Hazır olunca :email adresine indirme bağlantısı göndereceğiz; bağlantı :days gün geçerli.', [
+            ->with('status', trans_choice('{1} Veri kopyanızı hazırlıyoruz. Hazır olunca :email adresine indirme bağlantısı göndereceğiz; bağlantı :days gün geçerli.|[0,*] Veri kopyanızı hazırlıyoruz. Hazır olunca :email adresine indirme bağlantısı göndereceğiz; bağlantı :days gün geçerli.', (int) (DataExport::DOWNLOAD_DAYS), [
                 'email' => $user->email,
                 'days' => DataExport::DOWNLOAD_DAYS,
             ]));
@@ -168,7 +172,7 @@ class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->to(route('home'), Response::HTTP_SEE_OTHER)
-            ->with('status', __('Hesabınız kapatıldı ve :days gün sonra kalıcı olarak silinecek. Bu sürede giriş yaparsanız silme iptal olur.', ['days' => AccountDeletion::GRACE_DAYS]));
+            ->with('status', trans_choice('{1} Hesabınız kapatıldı ve :days gün sonra kalıcı olarak silinecek. Bu sürede giriş yaparsanız silme iptal olur.|[0,*] Hesabınız kapatıldı ve :days gün sonra kalıcı olarak silinecek. Bu sürede giriş yaparsanız silme iptal olur.', (int) (AccountDeletion::GRACE_DAYS), ['days' => AccountDeletion::GRACE_DAYS]));
     }
 
     /** "+905320000000" → "532 000 00 00" (the number as typed into the one box). */

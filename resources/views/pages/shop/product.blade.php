@@ -40,7 +40,7 @@
   <meta property="{{ $property }}" content="{{ $content }}">
 @endforeach
 <x-json-ld :data="$schema" />
-<x-shell.analytics-events :events="[['name' => 'view_item', 'params' => ['currency' => 'TRY', 'value' => ($price = (int) ($product->defaultVariant()?->price ?? 0)) / 100, 'items' => [['item_id' => $sku ?: (string) $product->getKey(), 'item_name' => $product->name, 'item_category' => $product->category?->name, 'price' => $price / 100]]]]]" />
+<x-shell.analytics-events :events="[['name' => 'view_item', 'params' => ['currency' => 'TRY', 'value' => ($price = (int) ($product->defaultVariant()?->price ?? 0)) / 100, 'items' => [\App\Domain\Analytics\Ga4::item($product)]]]]" />
 </x-slot:head>
 <x-page-header :crumbs="$crumbs" />
 <div @class(['container', 'stack stack--md' => session()->has('status') || $notices !== []])>
@@ -50,7 +50,7 @@
 @endif
   <div class="product-layout">
     <div class="product-layout__gallery"><x-gallery :product="$product" :layout="$state->galleryLayout()" /></div>
-    <x-buy-box class="product-layout__buy" :product="$product" :sizes="$sizes ?: null" :alternatives="$alternatives" :in-wishlist="$inWishlist" :corporate="$corporate">
+    <x-buy-box class="product-layout__buy" :product="$product" :sizes="$sizes ?: null" :alternatives="$alternatives" :in-wishlist="$inWishlist" :corporate="$corporate" :summary="$product->summary_html">
 @if ($scents !== [])
       <x-slot:scents><x-variant-links :label="__('Koku')" :products="$scents" id="scent-label" /></x-slot:scents>
 @endif
@@ -66,7 +66,7 @@
     <div class="product-layout__details stack stack--xl">
       <div class="accordion" id="details">
 @if ($paragraphs !== [])
-        <x-accordion-item :title="__('Açıklama')" open><div class="prose">@foreach ($paragraphs as $paragraph)<p>{{ $paragraph }}</p>@endforeach</div></x-accordion-item>
+        <x-accordion-item :title="__('Açıklama')" open><div class="prose">{{ $product->description_html }}</div></x-accordion-item>
 @endif
 @if ($hasNotes || $meters !== [])
         <x-accordion-item :title="__('Koku Profili')" :meta="$profileMeta ?: null"><div class="stack stack--lg">@if ($hasNotes)<x-scent-notes :notes="$notes" />@endif @foreach ($meters as $meter)<x-meter :label="$meter['label']" :level="$meter['level']" :scale="$meter['scale']" :names="$meter['names']" />@endforeach @if (filled($roomsText))<p class="text-sm text-secondary">{{ __('Önerilen odalar: :rooms.', ['rooms' => $roomsText]) }}</p>@endif</div></x-accordion-item>
@@ -85,9 +85,9 @@
         @include('pages.shop.product-installments')
 @endif
 @if ($state === ProductState::Corporate)
-        <x-accordion-item :title="__('Kurumsal Koşullar')" id="kurumsal"><div class="prose"><p>{{ __('Fiyatlar KDV hariçtir; faturanız firmanız adına e-Fatura ya da e-Arşiv Fatura olarak kesilir. Ödeme 30 gün vadeli ya da havaleyle.') }}</p><p>{{ __(':min adetten itibaren kurumsal fiyat geçerlidir; logolu etiket ve not kartı 50 adetten itibaren ücretsizdir. Kurumsal siparişlerde kargo ücretsizdir; listenizdeki adreslere tek tek gönderebiliriz.', ['min' => $corporate['min']]) }}</p><p>{{ tagged(__('Logolu ve kişiye özel ürünler iade edilmez; kusurlu ürünleri değiştiririz. <0>Kurumsal Hediye</0>'), ['<a href="'.e(route('corporate-gifts')).'">']) }}</p></div></x-accordion-item>
+        <x-accordion-item :title="__('Kurumsal Koşullar')" id="kurumsal"><div class="prose"><p>{{ __('Fiyatlar KDV hariçtir; faturanız firmanız adına e-Fatura ya da e-Arşiv Fatura olarak kesilir. Ödeme 30 gün vadeli ya da havaleyle.') }}</p><p>{{ trans_choice('{1} :min adetten itibaren kurumsal fiyat geçerlidir; logolu etiket ve not kartı 50 adetten itibaren ücretsizdir. Kurumsal siparişlerde kargo ücretsizdir; listenizdeki adreslere tek tek gönderebiliriz.|[0,*] :min adetten itibaren kurumsal fiyat geçerlidir; logolu etiket ve not kartı 50 adetten itibaren ücretsizdir. Kurumsal siparişlerde kargo ücretsizdir; listenizdeki adreslere tek tek gönderebiliriz.', (int) ($corporate['min']), ['min' => $corporate['min']]) }}</p><p>{{ tagged(__('Logolu ve kişiye özel ürünler iade edilmez; kusurlu ürünleri değiştiririz. <0>Kurumsal Hediye</0>'), ['<a href="'.e(route('corporate-gifts')).'">']) }}</p></div></x-accordion-item>
 @else
-        <x-accordion-item :title="__('Kargo ve İade')"><div class="prose"><p>{{ $shippingLine }}</p><p>{{ tagged(__('Teslimden itibaren :days gün içinde ücretsiz iade edebilirsiniz. Hijyen nedeniyle ambalajı açılmış oda spreyleri iade alınmaz. <0>Tüm Koşullar</0>', ['days' => (int) config('shop.return_days', 14)]), ['<a href="'.e(route('shipping-returns')).'">']) }}</p>@if (in_array($product->type, [\App\Enums\ProductType::RoomSpray, \App\Enums\ProductType::ReedDiffuser, \App\Enums\ProductType::Refill], true))<p>{{ __('Oda spreyleri ve difüzörler alevlenir sıvı olduğu için yurt dışına ve hava yoluyla gönderilmez.') }}</p>@endif</div></x-accordion-item>
+        <x-accordion-item :title="__('Kargo ve İade')"><div class="prose"><p>{{ $shippingLine }}</p><p>{{ tagged(trans_choice('{1} Teslimden itibaren :days gün içinde ücretsiz iade edebilirsiniz. Hijyen nedeniyle ambalajı açılmış oda spreyleri iade alınmaz. <0>Tüm Koşullar</0>|[0,*] Teslimden itibaren :days gün içinde ücretsiz iade edebilirsiniz. Hijyen nedeniyle ambalajı açılmış oda spreyleri iade alınmaz. <0>Tüm Koşullar</0>', (int) config('shop.return_days', 14), ['days' => (int) config('shop.return_days', 14)]), ['<a href="'.e(route('shipping-returns')).'">']) }}</p>@if (in_array($product->type, [\App\Enums\ProductType::RoomSpray, \App\Enums\ProductType::ReedDiffuser, \App\Enums\ProductType::Refill], true))<p>{{ __('Oda spreyleri ve difüzörler alevlenir sıvı olduğu için yurt dışına ve hava yoluyla gönderilmez.') }}</p>@endif</div></x-accordion-item>
 @endif
       </div>
 @if ($bundle)

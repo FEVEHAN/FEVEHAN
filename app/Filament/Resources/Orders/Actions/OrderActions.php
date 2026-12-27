@@ -4,16 +4,24 @@ namespace App\Filament\Resources\Orders\Actions;
 
 use App\Domain\Invoicing\InvoiceException;
 use App\Domain\Invoicing\InvoiceManager;
+use App\Domain\Orders\DeliveryPlan;
 use App\Domain\Orders\OrderStatusTransitions;
+use App\Domain\Orders\RefundDestination;
+use App\Domain\Returns\OrderCancellation;
 use App\Domain\Shipping\CarrierException;
 use App\Domain\Shipping\CarrierManager;
 use App\Domain\Shipping\ParcelLabel;
 use App\Enums\PaymentMethod;
 use App\Filament\Resources\Orders\OrderResource;
+use App\Filament\Resources\Orders\Support\RefundText;
 use App\Filament\Resources\Shared\Display;
+use App\Filament\Resources\Shared\RevealIdentity;
+use App\Filament\Support\Fields;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
+use App\Support\Localization\Locales;
+use Carbon\CarbonImmutable;
 use Closure;
 use DomainException;
 use Filament\Actions\Action;
@@ -24,6 +32,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Grid;
@@ -82,7 +91,7 @@ final class OrderActions
     /** @return array<int, Action> */
     public static function secondary(): array
     {
-        return [...self::prints(), self::sendPaymentLink(), self::issueInvoiceWithProvider(), self::issueInvoice(), self::update(), self::refund(), self::cancel()];
+        return [...self::prints(), self::sendPaymentLink(), self::revealIdentity(), self::issueInvoiceWithProvider(), self::issueInvoice(), self::update(), self::refund(), self::cancelLines(), self::cancel()];
     }
 
     public static function markPaid(): Action
@@ -135,15 +144,21 @@ final class OrderActions
             ->icon(Heroicon::OutlinedTruck)
             ->color('primary')
             ->modalHeading(__('Kargoya Ver'))
+            ->modalDescription(fn (Order $record): ?string => trim(self::requestWarning($record).' '.self::earlyWarning($record)) ?: null)
             ->modalSubmitActionLabel(__('Kargoya Ver'))
             ->modalWidth(Width::TwoExtraLarge)
-            ->fillForm(fn (Order $record): array => [
-                'carrier' => $record->carrier ?? array_key_first((array) config('shop.carriers')),
-                'estimated_from' => now()->addWeekday()->toDateString(),
-                'estimated_to' => now()->addWeekdays(2)->toDateString(),
-                'partial' => false,
-                'lines' => self::remainingLines($record)->mapWithKeys(fn (array $line): array => [$line['id'] => $line['remaining']])->all(),
-            ])
+            ->fillForm(function (Order $record): array {
+                $carrier = $record->carrier ?? (string) array_key_first((array) config('shop.carriers'));
+                [$from, $to] = DeliveryPlan::arrivalOf($record, $carrier);
+
+                return [
+                    'carrier' => $carrier,
+                    'estimated_from' => $from->toDateString(),
+                    'estimated_to' => $to->toDateString(),
+                    'partial' => false,
+                    'lines' => self::remainingLines($record)->mapWithKeys(fn (array $line): array => [$line['id'] => $line['remaining']])->all(),
+                ];
+            })
             ->schema(fn (Order $record): array => [
                 Grid::make(2)->schema([
                     Select::make('carrier')
@@ -170,12 +185,12 @@ final class OrderActions
                         ->afterOrEqual('estimated_from'),
                 ]),
                 Toggle::make('create_label')
-                    ->label(__('Kargo firmasında paket aç ve etiket oluştur'))
+                    ->label(__('Kargo firmasında paket aç ve etiket oluştur.'))
                     ->helperText(__('Takip numarası firmadan alınır; etiketi sipariş sayfasından indirip yazdırırsınız.'))
                     ->visible(fn (Get $get): bool => filled($get('carrier')) && app(CarrierManager::class)->connected((string) $get('carrier')))
                     ->live(),
                 Toggle::make('partial')
-                    ->label(__('Kısmi gönderim'))
+                    ->label(__('Kısmi Gönderim'))
                     ->helperText(__('Yalnız seçilen adetler bu pakete girer; kalanlar sonra gönderilir.'))
                     ->live(),
                 Fieldset::make(__('Paketteki Ürünler'))
@@ -244,9 +259,9 @@ final class OrderActions
                 Select::make('kind')
                     ->label(__('Durum'))
                     ->options([
-                        'out_for_delivery' => __('Dağıtıma çıktı'),
+                        'out_for_delivery' => __('Dağıtıma Çıktı'),
                         'delayed' => __('Gecikme'),
-                        'failed' => __('Teslim edilemedi'),
+                        'failed' => __('Teslim Edilemedi'),
                     ])
                     ->required()
                     ->live(),
@@ -292,7 +307,7 @@ final class OrderActions
             ->color('primary')
             ->requiresConfirmation()
             ->modalHeading(__('Mağazada Hazır'))
-            ->modalDescription(fn (Order $record): string => __(':shop için teslim kodu üretilir ve müşteriye e-posta gider.', ['shop' => $record->pickupShop()['name'] ?? __('Mağaza')]))
+            ->modalDescription(fn (Order $record): string => trim(self::requestWarning($record).' '.__(':shop için teslim kodu üretilir ve müşteriye e-posta gider.', ['shop' => $record->pickupShop()['name'] ?? __('Mağaza')])))
             ->modalSubmitActionLabel(__('Hazır Olarak İşaretle'))
             ->action(fn (Order $record): bool => self::run($record, __('Müşteriye haber verildi.'), fn (OrderStatusTransitions $flow, User $by) => $flow->readyForPickup($record, $by)));
     }
@@ -332,27 +347,85 @@ final class OrderActions
             ->icon(Heroicon::OutlinedXCircle)
             ->color('danger')
             ->modalHeading(__('Siparişi İptal Et'))
-            ->modalDescription(__('Stok geri eklenir, kupon ve hediye kartı kullanımı geri alınır; ödenmişse tutarın tamamı iade edilir. Bu işlem geri alınamaz.'))
+            ->modalDescription(fn (Order $record): string => RefundText::ofCancel($record).' '.__('Sipariş kapanır, kupon kullanımı geri alınır. Bu işlem geri alınamaz.'))
             ->modalSubmitActionLabel(__('İptal Et'))
-            ->schema([
+            ->fillForm(fn (Order $record): array => [
+                'reason' => $record->cancellationRequest() !== null ? 'customer' : 'store',
+                'note' => self::requestReason($record),
+                'restock' => true,
+            ])
+            ->schema(fn (Order $record): array => [
                 Select::make('reason')
                     ->label(__('İptal Nedeni'))
                     ->options(collect(OrderStatusTransitions::CANCEL_REASONS)->map(fn (string $label): string => __($label))->all())
-                    ->default('store')
                     ->required(),
                 Textarea::make('note')
                     ->label(__('Açıklama'))
-                    ->helperText(__('Müşteriye giden e-postada yer alır.'))
+                    ->helperText(self::noteHelp($record))
                     ->required()
                     ->maxLength(255)
                     ->rows(3),
                 Toggle::make('restock')
-                    ->label(__('Ürünleri stoka geri ekle'))
-                    ->default(true),
+                    ->label(__('Ürünleri stoka geri ekle.')),
             ])
             ->action(fn (array $data, Order $record): bool => self::run($record, __('Sipariş iptal edildi.'), fn (OrderStatusTransitions $flow, User $by) => $flow->cancel(
                 $record,
                 $data['reason'],
+                trim($data['note']),
+                $by,
+                (bool) ($data['restock'] ?? true),
+            )));
+    }
+
+    /**
+     * Some units leave the order and the rest goes on; the form opens with
+     * what the customer asked for and says what goes back as the units
+     * change.
+     */
+    public static function cancelLines(): Action
+    {
+        return self::make('cancel', fn (OrderStatusTransitions $flow, Order $order): bool => $flow->canCancelLines($order), 'cancelLines')
+            ->label(__('Siparişten Ürün Çıkar'))
+            ->icon(Heroicon::OutlinedMinusCircle)
+            ->color('danger')
+            ->modalHeading(__('Siparişten Ürün Çıkar'))
+            ->modalDescription(__('Seçtiğiniz adetler siparişten çıkar, kalanlar yoluna devam eder. Müşteriye e-posta gider; bu işlem geri alınamaz.'))
+            ->modalSubmitActionLabel(__('Ürünleri Çıkar'))
+            ->modalWidth(Width::TwoExtraLarge)
+            ->fillForm(fn (Order $record): array => [
+                'lines' => self::openLines($record)->mapWithKeys(fn (array $line): array => [
+                    $line['id'] => min($line['open'], (int) ($record->cancellationRequest()?->request['units'][$line['id']] ?? 0)),
+                ])->all(),
+                'note' => self::requestReason($record),
+                'restock' => true,
+            ])
+            ->schema(fn (Order $record): array => [
+                Fieldset::make(__('Çıkarılacak Adetler'))
+                    ->columns(1)
+                    ->schema(self::openLines($record)->map(fn (array $line): TextInput => TextInput::make('lines.'.$line['id'])
+                        ->label($line['label'])
+                        ->helperText(__('En çok :count adet çıkarılabilir.', ['count' => number_text($line['open'])]))
+                        ->integer()
+                        ->minValue(0)
+                        ->maxValue($line['open'])
+                        ->required()
+                        ->live(onBlur: true))
+                        ->all()),
+                TextEntry::make('outcome')
+                    ->label(__('Sonuç'))
+                    ->state(fn (Get $get): string => self::outcome($record, (array) $get('lines'))),
+                Textarea::make('note')
+                    ->label(__('Açıklama'))
+                    ->helperText(self::noteHelp($record))
+                    ->required()
+                    ->maxLength(255)
+                    ->rows(2),
+                Toggle::make('restock')
+                    ->label(__('Ürünleri stoka geri ekle.')),
+            ])
+            ->action(fn (array $data, Order $record): bool => self::run($record, __('Ürünler siparişten çıkarıldı.'), fn (OrderStatusTransitions $flow, User $by) => $flow->cancelLines(
+                $record,
+                array_map('intval', $data['lines']),
                 trim($data['note']),
                 $by,
                 (bool) ($data['restock'] ?? true),
@@ -374,10 +447,10 @@ final class OrderActions
                 Select::make('valid_days')
                     ->label(__('Geçerlilik'))
                     ->options([
-                        1 => __('Bugün ve yarın'),
-                        2 => __(':count gün', ['count' => 2]),
-                        3 => __(':count gün', ['count' => 3]),
-                        7 => __(':count gün', ['count' => 7]),
+                        1 => __('Bugün ve Yarın'),
+                        2 => trans_choice(':count gün', 2),
+                        3 => trans_choice(':count gün', 3),
+                        7 => trans_choice(':count gün', 7),
                     ])
                     ->default(2)
                     ->required(),
@@ -387,6 +460,13 @@ final class OrderActions
                 (int) $data['valid_days'],
                 $by,
             )));
+    }
+
+    /** The T.C. kimlik no. the customer wrote for the invoice, for whoever issues it. */
+    public static function revealIdentity(): Action
+    {
+        return RevealIdentity::action(OrderResource::class, __('Numara yalnız faturayı kesmek için kullanılır; her görüntüleme notlara yazılır.'))
+            ->visible(fn (Order $record): bool => filled($record->national_id));
     }
 
     /** The integrator issues the e-Arşiv invoice itself; the number and the link come back and are recorded. */
@@ -559,9 +639,7 @@ final class OrderActions
             ->icon(Heroicon::OutlinedReceiptRefund)
             ->color('warning')
             ->modalHeading(__('Para İadesi'))
-            ->modalDescription(fn (Order $record): string => __('İade edilebilir tutar: :amount. İade, ödemenin yapıldığı yönteme gönderilir.', [
-                'amount' => Display::money(app(OrderStatusTransitions::class)->refundableAmount($record)),
-            ]))
+            ->modalDescription(fn (Order $record): string => __('Tutarın tamamını girerseniz:').' '.RefundText::sentence(RefundDestination::ofAmount($record, app(OrderStatusTransitions::class)->returnableAmount($record))))
             ->modalSubmitActionLabel(__('İade Et'))
             ->schema(fn (Order $record): array => [
                 TextInput::make('amount')
@@ -570,12 +648,12 @@ final class OrderActions
                     ->inputMode('decimal')
                     ->step(0.01)
                     ->minValue(0.01)
-                    ->maxValue(Display::toLira(app(OrderStatusTransitions::class)->refundableAmount($record)))
-                    ->default(Display::toLira(app(OrderStatusTransitions::class)->refundableAmount($record)))
+                    ->maxValue(Display::toLira(app(OrderStatusTransitions::class)->returnableAmount($record)))
+                    ->default(Display::toLira(app(OrderStatusTransitions::class)->returnableAmount($record)))
                     ->required(),
                 Textarea::make('reason')
                     ->label(__('Gerekçe'))
-                    ->helperText(__('Müşteriye giden e-postada yer alır.'))
+                    ->helperText(self::noteHelp($record))
                     ->required()
                     ->maxLength(255)
                     ->rows(3),
@@ -627,6 +705,87 @@ final class OrderActions
         return true;
     }
 
+    /** What taking these units out gives back, for the form; a whole order is cancelled with “İptal Et”. */
+    private static function outcome(Order $order, array $lines): string
+    {
+        $open = self::openLines($order)->pluck('open', 'id');
+        $units = array_filter(array_map('intval', $lines), fn (int $count): bool => $count > 0);
+
+        return match (true) {
+            $units === [] => __('Çıkarılacak adetleri yazın.'),
+            collect($units)->contains(fn (int $count, int $id): bool => $count > ($open[$id] ?? 0)) => __('Seçilen adet, siparişten çıkarılabilecek adedi aşıyor.'),
+            default => RefundText::ofCancel($order, $units),
+        };
+    }
+
+    /** What the team should know before a parcel leaves an order the customer wants cancelled. */
+    private static function requestWarning(Order $order): ?string
+    {
+        $request = $order->cancellationRequest();
+
+        return $request !== null
+            ? __('Müşteri iptal istedi (:request). Kargoya verirseniz talep kapanır, para iadesi yapılmaz.', ['request' => $request->note])
+            : null;
+    }
+
+    /** The customer chose a later day for the delivery and the parcel would leave too soon. */
+    private static function earlyWarning(Order $order): ?string
+    {
+        $dispatch = $order->waitsForChosenDay() ? DeliveryPlan::dispatchOf($order) : null;
+
+        return $dispatch?->isFuture()
+            ? __('Müşteri teslim günü olarak :date seçti; kargo günü :dispatch. Şimdi gönderirseniz paket erken ulaşabilir.', [
+                'date' => date_text(CarbonImmutable::parse($order->getAttribute('delivery_date')), 'day'),
+                'dispatch' => date_text($dispatch, 'day'),
+            ])
+            : null;
+    }
+
+    /** The customer's own reason in their language, to open the answer with; null without a request. */
+    private static function requestReason(Order $order): ?string
+    {
+        $request = $order->cancellationRequest();
+
+        if ($request === null) {
+            return null;
+        }
+
+        $reason = OrderCancellation::REASONS[$request->request['reason'] ?? ''] ?? OrderStatusTransitions::CANCEL_REASONS['customer'];
+
+        return __($reason, [], $order->locale ?: Locales::DEFAULT);
+    }
+
+    /** The team's words reach the customer as they are, so they are written in the customer's language. */
+    private static function noteHelp(Order $order): string
+    {
+        $text = __('Müşteriye giden e-postada yer alır.');
+        $locale = $order->locale ?: Locales::DEFAULT;
+
+        return $locale === Locales::DEFAULT
+            ? $text
+            : $text.' '.__('Müşterinin dili :language; açıklamayı bu dilde yazın.', ['language' => Fields::localeLabel($locale)]);
+    }
+
+    /**
+     * The lines something can still be taken out of.
+     *
+     * @return Collection<int, array{id: int, label: string, open: int}>
+     */
+    private static function openLines(Order $order): Collection
+    {
+        $open = app(OrderStatusTransitions::class)->cancellableQuantities($order);
+
+        return $order->items
+            ->filter(fn (OrderItem $item): bool => isset($open[(int) $item->getKey()]))
+            ->map(fn (OrderItem $item): array => ['id' => (int) $item->getKey(), 'label' => self::lineLabel($item), 'open' => $open[(int) $item->getKey()]])
+            ->values();
+    }
+
+    private static function lineLabel(OrderItem $item): string
+    {
+        return $item->name.($item->variant_name ? ' · '.$item->variant_name : '');
+    }
+
     /**
      * The lines still to ship, for the partial shipment form.
      *
@@ -640,7 +799,7 @@ final class OrderActions
             ->filter(fn (OrderItem $item): bool => ($remaining[$item->getKey()] ?? 0) > 0)
             ->map(fn (OrderItem $item): array => [
                 'id' => $item->getKey(),
-                'label' => trim($item->name.($item->variant_name ? ' · '.$item->variant_name : '')),
+                'label' => self::lineLabel($item),
                 'remaining' => $remaining[$item->getKey()],
             ])
             ->values();

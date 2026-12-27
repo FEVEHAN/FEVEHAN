@@ -7,10 +7,18 @@
      * private, never indexed.
      *
      * email: the address the signed link names; preferences: what the
-     * switches show (marketing_email, marketing_frequency, back_in_stock,
-     * price_drop, refill, abandoned_cart); action: the signed address the
-     * forms post to.
+     * switches show (marketing_email and MessagePreferences); reminders:
+     * the keys of the reminder switches this address has (all with an
+     * account, the cart's without); action: the signed address the forms
+     * post to.
      */
+    $switches = [
+        'back_in_stock' => [__('Stoka giren favoriler'), __('Favorinizdeki ürün yeniden satışa çıkınca.')],
+        'price_drop' => [__('Fiyatı düşen favoriler'), null],
+        'refill' => [__('Dolum zamanı hatırlatması'), __('Difüzörünüz bitmek üzereyken haber verelim.')],
+        'occasions' => [__('Önemli günler'), __('Hatırlatıcılarınızda açtığınız günler')],
+        'abandoned_cart' => [__('Yarım kalan sepet'), __('Aynı sepet için en fazla iki e-posta.')],
+    ];
 @endphp
 <x-layouts.store :title="__('E-posta Tercihleri')" :newsletter="false">
 <x-page-header :title="__('E-posta Tercihleri')" :description="tagged(__('<0>:email</0> adresine hangi e-postaların geleceğini seçin. Giriş yapmanız gerekmez.', ['email' => $email]), ['<strong>'])" :crumbs="[[__('Ana Sayfa'), route('home')], [__('E-posta Tercihleri'), null]]" />
@@ -32,7 +40,8 @@
         <div class="card">
           <fieldset class="fieldset">
             <legend class="fieldset__legend fieldset__legend--title">{{ __('Hatırlatmalar') }}</legend>
-            <div class="choice-list"><x-switch :label="__('Stoka giren favoriler')" name="notify_back_in_stock" :hint="__('Favorinizdeki ürün yeniden satışa çıkınca.')" :checked="$preferences['back_in_stock']" /><x-switch :label="__('Fiyatı düşen favoriler')" name="notify_price_drop" :checked="$preferences['price_drop']" /><x-switch :label="__('Dolum zamanı hatırlatması')" name="notify_refill" :hint="__('Difüzörünüz bitmek üzereyken haber verelim.')" :checked="$preferences['refill']" /><x-switch :label="__('Yarım kalan sepet')" name="notify_abandoned_cart" :hint="__('Sepette kalan ürünler için yalnız bir kez.')" :checked="$preferences['abandoned_cart']" /></div>
+            <p class="text-sm text-secondary">{{ __('Kampanya e-postalarını kapatırsanız hatırlatmalar da durur.') }}</p>
+            <div class="choice-list">@foreach ($reminders as $key)<x-switch :label="$switches[$key][0]" :name="'notify_'.$key" :hint="$switches[$key][1]" :checked="$preferences[$key]" />@endforeach</div>
           </fieldset>
         </div>
       </div>

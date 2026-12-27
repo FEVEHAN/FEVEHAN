@@ -59,6 +59,16 @@ final class ScentFinder
         return $this->families ??= ScentFamily::query()->orderBy('sort')->orderBy('id')->get();
     }
 
+    /**
+     * Whether the finder can suggest anything: some product on sale has its
+     * family, warmth, intensity and rooms filled in. Without one the form
+     * could not be finished (no family to choose) or would find nothing.
+     */
+    public function isReady(): bool
+    {
+        return $this->pool($this->families()->map(fn (ScentFamily $family): string => Questions::familyKey($family))->all())->isNotEmpty();
+    }
+
     /** The answers of a request's query string (or a stored profile), unknown codes dropped. */
     public function answers(array $input): Answers
     {
@@ -190,7 +200,7 @@ final class ScentFinder
         return __(':time, :room :strength :family bir koku: :notes. Üç öneriyi :kinds, size en çok uyandan başlayarak sıraladık.', [
             'time' => match ($answers->get('time')) {
                 'morning' => __('Sabah kullanımına'),
-                'day' => __('Gün İçinde kullanımına'),
+                'day' => __('Gün içinde kullanımına'),
                 default => __('Akşam kullanımına'),
             },
             'room' => match ($answers->get('room')) {
@@ -268,10 +278,10 @@ final class ScentFinder
         return $quotes;
     }
 
-    /** Lower case in the page's language (Turkish: İ → i, I → ı). */
+    /** As a word inside a sentence in the page's language (Turkish: İ → i, I → ı; German keeps its capitals). */
     public static function lower(string $text): string
     {
-        return app()->getLocale() === 'tr' ? tr_lower($text) : mb_strtolower($text);
+        return in_sentence($text);
     }
 
     /**

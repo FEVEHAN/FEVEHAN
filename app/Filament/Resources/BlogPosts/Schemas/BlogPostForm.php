@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\BlogPosts\Schemas;
 
 use App\Domain\Content\Blog\Blog;
+use App\Domain\Content\EditorText;
 use App\Domain\Media\ImageVariants;
 use App\Filament\Support\ContentFields;
 use App\Filament\Support\Fields;
@@ -10,9 +11,9 @@ use App\Filament\Support\Options;
 use App\Filament\Support\RichText;
 use App\Models\Author;
 use App\Models\BlogPost;
+use App\Support\Localization\Locales;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -48,13 +49,7 @@ class BlogPostForm
                             ->collapsible()
                             ->schema([
                                 Fields::localeTabs('summary', fn (string $locale): array => [
-                                    Repeater::make("summary.{$locale}")
-                                        ->hiddenLabel()
-                                        ->simple(Textarea::make('line')->rows(2)->required()->maxLength(300))
-                                        ->reorderable()
-                                        ->maxItems(6)
-                                        ->defaultItems(0)
-                                        ->addActionLabel(__('Madde Ekle')),
+                                    ContentFields::lines("summary.{$locale}", __('Kısaca'))->hiddenLabel(),
                                 ]),
                             ])
                             ->columnSpanFull(),
@@ -64,8 +59,7 @@ class BlogPostForm
                             ->description(__('Başlıklar, listeler, tablolar ve bağlantılar. Kaydederken temizlenir; betik, stil ve dış içerik kalkar, h2 ve h3 başlıklarına çapa verilir.'))
                             ->schema([
                                 Fields::localeTabs('body', fn (string $locale): array => [
-                                    ContentFields::body("body.{$locale}")
-                                        ->required($locale === 'tr'),
+                                    ContentFields::body("body.{$locale}", $locale === 'tr'),
                                 ]),
                             ])
                             ->columnSpanFull(),
@@ -88,12 +82,14 @@ class BlogPostForm
                                     ->label(__('Yayın Tarihi'))
                                     ->native(false)
                                     ->seconds(false)
+                                    ->dehydrateStateUsing(Fields::keepsSeconds('published_at'))
                                     ->displayFormat('d.m.Y H:i')
                                     ->helperText(__('Boşsa taslaktır; ileri bir tarih yazıyı o an yayınlar.')),
                                 DateTimePicker::make('revised_at')
                                     ->label(__('Güncelleme Tarihi'))
                                     ->native(false)
                                     ->seconds(false)
+                                    ->dehydrateStateUsing(Fields::keepsSeconds('revised_at'))
                                     ->displayFormat('d.m.Y H:i')
                                     ->afterOrEqual('published_at'),
                                 TextInput::make('reading_minutes')
@@ -102,7 +98,7 @@ class BlogPostForm
                                     ->minValue(1)
                                     ->maxValue(60)
                                     ->helperText(__('Boşsa Türkçe metnin uzunluğundan hesaplanır.')),
-                                Toggle::make('is_featured')->label(__('Öne çıkan'))->inline(false),
+                                Toggle::make('is_featured')->label(__('Öne Çıkan'))->inline(false),
                                 Select::make('reviewer')
                                     ->label(__('Denetleyen'))
                                     ->options(fn (Get $get): array => ($author = Author::query()->find($get('author_id'))) ? Blog::members($author)->pluck('name', 'name')->all() : [])
@@ -143,6 +139,7 @@ class BlogPostForm
                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                     ->maxSize(10240)
                                     ->rule(Rule::dimensions()->minWidth(1200)->maxWidth(8000))
+                                    ->validationMessages(['dimensions' => __('Kapak görseli en az 1200, en çok 8000 piksel genişliğinde olmalı.')])
                                     ->imageEditor()
                                     ->imageEditorAspectRatioOptions(['16:9', '3:2', '4:3'])
                                     ->preventFilePathTampering()
@@ -188,17 +185,23 @@ class BlogPostForm
         $data['product_ids'] = $products->modelKeys();
         $data['inline_product_id'] = $products->first(fn (Model $product): bool => (bool) $product->getRelation('pivot')->getAttribute('is_inline'))?->getKey();
 
+        foreach ((array) ($data['summary'] ?? []) as $locale => $lines) {
+            $data['summary'][$locale] = EditorText::fromLines($lines, bullets: true);
+        }
+
         return $data;
     }
 
     /**
      * Body cleaned per language, empty summary rows dropped, and the
-     * reading time counted from the Turkish body when left empty.
+     * reading time counted from the Turkish body when left empty. The video
+     * keeps what the form has no field for (its id, the captions' language)
+     * and the title and transcript of a language that is off.
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    public static function prepare(array $data): array
+    public static function prepare(array $data, ?BlogPost $post = null): array
     {
         if (array_key_exists('body', $data)) {
             $data['body'] = RichText::cleanTranslations((array) $data['body']);
@@ -207,8 +210,8 @@ class BlogPostForm
         if (array_key_exists('summary', $data)) {
             $summary = [];
 
-            foreach ((array) $data['summary'] as $locale => $lines) {
-                $summary[$locale] = array_values(array_filter(array_map(fn (mixed $line): string => trim((string) $line), (array) $lines), 'strlen'));
+            foreach ((array) $data['summary'] as $locale => $text) {
+                $summary[$locale] = ContentFields::cleanLines($text, "summary.{$locale}", 300, 6);
             }
 
             $data['summary'] = array_filter($summary) ?: null;
@@ -223,7 +226,17 @@ class BlogPostForm
             } else {
                 $video['transcript'] = RichText::cleanTranslations((array) ($video['transcript'] ?? []));
                 $video['title'] = array_filter(array_map(fn (mixed $title): string => trim((string) $title), (array) ($video['title'] ?? [])), 'strlen');
-                $data['video'] = array_filter($video, fn (mixed $value): bool => filled($value));
+                $stored = (array) ($post?->getAttribute('video') ?? []);
+
+                foreach (['title', 'transcript'] as $text) {
+                    foreach ((array) ($stored[$text] ?? []) as $locale => $value) {
+                        if (! Locales::isActive((string) $locale) && filled($value)) {
+                            $video[$text][$locale] ??= $value;
+                        }
+                    }
+                }
+
+                $data['video'] = array_filter([...array_diff_key($stored, $video), ...$video], fn (mixed $value): bool => filled($value));
             }
         }
 

@@ -104,7 +104,8 @@ class GiftReturnController
                     return null;
                 }
 
-                $units = min((int) ($line['quantity'] ?? 0), $window->returnableQuantity($item));
+                /* A room spray comes back only with the buyer's own statement that it is unopened (the account's return form). */
+                $units = $window->needsUnopenedDeclaration($item) ? 0 : min((int) ($line['quantity'] ?? 0), $window->returnableQuantity($item));
 
                 return $units > 0 ? [
                     'item' => $item,
@@ -122,7 +123,7 @@ class GiftReturnController
         return ProductVariant::query()
             ->with('product')
             ->where('price', $item->unit_price)
-            ->where('stock', '>', 0)
+            ->inStock()
             ->whereKeyNot($item->product_variant_id)
             ->whereHas('product', fn (Builder $product) => $product->visible())
             ->limit(60)
@@ -145,7 +146,7 @@ class GiftReturnController
             $item = $items->get($itemId);
             $variant = ProductVariant::query()->find($variantId);
 
-            if ($item === null || $variant === null || (int) $variant->price !== (int) $item->unit_price || $variant->stock <= 0) {
+            if ($item === null || $variant === null || (int) $variant->price !== (int) $item->unit_price || $variant->is_sold_out) {
                 throw ValidationException::withMessages([
                     'exchange.'.$itemId => __('Bu seçenek artık yok; listeden başka bir koku ya da boy seçin.'),
                 ]);

@@ -62,6 +62,8 @@ class GiftCardResource extends Resource
             'update' => PanelRoles::ADMIN,
             'resend' => PanelRoles::STAFF,
             'toggle' => PanelRoles::ADMIN,
+            'reissue' => PanelRoles::ADMIN,
+            'refund' => PanelRoles::ADMIN,
         ];
     }
 
@@ -73,6 +75,8 @@ class GiftCardResource extends Resource
     public static function status(GiftCard $card): array
     {
         return match (true) {
+            $card->closed_at !== null => [__('Kapatıldı'), 'gray'],
+            $card->isAwaitingPayment() => [__('Ödeme Bekleniyor'), 'warning'],
             ! $card->is_active => [__('Devre Dışı'), 'gray'],
             $card->is_expired => [__('Süresi Doldu'), 'danger'],
             $card->balance <= 0 => [__('Bakiyesi Bitti'), 'gray'],

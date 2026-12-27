@@ -58,6 +58,8 @@ class StatusPageTest extends ServicesPageTestCase
             ->assertSee('Ödeme Sayfası Yavaşladı')
             ->assertSee('11 Aralık 2026, 21:05–21:40')
             ->assertDontSee('Açık Olay Yok');
+
+        $this->get('/en/status/')->assertOk()->assertSee('22 December 2026, 03:00–04:00 (Istanbul time)');
     }
 
     #[Test]

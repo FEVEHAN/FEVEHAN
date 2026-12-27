@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * languages with its title, heading, table of contents, last update,
  * version, history and breadcrumb; the draft notice, the summary, printing
  * and the PDF; the text cleaned before it is shown; and the pages that add
- * something of their own (withdrawal form, company registry, emergency
+ * something of their own (withdrawal form, company details, emergency
  * notice, cookie settings, shortcuts switch).
  */
 class LegalPagesTest extends LegalPageTestCase
@@ -52,6 +52,23 @@ class LegalPagesTest extends LegalPageTestCase
         return $cases;
     }
 
+    /** @return array<string, array{string, string, string}> each document's key, language and address */
+    public static function addresses(): array
+    {
+        return array_map(fn (array $document): array => array_slice($document, 0, 3), self::documents());
+    }
+
+    #[DataProvider('addresses')]
+    public function test_each_page_shows_the_text_written_in_the_panel(string $name, string $locale, string $path): void
+    {
+        $page = Page::findByKey($name);
+        $page->setTranslation('body', $locale, '<h2 id="m1">1. Panelden</h2><p>Bu metin panelde yazıldı.</p>')->save();
+
+        $this->get($path)->assertOk()
+            ->assertSee('<div class="prose prose--legal"><h2 id="m1">1. Panelden</h2><p>Bu metin panelde yazıldı.</p></div>', false)
+            ->assertSee('<li><a href="#m1">Panelden</a></li>', false);
+    }
+
     #[DataProvider('documents')]
     public function test_each_legal_text_has_its_heading_contents_update_and_breadcrumb(string $name, string $locale, string $path, string $title, string $hub): void
     {
@@ -86,27 +103,37 @@ class LegalPagesTest extends LegalPageTestCase
             ->assertSeeInOrder([
                 '<nav class="toc"',
                 '<li><a href="#m1">Taraflar</a></li>',
-                '<li><a href="#m2">Sözleşmenin Konusu</a></li>',
-                '<li><a href="#m8">Uyuşmazlıkların Çözümü</a></li>',
+                '<li><a href="#m2">Konu, Dayanak, Kuruluş</a></li>',
+                '<li><a href="#m10">Yürürlük, Kayıtların Saklanması</a></li>',
                 'toc-mobile',
                 '<h2 id="m1">1. Taraflar</h2>',
-                '<h2 id="m8">8. Uyuşmazlıkların Çözümü</h2>',
+                '<h2 id="m10">10. Yürürlük, Kayıtların Saklanması</h2>',
             ], false);
     }
 
-    public function test_a_draft_says_so_and_summarises_itself_while_a_published_version_does_not(): void
+    public function test_a_draft_says_so_while_a_published_version_does_not(): void
     {
+        Page::query()->where('key', 'legal')->update(['version' => '0.1', 'history' => null]);
+
         $this->get('/mesafeli-satis-sozlesmesi/')
             ->assertSee('<strong class="alert__title">Taslak Metin</strong><span>Bu metin taslaktır; yayından önce hukuki kontrolden geçirilecektir.</span>', false)
-            ->assertSee('<h2 class="title-sm" id="brief">Kısaca</h2>', false)
-            ->assertSee('<span class="value-list__title">14 Gün Cayma Hakkı</span>', false)
-            ->assertSee('Bu özet kolay okumanız içindir; bağlayıcı olan aşağıdaki metindir.')
             ->assertSee('<td role="cell" data-label="Değişiklik">İlk taslak</td>', false);
 
         $this->get('/en/product-safety/')
             ->assertDontSee('Draft Text')
-            ->assertDontSee('id="brief"', false)
             ->assertSee('<td role="cell" data-label="Changes">First release</td>', false);
+    }
+
+    public function test_a_text_summarises_itself_only_when_it_has_a_summary(): void
+    {
+        $this->get('/mesafeli-satis-sozlesmesi/')
+            ->assertSee('<h2 class="title-sm" id="brief">Kısaca</h2>', false)
+            ->assertSee('<span class="value-list__title">14 Gün Cayma Hakkı</span>', false)
+            ->assertSee('Bu özet kolay okumanız içindir; bağlayıcı olan aşağıdaki metindir.');
+
+        Page::query()->where('key', 'product-safety')->update(['summary' => null]);
+
+        $this->get('/en/product-safety/')->assertDontSee('id="brief"', false);
     }
 
     public function test_a_text_without_history_shows_its_current_version(): void
@@ -114,7 +141,7 @@ class LegalPagesTest extends LegalPageTestCase
         Page::query()->where('key', 'terms')->update(['history' => null, 'version' => '1.2']);
 
         $this->get('/kullanim-kosullari/')
-            ->assertSee('<th scope="row" role="rowheader">1.2</th><td role="cell" data-label="Tarih">16 Aralık 2026</td><td role="cell" data-label="Değişiklik">İlk yayın</td>', false);
+            ->assertSee('<th scope="row" role="rowheader">1.2</th><td role="cell" data-label="Tarih">24 Aralık 2026</td><td role="cell" data-label="Değişiklik">İlk yayın</td>', false);
     }
 
     public function test_the_pdf_is_offered_only_when_the_version_has_one(): void
@@ -126,7 +153,7 @@ class LegalPagesTest extends LegalPageTestCase
             ->assertDontSee('PDF Olarak İndir');
         $this->get('/mesafeli-satis-sozlesmesi/?format=pdf')->assertNotFound();
 
-        Storage::disk('local')->put('legal/legal/0.1/tr.pdf', '%PDF-1.7 sözleşme');
+        Storage::disk('local')->put('legal/legal/1.0/tr.pdf', '%PDF-1.7 sözleşme');
 
         $this->get('/mesafeli-satis-sozlesmesi/')
             ->assertSee('<a class="button button--tertiary" href="'.route('legal', ['format' => 'pdf']).'">', false)
@@ -137,7 +164,7 @@ class LegalPagesTest extends LegalPageTestCase
 
         $download->assertOk()
             ->assertHeader('Content-Type', 'application/pdf')
-            ->assertDownload('mesafeli-satis-sozlesmesi-0.1.pdf');
+            ->assertDownload('mesafeli-satis-sozlesmesi-1.0.pdf');
         $this->assertSame('%PDF-1.7 sözleşme', $download->streamedContent());
     }
 
@@ -178,23 +205,34 @@ class LegalPagesTest extends LegalPageTestCase
         config(['shop.company.mersis' => '0123456789000015', 'shop.company.kep' => 'atolye@hs02.kep.tr']);
 
         $this->get('/bilgi-toplumu-hizmetleri/')
-            ->assertSeeInOrder(['<li><a href="#m1">Kimlik ve Sicil</a></li>', '<li><a href="#m4">Bu Bilgiler Neden Burada</a></li>'], false)
+            ->assertSeeInOrder(['<li><a href="#m1">Künye: Kimlik, Sicil Kayıtları</a></li>', '<li><a href="#m2">Resmî İletişim Adresleri</a></li>', '<li><a href="#m3">Başvuru Yolları: Şikâyet Nasıl İletilir?</a></li>', '<li><a href="#m4">Yasal Yayınlar</a></li>', '<li><a href="#m5">Bu Bilgiler Hangi Mevzuata Dayanır?</a></li>'], false)
+            ->assertSeeInOrder(['<h2 id="m1">1. Künye: Kimlik, Sicil Kayıtları</h2>', '<h3>Bu kayıtlar nerede işinize yarar?</h3>', '<h2 id="m2">2. Resmî İletişim Adresleri</h2>', '<h3>Hangi konuda hangi kanal kullanılır?</h3>', '<h2 id="m3">3. Başvuru Yolları: Şikâyet Nasıl İletilir?</h2>', '<caption class="visually-hidden">Konulara Göre Yetkili Kurumlar</caption>', '<h2 id="m4">4. Yasal Yayınlar</h2>', '<p>Şu anda ilan edilmiş bir belge bulunmuyor.</p>', '<h2 id="m5">5. Bu Bilgiler Hangi Mevzuata Dayanır?</h2>'], false)
             ->assertSee('<caption id="is-identity-caption" class="visually-hidden">Kimlik ve Sicil Bilgileri</caption>', false)
             ->assertSee('<th scope="row">MERSİS Numarası</th><td><span class="cluster cluster--xs cluster--nowrap"><span translate="no">0123456789000015</span><button class="button button--tertiary button--sm js-only" type="button" data-copy="0123456789000015" aria-label="MERSİS numarasını kopyala">', false)
             ->assertSee('data-copy="atolye@hs02.kep.tr" aria-label="KEP adresini kopyala"', false)
             ->assertSee('<a href="tel:+908500000000">0850&nbsp;000&nbsp;00&nbsp;00</a>', false)
-            ->assertSee('<a href="'.route('contact').'">iletişim sayfasındaki</a>', false)
+            ->assertSee('<li><a href="/iletisim/">İletişim sayfası</a>: konu seçerek yazılan mesaj doğrudan ilgili ekibe düşer.</li>', false)
+            ->assertSee('<li><a href="/kvkk-basvuru-formu/">KVKK başvuru formu</a>:', false)
+            ->assertSee('Geri çağırma kararları <a href="/guvenlik-duyurulari/">güvenlik duyuruları</a> sayfasında ilan edilir.', false)
+            ->assertSee('tescili izleyen <strong>en geç beş gün içinde</strong> buraya işlenir.', false)
+            ->assertSee('<a href="/politikalarimiz/">politikalarımız</a> başlığındaki metinlerin işidir.', false)
+            ->assertSee('<th scope="row">Meslek Odası</th><td>İstanbul Ticaret Odası</td>', false)
+            ->assertDontSee('en az 5 yıl')
+            ->assertDontSee('7 gün içinde işlenir')
+            ->assertDontSee('Yayına girişte eklenecek')
             ->assertDontSee('Taslak Metin');
 
         $this->get('/en/company-information/')
             ->assertSee('<th scope="row">Trade Registry</th><td>Istanbul Trade Registry Office, registration number 000000</td>', false)
-            ->assertSee('<h2 id="m2">2. Official Contact</h2>', false);
+            ->assertSee('<h2 id="m2">2. Official Contact Addresses</h2>', false)
+            ->assertSee('<h2 id="m5">5. On Which Legislation Does This Information Rest?</h2>', false);
     }
 
     public function test_product_safety_opens_with_the_emergency_numbers(): void
     {
         $this->get('/urun-guvenligi/')
             ->assertSeeInOrder(['<p class="byline">', '<div class="alert alert--danger">', 'Acil Durumda 114’ü Arayın', 'toc-mobile', '<ul class="safety-list" role="list">'], false)
+            ->assertSee('Ulusal Zehir Danışma Merkezini arayın; günün her saati yanıt verir. Yangında 112’yi arayın.')
             ->assertSee('<a class="button button--sm" href="tel:114">', false)
             ->assertSee('<a class="button button--sm" href="tel:112">', false);
     }

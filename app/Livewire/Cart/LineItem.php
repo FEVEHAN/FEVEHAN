@@ -76,7 +76,7 @@ class LineItem extends Component
         $this->removed = true;
         $this->dispatch('cart:refresh');
         $this->dispatch('announce', message: __(':name sepetten çıkarıldı.', ['name' => $this->name]));
-        $this->js("document.getElementById('restore-{$this->lineId}')?.focus()");
+        $this->dispatch('focus:element', id: "restore-{$this->lineId}");
     }
 
     public function restore(): void

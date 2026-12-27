@@ -277,10 +277,22 @@
 
 .segmented--block {
   display: flex;
+  flex-wrap: wrap;
 }
 
 .segmented--block .segmented__label {
   white-space: normal;
+  overflow-wrap: break-word;
+}
+
+/* A word longer than an equal share (“Handgeschrieben” among three) takes
+   the room it needs from its neighbours; the label still wraps between
+   words. Where the row cannot hold every option at its longest word (a
+   narrow card), the last ones take a row of their own, full width; no
+   option is ever wider than the control. */
+.segmented--block .segmented__item {
+  min-width: min-content;
+  max-width: 100%;
 }
 
 /* min-width: 0 lets a long label wrap (English, narrow column) instead of
@@ -746,8 +758,11 @@
   background: var(--color-bg-subtle);
 }
 
+/* One column that keeps to its place: a long name (“Kersenbloesem”) is
+   hyphenated inside the link, it does not widen the column past it. */
 .variant-link__text {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 
@@ -755,6 +770,10 @@
   font-size: var(--text-sm-size);
   font-weight: var(--weight-medium);
   line-height: var(--text-sm-line);
+  hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
+  -webkit-hyphenate-limit-before: 5;
+  -webkit-hyphenate-limit-after: 5;
   overflow-wrap: break-word;
 }
 

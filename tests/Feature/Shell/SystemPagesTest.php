@@ -112,6 +112,16 @@ class SystemPagesTest extends TestCase
             ->assertSee('3 ürün');
     }
 
+    public function test_the_shell_shows_the_products_picked_in_the_panel_before_the_best_sellers(): void
+    {
+        $this->catalogue();
+        Setting::put('mega', ['products' => ['tutsu' => ['beyaz-ada-cayi-tutsusu', 'artik-satilmayan-tutsu']]]);
+
+        $this->get('/olmayan-sayfa/')
+            ->assertSeeInOrder(['Tütsü: Öne Çıkanlar', '<span class="mega-product__name">Beyaz Ada Çayı Tütsüsü</span>', '<span class="mega-product__name">Amber Tütsüsü</span>', '<span class="mega-product__name">Sedir Tütsüsü</span>'], false)
+            ->assertDontSee('Tütsü: Çok Satanlar');
+    }
+
     public function test_a_missing_english_address_answers_in_english(): void
     {
         $this->get('/en/no-such-page/')

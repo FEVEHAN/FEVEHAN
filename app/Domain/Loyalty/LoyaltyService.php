@@ -5,6 +5,7 @@ namespace App\Domain\Loyalty;
 use App\Enums\CouponSource;
 use App\Enums\CouponType;
 use App\Enums\LoyaltyTier;
+use App\Enums\OrderStatus;
 use App\Enums\PointEntryStatus;
 use App\Enums\PointEntryType;
 use App\Enums\ProductType;
@@ -28,6 +29,7 @@ use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -47,7 +49,8 @@ use Illuminate\Support\Str;
  *   tier rises at once, the welcome and the referral rewards are written;
  * - refund: a cancelled order gives the spent points back (original
  *   expiry, at least 30 days) and drops its pending points;
- * - revert: a returned line takes its share back;
+ * - revert: a returned line takes its share back (revertPreview says it
+ *   beforehand); recount: the same for units taken out before shipping;
  * - expire, recalculateTier, rewardReview, revokeReview.
  */
 class LoyaltyService
@@ -238,7 +241,13 @@ class LoyaltyService
                     $earned += $entry->points;
                 });
 
-            $isFirst = ! Order::query()->where('user_id', $user->getKey())->whereKeyNot($order->getKey())->whereNotNull('finalized_at')->exists();
+            /* An order given back whole earns nothing, and is not the first one either. */
+            $isFirst = $order->status !== OrderStatus::Returned && ! Order::query()
+                ->where('user_id', $user->getKey())
+                ->whereKeyNot($order->getKey())
+                ->whereNotNull('finalized_at')
+                ->where('status', '!=', OrderStatus::Returned)
+                ->exists();
 
             if ($isFirst) {
                 $earned += $this->award($user, PointEntryType::Welcome, (int) config('loyalty.welcome'), 'welcome:user:'.$user->getKey(), $order);
@@ -291,14 +300,27 @@ class LoyaltyService
                 ->with('redemptions')
                 ->get();
 
+            /* What a line taken out of the order gave back already (with the latest expiry) does not come back twice. */
+            $given = (int) PointEntry::query()
+                ->where('order_id', $order->getKey())
+                ->where('type', PointEntryType::Refund)
+                ->where('idempotency_key', 'not like', 'refund:spend:%')
+                ->sum('points');
+
             foreach ($spends as $spend) {
-                foreach ($spend->redemptions as $redemption) {
-                    $earning = PointEntry::query()->find($redemption->earn_entry_id);
+                $earnings = PointEntry::query()->whereIn('id', $spend->redemptions->pluck('earn_entry_id'))->get()->keyBy('id');
+                $latestFirst = $spend->redemptions->sortByDesc(
+                    fn (PointRedemption $redemption): int => $earnings->get($redemption->earn_entry_id)?->expires_at?->getTimestamp() ?? PHP_INT_MAX,
+                );
+
+                foreach ($latestFirst as $redemption) {
+                    $covered = min($given, (int) $redemption->points);
+                    $given -= $covered;
                     $this->giveBack(
                         $spend,
-                        (int) $redemption->points,
+                        (int) $redemption->points - $covered,
                         'refund:spend:'.$spend->getKey().':earn:'.$redemption->earn_entry_id,
-                        $earning?->expires_at,
+                        $earnings->get($redemption->earn_entry_id)?->expires_at,
                     );
                 }
             }
@@ -315,11 +337,13 @@ class LoyaltyService
     }
 
     /**
-     * A returned line (quantity units; reference: the return, so a
-     * repeated call writes nothing): its share of the spent points comes
-     * back; before the order is final its pending points shrink, after it
-     * the line's points are taken back (never below zero) and the
-     * 12-month spend is recounted.
+     * A returned line (quantity units, already marked on it as returned;
+     * reference: the return, so a repeated call writes nothing). Both sides
+     * are counted on every unit given back so far, so lines returned one
+     * after the other add up to the whole: its share of the spent points
+     * comes back; before the order is final its pending points become those
+     * of the units kept, after it the line's points are taken back (never
+     * below zero) and the 12-month spend is recounted.
      */
     public function revert(OrderItem $item, int $quantity, string $reference): void
     {
@@ -329,63 +353,94 @@ class LoyaltyService
             return;
         }
 
-        $earning = (int) $order->items
-            ->filter(fn (OrderItem $line): bool => $line->product?->type !== ProductType::GiftCard)
-            ->sum('line_total');
-        $lineValue = $item->product?->type === ProductType::GiftCard ? 0 : (int) $item->unit_price * min($quantity, (int) $item->quantity);
+        $points = $this->givenBackShares($order, [(int) $item->getKey() => $quantity], counted: true);
 
-        if ($earning <= 0 || $lineValue <= 0) {
+        if (! $points['moves']) {
             return;
         }
 
         $key = 'revert:'.$reference.':item:'.$item->getKey();
 
-        DB::transaction(function () use ($order, $earning, $lineValue, $key): void {
+        DB::transaction(function () use ($order, $points, $key): void {
             if (PointEntry::query()->whereIn('idempotency_key', [$key.':refund', $key.':earn', $key.':adjust'])->exists()) {
                 return;
             }
 
-            $share = fn (int $points): int => intdiv($points * $lineValue, $earning);
             $spend = PointEntry::query()->where('order_id', $order->getKey())->where('type', PointEntryType::Spend)->with('redemptions')->first();
 
-            if ($spend !== null && $share(abs($spend->points)) > 0) {
+            if ($spend !== null) {
                 $latest = PointEntry::query()->whereIn('id', $spend->redemptions->pluck('earn_entry_id'))->max('expires_at');
-                $this->giveBack($spend, $share(abs($spend->points)), $key.':refund', $latest !== null ? CarbonImmutable::parse($latest) : null);
+                $this->giveBack($spend, $points['returned'], $key.':refund', $latest !== null ? CarbonImmutable::parse($latest) : null);
             }
 
-            $pending = PointEntry::query()
-                ->where('order_id', $order->getKey())
-                ->where('type', PointEntryType::EarnOrder)
-                ->where('status', PointEntryStatus::Pending)
-                ->get();
-
-            if ($pending->isNotEmpty()) {
-                $total = (int) $pending->sum('points');
-                $pending->each(fn (PointEntry $entry) => $entry->forceFill(['status' => PointEntryStatus::Cancelled])->save());
-                $left = $total - $share($total);
-
-                if ($left > 0) {
-                    PointEntry::query()->create([
-                        'user_id' => $order->user_id,
-                        'type' => PointEntryType::EarnOrder,
-                        'status' => PointEntryStatus::Pending,
-                        'points' => $left,
-                        'remaining' => 0,
-                        'order_id' => $order->getKey(),
-                        'idempotency_key' => $key.':earn',
-                        'meta' => ['order_number' => $order->number],
-                    ]);
-                }
+            if ($this->replacePending($order, $points['kept'], $key.':earn')) {
+                /* The order is not final: its points wait at their new count. */
             } elseif ($order->finalized_at !== null) {
-                $earned = (int) PointEntry::query()
-                    ->where('order_id', $order->getKey())
-                    ->where('type', PointEntryType::EarnOrder)
-                    ->whereIn('status', [PointEntryStatus::Available, PointEntryStatus::Expired])
-                    ->sum('points');
-                $this->takeBack($order->user_id, $share($earned), $key.':adjust', $order, ['order_number' => $order->number]);
+                $this->takeBack($order->user_id, $points['taken'], $key.':adjust', $order, ['order_number' => $order->number]);
                 $this->recalculateSpend(User::query()->findOrFail($order->user_id));
             }
 
+            $this->sync($order->user_id);
+        });
+    }
+
+    /**
+     * What giving units back does to the points, for the pages that say it
+     * before revert() does it: taken are the points they earned, returned
+     * those they were paid with. counted: the units are marked as returned
+     * on their lines already.
+     *
+     * @param  array<int, int>  $quantities  order item id => units
+     * @return array{taken: int, returned: int}
+     */
+    public function revertPreview(Order $order, array $quantities, bool $counted = false): array
+    {
+        if ($order->user_id === null) {
+            return ['taken' => 0, 'returned' => 0];
+        }
+
+        $order->loadMissing('items.product');
+
+        return array_intersect_key($this->givenBackShares($order, $quantities, $counted), ['taken' => true, 'returned' => true]);
+    }
+
+    /**
+     * The points the order earns, less those of the units given back and of
+     * these units on their way back.
+     *
+     * @param  array<int, int>  $returning  order item id => units
+     */
+    public function pointsKept(Order $order, array $returning = []): int
+    {
+        $order->loadMissing('items.product');
+
+        return $this->givenBackShares($order, $returning, counted: false)['kept'];
+    }
+
+    /**
+     * Units taken out of an order before they were sent, or a product added
+     * to it. The order carries its new figures already, so the points that
+     * no longer pay for it come back (pointsBack) and its pending points are
+     * counted again. reference: the change, so a repeated call writes nothing.
+     */
+    public function recount(Order $order, int $pointsBack, string $reference): void
+    {
+        if ($order->user_id === null) {
+            return;
+        }
+
+        $order->load('items.product');
+
+        DB::transaction(function () use ($order, $pointsBack, $reference): void {
+            $key = 'recount:'.$reference;
+            $spend = PointEntry::query()->where('order_id', $order->getKey())->where('type', PointEntryType::Spend)->with('redemptions')->first();
+
+            if ($spend !== null) {
+                $latest = PointEntry::query()->whereIn('id', $spend->redemptions->pluck('earn_entry_id'))->max('expires_at');
+                $this->giveBack($spend, $pointsBack, $key.':refund', $latest !== null ? CarbonImmutable::parse($latest) : null);
+            }
+
+            $this->replacePending($order, $this->pointsFor($order->pointsBase(), $order->points_rate ?? LoyaltyTier::Member->rate()), $key.':earn');
             $this->sync($order->user_id);
         });
     }
@@ -671,7 +726,6 @@ class LoyaltyService
                     'usage_limit' => 1,
                     'per_user_limit' => 1,
                     'single_use' => true,
-                    'is_combinable' => false,
                     'user_id' => $user?->getKey(),
                     'order_id' => $review->order_id,
                     'source' => CouponSource::Review,
@@ -835,6 +889,93 @@ class LoyaltyService
         return $payment !== null && $referrer->paymentMethods->contains(
             fn ($method): bool => $method->last4 === $payment->card_last4 && Str::lower((string) $method->brand) === Str::lower((string) $payment->card_brand),
         );
+    }
+
+    /**
+     * How the points follow units given back, counted on every unit
+     * returned so far: whether these move anything, the spent points they
+     * bring back (returned), the earned points they take away (taken) and
+     * those the order keeps after them (kept). A gift card neither earns
+     * nor is paid with points. A product added later (OrderAddOns) earned
+     * on its own full price; the coupon and the points paid for the rest.
+     *
+     * @param  array<int, int>  $quantities  order item id => units
+     * @param  bool  $counted  the units are marked as returned on their lines already
+     * @return array{moves: bool, returned: int, taken: int, kept: int}
+     */
+    private function givenBackShares(Order $order, array $quantities, bool $counted): array
+    {
+        $earning = $order->items->filter(fn (OrderItem $line): bool => $line->product?->type !== ProductType::GiftCard);
+        [$added, $own] = $earning->partition(fn (OrderItem $line): bool => $line->isAddOn());
+        [$worth, $before, $after] = $this->valueGivenBack($own, $quantities, $counted);
+        [$addedWorth, $addedBefore, $addedAfter] = $this->valueGivenBack($added, $quantities, $counted);
+        $rate = $order->points_rate ?? LoyaltyTier::Member->rate();
+        $earned = $this->pointsFor($order->pointsBase() - $addedWorth, $rate);
+        $addedEarned = $this->pointsFor($order->pointsBase(), $rate) - $earned;
+
+        $share = fn (int $points, int $part, int $whole): int => $whole > 0 ? intdiv($points * $part, $whole) : 0;
+        $left = fn (int $back, int $addedBack): int => $share($earned, $worth - $back, $worth) + $share($addedEarned, $addedWorth - $addedBack, $addedWorth);
+        $kept = $left($after, $addedAfter);
+
+        return [
+            'moves' => $after > $before || $addedAfter > $addedBefore,
+            'returned' => $share((int) $order->points_used, $after, $worth) - $share((int) $order->points_used, $before, $worth),
+            'taken' => $left($before, $addedBefore) - $kept,
+            'kept' => $kept,
+        ];
+    }
+
+    /**
+     * What some lines are worth, and how much of it was given back before
+     * these units and with them, kuruş.
+     *
+     * @param  Collection<int, OrderItem>  $lines
+     * @param  array<int, int>  $quantities
+     * @return array{0: int, 1: int, 2: int}
+     */
+    private function valueGivenBack(Collection $lines, array $quantities, bool $counted): array
+    {
+        $worth = (int) $lines->sum('line_total');
+        $value = (int) $lines->sum(fn (OrderItem $line): int => (int) $line->unit_price * min((int) ($quantities[(int) $line->getKey()] ?? 0), (int) $line->quantity));
+        $marked = (int) $lines->sum(fn (OrderItem $line): int => (int) $line->unit_price * (int) $line->returned_quantity);
+        $after = min($worth, $counted ? max($value, $marked) : $marked + $value);
+
+        return [$worth, max(0, $after - $value), $after];
+    }
+
+    /** The order's pending points at a new count (a new entry; the old one is cancelled); false when none wait. */
+    private function replacePending(Order $order, int $points, string $key): bool
+    {
+        $pending = PointEntry::query()
+            ->where('order_id', $order->getKey())
+            ->where('type', PointEntryType::EarnOrder)
+            ->where('status', PointEntryStatus::Pending)
+            ->get();
+
+        if ($pending->isEmpty()) {
+            return false;
+        }
+
+        if ((int) $pending->sum('points') === $points || PointEntry::query()->where('idempotency_key', $key)->exists()) {
+            return true;
+        }
+
+        $pending->each(fn (PointEntry $entry) => $entry->forceFill(['status' => PointEntryStatus::Cancelled])->save());
+
+        if ($points > 0) {
+            PointEntry::query()->create([
+                'user_id' => $order->user_id,
+                'type' => PointEntryType::EarnOrder,
+                'status' => PointEntryStatus::Pending,
+                'points' => $points,
+                'remaining' => 0,
+                'order_id' => $order->getKey(),
+                'idempotency_key' => $key,
+                'meta' => ['order_number' => $order->number],
+            ]);
+        }
+
+        return true;
     }
 
     /**

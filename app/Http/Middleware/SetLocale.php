@@ -12,7 +12,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * The page language comes from the address: no prefix is Turkish, /en/ is
  * English, /de/ German … (decision 0058). Applied by the route group
- * (locale:tr, locale:en …); a language that is off answers 404.
+ * (locale:tr, locale:en …); a language that is off answers 404. The answer
+ * names its language (Content-Language) for caches and crawlers.
  */
 class SetLocale
 {
@@ -26,6 +27,12 @@ class SetLocale
         Carbon::setLocale($locale);
         CarbonImmutable::setLocale($locale);
 
-        return $next($request);
+        $response = $next($request);
+
+        if (! $response->headers->has('Content-Language')) {
+            $response->headers->set('Content-Language', $locale);
+        }
+
+        return $response;
     }
 }

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Pages\Checkout;
 
 use App\Domain\Cart\CartService;
+use App\Domain\Orders\OrderAccess;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
@@ -16,6 +17,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PaymentMethod as SavedCard;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 
 /**
@@ -93,6 +95,127 @@ class CheckoutFlowTest extends CheckoutTestCase
         $this->assertFalse((bool) $order->account_created);
         $this->assertSame($address->line, $order->shipping_address['line']);
         $this->assertSame($card->id, Payment::query()->firstOrFail()->payment_method_id);
+    }
+
+    public function test_the_members_saved_company_is_in_the_invoice_step(): void
+    {
+        $user = User::factory()->create();
+        Address::factory()->for($user)->asDefault()->corporate()->create(['company' => 'Demir Mimarlık Ltd. Şti.', 'e_invoice' => true, 'city_id' => 34, 'district_id' => 1421, 'place_id' => 40512, 'line' => 'Moda Cad. No.: 12']);
+        $this->actingAs($user);
+        $this->addToCart($this->variant());
+
+        $page = $this->get(route('checkout'))->assertOk();
+
+        $this->assertTicked($page, 'billing_type', 'corporate');
+        $this->assertSame('Demir Mimarlık Ltd. Şti.', $this->formValue($page, 'billing[company_name]'));
+        $this->assertSame('1234567890', $this->formValue($page, 'billing[tax_number]'));
+        $this->assertTicked($page, 'billing[e_invoice]');
+        $this->assertTicked($page, 'billing_same_as_shipping');
+        $this->assertSame('', $this->formValue($page, 'billing[address_line]'));
+    }
+
+    public function test_an_invoice_address_other_than_the_delivery_address_opens_filled_in(): void
+    {
+        $user = User::factory()->create();
+        Address::factory()->for($user)->create(['is_default' => true, 'city_id' => 34, 'district_id' => 1421, 'place_id' => 40512]);
+        Address::factory()->for($user)->corporate()->create(['is_billing_default' => true, 'city_id' => 34, 'district_id' => 1421, 'place_id' => 40512, 'line' => 'Bahariye Cad. No.: 45']);
+        $this->actingAs($user);
+        $this->addToCart($this->variant());
+
+        $page = $this->get(route('checkout'))->assertOk();
+
+        $this->assertNotTicked($page, 'billing_same_as_shipping');
+        $this->assertSame('Bahariye Cad. No.: 45', $this->formValue($page, 'billing[address_line]'));
+        $this->assertSame('40512', $this->formValue($page, 'billing[neighborhood_id]'));
+    }
+
+    public function test_the_account_an_order_opens_keeps_the_company_and_the_invoice_address(): void
+    {
+        $this->addToCart($this->variant());
+
+        $this->post(route('checkout.store'), $this->guestForm([
+            'billing_type' => 'corporate',
+            'billing_same_as_shipping' => null,
+            'billing' => [
+                'company_name' => 'Demir Mimarlık Ltd. Şti.', 'tax_office' => 'Kadıköy', 'tax_number' => '1234567890',
+                'first_name' => 'Elif', 'last_name' => 'Demir', 'city_id' => 34, 'district_id' => 1421, 'neighborhood_id' => 40512, 'address_line' => 'Bahariye Cad. No.: 45',
+            ],
+        ]))->assertSessionHasNoErrors();
+
+        $addresses = User::query()->where('email', 'elif.demir@fevehan.com')->firstOrFail()->addresses()->orderBy('id')->get();
+        $this->assertCount(2, $addresses);
+        $this->assertSame(['Moda Cad. No.: 12 D.: 4', true, false, null], [$addresses[0]->line, $addresses[0]->is_default, $addresses[0]->is_billing_default, $addresses[0]->company]);
+        $this->assertSame(['Fatura Adresi', 'Bahariye Cad. No.: 45', false, true, 'Demir Mimarlık Ltd. Şti.'], [$addresses[1]->title, $addresses[1]->line, $addresses[1]->is_default, $addresses[1]->is_billing_default, $addresses[1]->company]);
+    }
+
+    public function test_a_members_first_address_keeps_the_company_and_the_invoice_address_too(): void
+    {
+        $member = User::factory()->create(['email' => 'elif.demir@fevehan.com']);
+        $company = [
+            'billing_type' => 'corporate',
+            'billing_same_as_shipping' => null,
+            'save_address' => '1',
+            'shipping' => ['phone' => '532 000 00 00', 'phone_country' => 'TR'],
+            'billing' => [
+                'company_name' => 'Demir Mimarlık Ltd. Şti.', 'tax_office' => 'Kadıköy', 'tax_number' => '1234567890',
+                'first_name' => 'Elif', 'last_name' => 'Demir', 'city_id' => 34, 'district_id' => 1421, 'neighborhood_id' => 40512, 'address_line' => 'Bahariye Cad. No.: 45',
+            ],
+        ];
+
+        $this->actingAs($member);
+        $this->addToCart($this->variant());
+        $this->post(route('checkout.store'), $this->guestForm($company))->assertSessionHasNoErrors();
+
+        $addresses = $member->addresses()->orderBy('id')->get();
+        $this->assertCount(2, $addresses);
+        $this->assertSame(['Moda Cad. No.: 12 D.: 4', true, false], [$addresses[0]->line, $addresses[0]->is_default, $addresses[0]->is_billing_default]);
+        $this->assertSame(['Bahariye Cad. No.: 45', true, 'Demir Mimarlık Ltd. Şti.'], [$addresses[1]->line, $addresses[1]->is_billing_default, $addresses[1]->company]);
+
+        app()->forgetScopedInstances();
+        $this->addToCart($this->variant());
+        $page = $this->get(route('checkout'))->assertOk();
+        $this->assertSame('Demir Mimarlık Ltd. Şti.', $this->formValue($page, 'billing[company_name]'));
+        $this->assertSame('Bahariye Cad. No.: 45', $this->formValue($page, 'billing[address_line]'));
+
+        $company['shipping']['address_line'] = 'Rıhtım Cad. No.: 7';
+        $company['billing']['address_line'] = 'Söğütlüçeşme Cad. No.: 9';
+        $this->post(route('checkout.store'), $this->guestForm($company))->assertSessionHasNoErrors();
+
+        $this->assertSame(['Moda Cad. No.: 12 D.: 4', 'Bahariye Cad. No.: 45', 'Rıhtım Cad. No.: 7'], $member->addresses()->orderBy('id')->pluck('line')->all());
+        $this->assertSame('Bahariye Cad. No.: 45', $member->addresses()->where('is_billing_default', true)->sole()->line);
+    }
+
+    public function test_the_account_does_not_keep_the_identity_number_or_the_same_address_twice(): void
+    {
+        $this->addToCart($this->variant());
+        $this->post(route('checkout.store'), $this->guestForm(['billing' => ['national_id' => '10000000146']]))->assertSessionHasNoErrors();
+        $this->addToCart($this->variant());
+        $this->post(route('checkout.store'), $this->guestForm())->assertSessionHasNoErrors();
+
+        $this->assertSame(2, Order::query()->count());
+        $this->assertSame('10000000146', Order::query()->oldest('id')->firstOrFail()->national_id);
+
+        $address = Address::query()->sole();
+        $this->assertTrue($address->is_default);
+        $this->assertTrue($address->is_billing_default);
+        $this->assertNull($address->national_id);
+    }
+
+    public function test_the_identity_number_is_kept_encrypted_and_out_of_the_address_copies(): void
+    {
+        $this->addToCart($this->variant());
+        $this->post(route('checkout.store'), $this->guestForm(['billing' => ['national_id' => '10000000146']]))->assertSessionHasNoErrors();
+
+        $row = (array) DB::table('orders')->sole();
+
+        $this->assertStringNotContainsString('10000000146', (string) json_encode($row));
+        $this->assertStringNotContainsString('national_id', $row['shipping_address'].$row['billing_address']);
+        $this->assertArrayNotHasKey('national_id', Order::query()->sole()->toArray());
+
+        $address = Address::factory()->create(['national_id' => '10000000146']);
+        $this->assertNotSame('10000000146', DB::table('addresses')->where('id', $address->getKey())->value('national_id'));
+        $this->assertSame('10000000146', $address->fresh()->national_id);
+        $this->assertArrayNotHasKey('national_id', $address->fresh()->toArray());
     }
 
     public function test_a_wrong_form_shows_each_error_under_its_field(): void
@@ -278,6 +401,59 @@ class CheckoutFlowTest extends CheckoutTestCase
         $this->get(route('order-pay', $order))->assertOk()->assertSee('Siparişinizi Ödeyin')->assertSee($order->number.' Ödemenizi Bekliyor');
     }
 
+    /** A guest's card order the bank refused, and the browser that placed it. */
+    private function refusedCardOrder(): Order
+    {
+        $this->addToCart($this->variant());
+        $this->post(route('checkout.store'), $this->guestForm(['payment_method' => 'card', 'payment_token' => 'fail']));
+        $this->post(route('payment.callback', ['provider' => 'fake']), $this->bankFields($this->get(route('payment-3ds'))->getContent()));
+
+        return Order::query()->firstOrFail();
+    }
+
+    public function test_an_unpaid_card_order_that_ran_out_shows_why_it_was_cancelled(): void
+    {
+        $order = $this->refusedCardOrder();
+        $this->travel(45)->minutes();
+        $this->artisan('orders:release-card-reservations')->assertSuccessful();
+        $this->assertSame(OrderStatus::Cancelled, $order->refresh()->status);
+
+        foreach (['order-pay', 'payment-failed'] as $page) {
+            $this->get($page === 'order-pay' ? route($page, $order) : route($page, ['order' => $order->number]))->assertRedirect(route('order-confirmation', $order));
+        }
+
+        $this->get(route('order-confirmation', $order))->assertOk()
+            ->assertSee('Siparişiniz İptal Edildi')
+            ->assertSee('17 Aralık 2026’da iptal edildi; ödeme süresinde tamamlanmadı.')
+            ->assertSee('Sizden ödeme alınmadı.')
+            ->assertSee('Sepete Dön')
+            ->assertDontSee('Teşekkürler, Siparişiniz Alındı')
+            ->assertDontSee('purchase', false);
+    }
+
+    public function test_the_owner_of_a_cancelled_order_is_taken_to_its_page_in_the_account(): void
+    {
+        $order = $this->refusedCardOrder();
+        $this->travel(45)->minutes();
+        $this->artisan('orders:release-card-reservations')->assertSuccessful();
+
+        $this->actingAs($order->user)->get(route('order-confirmation', $order))->assertRedirect(route('order-detail', $order));
+    }
+
+    public function test_an_expired_order_link_asks_for_the_order_instead_of_failing(): void
+    {
+        $order = Order::factory()->create(['number' => 'ORD-2026-000777', 'status' => OrderStatus::PendingPayment, 'payment_method' => PaymentMethod::Card, 'payment_status' => PaymentStatus::Pending]);
+        $links = [OrderAccess::signedRoute('order-confirmation', $order), OrderAccess::signedRoute('order-pay', $order)];
+        $this->travel(OrderAccess::SIGNED_MINUTES + 1)->minutes();
+
+        foreach ($links as $link) {
+            $this->get($link)->assertRedirect(route('order-tracking', ['order_number' => 'ORD-2026-000777']));
+            $this->get(route('order-tracking', ['order_number' => 'ORD-2026-000777']))->assertOk()
+                ->assertSee('Bağlantının Süresi Doldu')->assertSee('value="ORD-2026-000777"', false);
+            $this->get($link.'0')->assertNotFound();
+        }
+    }
+
     public function test_an_unsigned_answer_changes_nothing(): void
     {
         $this->addToCart($this->variant());
@@ -294,20 +470,5 @@ class CheckoutFlowTest extends CheckoutTestCase
     public function test_an_unknown_provider_is_not_found(): void
     {
         $this->post(route('payment.callback', ['provider' => 'nope']))->assertNotFound();
-    }
-
-    /** @return array<string, string> */
-    private function bankFields(string $html): array
-    {
-        preg_match_all('/<input type="hidden" name="([^"]+)" value="([^"]*)">/', $html, $matches, PREG_SET_ORDER);
-        $fields = [];
-
-        foreach ($matches as [, $name, $value]) {
-            $fields[$name] = html_entity_decode($value);
-        }
-
-        unset($fields['_token']);
-
-        return $fields;
     }
 }

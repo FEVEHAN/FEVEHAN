@@ -102,7 +102,7 @@ class ProductQuestionResource extends Resource
             ->schema([
                 Textarea::make('answer')->label(__('Yanıt'))->required()->rows(5)->maxLength(2000),
                 Toggle::make('publish')
-                    ->label(__('Ürün sayfasında yayınla'))
+                    ->label(__('Ürün sayfasında yayınla.'))
                     ->helperText(__('Kapalıysa yanıt kaydedilir ama soru gösterilmez.')),
             ])
             ->action(function (ProductQuestion $record, array $data): void {
@@ -114,7 +114,7 @@ class ProductQuestionResource extends Resource
 
                 Notification::make()
                     ->success()
-                    ->title($data['publish'] ? __('Yanıt yayınlandı') : __('Yanıt kaydedildi'))
+                    ->title($data['publish'] ? __('Yanıt yayınlandı.') : __('Yanıt kaydedildi.'))
                     ->send();
             });
     }
@@ -133,7 +133,7 @@ class ProductQuestionResource extends Resource
             ->action(function (ProductQuestion $record): void {
                 $record->forceFill(['status' => ReviewStatus::Rejected])->save();
 
-                Notification::make()->success()->title(__('Soru yayınlanmayacak'))->send();
+                Notification::make()->success()->title(__('Soru yayınlanmayacak.'))->send();
             });
     }
 

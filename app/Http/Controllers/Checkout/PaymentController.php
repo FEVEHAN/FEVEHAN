@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Checkout;
 use App\Domain\Content\SupportHours;
 use App\Domain\Orders\ConfirmOrder;
 use App\Domain\Orders\OrderAccess;
+use App\Domain\Orders\OrderAddOns;
 use App\Domain\Payments\CardPayment;
 use App\Domain\Payments\Installments;
 use App\Domain\Payments\InvalidPaymentResponse;
@@ -28,8 +29,9 @@ use Illuminate\View\View;
 /**
  * The card's way through the bank (pages_checkout.py › payment_3ds,
  * payment_failed, order_pay): the hand-over page, the provider's answer
- * (payment.callback, CSRF-exempt, signature checked), the refusal page
- * and the payment link of an order still waiting for its money.
+ * (payment.callback, CSRF-exempt, signature checked), the refusal page,
+ * the payment link of an order still waiting for its money and the one
+ * more product a paid order can take.
  */
 class PaymentController extends Controller
 {
@@ -45,17 +47,20 @@ class PaymentController extends Controller
             return redirect()->route('checkout');
         }
 
-        if (! ConfirmOrder::awaitsCard($order)) {
+        $payment = $order->payments->sortByDesc('id')->first();
+        $addsProduct = $payment?->isAddOn() && $payment->status === PaymentStatus::Pending;
+
+        if (! ConfirmOrder::awaitsCard($order) && ! $addsProduct) {
             return redirect()->route('order-confirmation', $order);
         }
 
         $redirect = PaymentRedirect::fromArray($pending['redirect']);
         [$action, $fields] = $this->formOf($redirect);
-        $payment = $order->payments->sortByDesc('id')->first();
 
         return view('pages.checkout.payment-3ds', [
             'order' => $order,
             'payment' => $payment,
+            'addsProduct' => $addsProduct,
             'action' => $action,
             'method' => $redirect->method,
             'fields' => $fields,
@@ -106,7 +111,7 @@ class PaymentController extends Controller
 
         abort_if($order === null, 404);
 
-        return $payment->status === PaymentStatus::Paid
+        return $payment->status === PaymentStatus::Paid || $payment->isAddOn()
             ? redirect()->to(OrderAccess::signedRoute('order-confirmation', $order), 303)
             : redirect()->to(OrderAccess::signedRoute('payment-failed', $order), 303);
     }
@@ -120,10 +125,15 @@ class PaymentController extends Controller
             return redirect()->route('checkout');
         }
 
-        abort_unless(OrderAccess::allows($request, $order), 404);
+        if (! OrderAccess::allows($request, $order)) {
+            abort_unless(OrderAccess::hasExpiredLink($request), 404);
+
+            return OrderAccess::lookUp($order);
+        }
 
         if ($request->hasValidSignature()) {
             OrderAccess::remember($request, $order);
+            OrderAccess::keepSignedAcrossLanguages($request, 'payment-failed', ['order' => $order]);
         }
 
         if (! ConfirmOrder::awaitsCard($order)) {
@@ -146,20 +156,24 @@ class PaymentController extends Controller
     /**
      * The payment link (signed, time-limited; or the session that placed
      * the order, or its owner): card only, the same card fields and 3D
-     * Secure as checkout.
+     * Secure as checkout. An order no longer waiting for its money (paid,
+     * cancelled) shows where it stands instead.
      */
     public function pay(Request $request, Order $order): View|RedirectResponse
     {
-        abort_unless(OrderAccess::allows($request, $order), 404);
+        if (! OrderAccess::allows($request, $order)) {
+            abort_unless(OrderAccess::hasExpiredLink($request), 404);
 
-        if ($order->payment_status === PaymentStatus::Paid) {
-            return redirect()->route('order-confirmation', $order);
+            return OrderAccess::lookUp($order);
         }
-
-        abort_unless($order->status === OrderStatus::PendingPayment, 404);
 
         if ($request->hasValidSignature()) {
             OrderAccess::remember($request, $order);
+            OrderAccess::keepSignedAcrossLanguages($request, 'order-pay', ['order' => $order]);
+        }
+
+        if ($order->isPaid() || $order->status !== OrderStatus::PendingPayment) {
+            return redirect()->route('order-confirmation', $order);
         }
 
         $order->load(['items.product', 'items.variant', 'user']);
@@ -185,12 +199,11 @@ class PaymentController extends Controller
     public function retry(Request $request, Order $order): RedirectResponse
     {
         abort_unless(OrderAccess::allows($request, $order), 404);
+        OrderAccess::remember($request, $order);
 
-        if ($order->payment_status === PaymentStatus::Paid) {
+        if ($order->isPaid() || $order->status !== OrderStatus::PendingPayment) {
             return redirect()->route('order-confirmation', $order, 303);
         }
-
-        abort_unless($order->status === OrderStatus::PendingPayment, 404);
 
         $data = $request->validate([
             'payment_token' => ['nullable', 'string', 'max:500'],
@@ -214,12 +227,50 @@ class PaymentController extends Controller
         }
 
         $this->reprice($order, Installments::interest($base, $count));
-        OrderAccess::remember($request, $order);
 
         try {
             $redirect = $this->card->begin($order, $count, (string) $request->ip(), $data['payment_token'] ?? null, $savedCard);
         } catch (PaymentException) {
             throw ValidationException::withMessages(['payment_token' => __('Ödeme sayfası açılamadı. Birkaç dakika sonra yeniden deneyin ya da havaleyle ödeyin.')]);
+        }
+
+        $request->session()->put(CheckoutController::PAYMENT_KEY, ['order' => $order->getKey(), 'redirect' => $redirect->toArray()]);
+
+        return redirect()->route('payment-3ds', [], 303);
+    }
+
+    /**
+     * “Siparişe Ekle” on the confirmation: the payment of the one product
+     * it offers (OrderAddOns). Always through the bank's page; the card
+     * kept with the order is offered there to its signed-in owner.
+     */
+    public function addOn(Request $request, Order $order, OrderAddOns $addOns): RedirectResponse
+    {
+        abort_unless(OrderAccess::allows($request, $order), 404);
+        OrderAccess::remember($request, $order);
+
+        $data = $request->validate([
+            'add_on' => ['required', 'integer'],
+            'price' => ['required', 'integer'],
+            'accept_terms' => ['accepted'],
+        ], [
+            'accept_terms.*' => __('Devam etmek için sözleşmeleri onaylayın.'),
+        ]);
+
+        $variant = $addOns->offer($order->load(['items.product', 'payments.savedCard']))?->variant;
+
+        if ($variant === null || (int) $data['add_on'] !== (int) $variant->getKey() || (int) $data['price'] !== (int) $variant->price) {
+            return redirect()->route('order-confirmation', $order, 303)
+                ->withErrors(['add_on' => __('Teklifin süresi doldu ya da ürün değişti; siparişiniz olduğu gibi duruyor.')]);
+        }
+
+        $isOwner = $request->user() !== null && (int) $request->user()->getKey() === (int) $order->user_id;
+
+        try {
+            $redirect = $this->card->beginAddOn($order, $variant, (string) $request->ip(), $isOwner ? $order->cardPayment()?->savedCard : null);
+        } catch (PaymentException) {
+            return redirect()->route('order-confirmation', $order, 303)
+                ->withErrors(['add_on' => __('Ödeme sayfası açılamadı. Birkaç dakika sonra yeniden deneyin.')]);
         }
 
         $request->session()->put(CheckoutController::PAYMENT_KEY, ['order' => $order->getKey(), 'redirect' => $redirect->toArray()]);

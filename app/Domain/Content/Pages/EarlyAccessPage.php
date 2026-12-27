@@ -26,11 +26,11 @@ class EarlyAccessPage implements ContentPage
 
     /**
      * The collection when the "early_access" setting is missing: its name
-     * ({tr, en}), when it opens to everyone, its products (Turkish slugs),
+     * (one per language), when it opens to everyone, its products (Turkish slugs),
      * when pre-orders ship, the key the reminder is filed under.
      */
     public const DEFAULTS = [
-        'name' => ['tr' => 'Kış Koleksiyonu', 'en' => 'Winter Collection'],
+        'name' => ['tr' => 'Kış Koleksiyonu', 'en' => 'Winter Collection', 'de' => 'Winterkollektion', 'nl' => 'Wintercollectie', 'fr' => 'Collection d’hiver'],
         'opens_at' => '2027-01-02 10:00',
         'products' => ['kis-bahcesi', 'ilk-kar'],
         'ships_at' => '2027-01-12',

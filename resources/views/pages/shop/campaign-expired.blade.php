@@ -14,7 +14,7 @@
         ? __('Kampanya :date:suffix bitti; indirim kodu artık geçerli değil. Şu anda geçerli kampanyalar aşağıda.', ['date' => $endedOn, 'suffix' => tr_suffix($endedOn)])
         : __('Kampanya :date:suffix bitti. Şu anda geçerli kampanyalar aşağıda.', ['date' => $endedOn, 'suffix' => tr_suffix($endedOn)]);
 @endphp
-<x-layouts.store robots="noindex, follow" :title="__(':name (Sona Erdi)', ['name' => $campaign->name])" :description="__(':name sona erdi; şu anda geçerli kampanyalar ve indirimler.', ['name' => $campaign->name])" current="explore" :back="route('campaigns')" :newsletter="false">
+<x-layouts.store robots="noindex, follow" :canonical="true" :title="__(':name (Sona Erdi)', ['name' => $campaign->name])" :description="__(':name sona erdi; şu anda geçerli kampanyalar ve indirimler.', ['name' => $campaign->name])" current="explore" :back="route('campaigns')" :newsletter="false">
 <x-page-header :title="$campaign->name" :description="$campaign->lead" :crumbs="$crumbs" />
 <div class="container stack stack--xl">
   <div class="card">

@@ -54,11 +54,23 @@ class ComponentApiBlueprintTest extends TestCase
 
         if ($entry['blade'] === null) {
             $css = $this->allCss();
+            $classes = 0;
 
             foreach ($entry['props'] as [$name, $type]) {
                 if ($name === 'class') {
                     $class = preg_split('/\s+/', trim(strip_tags((string) $type)))[0];
                     $this->assertStringContainsString('.'.$class, $css, "class {$class} of {$id} is not in the stylesheet");
+                    $classes++;
+                }
+            }
+
+            // An entry with no class of its own (back to top, lazy block) names the attributes its script reads.
+            if ($classes === 0) {
+                preg_match_all('/<code>(data-[a-z-]+)/', implode(' ', [...$entry['livewire'], ...$entry['states']]), $found);
+                $this->assertNotSame([], $found[1], "{$id} names neither a class nor a data attribute");
+
+                foreach (array_unique($found[1]) as $attribute) {
+                    $this->assertStringContainsString($attribute, $this->viewsAndScripts(), "{$attribute} of {$id} is not in the app's views or scripts");
                 }
             }
 
@@ -348,6 +360,25 @@ class ComponentApiBlueprintTest extends TestCase
         preg_match_all('/\$(\w+)/', $match[1] ?? '', $names);
 
         return $names[1];
+    }
+
+    private static ?string $viewsAndScripts = null;
+
+    private function viewsAndScripts(): string
+    {
+        if (self::$viewsAndScripts === null) {
+            $text = '';
+
+            foreach ([resource_path('views'), resource_path('js')] as $dir) {
+                foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS)) as $file) {
+                    $text .= (string) file_get_contents($file->getPathname());
+                }
+            }
+
+            self::$viewsAndScripts = $text;
+        }
+
+        return self::$viewsAndScripts;
     }
 
     private function scripts(): string

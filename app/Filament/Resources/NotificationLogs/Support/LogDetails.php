@@ -28,6 +28,7 @@ final class LogDetails
     /** Notifier's skip reasons (meta.reason). */
     public const REASONS = [
         'consent' => 'İleti izni yok',
+        'preference' => 'Müşteri bu hatırlatmayı kapattı',
         'frequency' => 'Sıklık sınırı',
         'monthly' => 'Aylık bülten sınırı',
     ];

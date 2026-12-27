@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Domain\Content\EditorText;
 use App\Domain\Media\ImageVariants;
 use App\Enums\GiftOccasion;
 use App\Enums\ReviewStatus;
@@ -155,8 +156,8 @@ class CatalogSeeder extends Seeder
                 'name' => $row['name'],
                 'slug' => $row['slug'],
                 'notes_summary' => $row['notes_summary'],
-                'summary' => $row['summary'],
-                'description' => $row['description'],
+                'summary' => array_map(EditorText::html(...), $row['summary'] ?? []),
+                'description' => array_map(EditorText::html(...), $row['description'] ?? []),
                 'details' => $details,
                 'status' => $row['status'],
                 'availability' => $row['availability'],

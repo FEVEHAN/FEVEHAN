@@ -7,6 +7,7 @@ use App\Support\Localization\Locales;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 use Brick\Math\RoundingMode;
+use Carbon\CarbonInterface;
 use Closure;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Select;
@@ -45,14 +46,23 @@ final class Fields
         return Locales::all();
     }
 
-    /** The name of a language in the panel's words: Türkçe, İngilizce, then the language's own name. */
+    /** The name of a language in the panel's words: Türkçe, İngilizce, Almanca …; a language the panel has no word for keeps its own name. */
     public static function localeLabel(string $locale): string
     {
-        return match ($locale) {
-            'tr' => __('Türkçe'),
-            'en' => __('İngilizce'),
-            default => Locales::name($locale),
-        };
+        return __(Locales::turkishName($locale));
+    }
+
+    /**
+     * The languages as select options in the panel's words: every known one
+     * (records keep a language that has been turned off), or only those on.
+     *
+     * @return array<string, string>
+     */
+    public static function localeOptions(bool $onlyActive = false): array
+    {
+        $codes = $onlyActive ? Locales::all() : Locales::known();
+
+        return array_combine($codes, array_map(fn (string $code): string => self::localeLabel($code), $codes));
     }
 
     /**
@@ -101,6 +111,29 @@ final class Fields
         return fn (string $file): bool => in_array($file, Arr::dot([Setting::get($key)]), true);
     }
 
+    /**
+     * For dehydrateStateUsing on a minute-precision date picker: when the
+     * picked minute is the one stored, the stored seconds stay, so saving an
+     * untouched form changes no time (nor the order of things published in
+     * the same minute). With $dayEnd a newly picked 23:59 keeps its last second.
+     */
+    public static function keepsSeconds(string $attribute, bool $dayEnd = false): Closure
+    {
+        return function (?string $state, ?Model $record) use ($attribute, $dayEnd): ?string {
+            if (blank($state)) {
+                return $state;
+            }
+
+            $stored = $record?->getAttribute($attribute);
+
+            if ($stored instanceof CarbonInterface && $stored->format('Y-m-d H:i') === substr($state, 0, 16)) {
+                return $stored->format('Y-m-d H:i:s');
+            }
+
+            return $dayEnd && str_contains($state, ' 23:59') ? substr($state, 0, 16).':59' : $state;
+        };
+    }
+
     /** A translatable single line, at most $max characters. */
     public static function translatableText(string $name, string $label, int $max = 255, bool $required = false): Grid
     {
@@ -111,6 +144,12 @@ final class Fields
     public static function translatableTextarea(string $name, string $label, int $max = 2000, int $rows = 3, bool $required = false): Grid
     {
         return self::translatable($name, $label, fn (string $path): Field => Textarea::make($path)->rows($rows)->maxLength($max)->autosize(), $required);
+    }
+
+    /** A translatable short rich text, at most $max characters of words. */
+    public static function translatableRichText(string $name, string $label, int $max = 2000, bool $required = false): Grid
+    {
+        return self::translatable($name, $label, fn (string $path): Field => ContentFields::richText($path, $label)->maxLength($max), $required);
     }
 
     /**

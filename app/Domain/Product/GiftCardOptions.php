@@ -2,14 +2,16 @@
 
 namespace App\Domain\Product;
 
+use App\Domain\Notifications\AutomationSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\HtmlString;
 
 /**
  * The digital gift card's form and promises (pages_shop.py ›
  * product_gift_card; config shop.gift_card): the ready amounts inside the
- * shop's limits, the one chosen first, how long a card lasts and the
- * questions people ask before buying one.
+ * shop's limits, the one chosen first, how long a card lasts, the hour a
+ * chosen send day goes out at and the questions people ask before buying
+ * one.
  */
 final readonly class GiftCardOptions
 {
@@ -48,7 +50,7 @@ final readonly class GiftCardOptions
         return max(0, (int) array_search($this->default, $this->amounts, true));
     }
 
-    /** A card sent today runs until this day. */
+    /** A card bought today runs until this day (the term starts on the purchase day). */
     public function expires(): CarbonImmutable
     {
         return $this->today->addYears($this->years);
@@ -60,6 +62,20 @@ final readonly class GiftCardOptions
         return $this->today->addYear();
     }
 
+    /** When a card whose send day was chosen goes out (Ayarlar › Otomasyonlar › Hediye Kartı). */
+    public static function sendAt(string $day): CarbonImmutable
+    {
+        return CarbonImmutable::instance(app(AutomationSettings::class)->timeOn('gift_card', 'at', CarbonImmutable::parse($day)));
+    }
+
+    /** What the send date field says: when an empty one goes, at what hour a chosen day does. */
+    public function sendDateHint(): string
+    {
+        $time = time_text(self::sendAt($this->today->toDateString()));
+
+        return __('Boş bırakırsanız ödeme onaylanınca birkaç dakika içinde, gün seçerseniz o gün saat :time:suffix gönderilir.', ['time' => $time, 'suffix' => tr_suffix($time)]);
+    }
+
     /**
      * The questions under the form, also the page's FAQPage.
      *
@@ -67,13 +83,15 @@ final readonly class GiftCardOptions
      */
     public function faq(): array
     {
+        $time = time_text(self::sendAt($this->today->toDateString()));
+
         return [
-            [__('Hediye kartı ne zaman gönderilir?'), __('Gönderim tarihi seçmezseniz ödeme onaylanınca birkaç dakika içinde, seçerseniz o gün alıcının e-posta adresine gider. O güne kadar alıcı bilgilerini hesabınızdan değiştirebilirsiniz.')],
-            [__('Kart ne kadar süre geçerli?'), __('Gönderildiği tarihten itibaren :years yıl. Son kullanma tarihi kartta ve e-postada yazar.', ['years' => $this->years])],
+            [__('Hediye kartı ne zaman gönderilir?'), __('Gönderim tarihi seçerseniz o gün saat :time:suffix, seçmezseniz ödeme onaylanınca birkaç dakika içinde gider. Kart gönderilene kadar alıcının bilgilerini ve gönderim gününü hesabınızdaki sipariş sayfasından değiştirebilirsiniz. İsterseniz bize yazın, biz değiştirelim.', ['time' => $time, 'suffix' => tr_suffix($time)])],
+            [__('Kart ne kadar süre geçerli?'), trans_choice('{1} Satın alındığı günden itibaren :years yıl. Son kullanma tarihi kartta ve e-postada yazar.|[0,*] Satın alındığı günden itibaren :years yıl. Son kullanma tarihi kartta ve e-postada yazar.', (int) ($this->years), ['years' => $this->years])],
             [__('Tamamını tek seferde kullanmak gerekir mi?'), __('Hayır. Sipariş tutarı karttan düşülür, kalan bakiye sonraki siparişlerde kullanılır. Sipariş tutarı bakiyeden fazlaysa farkı başka bir ödeme yöntemiyle ödersiniz.')],
             [__('Bakiyemi nasıl öğrenirim?'), tagged(__('<0>Bakiye Sorgulama</0> sayfasında kodu girmeniz yeterli.'), ['<a href="'.e(route('gift-card-balance')).'">'])],
-            [__('İade edebilir miyim?'), __('Hiç kullanılmamış kartın bedeli, satın alma tarihinden itibaren :days gün içinde iade edilir. Hediye kartı nakde çevrilemez.', ['days' => (int) config('shop.return_days', 14)])],
-            [__('Kod kaybolursa ya da başkası kullanırsa?'), __('Bize hemen yazın; kullanılmamış bakiye yeni bir koda aktarılır.')],
+            [__('İade edebilir miyim?'), trans_choice('{1} Hiç kullanılmamış kartın bedeli, satın alma tarihinden itibaren :days gün içinde iade edilir; bunun için bize yazmanız yeterli. Çevrim içi iade formu hediye kartlarında kullanılmaz. Hediye kartı nakde çevrilemez.|[0,*] Hiç kullanılmamış kartın bedeli, satın alma tarihinden itibaren :days gün içinde iade edilir; bunun için bize yazmanız yeterli. Çevrim içi iade formu hediye kartlarında kullanılmaz. Hediye kartı nakde çevrilemez.', (int) config('shop.return_days', 14), ['days' => (int) config('shop.return_days', 14)])],
+            [__('Kod kaybolursa ya da başkası kullanırsa?'), __('Bize hemen yazın. Kodu kapatır, o an kalan bakiyeyi yeni bir kodla e-posta adresinize göndeririz. Bildirimden önce harcanan tutar geri yüklenemez.')],
         ];
     }
 }

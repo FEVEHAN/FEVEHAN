@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\Pages\Pages;
 
+use App\Domain\Product\SafetySheets;
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Resources\Pages\Schemas\PageForm;
 use App\Filament\Support\CleansFormData;
 use App\Filament\Support\Concerns\SavesEditsSafely;
+use App\Filament\Support\SafetySheetsAction;
 use App\Filament\Support\StorefrontAction;
 use App\Filament\Support\Trash;
 use App\Models\Page;
@@ -37,6 +39,11 @@ class EditPage extends EditRecord
         return [
             ...Trash::pageActions(),
             StorefrontAction::make(fn (Page $record): ?string => PageResource::storefrontUrl($record)),
+            SafetySheetsAction::make(
+                fn (Page $record): array => $record->key === 'product-safety' ? SafetySheets::inPage($record) : [],
+                __('Güvenlik Bilgi Formları'),
+                __('Tablodaki sürüm ve tarih sayfanın metninden gelir; formu yükleyince metinde de güncelleyin.'),
+            ),
             ViewAction::make(),
             DeleteAction::make(),
         ];

@@ -9,7 +9,7 @@
     <h1>{{ __('İade Formu') }}</h1>
     <div class="meta">
         <div><strong class="mono">{{ $return->number }}</strong><br>{{ __('Sipariş: :number', ['number' => $return->order?->number]) }}</div>
-        <div style="text-align:end">{{ $return->contact_name }}<br>{{ $return->created_at?->translatedFormat('d.m.Y') }}</div>
+        <div style="text-align:end">{{ $return->contact_name }}<br>{{ date_text($return->created_at, 'short') }}</div>
     </div>
     <table>
         <thead>

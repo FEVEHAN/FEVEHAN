@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin\Sales;
 
+use App\Domain\Orders\OrderStatusTransitions;
 use App\Domain\Reports\Period;
 use App\Domain\Reports\PointsLiabilityReport;
 use App\Domain\Reports\SalesReport;
@@ -23,6 +24,7 @@ use App\Models\Coupon;
 use App\Models\CouponRedemption;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Models\PointEntry;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -56,6 +58,25 @@ class ReportsTest extends TestCase
         $this->assertSame(2, $summary['orders']);
         $this->assertSame(150000, $summary['revenue']);
         $this->assertSame(75000, $summary['average']);
+    }
+
+    public function test_money_given_back_without_a_return_is_a_refund_while_its_order_counts(): void
+    {
+        $order = Order::factory()->create(['subtotal' => 150000, 'shipping_total' => 0, 'grand_total' => 150000, 'placed_at' => now(), 'status' => OrderStatus::Processing]);
+        $item = OrderItem::factory()->for($order)->create(['quantity' => 3, 'unit_price' => 50000, 'line_total' => 150000]);
+        Payment::factory()->for($order)->create(['provider' => 'fake', 'amount' => 150000]);
+        $transitions = app(OrderStatusTransitions::class);
+        $figures = fn (): array => array_intersect_key(app(SalesReport::class)->summary(Period::fromPreset('7d')), array_flip(['revenue', 'refunds', 'net']));
+
+        /* A unit that left the order is no longer in its total, so it is not a refund as well. */
+        $transitions->cancelLines($order, [$item->id => 1], 'Vazgeçti');
+        $this->assertSame(['revenue' => 100000, 'refunds' => 0, 'net' => 100000], $figures());
+
+        $transitions->refund($order->refresh(), 10000, 'Geciken teslimat');
+        $this->assertSame(['revenue' => 100000, 'refunds' => 10000, 'net' => 90000], $figures());
+
+        $transitions->cancel($order->refresh(), 'customer', 'Vazgeçti');
+        $this->assertSame(['revenue' => 0, 'refunds' => 0, 'net' => 0], $figures());
     }
 
     public function test_comparison_measures_the_change_against_the_period_before(): void
@@ -177,14 +198,14 @@ class ReportsTest extends TestCase
 
         Livewire::test(SalesOverview::class)->assertSee(__(':percent artış (:against)', [
             'percent' => percent(50.0),
-            'against' => __('önceki :days günle', ['days' => number_text(7)]),
+            'against' => trans_choice('önceki :days günle', 7, ['days' => number_text(7)]),
         ]));
 
         $before->update(['grand_total' => 300000]);
 
         Livewire::test(SalesOverview::class)->assertSee(__(':percent düşüş (:against)', [
             'percent' => percent(50.0),
-            'against' => __('önceki :days günle', ['days' => number_text(7)]),
+            'against' => trans_choice('önceki :days günle', 7, ['days' => number_text(7)]),
         ]));
     }
 

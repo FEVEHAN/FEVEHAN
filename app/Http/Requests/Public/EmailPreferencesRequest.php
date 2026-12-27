@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Public;
 
+use App\Domain\Notifications\MessagePreferences;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,14 +16,12 @@ use Illuminate\Validation\Rule;
  */
 class EmailPreferencesRequest extends FormRequest
 {
-    /** How often the campaign e-mails come: at most twice or once a month. */
-    public const FREQUENCIES = ['twice', 'once'];
-
     /** Reminder switches of the form => their key in the stored preferences. */
     public const REMINDERS = [
         'notify_back_in_stock' => 'back_in_stock',
         'notify_price_drop' => 'price_drop',
         'notify_refill' => 'refill',
+        'notify_occasions' => 'occasions',
         'notify_abandoned_cart' => 'abandoned_cart',
     ];
 
@@ -40,7 +39,7 @@ class EmailPreferencesRequest extends FormRequest
             'unsubscribe_all' => ['sometimes', 'boolean'],
             'List-Unsubscribe' => ['sometimes', 'string', Rule::in(['One-Click'])],
             'marketing_email' => ['sometimes', 'boolean'],
-            'marketing_frequency' => ['sometimes', 'string', Rule::in(self::FREQUENCIES)],
+            'marketing_frequency' => ['sometimes', 'string', Rule::in(MessagePreferences::FREQUENCIES)],
             ...collect(self::REMINDERS)->keys()->mapWithKeys(fn (string $field): array => [$field => ['sometimes', 'boolean']])->all(),
         ];
     }
@@ -60,7 +59,7 @@ class EmailPreferencesRequest extends FormRequest
     /**
      * The preferences as saved (an unticked switch is not sent, so it is off).
      *
-     * @return array{marketing_email: bool, marketing_frequency: string, back_in_stock: bool, price_drop: bool, refill: bool, abandoned_cart: bool}
+     * @return array{marketing_email: bool, marketing_frequency: string, back_in_stock: bool, price_drop: bool, refill: bool, occasions: bool, abandoned_cart: bool}
      */
     public function preferences(): array
     {
@@ -68,7 +67,7 @@ class EmailPreferencesRequest extends FormRequest
 
         return [
             'marketing_email' => $all && $this->boolean('marketing_email'),
-            'marketing_frequency' => (string) $this->input('marketing_frequency', self::FREQUENCIES[0]),
+            'marketing_frequency' => (string) $this->input('marketing_frequency', MessagePreferences::DEFAULTS['marketing_frequency']),
             ...collect(self::REMINDERS)->mapWithKeys(fn (string $key, string $field): array => [$key => $all && $this->boolean($field)])->all(),
         ];
     }

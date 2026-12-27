@@ -69,8 +69,8 @@
       ":date tarihine kadar": "Until :date",
       ":hours sa": ":hours h",
       ":hours sa :minutes dk": ":hours h :minutes min",
-      ":hours saat :minutes dakika içinde siparişte bugün kargoda.": "Order within :hours hours :minutes minutes and it ships today.",
-      ":minutes dakika içinde siparişte bugün kargoda.": "Order within :minutes minutes and it ships today.",
+      ":hours saat :minutes dakika içinde siparişte bugün kargoda.": "Order within :hours h :minutes min and it ships today.",
+      ":minutes dakika içinde siparişte bugün kargoda.": "Order within :minutes min and it ships today.",
       ":minutes dk": ":minutes min",
       ":name dosyasını kaldır": "Remove :name",
       ":name için": "For :name",
@@ -94,7 +94,7 @@
       "Devam etmek için onaylayın.": "Tick this box to continue.",
       "Devamını Oku": "Read More",
       "Değiştirmek için birini kaldırın.": "Remove one to change your selection.",
-      "E-posta adresinizi kontrol edin. Örnek: ad@fevehan.com": "Check your email address. Example: ad@fevehan.com",
+      "E-posta adresinizi kontrol edin. Örnek: ad@fevehan.com": "Check your email address. Example: name@fevehan.com",
       "Favoriler güncellenemedi. Yeniden deneyin.": "Couldn’t update your favourites. Try again.",
       "Favorilerden çıkarıldı.": "Removed from favourites.",
       "Favorilerden çıkarıldı. Geri almak için kalbe yeniden dokunun.": "Removed from favourites. Tap the heart again to undo.",
@@ -135,6 +135,7 @@
       "Tek tuş kısayolları kapatıldı.": "Single-key shortcuts turned off.",
       "Toplam: :total": "Total: :total",
       "Troy, kart numaranızdan tanındı.": "Troy, recognised from your card number.",
+      "Tutar şu an hesaplanamadı; seçiminiz yine de geçerli.": "The amount couldn’t be worked out just now; your selection still counts.",
       "Tümünü Sepete Ekle (:count)": "Add All to Cart (:count)",
       "Visa, kart numaranızdan tanındı.": "Visa, recognised from your card number.",
       "Yükleniyor": "Loading",
@@ -161,21 +162,93 @@
     },
   };
   /* i18n:end */
+  // English singular forms ("1 product", not "1 products"): Turkish has one
+  // form after a number, so the key is the same; used when values.count is 1.
+  var SINGULAR = {
+    en: {
+      ":count dosya seçildi": ":count file chosen",
+      ":count karakter kaldı.": ":count character left.",
+      ":count sonuç": ":count result",
+      ":count Ürünü Göster": "Show :count Product",
+      ":count ürün": ":count product",
+      ":count ürün bulundu.": ":count product found."
+    }
+  };
+  // The panel's wording (Ayarlar › Çeviriler) of a sentence printed here: the
+  // page carries it as data (script#text-overrides, in the page's language),
+  // because the strings above are fixed when the script is built. A language
+  // after English has no table above: the page hands over every sentence the
+  // scripts print, and its singular forms under "#one".
+  var OVERRIDES = null;
+  function overrides() {
+    if (OVERRIDES) return OVERRIDES;
+    var node = document.getElementById('text-overrides');
+    if (!node && document.readyState === 'loading') return {};
+    try { OVERRIDES = node ? JSON.parse(node.textContent) || {} : {}; } catch (error) { OVERRIDES = {}; }
+    return OVERRIDES;
+  }
   function t(text, values) {
-    var set = STRINGS[(root.lang || 'tr').split('-')[0]];
-    var out = (set && set[text]) || text;
+    var lang = (root.lang || 'tr').split('-')[0];
+    var set = STRINGS[lang];
+    var one = values && Number(values.count) === 1 && (SINGULAR[lang] || overrides()['#one']);
+    var out = (one && one[text]) || overrides()[text] || (set && set[text]) || text;
     // Longest name first, so :count never eats the start of :count2.
     Object.keys(values || {}).sort(function (a, b) { return b.length - a.length; }).forEach(function (key) { out = out.split(':' + key).join(values[key]); });
     return out;
   }
 
-  // Shop currency: 1.250 TL in Turkish, TRY 1,250 in English. cents: always
-  // two decimals (1.250,00 TL), as the server prints totals.
+  // Whether a language writes the currency before the amount ("TRY 1,250" in
+  // English and Dutch, "1.250 TRY" in German and French): as the server does
+  // (Format::codeFirst), from the language's own currency pattern.
+  var CODE_FIRST = {};
+  function codeFirst(lang) {
+    if (lang === 'tr') return false;
+    if (lang === 'en') return true;
+    if (!(lang in CODE_FIRST)) {
+      try {
+        CODE_FIRST[lang] = new Intl.NumberFormat(lang, { style: 'currency', currency: 'TRY', currencyDisplay: 'code' }).formatToParts(1)[0].type === 'currency';
+      } catch (error) { CODE_FIRST[lang] = false; }
+    }
+    return CODE_FIRST[lang];
+  }
+  // A number in the page's language: Turkish and English as the shop writes
+  // them, another language with its own grouping (1.250, 1 250).
+  function amount(n, lang, options) {
+    return n.toLocaleString(lang === 'tr' ? 'tr-TR' : lang === 'en' ? 'en-GB' : lang, options);
+  }
+
+  // A date in the page's language, as the server writes it (Format::date):
+  // English is en-GB ("17 December 2026", not "December 17, 2026"), French
+  // says the first of a month as an ordinal ("1er janvier"). A month on its
+  // own starts with a capital in every language ("Décembre 2027").
+  function dateText(date, lang, options) {
+    var text = date.toLocaleDateString(lang === 'tr' ? 'tr-TR' : lang === 'en' ? 'en-GB' : lang, options);
+    if (!options.day) return text.charAt(0).toLocaleUpperCase(lang) + text.slice(1);
+    return lang === 'fr' && date.getDate() === 1 ? text.replace(/(^|\D)1(?= \D)/, '$11er') : text;
+  }
+
+  // Shop currency: 1.250 TL in Turkish, TRY 1,250 in English, 1.250 TRY in
+  // German. cents: always two decimals (1.250,00 TL), as the server prints totals.
   function money(value, cents) {
     var n = Number(value);
     var options = cents ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : undefined;
-    if ((root.lang || 'tr').split('-')[0] === 'en') return 'TRY\u00a0' + n.toLocaleString('en-GB', options);
-    return n.toLocaleString('tr-TR', options) + '\u00a0TL';
+    var lang = (root.lang || 'tr').split('-')[0];
+    if (lang === 'tr') return amount(n, lang, options) + '\u00a0TL';
+    return codeFirst(lang) ? 'TRY\u00a0' + amount(n, lang, options) : amount(n, lang, options) + '\u00a0TRY';
+  }
+
+  // The visitor's display currency (decision 0065): an amount in lira as the
+  // estimate the server prints beside a price, "≈ 24,27 USD" in Turkish and
+  // "≈ USD 24.27" in English (<html data-currency data-currency-rate>: the
+  // lira one unit costs). Empty while prices are read in Turkish lira.
+  function approx(value) {
+    var code = root.getAttribute('data-currency');
+    var rate = Number(root.getAttribute('data-currency-rate'));
+    if (!code || !(rate > 0)) return '';
+    var n = Math.round(Number(value) / rate * 100) / 100;
+    var options = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+    var lang = (root.lang || 'tr').split('-')[0];
+    return codeFirst(lang) ? '≈\u00a0' + code + '\u00a0' + amount(n, lang, options) : '≈\u00a0' + amount(n, lang, options) + '\u00a0' + code;
   }
 
   function announce(message) {
@@ -189,6 +262,16 @@
   // live region (the message comes translated from the server).
   window.addEventListener('announce', function (event) {
     if (event.detail && event.detail.message) announce(String(event.detail.message));
+  });
+
+  // Livewire: $this->dispatch('focus:element', id: '…') once the new markup is in
+  // place (the storefront's CSP allows no evaluated script).
+  window.addEventListener('focus:element', function (event) {
+    var id = event.detail && event.detail.id;
+    window.setTimeout(function () {
+      var el = id && document.getElementById(String(id));
+      if (el) el.focus();
+    }, 50);
   });
 
   function openDialog(dialog) {
@@ -712,6 +795,8 @@
     var total = $('[data-bundle-total]', form);
     var submit = $('[data-bundle-submit]', form);
     if (total) total.textContent = money(sum, true);
+    var estimate = $('[data-bundle-approx]', form);
+    if (estimate) estimate.textContent = '(' + approx(sum) + ')';
     if (submit) {
       submit.textContent = on.length > 1 ? t(':count Ürünü Sepete Ekle', { count: on.length }) : t('Sepete Ekle');
       submit.disabled = on.length === 0;
@@ -816,7 +901,7 @@
     // input first: wire:model.live and x-model listen for it on number fields.
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
-    announce((input.getAttribute('aria-label') || t('Adet')) + ': ' + next);
+    announce(t(':label: :value', { label: input.getAttribute('aria-label') || t('Adet'), value: next }));
   });
 
   document.addEventListener('change', function (event) {
@@ -1402,11 +1487,12 @@
     var stored = storedConsent() || '';
     return stored === 'all' || stored.split(',').indexOf(kind) !== -1;
   }
-  // The address without what names a person or an order: ?t=, ?order_number=,
+  // An address (this page's, the one before it) without what names a person or
+  // opens an order: ?t=, a signed link's ?signature=, ?order_number=,
   // ?gift_receipt= and any value that holds an e-mail address.
-  function gaLocation() {
-    var url = new URL(window.location.href);
-    ['t', 'order_number', 'gift_receipt'].forEach(function (key) { url.searchParams.delete(key); });
+  function gaAddress(address) {
+    var url = new URL(address);
+    ['t', 'signature', 'expires', 'order_number', 'gift_receipt', 'added', 'refused'].forEach(function (key) { url.searchParams.delete(key); });
     Array.from(url.searchParams.keys()).forEach(function (key) {
       var value = url.searchParams.get(key) || '';
       if (/@|%40/.test(value) || /@|%40/.test(key)) url.searchParams.delete(key);
@@ -1540,7 +1626,19 @@
       ad_storage: marketing, ad_user_data: marketing, ad_personalization: marketing,
       personalization_storage: marketing, functionality_storage: 'granted', security_storage: 'granted'
     });
-    if (!analytics) return;
+    if (!analytics) {
+      /* Consent withdrawn: the measurement cookies are removed at once, as the cookie policy states. */
+      document.cookie.split(';').forEach(function (pair) {
+        var name = pair.split('=')[0].trim();
+        if (name !== '_ga' && name.indexOf('_ga_') !== 0) return;
+        var host = location.hostname.split('.');
+        for (var i = 0; i < host.length; i++) {
+          document.cookie = name + '=; Max-Age=0; path=/; domain=' + host.slice(i).join('.');
+        }
+        document.cookie = name + '=; Max-Age=0; path=/';
+      });
+      return;
+    }
     if (!ga.loaded) {
       ga.loaded = true;
       var script = document.createElement('script');
@@ -1549,7 +1647,9 @@
       document.head.appendChild(script);
       window.gtag('js', new Date());
       var who = document.querySelector('meta[name="ga4-user"]');
-      var config = { page_location: gaLocation() };
+      /* 13 months, as the cookie policy states (the library's own default is two years). */
+      var config = { page_location: gaAddress(window.location.href), cookie_expires: 34128000 };
+      if (document.referrer) config.page_referrer = gaAddress(document.referrer);
       if (who && who.getAttribute('content')) config.user_id = who.getAttribute('content');
       window.gtag('config', id, config);
     }
@@ -1745,15 +1845,24 @@
 
   /* ---- 8a. Back-in-stock from lists -------------------------------------
      A sold-out card's "Gelince haber ver" link opens the shared dialog with
-     the product filled in; without JS it goes to the form on the product. */
+     the product filled in; without JS it goes to the form on the product.
+     In a buy box the link stands for the sold-out size chosen in its form:
+     the dialog carries that size and names it, so the alert waits for it
+     (an alert without a size is sent as soon as any size can be bought). */
   document.addEventListener('click', function (event) {
     var trigger = event.target.closest('[data-stock-alert]');
     if (!trigger || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
     var dialog = $('[data-stock-alert-dialog]');
     if (!dialog || typeof dialog.showModal !== 'function') return;
     event.preventDefault();
+    var form = trigger.closest('form');
+    var chosen = form && $('.option--unavailable input[name="size"]:checked', form);
+    var sizeName = chosen && $('.option__name', chosen.closest('.option'));
+    var sizeInput = $('[data-stock-alert-size-input]', dialog);
+    var name = trigger.getAttribute('data-stock-alert-name');
     $('[data-stock-alert-input]', dialog).value = trigger.getAttribute('data-stock-alert');
-    $('[data-stock-alert-product]', dialog).textContent = trigger.getAttribute('data-stock-alert-name');
+    if (sizeInput) sizeInput.value = chosen ? chosen.value : '';
+    $('[data-stock-alert-product]', dialog).textContent = sizeName ? name + ', ' + sizeName.textContent.trim() : name;
     dialog.showModal();
     var email = $('input[type="email"]', dialog);
     if (email) email.focus();
@@ -2017,7 +2126,7 @@
     lazy('address', scope, 'select[data-combobox], [data-address]');
     lazy('facets', scope, 'form[data-facet-count], [data-range]');
     $$('[data-lazy]', scope).concat(scope.matches && scope.matches('[data-lazy]') ? [scope] : []).forEach(mountLazy);
-    lazy('fields', scope, 'form[data-gift-card], [data-password-strength], input[data-phone], .file-input, .label-preview, [data-engrave], [data-countdown], [data-validate], form[data-checkout], form[data-cart], form[novalidate], [aria-invalid="true"], input[autocomplete="one-time-code"], [data-payment-fields]');
+    lazy('fields', scope, 'form[data-gift-card], [data-password-strength], input[data-phone], .file-input, .label-preview, [data-engrave], [data-countdown], [data-validate], form[data-checkout], form[data-cart], form[data-live-summary], form[novalidate], [aria-invalid="true"], input[autocomplete="one-time-code"], [data-payment-fields]');
     lazy('content', scope, '[data-read-more], time[data-relative], [data-helpful], [data-cutoff], [data-until], [data-toc]');
     lazy('quickview', scope, 'a[data-quick-view]');
     lazy('chat', scope, '[data-chat]');
@@ -2033,7 +2142,7 @@
   }
 
   window.Enhance = { $: $, $$: $$, t: t, announce: announce, each: each, reduceMotion: reduceMotion, scrollBehavior: scrollBehavior,
-    openDialog: openDialog, mount: mount, money: money };
+    openDialog: openDialog, mount: mount, money: money, approx: approx, codeFirst: codeFirst, dateText: dateText };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { mount(); });
   else mount();

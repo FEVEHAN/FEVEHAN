@@ -187,7 +187,7 @@ class Stock extends Page implements HasTable
                     ->options(self::stateLabels())
                     ->query(fn (Builder $query, array $data): Builder => self::state($query, $data['value'] ?? null)),
                 Filter::make('waiting')
-                    ->label(__('Bekleyen bildirimi olanlar'))
+                    ->label(__('Bekleyen Bildirimi Olanlar'))
                     ->query(fn (Builder $query): Builder => $query->whereExists(fn (QueryBuilder $query) => $query
                         ->select(DB::raw(1))
                         ->from('stock_alerts')
@@ -229,15 +229,15 @@ class Stock extends Page implements HasTable
                 Radio::make('mode')
                     ->label(__('Kip'))
                     ->options([
-                        'set' => __('Yeni stok (sayım)'),
-                        'change' => __('Ekle ya da çıkar (mal kabulü, fire)'),
+                        'set' => __('Yeni Stok (sayım)'),
+                        'change' => __('Ekle ya da Çıkar (mal kabulü, fire)'),
                     ])
                     ->default('set')
                     ->inline()
                     ->live()
                     ->required(),
                 TextInput::make('quantity')
-                    ->label(fn (Get $get): string => $get('mode') === 'change' ? __('Değişim (+ ya da −)') : __('Yeni stok'))
+                    ->label(fn (Get $get): string => $get('mode') === 'change' ? __('Değişim (+ ya da −)') : __('Yeni Stok'))
                     ->integer()
                     ->required()
                     ->minValue(fn (Get $get): ?int => $get('mode') === 'set' ? 0 : null)
@@ -259,7 +259,7 @@ class Stock extends Page implements HasTable
 
                 Notification::make()
                     ->success()
-                    ->title(__('Stok güncellendi'))
+                    ->title(__('Stok Güncellendi'))
                     ->body(__('Yeni stok: :stock.', ['stock' => $stock]))
                     ->send();
             });
@@ -284,7 +284,7 @@ class Stock extends Page implements HasTable
             ->action(function (ProductVariant $record, array $data): void {
                 $record->update(['low_stock_threshold' => filled($data['low_stock_threshold']) ? (int) $data['low_stock_threshold'] : null]);
 
-                Notification::make()->success()->title(__('Eşik kaydedildi'))->send();
+                Notification::make()->success()->title(__('Eşik kaydedildi.'))->send();
             });
     }
 

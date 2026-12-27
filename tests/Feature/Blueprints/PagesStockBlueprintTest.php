@@ -16,6 +16,7 @@ use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\StockAlert;
+use App\Support\Localization\Locales;
 use Filament\Actions\Imports\Models\Import;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -63,9 +64,12 @@ class PagesStockBlueprintTest extends TestCase
         $taken = array_key_first($options);
         Page::factory()->create(['key' => $taken]);
         $this->assertArrayNotHasKey($taken, PageForm::keyOptions());
+        Page::query()->where('key', $taken)->firstOrFail()->delete();
+        $this->assertArrayNotHasKey($taken, PageForm::keyOptions(), 'a trashed page keeps its key');
 
         Livewire::test(CreatePage::class)->fillForm(['key' => $taken, 'title' => ['tr' => 'X'], 'body' => ['tr' => '<p>x</p>'], 'version' => '1.0'])->call('create')->assertHasFormErrors(['key']);
         Livewire::test(CreatePage::class)->fillForm(['key' => null, 'title' => ['tr' => 'X'], 'body' => ['tr' => '<p>x</p>'], 'version' => '1.0'])->call('create')->assertHasFormErrors(['key' => 'required']);
+        Page::withTrashed()->where('key', $taken)->firstOrFail()->restore();
         Livewire::test(EditPage::class, ['record' => $taken])->assertFormFieldDisabled('key');
     }
 
@@ -98,7 +102,8 @@ class PagesStockBlueprintTest extends TestCase
             ->fillForm(['effective_at' => '2026-12-16', 'updated_label' => ['tr' => '', 'en' => '']])
             ->call('save')->assertHasNoFormErrors();
 
-        $this->assertSame(['tr' => '16 Aralık 2026', 'en' => '16 December 2026'], $page->fresh()->getTranslations('updated_label'));
+        /* Every language the shop knows gets the date in its own form, on or off: it is there when the language is opened. */
+        $this->assertSame(['tr' => '16 Aralık 2026', 'en' => '16 December 2026', 'de' => '16. Dezember 2026', 'nl' => '16 december 2026', 'fr' => '16 décembre 2026'], $page->fresh()->getTranslations('updated_label'));
     }
 
     public function test_the_old_version_is_kept_in_the_history_with_both_languages_and_the_view_page_shows_the_table(): void
@@ -110,8 +115,8 @@ class PagesStockBlueprintTest extends TestCase
 
         $history = $page->fresh()->history;
         $this->assertSame(['1.0', '1.2'], array_column($history, 'version'));
-        $this->assertSame(['tr', 'en'], array_keys($history[1]['date']));
-        $this->assertSame(['tr', 'en'], array_keys($history[1]['note']));
+        $this->assertSame(Locales::known(), array_keys($history[1]['date']));
+        $this->assertSame(['tr', 'en'], array_keys($history[1]['note']), 'The note is what the editor wrote: the languages that are on.');
         Livewire::test(ViewPage::class, ['record' => 'returns-policy'])->assertSee(['Sürüm Geçmişi', 'Süre uzadı.', 'İlk yayın']);
     }
 
@@ -246,7 +251,7 @@ class PagesStockBlueprintTest extends TestCase
         $this->assertContains('min:0', $columns['stock']->getDataValidationRules());
         $this->assertContains('max:1000000', $columns['stock']->getDataValidationRules());
         $this->assertContains('integer', $columns['stock']->getDataValidationRules());
-        $this->assertSame(__('Stok sayımı bitti'), StockCountImporter::getCompletedNotificationTitle(new Import));
+        $this->assertSame(__('Stok Sayımı Bitti'), StockCountImporter::getCompletedNotificationTitle(new Import));
     }
 
     public function test_an_uncounted_size_fails_its_row_and_the_others_are_processed(): void

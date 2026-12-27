@@ -4,6 +4,7 @@ namespace App\Filament\Resources\NewsletterSubscribers\Schemas;
 
 use App\Filament\Resources\NewsletterSubscribers\NewsletterSubscriberResource;
 use App\Filament\Resources\Shared\Display;
+use App\Filament\Support\Fields;
 use App\Models\NewsletterSubscriber;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
@@ -29,7 +30,7 @@ class NewsletterSubscriberInfolist
                     ->color(fn (NewsletterSubscriber $record): string => NewsletterSubscriberResource::status($record)[1]),
                 TextEntry::make('locale')
                     ->label(__('Dil'))
-                    ->formatStateUsing(fn (string $state): string => mb_strtoupper($state)),
+                    ->formatStateUsing(fn (string $state): string => Fields::localeLabel($state)),
                 TextEntry::make('source')
                     ->label(__('Kaynak'))
                     ->formatStateUsing(fn (?string $state): ?string => NewsletterSubscriberResource::sourceLabel($state))

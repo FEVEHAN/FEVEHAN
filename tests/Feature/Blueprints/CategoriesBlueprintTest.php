@@ -36,7 +36,7 @@ class CategoriesBlueprintTest extends TestCase
         $this->assertFormHasFields(CreateCategory::class, [
             'parent_id', 'name.tr', 'name.en', 'slug.tr', 'slug.en', 'lead.tr', 'lead.en', 'description.tr', 'description.en',
             'sort', 'is_active', 'shape', 'tone',
-            'guide.tr.title', 'guide.tr.intro', 'guide.tr.sections', 'guide.en.title', 'guide.en.intro', 'guide.en.sections',
+            'guide.tr.title', 'guide.tr.text', 'guide.en.title', 'guide.en.text',
             'faq.tr', 'faq.en', 'seo_title.tr', 'seo_title.en', 'seo_description.tr', 'seo_description.en',
         ]);
     }
@@ -66,23 +66,23 @@ class CategoriesBlueprintTest extends TestCase
         Livewire::test(EditCategory::class, ['record' => $root->getRouteKey()])->fillForm(['parent_id' => $other->getKey()])->call('save')->assertHasFormErrors(['parent_id']);
     }
 
-    public function test_a_guide_section_needs_a_title_and_a_question_needs_its_answer(): void
+    public function test_a_question_needs_its_answer_and_an_answer_its_question(): void
     {
         Livewire::test(CreateCategory::class)
-            ->fillForm($this->valid(['guide' => ['tr' => ['title' => 'Rehber', 'intro' => '', 'sections' => [['title' => '', 'html' => '<p>x</p>']]]]]))
+            ->fillForm($this->valid(['faq' => ['tr' => '<p>Yanıt.</p>']]))
             ->call('create')
-            ->assertHasFormErrors();
+            ->assertHasErrors(['data.faq.tr']);
 
         Livewire::test(CreateCategory::class)
-            ->fillForm($this->valid(['faq' => ['tr' => [['question' => 'Soru?', 'answer' => '']]]]))
+            ->fillForm($this->valid(['faq' => ['tr' => '<h2>Soru?</h2>']]))
             ->call('create')
-            ->assertHasFormErrors();
+            ->assertHasErrors(['data.faq.tr']);
     }
 
     public function test_rich_text_is_cleaned_on_save(): void
     {
         Livewire::test(CreateCategory::class)
-            ->fillForm($this->valid(['guide' => ['tr' => ['title' => 'Rehber', 'intro' => '<p>Giriş</p><script>alert(1)</script>', 'sections' => []]]]))
+            ->fillForm($this->valid(['guide' => ['tr' => ['title' => 'Rehber', 'text' => '<p>Giriş</p><script>alert(1)</script>']]]))
             ->call('create')
             ->assertHasNoFormErrors();
 

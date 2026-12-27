@@ -14,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 /**
@@ -45,21 +46,21 @@ class SearchController
 
     public function show(Request $request, ProductSearch $search): View
     {
-        $query = trim(mb_substr((string) $request->query('q', ''), 0, self::MAX_LENGTH));
+        $query = trim(mb_substr(is_string($q = $request->query('q')) ? $q : '', 0, self::MAX_LENGTH));
 
         if (SearchText::phrase($query) === '') {
             return view('pages.shop.search', [
                 'idle' => $this->idle(),
                 'recent' => (array) $request->session()->get(self::RECENT, []),
-                'trends' => $this->popular(),
+                'trends' => $this->popular($search),
             ]);
         }
 
         $this->remember($request, $query);
 
-        $sort = SortOption::tryFrom((string) $request->query('sort', ''));
+        $sort = SortOption::tryFrom(is_string($order = $request->query('sort')) ? $order : '');
         $sort = $sort === SortOption::Featured ? null : $sort;
-        $page = max(1, (int) filter_var($request->query('page', 1), FILTER_VALIDATE_INT, ['options' => ['default' => 1]]));
+        $page = min(100000, max(1, (int) filter_var($request->query('page', 1), FILTER_VALIDATE_INT, ['options' => ['default' => 1]])));
         $results = new SearchResults($search, $query, $sort, $page);
 
         if ($page === 1 && $request->query('type') === null) {
@@ -85,7 +86,7 @@ class SearchController
             'guess' => $guessed?->found() ? $guess : null,
             'guessed' => $guessed?->found() ? $guessed : null,
             'row' => $results->emptyRow($guessed?->products ?? collect()),
-            'popular' => $this->popular(),
+            'popular' => $this->popular($search),
         ]);
     }
 
@@ -136,22 +137,35 @@ class SearchController
     }
 
     /**
-     * This week's most searched (the panel's list, else
-     * config('shop.popular_searches')), in Turkish: the page translates.
+     * This week's most searched in the page's language: the week's real
+     * searches here, then the panel's list (else
+     * config('shop.popular_searches')). The panel writes the list in Turkish
+     * and it is translated here (lang/*.json); an entry may also carry its
+     * own words per language ({"tr": …, "en": …}). Only what finds something
+     * now is offered: a suggestion never leads to the no-result page.
      *
      * @return list<string>
      */
-    private function popular(): array
+    private function popular(ProductSearch $search): array
     {
+        $locale = app()->getLocale();
         $listed = Setting::get('popular_searches');
         $listed = is_array($listed) && $listed !== [] ? $listed : (array) config('shop.popular_searches', []);
-        $listed = array_values(array_filter($listed, fn (mixed $text): bool => is_string($text) && $text !== ''));
+        $listed = array_values(array_filter(array_map(fn (mixed $text): string => match (true) {
+            is_string($text) && $text !== '' => (string) __($text),
+            is_array($text) => (string) ($text[$locale] ?? (is_string($text['tr'] ?? null) ? __($text['tr']) : '')),
+            default => '',
+        }, $listed), fn (string $text): bool => $text !== ''));
 
         /* The week's real searches first; the panel's list fills what is missing. */
         $weekly = SearchLogger::weekly(8);
         $known = array_map(fn (string $text): string => SearchText::phrase($text), $weekly);
         $rest = array_filter($listed, fn (string $text): bool => ! in_array(SearchText::phrase($text), $known, true));
+        $found = Cache::remember('catalog.search.popular.'.$locale.'.'.md5(json_encode([$weekly, $rest])), 600, fn (): array => array_values(array_filter(
+            array_merge($weekly, $rest),
+            fn (string $text): bool => $search->products($text)->isNotEmpty() || $search->notes($text)->isNotEmpty(),
+        )));
 
-        return array_slice(array_values(array_merge($weekly, $rest)), 0, max(8, count($listed)));
+        return array_slice($found, 0, max(8, count($listed)));
     }
 }

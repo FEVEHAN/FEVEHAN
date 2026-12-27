@@ -115,6 +115,7 @@ class SendBrowseAbandonment extends Command
     {
         return OrderItem::query()
             ->where('product_id', $product->id)
+            ->where('quantity', '>', 0)
             ->whereHas('order', fn (Builder $query) => $query
                 ->where('user_id', $user->id)
                 ->where('placed_at', '>=', $since)

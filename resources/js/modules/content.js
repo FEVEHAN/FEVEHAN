@@ -79,7 +79,8 @@
     if (isNaN(date.getTime())) return;
     var text = relativeText(date);
     if (text) el.textContent = text;
-    if (!el.title) el.title = date.toLocaleDateString(document.documentElement.lang || 'tr', { day: 'numeric', month: 'long', year: 'numeric' });
+    var lang = (document.documentElement.lang || 'tr').split('-')[0];
+    if (!el.title) el.title = E.dateText(date, lang, { day: 'numeric', month: 'long', year: 'numeric' });
   }
 
   window.EnhanceModules = window.EnhanceModules || {};

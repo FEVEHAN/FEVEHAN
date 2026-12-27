@@ -9,13 +9,16 @@ use App\Events\EmailChanged;
 use App\Events\EmailVerificationRequested;
 use App\Events\PasswordChanged;
 use App\Jobs\BuildDataExport;
+use App\Models\Address;
 use App\Models\DataExport;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
+use ZipArchive;
 
 /**
  * Hesap Bilgilerim: the details form, the password form, the KVKK data
@@ -218,6 +221,27 @@ class ProfilePageTest extends AccountSecurityTestCase
         Queue::assertPushed(BuildDataExport::class);
 
         $this->actingAs($user)->get('/hesabim/bilgilerim/')->assertSee('Kopyanız hazırlanıyor', false);
+    }
+
+    #[Test]
+    public function the_data_copy_holds_the_identity_number_the_customer_gave(): void
+    {
+        Storage::fake(DataExports::DISK);
+        Event::fake([DataExportRequested::class]);
+        $user = $this->customer();
+        Address::factory()->for($user)->create(['national_id' => '10000000146']);
+        Order::factory()->for($user)->create(['national_id' => '10000000146']);
+        $export = $user->dataExports()->create(['token' => str_repeat('b', 48)]);
+
+        app(DataExports::class)->build($export);
+
+        $zip = new ZipArchive;
+        $this->assertTrue($zip->open(Storage::disk(DataExports::DISK)->path($export->refresh()->path)));
+        $copy = json_decode((string) $zip->getFromName('account.json'), true);
+        $zip->close();
+
+        $this->assertSame('10000000146', $copy['addresses'][0]['national_id']);
+        $this->assertSame('10000000146', $copy['orders'][0]['national_id']);
     }
 
     #[Test]

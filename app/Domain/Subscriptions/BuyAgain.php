@@ -136,7 +136,7 @@ class BuyAgain
             ->filter()
             ->unique()
             ->take(2)
-            ->map(fn (string $name): string => app()->getLocale() === 'tr' ? tr_lower($name) : mb_strtolower($name))
+            ->map(fn (string $name): string => in_sentence($name))
             ->values()
             ->all();
     }

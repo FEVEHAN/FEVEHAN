@@ -35,8 +35,8 @@
 @endif
   <div class="product-layout">
     <div class="product-layout__gallery"><x-gallery :product="$product" :layout="$state->galleryLayout()" /></div>
-    <x-buy-box class="product-layout__buy" :product="$product" :in-wishlist="$inWishlist" :summary="$product->summary" in-stock>
-      <x-slot:offer><x-alert kind="success" :title="__('Setten Sonra :amount İndirim', ['amount' => money($setTerms['off'], false)])">{{ __("Seti aldıktan sonra e-postanıza :amount indirim kodu gelir; :days gün içinde 220\u{00A0}g bir mumda kullanabilirsiniz.", ['amount' => money($setTerms['off'], false), 'days' => $setTerms['days']]) }}</x-alert></x-slot:offer>
+    <x-buy-box class="product-layout__buy" :product="$product" :in-wishlist="$inWishlist" :summary="$product->summary_html" in-stock>
+      <x-slot:offer><x-alert kind="success" :title="__('Setten Sonra :amount İndirim', ['amount' => money($setTerms['off'], false)])">{{ trans_choice("{1} Seti aldıktan sonra e-postanıza :amount indirim kodu gelir; :days gün içinde 220\u{00A0}g bir mumda kullanabilirsiniz.|[0,*] Seti aldıktan sonra e-postanıza :amount indirim kodu gelir; :days gün içinde 220\u{00A0}g bir mumda kullanabilirsiniz.", (int) ($setTerms['days']), ['amount' => money($setTerms['off'], false), 'days' => $setTerms['days']]) }}</x-alert></x-slot:offer>
       <x-slot:extras><x-choice :label="__('Hediye paketi ekleyin.')" name="gift_wrap" value="1" :hint="__('Ücretsiz · Not kartıyla')" :tip="__('Notu sepette yazabilirsiniz.')" /></x-slot:extras>
 @if ($setItems->isNotEmpty())
       <x-slot:after><section class="stack stack--sm" aria-labelledby="set-contents"><h2 class="title-sm" id="set-contents">{{ __('Kutunun İçinde') }}</h2><ul class="line-items line-items--compact" role="list">@foreach ($setItems as $item)<li class="line-item"><div class="line-item__media"><x-media :image="$item->images->first()" :shape="$item->shape" :tone="$item->tone" place="thumb-80" alt="" /></div><div class="line-item__body"><div class="stack stack--xs"><p class="line-item__title">{{ $item->name }}</p><p class="line-item__meta">{{ $itemSize ? __(':size mum · :notes', ['size' => $itemSize, 'notes' => $item->notes_summary]) : $item->notes_summary }}</p></div></div></li>@endforeach</ul></section></x-slot:after>
@@ -52,7 +52,7 @@
 @if ($installments !== [])
         @include('pages.shop.product-installments')
 @endif
-        <x-accordion-item :title="__('Kargo ve İade')"><div class="prose"><p>{{ $shippingLine }} {{ tagged(__('Seti teslimden itibaren :days gün içinde ücretsiz iade edebilirsiniz. <0>Tüm Koşullar</0>', ['days' => (int) config('shop.return_days', 14)]), ['<a href="'.e(route('shipping-returns')).'">']) }}</p></div></x-accordion-item>
+        <x-accordion-item :title="__('Kargo ve İade')"><div class="prose"><p>{{ $shippingLine }} {{ tagged(trans_choice('{1} Seti teslimden itibaren :days gün içinde ücretsiz iade edebilirsiniz. <0>Tüm Koşullar</0>|[0,*] Seti teslimden itibaren :days gün içinde ücretsiz iade edebilirsiniz. <0>Tüm Koşullar</0>', (int) config('shop.return_days', 14), ['days' => (int) config('shop.return_days', 14)]), ['<a href="'.e(route('shipping-returns')).'">']) }}</p></div></x-accordion-item>
       </div>
       <x-reviews :product="$product" :reviews="$reviews['items']" :distribution="$reviews['distribution']" :aspects="$reviews['aspects']" :more="$reviews['more'] ?? false" :helpful-action="route('review.helpful')" />
       <x-product.questions :questions="$questions" :product="$product" />

@@ -6226,11 +6226,11 @@
    "sort": 23,
    "published_at": "2025-07-15 10:00:00",
    "slug": {
-    "tr": "kavunlu-oda-kokusu",
+    "tr": "kavun-oda-kokusu",
     "en": "melon-room-fragrance"
    },
    "name": {
-    "tr": "Kavunlu Oda Kokusu",
+    "tr": "Kavun Oda Kokusu",
     "en": "Melon Room Fragrance"
    },
    "kind_name": {
@@ -6249,7 +6249,7 @@
     "en": "A 250 ml room fragrance with notes of melon, cucumber and mint."
    },
    "description": {
-    "tr": "Kavunlu Oda Kokusu; kavun, salatalık ve nane notalarıyla havaya ve kumaşa sıkılan oda kokusu.\n\nSu ve bitkisel alkol bazlı formül kumaşta leke bırakmaz; birkaç sıkım odayı saatlerce kokutur.",
+    "tr": "Kavun Oda Kokusu; kavun, salatalık ve nane notalarıyla havaya ve kumaşa sıkılan oda kokusu.\n\nSu ve bitkisel alkol bazlı formül kumaşta leke bırakmaz; birkaç sıkım odayı saatlerce kokutur.",
     "en": "Melon Room Fragrance: a room fragrance with notes of melon, cucumber and mint, sprayed into the air and onto fabric.\n\nThe water and plant-alcohol formula leaves no stain on fabric; a few sprays scent a room for hours."
    },
    "details": {
@@ -6384,9 +6384,9 @@
    ],
    "images": [
     {
-     "path": "assets/media/kavunlu-oda-kokusu-1.png",
+     "path": "assets/media/kavun-oda-kokusu-1.png",
      "alt": {
-      "tr": "Kavunlu Oda Kokusu",
+      "tr": "Kavun Oda Kokusu",
       "en": "Melon Room Fragrance"
      },
      "width": 128,
@@ -6412,7 +6412,7 @@
    "published_at": "2025-08-15 10:00:00",
    "slug": {
     "tr": "pudra-oda-kokusu",
-    "en": "powder-room-fragrance"
+    "en": "powdery-room-fragrance"
    },
    "name": {
     "tr": "Pudra Oda Kokusu",
@@ -8546,13 +8546,13 @@
    "date": "2026-11-16"
   },
   {
-   "product": "kavunlu-oda-kokusu",
+   "product": "kavun-oda-kokusu",
    "question": "Evcil hayvanlı evde kullanılabilir mi?",
    "answer": "Evet. Spreyi hayvanınız odada değilken sıkın ve odayı birkaç dakika havalandırın. Kuşlar solunum yollarına hassas olduğu için kafesin olduğu odada kullanmayın.",
    "date": "2026-12-02"
   },
   {
-   "product": "kavunlu-oda-kokusu",
+   "product": "kavun-oda-kokusu",
    "question": "Kumaşa ya da mobilyaya sıkılır mı?",
    "answer": "Kumaşa en az 30 cm uzaktan sıkabilirsiniz; formül leke bırakmaz. Ahşap, deri ve ipek yüzeylere doğrudan sıkmayın; alkol iz bırakabilir.",
    "date": "2026-11-16"

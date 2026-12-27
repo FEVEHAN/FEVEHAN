@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Auth;
 
 use App\Domain\Auth\SignInRecorder;
 use App\Domain\Auth\TwoFactor;
+use App\Domain\Checkout\TypedFields;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,6 +22,8 @@ use Illuminate\View\View;
  * With two-step verification on, a right password only holds the customer
  * (TwoFactor::hold) and sends them to the second step
  * (TwoFactorChallengeController); a passkey (PasskeyController) needs none.
+ * A panel user whose second step is the panel's e-mailed code signs in at
+ * the panel, which asks for it (decision 0190).
  */
 class LoginController
 {
@@ -28,8 +32,11 @@ class LoginController
         return view('pages.auth.login');
     }
 
-    public function store(LoginRequest $request, TwoFactor $twoFactor): RedirectResponse
+    public function store(LoginRequest $request, TwoFactor $twoFactor, TypedFields $typedFields): RedirectResponse
     {
+        /* Signing in from the checkout's dialog: the page comes back with what was typed. */
+        $typedFields->hold($request);
+
         SignInRecorder::method('password');
 
         if (! Auth::once($request->credentials())) {
@@ -48,6 +55,12 @@ class LoginController
             $twoFactor->hold($request->session(), $user, $request->boolean('remember'));
 
             return redirect()->route('two-factor', status: 303);
+        }
+
+        if ($user->is_admin && $user->hasEmailAuthentication()) {
+            Auth::forgetUser();
+
+            return redirect()->to((string) Filament::getPanel('admin')->getLoginUrl(), 303);
         }
 
         Auth::login($user, $request->boolean('remember'));

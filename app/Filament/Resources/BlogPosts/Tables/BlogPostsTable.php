@@ -5,6 +5,7 @@ namespace App\Filament\Resources\BlogPosts\Tables;
 use App\Domain\Media\ImageVariants;
 use App\Filament\Resources\BlogPosts\BlogPostResource;
 use App\Filament\Resources\BlogPosts\Schemas\BlogPostForm;
+use App\Filament\Resources\Shared\MissingTranslationFilter;
 use App\Filament\Support\BulkUndo;
 use App\Filament\Support\Duplicate;
 use App\Filament\Support\Options;
@@ -12,6 +13,7 @@ use App\Filament\Support\StorefrontAction;
 use App\Filament\Support\Toggles;
 use App\Filament\Support\Trash;
 use App\Models\BlogPost;
+use App\Support\Localization\Locales;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -44,9 +46,11 @@ class BlogPostsTable
                     ->state(fn (BlogPost $record): string => (string) $record->translate('title', 'tr'))
                     ->description(fn (BlogPost $record): string => '/blog/'.$record->translate('slug', 'tr').'/')
                     ->wrap()
-                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(fn (Builder $query): Builder => $query
-                        ->where('slug->tr', 'like', '%'.Str::slug($search, '-', 'tr').'%')
-                        ->orWhere('slug->en', 'like', '%'.Str::slug($search).'%'))),
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(function (Builder $query) use ($search): void {
+                        foreach (Locales::known() as $locale) {
+                            $query->orWhere('slug->'.$locale, 'like', '%'.Str::slug($search, '-', $locale).'%');
+                        }
+                    })),
                 TextColumn::make('category')
                     ->label(__('Konu'))
                     ->state(fn (BlogPost $record): ?string => $record->category?->translate('name', 'tr'))
@@ -69,6 +73,7 @@ class BlogPostsTable
             ])
             ->filters([
                 Trash::filter(),
+                ...MissingTranslationFilter::all(),
                 SelectFilter::make('blog_category_id')->label(__('Konu'))->options(fn (): array => Options::blogCategories()),
                 SelectFilter::make('author_id')->label(__('Yazar'))->options(fn (): array => Options::authors()),
                 SelectFilter::make('state')

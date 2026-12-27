@@ -112,6 +112,41 @@ final class SearchResults
     }
 
     /**
+     * The notes that go well with a note, by their names in the page's
+     * language: the note's content names them as the editor wrote them
+     * (often in Turkish), so each is read from the directory; a name that
+     * is not a note there stays as written.
+     *
+     * @return Collection<int, string>
+     */
+    public function pairNames(ScentNote $note, int $limit = 5): Collection
+    {
+        $names = collect((array) data_get($note->content, 'pairs', []))
+            ->map(fn (mixed $pair): string => (string) (is_array($pair) ? ($pair['note'] ?? '') : $pair))
+            ->filter()
+            ->take($limit)
+            ->values();
+
+        if ($names->isEmpty()) {
+            return $names;
+        }
+
+        $locale = app()->getLocale();
+        $known = ScentNote::query()
+            ->published()
+            ->where(function ($query) use ($names, $locale): void {
+                foreach ($names as $name) {
+                    $query->orWhere('name->'.$locale, $name)->orWhere('name->tr', $name);
+                }
+            })
+            ->get();
+
+        return $names->map(fn (string $name): string => (string) ($known->first(
+            fn (ScentNote $other): bool => $other->translate('name', $locale) === $name || $other->translate('name', 'tr') === $name,
+        )?->name ?? $name));
+    }
+
+    /**
      * The families of the similar scents: the results' most common one and
      * its two nearest.
      *

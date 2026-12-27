@@ -76,16 +76,20 @@ class GiftCardsTable
                 SelectFilter::make('status')
                     ->label(__('Durum'))
                     ->options([
+                        'unpaid' => __('Ödeme Bekleniyor'),
                         'usable' => __('Kullanılabilir'),
                         'spent' => __('Bakiyesi Bitti'),
                         'expired' => __('Süresi Doldu'),
                         'inactive' => __('Devre Dışı'),
+                        'closed' => __('Kapatıldı'),
                     ])
                     ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
+                        'unpaid' => $query->awaitingPayment(),
                         'usable' => $query->usable(),
                         'spent' => $query->where('is_active', true)->where('balance', '<=', 0),
                         'expired' => $query->where('is_active', true)->whereDate('expires_at', '<', today()),
-                        'inactive' => $query->where('is_active', false),
+                        'inactive' => $query->where('is_active', false)->whereNull('closed_at')->whereNot(fn (Builder $query) => $query->awaitingPayment()),
+                        'closed' => $query->whereNotNull('closed_at'),
                         default => $query,
                     }),
                 TernaryFilter::make('delivered_at')
@@ -105,6 +109,8 @@ class GiftCardsTable
                 ViewAction::make(),
                 ActionGroup::make([
                     GiftCardActions::resend(),
+                    GiftCardActions::reissue(),
+                    GiftCardActions::refund(),
                     GiftCardActions::toggle(),
                     EditAction::make(),
                 ]),

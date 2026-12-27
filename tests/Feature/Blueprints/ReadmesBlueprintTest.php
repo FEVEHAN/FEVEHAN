@@ -122,9 +122,9 @@ class ReadmesBlueprintTest extends TestCase
 
     public function test_the_design_system_folder_holds_the_counted_templates_and_emails(): void
     {
-        $this->assertCount(143, glob($this->root().'/design-system/templates/*.html'));
-        $this->assertCount(74, glob(resource_path('views/mail/*.blade.php')));
-        $this->assertStringContainsString('143 sayfa şablonu', $this->read($this->root().'/README.md'));
+        $this->assertCount(144, glob($this->root().'/design-system/templates/*.html'));
+        $this->assertCount(74, glob($this->root().'/design-system/emails/*.html'));
+        $this->assertStringContainsString('144 sayfa şablonu', $this->read($this->root().'/README.md'));
         $this->assertStringContainsString('74 e-posta', $this->read($this->root().'/README.md'));
     }
 
@@ -178,8 +178,8 @@ class ReadmesBlueprintTest extends TestCase
 
     public function test_the_status_line_matches_the_installed_application(): void
     {
-        $this->assertCount(74, glob(resource_path('views/mail/*.blade.php')));
-        $this->assertStringContainsString('74 e-posta', $this->read($this->root().'/docs/README.md'));
+        $this->assertCount(76, glob(resource_path('views/mail/*.blade.php')));
+        $this->assertStringContainsString('76 e-posta', $this->read($this->root().'/docs/README.md'));
         $composer = file_get_contents(base_path('composer.json'));
 
         $this->assertStringContainsString('filament/filament', $composer);

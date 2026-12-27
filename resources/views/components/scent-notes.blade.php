@@ -14,7 +14,7 @@
     $tierLabels = ['top' => __('Üst Notalar'), 'heart' => __('Orta Notalar'), 'base' => __('Alt Notalar')];
     $tierKeys = [0 => 'top', 1 => 'heart', 2 => 'base'];
     $notes = collect($notes ?? []);
-    $lower = fn (string $text): string => app()->getLocale() === 'tr' ? tr_lower($text) : mb_strtolower($text);
+    $lower = fn (string $text): string => in_sentence($text);
     $tiers = [];
 
     if ($notes->isNotEmpty() && is_object($notes->first()) && isset($notes->first()->name)) {

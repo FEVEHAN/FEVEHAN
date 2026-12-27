@@ -20,7 +20,10 @@ final class OverridingLoader implements Loader
         $lines = $this->inner->load($locale, $group, $namespace);
 
         if ($group === '*' && ($namespace === '*' || $namespace === null)) {
-            return [...$lines, ...TextOverrides::for($locale)];
+            /* A sentence the language has no line for shows in Turkish: in the Turkish the panel wrote, when it rewrote that sentence. */
+            $turkish = $locale === Locales::DEFAULT ? [] : TextOverrides::for(Locales::DEFAULT);
+
+            return [...$turkish, ...$lines, ...TextOverrides::for($locale)];
         }
 
         return $lines;

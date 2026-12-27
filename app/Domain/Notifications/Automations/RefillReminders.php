@@ -176,6 +176,7 @@ class RefillReminders
         return OrderItem::query()
             ->with(['order', 'product', 'variant'])
             ->where('product_id', $reminder->product_id)
+            ->whereColumn('returned_quantity', '<', 'quantity')
             ->whereHas('order', fn (Builder $query) => $query
                 ->where('user_id', $reminder->user_id)
                 ->whereIn('status', [OrderStatus::Delivered, OrderStatus::PartiallyReturned])

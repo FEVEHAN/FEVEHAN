@@ -30,7 +30,7 @@
 <fieldset {{ $attributes->whereDoesntStartWith(['wire:model', 'x-model', 'wire:change'])->class(['buy-box__section', 'purchase-options']) }}><legend class="buy-box__label">{{ __('Satın Alma Şekli') }}</legend>
     <div class="option-card-list option-card-list--joined">
         @foreach ($choices as $choice)
-            <label class="option-card"><input class="choice__input option-card__input" type="radio" name="purchase" value="{{ $choice['value'] }}"{{ $default === $choice['value'] ? ' checked' : '' }} data-variant-price="{{ money($choice['price']) }}" data-variant-submit="{{ $choice['submit'] }}"@if ($control->isNotEmpty()) {{ $control }}@endif><span class="option-card__body"><span class="option-card__header"><span class="option-card__title">{{ $choice['title'] }}</span><span class="option-card__price">{{ money($choice['price']) }}</span></span>@if ($choice['meta'])<span class="option-card__meta">{{ $choice['meta'] }}</span>@endif
+            <label class="option-card"><input class="choice__input option-card__input" type="radio" name="purchase" value="{{ $choice['value'] }}"{{ $default === $choice['value'] ? ' checked' : '' }} data-variant-price="{{ money($choice['price']) }}"@if (money_approx($choice['price']) !== null) data-variant-approx="{{ money_approx($choice['price']) }}"@endif data-variant-submit="{{ $choice['submit'] }}"@if ($control->isNotEmpty()) {{ $control }}@endif><span class="option-card__body"><span class="option-card__header"><span class="option-card__title">{{ $choice['title'] }}</span><span class="option-card__price">{{ money($choice['price']) }}</span></span>@if ($choice['meta'])<span class="option-card__meta">{{ $choice['meta'] }}</span>@endif
 </span></label>
         @endforeach
     </div>

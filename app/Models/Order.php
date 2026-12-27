@@ -9,15 +9,19 @@ use App\Enums\PaymentStatus;
 use App\Enums\ProductType;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\HasRecordNumber;
+use App\Support\Format;
 use Carbon\CarbonInterface;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
@@ -33,11 +37,12 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
     'number', 'user_id', 'subscription_id', 'status', 'payment_method', 'payment_status', 'subtotal',
     'discount_total', 'shipping_total', 'cod_fee', 'gift_wrap_total', 'transfer_discount', 'points_used',
     'points_value', 'gift_card_total', 'tax_total', 'grand_total', 'email', 'phone', 'locale', 'shipping_address',
-    'billing_address', 'coupon_code', 'gift_wrap', 'gift_message', 'gift_receipt', 'customer_note', 'carrier',
+    'billing_address', 'national_id', 'coupon_code', 'gift_wrap', 'gift_message', 'gift_receipt', 'customer_note', 'carrier',
     'tracking_number', 'points_rate', 'placed_at', 'paid_at', 'shipped_at', 'estimated_delivery_from',
     'estimated_delivery_to', 'delivered_at', 'delivery_note', 'cancelled_at', 'cancel_reason', 'transfer_due_at',
     'finalized_at',
 ])]
+#[Hidden(['national_id'])]
 class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
@@ -84,6 +89,7 @@ class Order extends Model
             'grand_total' => 'integer',
             'shipping_address' => 'array',
             'billing_address' => 'array',
+            'national_id' => 'encrypted',
             'gift_wrap' => 'boolean',
             'gift_receipt' => 'boolean',
             'points_rate' => 'float',
@@ -119,10 +125,10 @@ class Order extends Model
         return $this->belongsTo(Subscription::class);
     }
 
-    /** @return HasMany<OrderItem, $this> */
+    /** The order's lines; one taken out of it (no units left) is not among them. @return HasMany<OrderItem, $this> */
     public function items(): HasMany
     {
-        return $this->hasMany(OrderItem::class)->orderBy('id');
+        return $this->hasMany(OrderItem::class)->orderBy('id')->where('quantity', '>', 0);
     }
 
     /** @return HasMany<OrderEvent, $this> */
@@ -135,6 +141,12 @@ class Order extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    /** The money that went back, or has to go back, to its payments. @return HasManyThrough<PaymentRefund, Payment, $this> */
+    public function paymentRefunds(): HasManyThrough
+    {
+        return $this->hasManyThrough(PaymentRefund::class, Payment::class)->orderBy('payment_refunds.id');
     }
 
     /** @return HasMany<Shipment, $this> */
@@ -201,6 +213,69 @@ class Order extends Model
         return Attribute::get(fn (): string => $this->status->tone());
     }
 
+    /** The card payment the order's money came from (not that of a product added later); while nothing is paid, the last try with a card. */
+    public function cardPayment(): ?Payment
+    {
+        $paid = $this->receivedPayments()->reject(fn (Payment $payment): bool => $payment->isAddOn());
+
+        return ($paid->isEmpty() ? $this->payments : $paid)
+            ->filter(fn (Payment $payment): bool => $payment->card_label !== null)
+            ->sortByDesc('id')
+            ->first();
+    }
+
+    /**
+     * Money that goes back reaches the customer's card: a card paid it
+     * through a provider. Not a transfer, cash at the door, or a card order
+     * the team recorded as paid by hand; those need a bank account.
+     */
+    public function refundsToCard(): bool
+    {
+        $paid = $this->receivedPayments();
+
+        return $this->payment_method === PaymentMethodType::Card
+            && ($paid->isEmpty() ? ! $this->isPaid() : $paid->contains(fn (Payment $payment): bool => $payment->isAutomatic()));
+    }
+
+    /**
+     * The card that gets money back, as the customer reads it (“Visa ••••
+     * 4242”); null when the provider did not name it (PayTR) or two cards
+     * paid (a product added later): the texts say “your card” then.
+     */
+    public function refundCard(): ?string
+    {
+        $paid = $this->receivedPayments()->filter(fn (Payment $payment): bool => $payment->isAutomatic());
+        $cards = ($paid->isEmpty() ? $this->payments->whereNotNull('paid_at') : $paid)
+            ->map(fn (Payment $payment): ?string => $payment->card_label)
+            ->unique();
+
+        return $cards->count() === 1 ? $cards->first() : null;
+    }
+
+    /** The payments whose money the order had, not one that went straight back (CardPayment). @return Collection<int, Payment> */
+    private function receivedPayments(): Collection
+    {
+        return $this->payments->filter(fn (Payment $payment): bool => $payment->paid_at !== null && ! $payment->wasSentBack());
+    }
+
+    /** Its money is in, less what may have been given back since. */
+    public function isPaid(): bool
+    {
+        return in_array($this->payment_status, [PaymentStatus::Paid, PaymentStatus::PartiallyRefunded], true);
+    }
+
+    /** The customer's request to cancel the order, or a part of it, that the team has not answered yet. */
+    public function cancellationRequest(): ?OrderEvent
+    {
+        $last = $this->events()
+            ->whereIn('status', ['cancellation_requested', ...OrderEvent::CANCELLATION_ANSWERS])
+            ->reorder()
+            ->latest('id')
+            ->first();
+
+        return $last?->status === 'cancellation_requested' ? $last : null;
+    }
+
     /** Units in the order (2 × Amber ve Sedir + 1 × Yeşil İncir = 3). */
     protected function itemsCount(): Attribute
     {
@@ -239,10 +314,14 @@ class Order extends Model
                 return $from ?? $to;
             }
 
-            return $from->month === $to->month
-                ? $from->day.'–'.date_text($to, 'day')
-                : date_text($from, 'day').'–'.date_text($to, 'day');
+            return Format::dayRange($from, $to);
         });
+    }
+
+    /** Its parcel is still here and the customer chose the day it arrives (DeliveryPlan::dispatchOf: the day it leaves). */
+    public function waitsForChosenDay(): bool
+    {
+        return $this->getAttribute('delivery_date') !== null && in_array($this->status, [OrderStatus::PendingPayment, OrderStatus::Processing], true);
     }
 
     /** The last estimated day is over and the order has not arrived: the date is not promised any more. */
@@ -266,6 +345,34 @@ class Order extends Model
     public function isStorePickup(): bool
     {
         return $this->getAttribute('shipping_method') === StorePickup::METHOD;
+    }
+
+    /**
+     * Nothing of the order is handed to a carrier: gift cards and event
+     * tickets only (decision 0169). It is delivered by e-mail, closes by
+     * itself once paid, and the address it asked for is the invoice's.
+     */
+    public function isDigitalOnly(): bool
+    {
+        $this->loadMissing('items.product');
+
+        return self::shipsNothing($this->items);
+    }
+
+    /**
+     * Whether the lines hold nothing to ship. Units given back do not count
+     * while something is left; an order all of which went back is judged by
+     * what it held.
+     *
+     * @param  Collection<int, OrderItem>  $items  with their products
+     */
+    public static function shipsNothing(Collection $items): bool
+    {
+        $left = $items->filter(fn (OrderItem $item): bool => $item->quantity > $item->returned_quantity);
+        $lines = $left->isNotEmpty() ? $left : $items;
+
+        return $lines->isNotEmpty()
+            && $lines->every(fn (OrderItem $item): bool => $item->product !== null && ! $item->product->type->isPhysical());
     }
 
     /** @return array<string, mixed>|null the shop of a Mağazadan Teslim order */
@@ -316,6 +423,16 @@ class Order extends Model
     public function scopeForUser(Builder $query, User $user): void
     {
         $query->where('user_id', $user->id);
+    }
+
+    /**
+     * Orders with a cancellation request the team has not answered yet.
+     *
+     * @param  Builder<Order>  $query
+     */
+    public function scopeAwaitingCancellation(Builder $query): void
+    {
+        $query->whereHas('events', fn (Builder $events) => $events->unansweredCancellation());
     }
 
     /** @param  Builder<Order>  $query */

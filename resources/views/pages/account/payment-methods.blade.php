@@ -37,7 +37,9 @@
               <section class="card stack stack--md" aria-labelledby="gc">
                 <div class="cluster cluster--between">
                   <h2 class="title-sm" id="gc">{{ __('Hediye Kartı Bakiyesi') }}</h2>
-                  <x-badge variant="outline">{{ $giftExpiresAt ? __('Son gün :date', ['date' => date_text($giftExpiresAt)]) : __('Süresiz') }}</x-badge>
+@if ($giftExpiresAt)
+                  <x-badge variant="outline">{{ __('Son Gün :date', ['date' => date_text($giftExpiresAt)]) }}</x-badge>
+@endif
                 </div>
                 <p class="member-card__value numeric">{{ money($giftBalance) }}</p>
                 <p class="text-sm text-secondary">{{ __('Ödemede kendiliğinden düşer; bakiyenin yetmediği kısmı kartla ödersiniz. İadeler de buraya dönebilir.') }}</p>

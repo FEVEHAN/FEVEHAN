@@ -26,7 +26,7 @@ abstract class PanelExporter extends Exporter
 
     public static function getCompletedNotificationTitle(Export $export): string
     {
-        return __('Dışa aktarma hazır');
+        return __('Dışa Aktarma Hazır');
     }
 
     public static function getCompletedNotificationBody(Export $export): string

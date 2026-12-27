@@ -12,10 +12,11 @@
     $company = config('shop.company');
     $locale = app()->getLocale() === 'tr' ? 'tr' : 'en';   // the store badges exist in Turkish and English
     $giftCard = $storefront->giftCard();
+    $cutoff = time_text((string) config('shop.cutoff_hour', '14:00'));
 
     $trust = [
-        ['truck', __(':amount Üzeri Ücretsiz Kargo', ['amount' => money((int) config('shop.free_shipping'), false)]), __('14:00’e kadar verilen sipariş aynı gün kargoda.')],
-        ['return', __(':days Gün İçinde Kolay İade', ['days' => config('shop.return_days')]), __('Gerekçe gerekmez; iade kargosu bizden.')],
+        ['truck', __(':amount Üzeri Ücretsiz Kargo', ['amount' => money((int) config('shop.free_shipping'), false)]), __(':time:suffix kadar verilen sipariş aynı gün kargoda.', ['time' => $cutoff, 'suffix' => tr_suffix($cutoff, 'dative')])],
+        ['return', trans_choice('{1} :days Gün İçinde Kolay İade|[0,*] :days Gün İçinde Kolay İade', (int) (config('shop.return_days')), ['days' => config('shop.return_days')]), __('Gerekçe gerekmez; iade kargosu bizden.')],
         ['lock', __('Güvenli Ödeme'), __('3D Secure; kart bilgileriniz bizde saklanmaz.')],
         ['message', __('Gerçek Kişilerle Destek'), __('Hafta içi :hours, ortalama yanıt 4 saat.', ['hours' => $storefront->hours()])],
     ];
@@ -98,9 +99,11 @@
         <p class="text-secondary">{{ __('Yeni kokular, sınırlı seriler ve size özel kampanyalar. Ayda en fazla iki e-posta, istediğiniz an ayrılın.') }}</p>
       </div>
       <form class="newsletter" action="{{ route('newsletter.store') }}" method="post" data-submit-once>
-        @csrf
-        <div class="newsletter__form"><label class="visually-hidden" for="nl-email">{{ __('E-posta Adresiniz') }}</label><input class="input" id="nl-email" name="email" type="email" autocomplete="email" placeholder="{{ __('E-posta Adresiniz') }}" required><button class="button button--primary" type="submit">{{ __('Abone Ol') }}</button></div>
+        @csrf<input type="hidden" name="form" value="footer">
+        @php($footerErrors = isset($errors) ? $errors->getBag('footer') : null)
+        <div class="newsletter__form"><label class="visually-hidden" for="nl-email">{{ __('E-posta Adresiniz') }}</label><input class="input" id="nl-email" name="email" type="email" autocomplete="email" placeholder="{{ __('E-posta Adresiniz') }}" required @if ($footerErrors?->has('email')) value="{{ old('email') }}" aria-invalid="true" aria-describedby="nl-error" @endif><button class="button button--primary" type="submit">{{ __('Abone Ol') }}</button></div>
         <label class="choice choice--compact text-xs"><input class="choice__input" type="checkbox" name="marketing_consent" value="1" required><span class="choice__text">{{ __('Ticari elektronik ileti almak istiyorum.') }}</span></label>
+        @if ($footerErrors?->any())<span class="field__message field__message--error" id="nl-error" role="alert"><x-icon name="alert" />{{ $footerErrors->first() }}</span>@endif
         <p class="text-xs text-secondary">{{ tagged(__('<0>İleti izni metni</0> · Kişisel verileriniz <1>aydınlatma metni</1> kapsamında işlenir.'), ['<a href="'.e(route('marketing-consent')).'">', '<a href="'.e(route('privacy')).'">']) }}</p>
       </form>
     </section>

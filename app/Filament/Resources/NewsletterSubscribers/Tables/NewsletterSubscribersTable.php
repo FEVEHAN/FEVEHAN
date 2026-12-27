@@ -4,8 +4,8 @@ namespace App\Filament\Resources\NewsletterSubscribers\Tables;
 
 use App\Filament\Resources\NewsletterSubscribers\NewsletterSubscriberResource;
 use App\Filament\Resources\Shared\Display;
+use App\Filament\Support\Fields;
 use App\Models\NewsletterSubscriber;
-use App\Support\Localization\Locales;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
@@ -78,7 +78,7 @@ class NewsletterSubscribersTable
                     }),
                 SelectFilter::make('locale')
                     ->label(__('Dil'))
-                    ->options(fn (): array => Locales::options()),
+                    ->options(fn (): array => Fields::localeOptions()),
                 SelectFilter::make('source')
                     ->label(__('Kaynak'))
                     ->options(fn (): array => NewsletterSubscriber::query()
@@ -91,8 +91,8 @@ class NewsletterSubscribersTable
                 Filter::make('created_at')
                     ->label(__('Kayıt Tarihi'))
                     ->schema([
-                        DatePicker::make('from')->label(__('Kayıt tarihi, başlangıç')),
-                        DatePicker::make('until')->label(__('Kayıt tarihi, bitiş')),
+                        DatePicker::make('from')->label(__('Kayıt Tarihi, Başlangıç')),
+                        DatePicker::make('until')->label(__('Kayıt Tarihi, Bitiş')),
                     ])
                     ->query(fn (Builder $query, array $data): Builder => $query
                         ->when($data['from'] ?? null, fn (Builder $query, string $date) => $query->whereDate('created_at', '>=', $date))

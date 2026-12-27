@@ -52,7 +52,10 @@
 @if ($words->shows('band'))
 <section class="section" aria-labelledby="cr-open"><div class="container"><x-feature-band id="cr-open" :title="$words->heading('band')" :lead="$words->intro('band')"><x-slot:actions><x-button variant="inverse" icon-start="mail" :href="$openApplication">{{ $words->button('band') }}</x-button></x-slot:actions></x-feature-band></div></section>
 @endif
-<div class="container">
+<div class="container stack stack--md">
+{{-- careers.store has no form on this page (applications come by e-mail); its answer still shows when something posts to it. --}}
+@if (session('status'))<x-alert kind="success" role="status">{{ session('status') }}</x-alert>@endif
+@if ($errors->any())<x-alert kind="danger" role="alert">{{ $errors->first() }}</x-alert>@endif
 <x-alert kind="neutral" :title="$words->heading('privacy')">{{ $words::linked($words->intro('privacy'), ['<a href="'.e(route('candidate-privacy')).'">']) }}</x-alert>
 </div>
 </x-layouts.store>

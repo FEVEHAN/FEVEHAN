@@ -42,7 +42,7 @@
 @foreach ([
     [__('Beş Soruyu Yanıtlayın'), __('Oda, zaman, koku ailesi, yoğunluk ve ürün türü; yaklaşık bir dakika.')],
     [__('Size Uyanları Sıralarız'), __('Her ürünü beş yanıtınızla karşılaştırır, en uygun üçünü nedenleriyle gösteririz.')],
-    [__('Evde Deneyin'), __('Siparişinize iki deneme boyu ücretsiz; beğenmediğiniz ürünü :days gün içinde ücretsiz iade edebilirsiniz.', ['days' => number_text((int) config('shop.return_days'))])],
+    [__('Evde Deneyin'), trans_choice('{1} Siparişinize iki deneme boyu ücretsiz; beğenmediğiniz ürünü :days gün içinde ücretsiz iade edebilirsiniz.|[0,*] Siparişinize iki deneme boyu ücretsiz; beğenmediğiniz ürünü :days gün içinde ücretsiz iade edebilirsiniz.', (int) config('shop.return_days'), ['days' => number_text((int) config('shop.return_days'))])],
 ] as [$stepTitle, $stepText])
       <li class="care-list__item">
         <div>

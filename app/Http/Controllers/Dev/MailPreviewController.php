@@ -35,16 +35,22 @@ use App\Models\Review;
 use App\Models\StockAlert;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Models\WishlistItem;
 use App\Support\Localization\Locales;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * Every e-mail of the shop rendered with the seeded data (local only;
- * php artisan db:seed). Nothing is written: records the seed lacks (a cart,
- * a newsletter subscriber, a KVKK application…) are built in memory.
+ * php artisan db:seed). Nothing is written: records the shop lacks (a cart,
+ * a newsletter subscriber, a subscription, a review, a KVKK application…)
+ * are built in memory. An e-mail still without its record is only named in
+ * the list.
  *
  *   GET /_mail                    the list: subject, type, links
  *   GET /_mail/{template}         the HTML e-mail (?lang=en for English)
@@ -55,7 +61,12 @@ class MailPreviewController extends Controller
     public function index(): Response
     {
         $rows = collect(self::templates())->map(function (string $class, string $template): string {
-            $mail = $this->mailable($template);
+            try {
+                $mail = $this->mailable($template);
+            } catch (ModelNotFoundException|HttpException) {
+                return '<tr><td><code>'.e($template).'</code></td><td colspan="3">Örnek kayıt yok</td></tr>';
+            }
+
             $kind = $mail->isForTeam() ? 'ekip' : ($mail->isMarketing() ? 'izinli' : 'işlem');
             $links = collect(Locales::all())->map(fn (string $locale): string => '<a href="'.e(url('_mail/'.$template).'?lang='.$locale).'">'.$locale.'</a> '
                 .'<a href="'.e(url('_mail/'.$template.'.txt').'?lang='.$locale).'">txt</a>')->implode(' · ');
@@ -99,11 +110,11 @@ class MailPreviewController extends Controller
         $order = fn (string $number = 'ORD-2026-000318'): Order => Order::query()->with(['items.product.images', 'items.variant', 'payments', 'shipments'])->where('number', $number)->first()
             ?? Order::query()->with(['items.product.images', 'items.variant', 'payments', 'shipments'])->latest('id')->firstOrFail();
         $return = fn (): ReturnRequest => ReturnRequest::query()->where('number', 'IAD-2026-000045')->first() ?? ReturnRequest::query()->latest('id')->firstOrFail();
-        $subscription = fn (): Subscription => Subscription::query()->latest('id')->firstOrFail();
+        $subscription = fn (): Subscription => Subscription::query()->latest('id')->first() ?? $this->subscription($elif());
         $giftCard = fn (): GiftCard => GiftCard::query()->where('code', 'HK7Q-2M9X-4PLD')->first() ?? GiftCard::query()->latest('id')->firstOrFail();
-        $review = fn (): Review => Review::query()->whereNotNull('user_id')->orderByRaw('reply is null')->latest('id')->first() ?? Review::query()->latest('id')->firstOrFail();
+        $review = fn (): Review => Review::query()->whereNotNull('user_id')->orderByRaw('reply is null')->latest('id')->first() ?? Review::query()->latest('id')->first() ?? $this->review($elif(), $order());
         $coupon = fn (string $code): Coupon => Coupon::query()->where('code', $code)->first() ?? Coupon::query()->latest('id')->firstOrFail();
-        $alert = fn (): StockAlert => StockAlert::query()->latest('id')->firstOrFail();
+        $alert = fn (): StockAlert => StockAlert::query()->latest('id')->first() ?? $this->stockAlert($elif());
 
         return match ($template) {
             'order-confirmation' => new Mail\OrderConfirmation($order()),
@@ -138,6 +149,7 @@ class MailPreviewController extends Controller
             'review-reminder' => new Mail\ReviewReminder($this->delivered($order())),
             'review-published' => new Mail\ReviewPublished($review()),
             'review-rejected' => new Mail\ReviewRejected($this->unsaved($review(), ['status' => ReviewStatus::Rejected, 'reject_reason' => 'Değerlendirme bir sağlık iddiası içeriyor.'])),
+            'review-removed' => new Mail\ReviewRemoved($this->unsaved($review(), ['status' => ReviewStatus::Removed, 'reject_reason' => 'Değerlendirme bir sağlık iddiası içeriyor.'])),
             'welcome' => new Mail\Welcome($elif()),
             'verify-email' => new Mail\VerifyEmail($elif()),
             'activate-account' => new Mail\ActivateAccount($elif(), $order()),
@@ -158,6 +170,7 @@ class MailPreviewController extends Controller
             'browse-abandonment' => new Mail\BrowseAbandonment($elif(), $this->product('siyah-tutun')),
             'reorder-reminder' => new Mail\ReorderReminder($elif(), $order()->items->first()),
             'date-reminder' => new Mail\DateReminder($elif(), $this->dateReminder($elif()), now()->addDays(7), 7),
+            'favourites-update' => new Mail\FavouritesUpdate($elif(), $this->cheaperFavourites($elif()), new EloquentCollection),
             'first-burn-care' => new Mail\FirstBurnCare($this->delivered($order())),
             'newsletter-confirm' => new Mail\NewsletterConfirm($this->subscriber()),
             'newsletter-welcome' => new Mail\NewsletterWelcome($this->subscriber(), $coupon('HOSGELDIN10')),
@@ -226,6 +239,22 @@ class MailPreviewController extends Controller
         return $copy;
     }
 
+    /**
+     * The member's favourites below the price they were saved at.
+     *
+     * @return EloquentCollection<int, WishlistItem>
+     */
+    private function cheaperFavourites(User $user): EloquentCollection
+    {
+        return WishlistItem::query()
+            ->with(['product.variants', 'product.images', 'variant'])
+            ->whereHas('wishlist', fn ($query) => $query->where('user_id', $user->getKey()))
+            ->latest()
+            ->get()
+            ->filter(fn (WishlistItem $item): bool => $item->isBuyable() && $item->price_drop > 0)
+            ->values();
+    }
+
     private function delivered(Order $order): Order
     {
         return $order->status->wasDelivered()
@@ -238,15 +267,15 @@ class MailPreviewController extends Controller
     {
         $order = Order::query()->with('items.product')->latest('id')->firstOrFail();
         $item = clone $order->items->first();
-        $item->setRelation('product', $this->unsaved($item->product, ['availability' => Availability::Preorder, 'available_at' => now()->addDays(25)]));
+        $item->setRelation('product', $this->unsaved($item->product ?? $this->product('amber-ve-sedir'), ['availability' => Availability::Preorder, 'available_at' => now()->addDays(25)]));
 
-        return $order->setRelation('items', new \Illuminate\Database\Eloquent\Collection([$item]));
+        return $order->setRelation('items', new EloquentCollection([$item]));
     }
 
     /** Two unsaved tickets of a sample workshop (the real ones come with a paid ticket order). */
     private function sampleTickets(Order $order): Collection
     {
-        $product = $this->unsaved($order->items->first()->product, [
+        $product = $this->unsaved($order->items->first()->product ?? $this->product('amber-ve-sedir'), [
             'name' => 'Mum Yapım Atölyesi',
             'details' => ['event' => ['starts_at' => '2027-02-20 14:00', 'place' => 'Moda Cad. No.: 12, Kadıköy, İstanbul']],
         ]);
@@ -283,8 +312,10 @@ class MailPreviewController extends Controller
     {
         $variants = $this->product($slug)->variants;
 
+        /* The stand-in for a missing sample product may have no size yet: any size will do. */
         return $variants->first(fn (ProductVariant $variant): bool => $variant->size_code === $size || $variant->translate('name', 'tr') === $size)
-            ?? $variants->firstOrFail();
+            ?? $variants->first()
+            ?? ProductVariant::query()->whereHas('product')->latest('id')->firstOrFail();
     }
 
     /** Elif's cart (Amber ve Sedir, Beyaz Ada Çayı), in memory. */
@@ -300,7 +331,7 @@ class MailPreviewController extends Controller
             return $item->setRelation('variant', $variant);
         });
 
-        return $cart->setRelation('items', new \Illuminate\Database\Eloquent\Collection($items->all()));
+        return $cart->setRelation('items', new EloquentCollection($items->all()));
     }
 
     /** The design's example: a personal date, the customer's mother's birthday. */
@@ -312,6 +343,60 @@ class MailPreviewController extends Controller
             'remind_on' => now()->addDays(7)->toDateString(),
             'days_before' => 7,
         ])->setRelation('user', $user);
+    }
+
+    /** Elif's refill subscription, every two months, in memory. */
+    private function subscription(User $user): Subscription
+    {
+        return (new Subscription)->forceFill([
+            'number' => 'ABN-2026-000014',
+            'user_id' => $user->id,
+            'quantity' => 1,
+            'interval_months' => 2,
+            'discount' => 10,
+            'started_at' => now()->toDateString(),
+            'next_delivery_at' => now()->addMonths(2)->toDateString(),
+        ])
+            ->setRelation('user', $user)
+            ->setRelation('variant', $this->variant('amber-ve-sedir-dolum', '220 g'))
+            ->setRelation('address', $user->addresses()->first())
+            ->setRelation('paymentMethod', $user->paymentMethods()->first())
+            ->setRelation('orders', new EloquentCollection);
+    }
+
+    /** A published review of the sample candle with the shop's reply, in memory. */
+    private function review(User $user, Order $order): Review
+    {
+        return (new Review)->forceFill([
+            'user_id' => $user->id,
+            'rating' => 5,
+            'title' => 'Tam Kış Kokusu',
+            'body' => 'Salonda iki saat yaktım, kapattıktan sonra bile koku kaldı.',
+            'reply' => 'Teşekkürler Elif Hanım.',
+            'replied_at' => now(),
+            'status' => ReviewStatus::Published,
+            'published_at' => now(),
+            'rewarded_points' => (int) config('loyalty.review'),
+            'author_name' => 'Elif D.',
+            'locale' => $user->locale ?? 'tr',
+            'created_at' => now()->subDay(),
+        ])
+            ->setRelation('user', $user)
+            ->setRelation('order', $order)
+            ->setRelation('product', $this->product('amber-ve-sedir'))
+            ->setRelation('rewardCoupon', null);
+    }
+
+    /** “Haber verin” for a sold-out size, in memory. */
+    private function stockAlert(User $user): StockAlert
+    {
+        $product = $this->product('siyah-tutun');
+
+        return (new StockAlert)->forceFill(['email' => $user->email, 'user_id' => $user->id, 'locale' => $user->locale ?? 'tr', 'awaits_launch' => false])
+            ->setRelation('user', $user)
+            ->setRelation('product', $product)
+            ->setRelation('variant', $product->variants->first())
+            ->setRelation('alternative', $this->product('amber-ve-sedir'));
     }
 
     private function subscriber(): NewsletterSubscriber

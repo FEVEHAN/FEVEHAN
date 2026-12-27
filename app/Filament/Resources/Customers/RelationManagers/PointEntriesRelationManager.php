@@ -101,9 +101,11 @@ class PointEntriesRelationManager extends RelationManager
             ->authorize(fn (): bool => CustomerResource::allows('adjustPoints'))
             ->visible(fn (): bool => CustomerResource::allows('adjustPoints'))
             ->modalHeading(__('Puan Düzelt'))
-            ->modalDescription(fn (RelationManager $livewire): string => __('Kullanılabilir bakiye: :points puan. Eklemek için artı, düşmek için eksi sayı yazın.', [
-                'points' => number_text((int) ($livewire->getOwnerRecord()->loyaltyAccount?->balance_available ?? 0)),
-            ]))
+            ->modalDescription(function (RelationManager $livewire): string {
+                $points = (int) ($livewire->getOwnerRecord()->loyaltyAccount?->balance_available ?? 0);
+
+                return trans_choice('Kullanılabilir bakiye: :points puan. Eklemek için artı, düşmek için eksi sayı yazın.', $points, ['points' => number_text($points)]);
+            })
             ->modalSubmitActionLabel(__('Kaydet'))
             ->schema([
                 TextInput::make('points')

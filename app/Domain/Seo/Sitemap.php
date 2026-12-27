@@ -7,19 +7,19 @@ use App\Support\Localization\Locales;
 use XMLWriter;
 
 /**
- * sitemap.xml (docs/20-architecture/20-seo-geo.md): the index of the
- * sitemaps, one per language and group. A group is a kind of page (GROUPS:
- * pages, products, product categories, scents, blog posts, blog
- * categories, blog authors, contracts, policies: Page::AGREEMENTS and
- * Page::POLICIES); a language's files live under
- * its own address prefix, as its pages do: Turkish /sitemap-pages.xml,
- * English /en/sitemap-pages.xml. A file lists only the addresses of its own
- * language (PublicAddresses) with their lastmod and a
- * product's photos as image:image; no other language's address is in it.
- * sitemap.xml lists every file, /sitemap-tr.xml and /sitemap-en.xml each
- * language's own. A group with more than CHUNK addresses is
- * split (/sitemap-products-2.xml). A language that is off has no file and
- * is not in the index. Addresses are canonical (config('shop.url')).
+ * The sitemaps (docs/20-architecture/20-seo-geo.md): every language has a
+ * sitemap of its own under its own address prefix, as its pages do. Its
+ * index is sitemap.xml there (Turkish /sitemap.xml, English
+ * /en/sitemap.xml) and lists only that language's files, one per group
+ * (Turkish /sitemap-pages.xml, English /en/sitemap-pages.xml). A group is
+ * a kind of page (GROUPS: pages, products, product categories, scents,
+ * blog posts, blog categories, blog authors, contracts, policies:
+ * Page::AGREEMENTS and Page::POLICIES). A file lists only the addresses of
+ * its own language (PublicAddresses) with their lastmod and a product's
+ * photos as image:image; no other language's file or address is in a
+ * language's sitemap. A group with more than CHUNK addresses is split
+ * (/sitemap-products-2.xml). A language that is off has no sitemap: its
+ * index and files answer 404. Addresses are canonical (config('shop.url')).
  */
 final class Sitemap
 {
@@ -107,26 +107,20 @@ final class Sitemap
         return (int) ceil(count($this->members($locale, $group)) / self::CHUNK);
     }
 
-    /** The index of the whole shop: every file of every language that is on. */
-    public function index(): string
+    /** The address of a language's index: sitemap.xml under its prefix. */
+    public static function indexPath(string $locale): string
     {
-        return SeoCache::remember('sitemap:index', $this->addresses->ttl(...), fn (): string => $this->indexOf(Locales::all()));
+        return Locales::prefix($locale).'sitemap.xml';
     }
 
-    /** One language's own index: only its files (/sitemap-tr.xml, /sitemap-en.xml). */
-    public function languageIndex(string $locale): string
+    /** A language's index: its own files, group by group, and nothing of another language. */
+    public function index(string $locale): string
     {
-        return SeoCache::remember("sitemap:index:{$locale}", $this->addresses->ttl(...), fn (): string => $this->indexOf([$locale]));
-    }
+        return SeoCache::remember("sitemap:index:{$locale}", $this->addresses->ttl(...), function () use ($locale): string {
+            $xml = $this->open();
+            $xml->startElement('sitemapindex');
+            $xml->writeAttribute('xmlns', self::NS);
 
-    /** @param  list<string>  $locales */
-    private function indexOf(array $locales): string
-    {
-        $xml = $this->open();
-        $xml->startElement('sitemapindex');
-        $xml->writeAttribute('xmlns', self::NS);
-
-        foreach ($locales as $locale) {
             foreach (array_keys(self::GROUPS) as $group) {
                 foreach (array_chunk($this->members($locale, $group), self::CHUNK) as $index => $chunk) {
                     $xml->startElement('sitemap');
@@ -140,11 +134,11 @@ final class Sitemap
                     $xml->endElement();
                 }
             }
-        }
 
-        $xml->endElement();
+            $xml->endElement();
 
-        return $xml->outputMemory();
+            return $xml->outputMemory();
+        });
     }
 
     /** One file: a language's group, page $page (1 is the first); null when there is no such file. */

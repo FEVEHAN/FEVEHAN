@@ -93,6 +93,20 @@ class Category extends Model implements HasRootPath
         });
     }
 
+    /**
+     * Whether the category's own address is open to search engines: it has
+     * a product on sale (its subcategories' count). The one place the rule
+     * is written: the page's robots (CategoryListing::robots) and every
+     * list of indexable addresses (PublicAddresses: the sitemaps, llms.txt,
+     * IndexNow, the HTML site map) read it, so an empty category is
+     * "noindex, follow" and listed nowhere, and its first product brings it
+     * back.
+     */
+    public function isIndexable(): bool
+    {
+        return $this->products_count > 0;
+    }
+
     /** @param  Builder<Category>  $query */
     public function scopeActive(Builder $query): void
     {

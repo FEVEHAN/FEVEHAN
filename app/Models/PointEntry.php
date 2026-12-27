@@ -113,7 +113,7 @@ class PointEntry extends Model
                 default => $this->order?->number ?? $this->meta['order_number'] ?? null,
             };
 
-            return $detail !== null && $detail !== '' ? $this->title.': '.$detail : $this->title;
+            return $detail !== null && $detail !== '' ? labelled($this->title, $detail) : $this->title;
         });
     }
 

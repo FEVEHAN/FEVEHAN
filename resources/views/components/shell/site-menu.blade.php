@@ -3,7 +3,8 @@
      * <x-site-menu>, the menu drawer (shell.py › site_menu): the phone's and
      * the tablet's menu (the top navigation and the mega menu are desktop
      * only): search, the categories with pictures, the shop's links, the
-     * season's gift guide, the account (a guest sees “Giriş Yap” and “Üye
+     * season's gift guide while its last order day is ahead (the box says
+     * that day; the guide itself is among the links), the account (a guest sees “Giriş Yap” and “Üye
      * Ol”, a signed-in customer their name and “Hesabım”), help and the
      * language and currency. Opened by the top bar's menu button and the
      * “Keşfet” tab (data-dialog="site-menu"); the body is drawn when it is
@@ -40,7 +41,7 @@
         <h3 class="site-menu__title" id="sm-cats">{{ __('Kategoriler') }}</h3>
         <ul class="site-menu__categories" role="list">
 @foreach ($storefront->categories() as $category)
-          <li><a class="site-menu__category" href="{{ route('collection', $category) }}"><x-media :shape="$category->shape" :tone="$category->tone" ratio="1x1" /><span class="site-menu__category-name">{{ $category->name }}</span><span class="site-menu__category-meta">{{ __(':count ürün', ['count' => number_text($storefront->productCount($category))]) }}</span></a></li>
+          <li><a class="site-menu__category" href="{{ route('collection', $category) }}"><x-media :shape="$category->shape" :tone="$category->tone" ratio="1x1" /><span class="site-menu__category-name">{{ $category->name }}</span><span class="site-menu__category-meta">{{ trans_choice('{1} :count ürün|[0,*] :count ürün', $storefront->productCount($category), ['count' => number_text($storefront->productCount($category))]) }}</span></a></li>
 @endforeach
         </ul>
       </div>
@@ -48,7 +49,9 @@
         <h3 class="site-menu__title" id="sm-shop">{{ __('Keşfedin') }}</h3>
         <x-list :rows="$shop" :boxed="false" />
       </div>
+@if ($storefront->seasonLine() !== null)
       <a class="site-menu__promo" href="{{ route('gift-guide') }}"><x-media shape="box" tone="clay" ratio="3x2" /><span class="site-menu__promo-text"><span class="site-menu__promo-eyebrow">{{ $storefront->seasonLine() }}</span><span class="site-menu__promo-title">{{ __('Hediye Rehberi') }}</span></span></a>
+@endif
       <div class="site-menu__section">
         <h3 class="site-menu__title" id="sm-account">{{ __('Hesabınız') }}</h3>
 @guest

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Orders\OrderAccess;
 use App\Models\EventTicket;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,6 +20,8 @@ class TicketController
         abort_unless(filled($request->query('t')) && $request->hasValidSignature(), 403);
 
         $ticket = EventTicket::query()->with('product')->where('token', (string) $request->query('t'))->valid()->firstOrFail();
+
+        OrderAccess::keepSignedAcrossLanguages($request, 'event-ticket', ['t' => $ticket->token]);
 
         $tickets = EventTicket::query()
             ->valid()

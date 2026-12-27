@@ -46,7 +46,7 @@
         @include('pages.checkout.partials.order-lines')
         <x-totals :rows="\App\Domain\Orders\OrderSummary::rows($order)" :note="__('KDV dâhil.')" />
 @if ($held > 0)
-        <p class="order-summary__earn"><x-icon name="clock" size="sm" />{{ __('Ürünleriniz :minutes dakika boyunca sizin için ayrıldı.', ['minutes' => $held]) }}</p>
+        <p class="order-summary__earn"><x-icon name="clock" size="sm" />{{ trans_choice('{1} Ürünleriniz :minutes dakika boyunca sizin için ayrıldı.|[0,*] Ürünleriniz :minutes dakika boyunca sizin için ayrıldı.', (int) $held, ['minutes' => $held]) }}</p>
 @endif
       </section>
     </aside>

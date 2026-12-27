@@ -1,13 +1,13 @@
 @extends('mail.layouts.email')
 
 @section('body')
-<x-mail.heading>{{ __(':count Puan Kazandınız', ['count' => $pointsText]) }}</x-mail.heading>
+<x-mail.heading>{{ trans_choice(':count Puan Kazandınız', $points, ['count' => $pointsText]) }}</x-mail.heading>
 @if ($order)
 <x-mail.paragraph>{{ $returned
-    ? __(":number numaralı siparişinizin :days günlük iade süresi doldu; bekleyen :points puanınız artık kullanılabilir; iade ettiğiniz ürünün puanı düşüldü. :tier üye olarak her 10\u{00A0}TL’ye :rate puan kazandınız.", ['number' => $order->number, 'days' => $returnDays, 'points' => $pointsText, 'tier' => $tierName, 'rate' => $rate])
-    : __(":number numaralı siparişinizin :days günlük iade süresi doldu; bekleyen :points puanınız artık kullanılabilir. :tier üye olarak her 10\u{00A0}TL’ye :rate puan kazandınız.", ['number' => $order->number, 'days' => $returnDays, 'points' => $pointsText, 'tier' => $tierName, 'rate' => $rate]) }}</x-mail.paragraph>
+    ? trans_choice(":number numaralı siparişinizin :days günlük iade süresi doldu; bekleyen :points puanınız artık kullanılabilir; iade ettiğiniz ürünün puanı düşüldü. :member olarak her 10\u{00A0}TL’ye :earning kazandınız.", $points, ['number' => $order->number, 'days' => $returnDays, 'points' => $pointsText, 'member' => $memberPhrase, 'earning' => $earning])
+    : trans_choice(":number numaralı siparişinizin :days günlük iade süresi doldu; bekleyen :points puanınız artık kullanılabilir. :member olarak her 10\u{00A0}TL’ye :earning kazandınız.", $points, ['number' => $order->number, 'days' => $returnDays, 'points' => $pointsText, 'member' => $memberPhrase, 'earning' => $earning]) }}</x-mail.paragraph>
 @else
-<x-mail.paragraph>{{ __('Bekleyen :points puanınız artık kullanılabilir.', ['points' => $pointsText]) }}</x-mail.paragraph>
+<x-mail.paragraph>{{ trans_choice('Bekleyen :points puanınız artık kullanılabilir.', $points, ['points' => $pointsText]) }}</x-mail.paragraph>
 @endif
 <x-mail.rows :rows="$rows" />
 <x-mail.paragraph>{{ __('Puanlarınızı ödeme adımında kullanabilirsiniz; :points puan :amount’dir.', ['points' => $minimum, 'amount' => $minimumValue]) }}</x-mail.paragraph>

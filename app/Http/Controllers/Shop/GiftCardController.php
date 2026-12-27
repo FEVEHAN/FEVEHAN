@@ -55,9 +55,11 @@ class GiftCardController
 
         if (RateLimiter::tooManyAttempts($key, self::MAX_ATTEMPTS)) {
             throw ValidationException::withMessages([
-                'code' => __('Çok fazla hatalı deneme yapıldı. :minutes dakika sonra yeniden deneyin.', [
-                    'minutes' => max(1, (int) ceil(RateLimiter::availableIn($key) / 60)),
-                ]),
+                'code' => trans_choice(
+                    '{1} Çok fazla hatalı deneme yapıldı. :count dakika sonra yeniden deneyin.|[2,*] Çok fazla hatalı deneme yapıldı. :count dakika sonra yeniden deneyin.',
+                    $minutes = max(1, (int) ceil(RateLimiter::availableIn($key) / 60)),
+                    ['count' => $minutes],
+                ),
             ]);
         }
 

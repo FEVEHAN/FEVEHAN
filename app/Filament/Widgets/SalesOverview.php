@@ -41,7 +41,7 @@ class SalesOverview extends StatsOverviewWidget
         $report = app(SalesReport::class);
         $period = $this->period();
         $figures = $report->comparison($period);
-        $against = __('önceki :days günle', ['days' => number_text($period->days())]);
+        $against = trans_choice('önceki :days günle', $period->days(), ['days' => number_text($period->days())]);
         $timeline = array_values($report->timeline($period));
 
         return [

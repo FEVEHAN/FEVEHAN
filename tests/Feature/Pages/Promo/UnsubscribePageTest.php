@@ -44,7 +44,8 @@ class UnsubscribePageTest extends PromoPageTestCase
         $response->assertSee('name="marketing_email" value="1" checked', false);
         $response->assertSee('name="marketing_frequency" value="twice" checked', false);
         $response->assertSee('name="notify_refill" value="1" checked', false);
-        $response->assertDontSee('name="notify_abandoned_cart" value="1" checked', false);
+        $response->assertSee('name="notify_occasions" value="1" checked', false);
+        $response->assertSee('name="notify_abandoned_cart" value="1" checked', false);
         $response->assertSee('Tüm Pazarlama E-postalarından Çık');
         $response->assertSee('Sipariş E-postaları Sürer');
         $response->assertSee('noindex', false);
@@ -78,6 +79,7 @@ class UnsubscribePageTest extends PromoPageTestCase
         $response = $this->post(NewsletterSubscriber::preferencesUrl(self::EMAIL), [
             'marketing_frequency' => 'once',
             'notify_refill' => '1',
+            'notify_occasions' => '1',
             'notify_abandoned_cart' => '1',
         ]);
 
@@ -111,7 +113,23 @@ class UnsubscribePageTest extends PromoPageTestCase
         $subscriber->refresh();
         $this->assertTrue($subscriber->isActive());
         $this->assertSame('twice', $subscriber->preferences['marketing_frequency']);
-        $this->assertFalse($subscriber->preferences['back_in_stock']);
+        $this->assertFalse($subscriber->preferences['abandoned_cart']);
+    }
+
+    public function test_a_subscriber_without_an_account_is_asked_only_about_the_reminder_that_can_reach_them(): void
+    {
+        $subscriber = NewsletterSubscriber::factory()->create(['email' => 'okur@fevehan.com']);
+
+        $this->get(NewsletterSubscriber::preferencesUrl('okur@fevehan.com'))->assertOk()
+            ->assertSee('name="notify_abandoned_cart" value="1" checked', false)
+            ->assertDontSee('name="notify_back_in_stock"', false)
+            ->assertDontSee('name="notify_refill"', false)
+            ->assertDontSee('name="notify_occasions"', false);
+
+        $this->assertBackOnPreferences($this->post(NewsletterSubscriber::preferencesUrl('okur@fevehan.com'), ['marketing_email' => '1', 'marketing_frequency' => 'once']));
+
+        $this->assertFalse($subscriber->refresh()->preferences['abandoned_cart']);
+        $this->assertArrayNotHasKey('back_in_stock', $subscriber->preferences);
     }
 
     public function test_everything_stops_in_one_step(): void

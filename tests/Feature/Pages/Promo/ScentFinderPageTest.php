@@ -4,6 +4,7 @@ namespace Tests\Feature\Pages\Promo;
 
 use App\Domain\ScentFinder\ScentFinder;
 use App\Livewire\ScentFinder as ScentFinderComponent;
+use App\Models\Product;
 use App\Models\User;
 use App\Support\Localization\Locales;
 use Livewire\Livewire;
@@ -54,6 +55,17 @@ class ScentFinderPageTest extends PromoPageTestCase
             ->assertSee('<li class="quiz-summary__item" data-done>', false)
             ->assertSee('data-summary-value>Banyo</span>', false)
             ->assertDontSee('value="noon"', false);
+    }
+
+    public function test_the_finder_shows_no_form_until_products_have_their_scent_details(): void
+    {
+        Product::query()->update(['scent_family_id' => null]);
+
+        $this->get(route('scent-finder'))
+            ->assertOk()
+            ->assertSee('Koku Bulucu Hazırlanıyor')
+            ->assertSee('href="'.route('selection-guide').'"', false)
+            ->assertDontSee('class="quiz"', false);
     }
 
     public function test_the_finder_speaks_english(): void
@@ -116,7 +128,7 @@ class ScentFinderPageTest extends PromoPageTestCase
             ->assertOk()
             ->assertSee('<h1 class="title-lg">Woody Scents Suit You</h1>', false)
             ->assertSee('A woody scent of medium strength for the living room, for the evening: cedar, sandalwood, amber. We picked three from every type, best match first.')
-            ->assertSee('Scent finder result: woody scents, three picks ranked by your answers.')
+            ->assertSee('Scent Finder result: woody scents, three picks ranked by your answers.')
             ->assertSee("Matches 4 of your 5 answers\u{00A0}· stronger", false)
             ->assertSee("Matches 3 of your 5 answers\u{00A0}· smoky, stronger", false)
             ->assertSee('Families close to woody: spicy, sweet, smoky.')

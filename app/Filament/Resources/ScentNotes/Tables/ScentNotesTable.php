@@ -4,6 +4,7 @@ namespace App\Filament\Resources\ScentNotes\Tables;
 
 use App\Enums\NoteTier;
 use App\Filament\Resources\ScentNotes\ScentNoteResource;
+use App\Filament\Resources\Shared\MissingTranslationFilter;
 use App\Filament\Support\BulkUndo;
 use App\Filament\Support\DeleteGuard;
 use App\Filament\Support\Options;
@@ -54,6 +55,7 @@ class ScentNotesTable
                 TextColumn::make('updated_at')->label(__('Güncellenme'))->since()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                ...MissingTranslationFilter::all(),
                 SelectFilter::make('scent_family_id')->label(__('Koku'))->options(fn (): array => Options::scentFamilies()),
                 SelectFilter::make('tier')->label(__('Katman'))->options([0 => NoteTier::Top->label(), 1 => NoteTier::Heart->label(), 2 => NoteTier::Base->label()]),
                 TernaryFilter::make('is_published')->label(__('Yayında')),

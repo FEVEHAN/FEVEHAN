@@ -48,4 +48,12 @@ class QuickViewTest extends ProductPageTestCase
             ->assertSee('data-stock-alert', false)
             ->assertDontSee('data-add-to-cart', false);
     }
+
+    public function test_the_alert_link_of_a_product_on_sale_names_the_dialog_it_opens(): void
+    {
+        $this->get($this->productUrl('amber-ve-sedir', 'tr', ['view' => 'quick']))
+            ->assertOk()
+            ->assertSee('buy-box__notify" href="#stock-alert" data-stock-alert="amber-ve-sedir"', false)
+            ->assertDontSee('#stok-bildirimi', false);
+    }
 }

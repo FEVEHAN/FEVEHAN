@@ -15,7 +15,8 @@
      * Under the picture only the name, then the price and the score
      * (decision 0139). row: the row kind (search suggestion, order).
      * in-wishlist: the favourites page, the heart pressed and removing; a
-     * sold-out favourite has no "Gelince Haber Ver" (the list is watched).
+     * sold-out favourite with a note has no "Gelince Haber Ver" (the list is
+     * watched, the note says so).
      * in-cart: the quick add stays ticked (data-in-cart). note: [text, tone],
      * a status line for this customer between the name and the price.
      */
@@ -26,9 +27,9 @@
     $badge = $soldOut ? ['label' => __('Tükendi'), 'variant' => 'outline'] : $product->badge_label;
     $sizes = collect($product->variants ?? [])->count();
     $showsSecond = ! $row && ($images->isEmpty() || $images->count() > 1);
-    $showsNotify = $soldOut && ! $row && ! $inWishlist && config('shop.stock_alert_in_lists');
-    $showsRating = ! $row && ! $soldOut && $product->rating_avg;
     [$noteText, $noteTone] = $note ? array_values((array) $note) + [null, 'info'] : [null, null];
+    $showsNotify = $soldOut && ! $row && ! ($inWishlist && $noteText) && config('shop.stock_alert_in_lists');
+    $showsRating = ! $row && ! $soldOut && $product->rating_avg;
 @endphp
 <article {{ $attributes->class(['product-card', 'product-card--unavailable' => $soldOut, 'product-card--row' => $row]) }}@if (config('shop.ga4')) data-ga-item="{{ \App\Domain\Analytics\Ga4::itemJson($product) }}"@endif>
     <div class="product-card__media">

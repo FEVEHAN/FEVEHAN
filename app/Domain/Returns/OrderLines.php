@@ -8,6 +8,7 @@ use App\Enums\ProductType;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
 /**
@@ -55,6 +56,36 @@ class OrderLines
             product: $product,
             variant: $item->relationLoaded('variant') ? $item->variant : null,
         );
+    }
+
+    /**
+     * The units a cancel or a return form shows as chosen, order item id =>
+     * units: what its live summary asks about (?summary=1), what was sent
+     * before an error, else the form's own first choice.
+     *
+     * @param  array<int, int>  $open  the units that can be chosen
+     * @param  array<int, int>  $default
+     * @return array<int, int>
+     */
+    public static function chosen(Request $request, array $open, array $default): array
+    {
+        $asked = $request->boolean('summary');
+
+        if (! $asked && ! $request->session()->hasOldInput('items')) {
+            return $default;
+        }
+
+        $items = (array) ($asked ? $request->query('items') : $request->old('items'));
+        $quantities = (array) ($asked ? $request->query('quantities') : $request->old('quantities'));
+        $units = [];
+
+        foreach (array_map(intval(...), array_filter($items, is_scalar(...))) as $id) {
+            if (isset($open[$id])) {
+                $units[$id] = max(1, min($open[$id], (int) ($quantities[$id] ?? $open[$id])));
+            }
+        }
+
+        return $units;
     }
 
     /** “Orta · 220 g” when the size is still the one sold, else the size as it was sold. */

@@ -38,6 +38,7 @@ class ProductFeedTest extends TestCase
 
         $response->assertOk()
             ->assertHeader('Content-Type', 'application/xml; charset=utf-8')
+            ->assertHeader('Content-Language', 'tr')
             ->assertHeader('X-Robots-Tag', 'noindex');
 
         $xpath = $this->xpath($response->getContent());
@@ -89,6 +90,16 @@ class ProductFeedTest extends TestCase
         $this->assertStringStartsWith('Amber ve Sedir, soğuk akşamlar için tasarlandı', $item['description']);
         $this->assertSame(['TR', 'Kargo', '79.90 TRY'], $this->texts($xpath, '//item[g:id="MUM-AMB-220"]/g:shipping/*'));
         $this->assertSame(['TR', 'Kargo', '0.00 TRY'], $this->texts($xpath, '//item[g:id="MUM-AMB-450"]/g:shipping/*'), 'free shipping from the threshold');
+    }
+
+    public function test_a_size_without_a_code_is_linked_by_its_stock_code(): void
+    {
+        ProductVariant::query()->where('sku', 'MUM-AMB-220')->update(['size_code' => null]);
+        SeoCache::flush();
+
+        $item = $this->item($this->xpath($this->get('/feeds/products-tr.xml')->getContent()), 'MUM-AMB-220');
+
+        $this->assertSame(shop_url('amber-ve-sedir/').'?size=MUM-AMB-220', $item['link']);
     }
 
     public function test_stock_discounts_and_pre_orders(): void

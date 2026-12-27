@@ -19,6 +19,7 @@ use App\Rules\TaxId;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 use Propaganistas\LaravelPhone\PhoneNumber;
@@ -32,8 +33,9 @@ use Propaganistas\LaravelPhone\Rules\Phone;
  * (shipping[...], shipping[phone]). The invoice: individual (optional
  * T.C. kimlik no.) or corporate (company, tax office, tax number), at the
  * delivery address or another. Then the carrier, the gift, the payment
- * and the agreements. Every error goes under its own field (decision
- * 0105): the messages are the design's own words.
+ * and the agreements. A cart of gift cards and tickets sends nothing: its
+ * one address is the invoice's (decision 0169). Every error goes under its
+ * own field (decision 0105): the messages are the design's own words.
  */
 class CheckoutRequest extends FormRequest
 {
@@ -74,6 +76,18 @@ class CheckoutRequest extends FormRequest
             'installments' => filled($this->input('express')) ? 1 : ($this->input('installments') ?: 1),
             'gift_receipt_email' => filled($this->input('gift_receipt_email')) ? trim((string) $this->input('gift_receipt_email')) : null,
         ], fn (mixed $value): bool => $value !== null));
+
+        if ($this->shipsNothing()) {
+            $this->merge(['billing_same_as_shipping' => '1']);
+        }
+    }
+
+    /** A cart of gift cards and tickets: the address asked is the invoice's, there is no second one. */
+    private function shipsNothing(): bool
+    {
+        $lines = app(CartService::class)->lines();
+
+        return $lines->isNotEmpty() && $lines->every(fn (CartLine $line): bool => ! $line->isPhysical());
     }
 
     /**
@@ -262,8 +276,9 @@ class CheckoutRequest extends FormRequest
             $shippingAddress->forceFill(['phone' => $phone, 'phone_country' => $country]);
         }
 
-        $billingAddress = $this->boolean('billing_same_as_shipping') ? $shippingAddress->replicate() : $this->address('billing');
-        $billingAddress->setRelations($this->boolean('billing_same_as_shipping') ? $shippingAddress->getRelations() : $billingAddress->getRelations());
+        $sameAsShipping = $this->boolean('billing_same_as_shipping');
+        $billingAddress = $sameAsShipping ? $shippingAddress->replicate() : $this->address('billing');
+        $billingAddress->setRelations($sameAsShipping ? $shippingAddress->getRelations() : $billingAddress->getRelations());
         $billingAddress->forceFill([
             'billing_type' => $corporate ? BillingType::Corporate : BillingType::Individual,
             'national_id' => $corporate ? null : $this->validated('billing.national_id'),
@@ -285,10 +300,8 @@ class CheckoutRequest extends FormRequest
             phone: $phone,
             phoneCountry: $country,
             shipping: $shippingAddress->toSnapshot(),
-            billing: $billingAddress->toSnapshot(),
-            newAddress: $keep ? array_intersect_key($shippingAddress->getAttributes(), array_flip([
-                'title', 'first_name', 'last_name', 'phone', 'phone_country', 'city_id', 'district_id', 'place_id', 'line', 'postal_code',
-            ])) + ['billing_type' => BillingType::Individual] : null,
+            billing: $billingAddress->toInvoiceSnapshot(),
+            newAddress: $keep ? $this->row($shippingAddress, $sameAsShipping ? $billingAddress : null) : null,
             shippingMethod: $method,
             pickupPoint: $method === StorePickup::METHOD ? $this->validated('pickup_store') : $this->validated('pickup_point'),
             giftWrap: $this->boolean('gift_wrap'),
@@ -302,7 +315,31 @@ class CheckoutRequest extends FormRequest
             saveCard: $this->boolean('save_card'),
             usePoints: $user !== null ? $this->boolean('use_points') : null,
             express: $this->validated('express'),
+            newBillingAddress: $keep && ! $sameAsShipping
+                ? ['title' => __('Fatura Adresi'), 'phone' => $phone, 'phone_country' => $country] + $this->row($billingAddress, $billingAddress)
+                : null,
+            nationalId: $billingAddress->national_id,
         );
+    }
+
+    /**
+     * An address of the form as an addresses row, with the company the
+     * invoice goes to. The T.C. kimlik no. stays with the order: the account
+     * keeps it only when the customer writes it in the address book.
+     *
+     * @return array<string, mixed>
+     */
+    private function row(Address $address, ?Address $invoice): array
+    {
+        return Arr::only($address->getAttributes(), [
+            'title', 'first_name', 'last_name', 'phone', 'phone_country', 'city_id', 'district_id', 'place_id', 'line', 'postal_code',
+        ]) + [
+            'billing_type' => $invoice?->billing_type ?? BillingType::Individual,
+            'company' => $invoice?->company,
+            'tax_office' => $invoice?->tax_office,
+            'tax_number' => $invoice?->tax_number,
+            'e_invoice' => (bool) $invoice?->e_invoice,
+        ];
     }
 
     /** An unsaved address from a group of the form (shipping[...] or billing[...]). */

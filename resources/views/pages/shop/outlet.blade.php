@@ -28,7 +28,7 @@
 @if ($products->isNotEmpty())
     <form class="toolbar" action="{{ route('outlet') }}">
       @if ($category)<input type="hidden" name="category" value="{{ $storefront->navKey($category) }}">@endif
-      <p class="toolbar__count" role="status">{{ __(':count ürün', ['count' => number_text($products->count())]) }}</p>
+      <p class="toolbar__count" role="status">{{ trans_choice('{1} :count ürün|[0,*] :count ürün', $products->count(), ['count' => number_text($products->count())]) }}</p>
       <div class="toolbar__actions">
         <div class="field"><label class="visually-hidden" for="sale-sort">{{ __('Sırala') }}</label><span class="sort-select"><x-icon name="sort" size="sm" class="sort-select__icon" /><x-select id="sale-sort" name="sort" :options="$sorts" :value="$sort" /></span></div>
         <noscript><x-button type="submit">{{ __('Uygula') }}</x-button></noscript>
@@ -46,7 +46,7 @@
     <x-value-list tiles :items="[
         ['tag', __('Gerçek İndirim'), __('Üstü çizili fiyat, aynı kanalda indirimden önceki 10 günün en düşük fiyatıdır.')],
         ['verified', __('Aynı Parti, Yeni Ürün'), __('Sezon sonu ve etiket değişimi; kusurlu ya da teşhir ürünü satmayız.')],
-        ['return', __(':days Gün İçinde İade', ['days' => config('shop.return_days')]), __('İndirimli ürünlerde de iade ücretsiz; tutar ödeme yönteminize döner.')],
+        ['return', trans_choice('{1} :days Gün İçinde İade|[0,*] :days Gün İçinde İade', (int) (config('shop.return_days')), ['days' => config('shop.return_days')]), __('İndirimli ürünlerde de iade ücretsiz; tutar ödeme yönteminize döner.')],
         ['gift', __('Hediye Paketi Ücretsiz'), __('İndirimli ürünleri de paketleyip not kartıyla gönderiyoruz.')],
     ]" />
   </section>

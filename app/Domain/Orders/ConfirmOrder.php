@@ -25,13 +25,19 @@ use Illuminate\Support\Facades\DB;
  * OrderPlaced (the confirmation e-mail; transfer orders: the IBAN e-mail)
  * and, for an account the order opened, AccountCreatedFromOrder (the
  * password e-mail). Transfer and cash on delivery orders are confirmed
- * when placed; a card order when the bank approves (paid()).
+ * when placed; a card order when the bank approves (paid()). The gift
+ * receipt asked for at checkout opens here too (GiftReceipts): for a card
+ * order with the payment, for cash on delivery when placed; a transfer
+ * order's waits for OrderPaid (IssueGiftReceipt). A paid order of gift
+ * cards and tickets only closes right here (closeDigital, decision 0169).
  */
 class ConfirmOrder
 {
     public function __construct(
         private LoyaltyService $loyalty,
         private StartSubscriptions $subscriptions,
+        private GiftReceipts $giftReceipts,
+        private OrderStatusTransitions $transitions,
     ) {}
 
     /** Confirms once: a second call (the bank's repeated answer) does nothing. */
@@ -61,6 +67,7 @@ class ConfirmOrder
         }
 
         $order->loadMissing('user');
+        $this->giftReceipts->issue($order);
         OrderPlaced::dispatch($order);
 
         if ((bool) $order->getAttribute('account_created') && $order->user !== null && ! $order->user->hasPassword()) {
@@ -73,18 +80,20 @@ class ConfirmOrder
     /**
      * The bank approved a card attempt: the payment and the order are
      * paid, gift cards bought open, the card is kept when asked, the
-     * points wait as pending, the cart that placed it empties.
+     * points wait as pending, the cart that placed it empties; an order
+     * with nothing to ship is closed. False when the order was cancelled
+     * meanwhile: nothing is confirmed.
      */
-    public function paid(Payment $payment, ?PaymentResult $result = null): void
+    public function paid(Payment $payment, ?PaymentResult $result = null): bool
     {
         $order = DB::transaction(function () use ($payment, $result): ?Order {
             $order = Order::query()->whereKey($payment->order_id)->lockForUpdate()->first();
 
-            if ($order === null) {
+            if ($order === null || $order->status === OrderStatus::Cancelled) {
                 return null;
             }
 
-            if ($order->payment_status !== PaymentStatus::Paid) {
+            if (! $order->isPaid()) {
                 $order->forceFill([
                     'payment_status' => PaymentStatus::Paid,
                     'status' => $order->status === OrderStatus::PendingPayment ? OrderStatus::Processing : $order->status,
@@ -106,15 +115,19 @@ class ConfirmOrder
         });
 
         if ($order === null) {
-            return;
+            return false;
         }
 
         $this->issueGiftCards($order);
         app(Tickets::class)->issue($order);
         app(JarRefills::class)->open($order);
+        $this->giftReceipts->issue($order);
         $this->loyalty->earnPending($order);
         $this->subscriptions->fromOrder($order, $this->cardOf($payment, $order));
         $this->placed($order);
+        $this->transitions->closeDigital($order);
+
+        return true;
     }
 
     /** Opens the gift cards the order bought (once paid); the delivery scan sends them on their day. */
@@ -122,6 +135,7 @@ class ConfirmOrder
     {
         $cards = GiftCard::query()
             ->where('is_active', false)
+            ->whereNull('closed_at')
             ->whereNull('delivered_at')
             ->whereIn('order_item_id', $order->items()->select('id'))
             ->get();
@@ -155,7 +169,7 @@ class ConfirmOrder
     {
         return $order->status === OrderStatus::PendingPayment
             && $order->payment_method === PaymentMethodType::Card
-            && $order->payment_status !== PaymentStatus::Paid;
+            && ! $order->isPaid();
     }
 
     private function keepCard(int $userId, Payment $payment, PaymentResult $result): void

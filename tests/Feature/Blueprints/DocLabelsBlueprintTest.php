@@ -23,7 +23,7 @@ class DocLabelsBlueprintTest extends TestCase
     use ChecksBlueprint, RefreshDatabase;
 
     /** Filament's own standard labels (soft-delete filter, bulk delete and restore). */
-    private const GENERIC = ['Silinmiş kayıtlar', 'Seçilenleri sil', 'Seçileni geri yükle', 'Seçiliyi kalıcı olarak sil', 'Gelişmiş Süzgeç'];
+    private const GENERIC = ['Silinmiş Kayıtlar', 'Seçilenleri Sil', 'Seçileni Geri Yükle', 'Seçiliyi Kalıcı Olarak Sil', 'Gelişmiş Süzgeç'];
 
     protected function setUp(): void
     {

@@ -5,12 +5,15 @@ namespace App\Filament\Support;
 use App\Models\BlogPost;
 use App\Models\Campaign;
 use App\Models\Coupon;
+use App\Support\Localization\Locales;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -32,7 +35,7 @@ final class Duplicate
             ->icon(Heroicon::OutlinedDocumentDuplicate)
             ->color('gray')
             ->requiresConfirmation()
-            ->modalHeading(__('Kaydı çoğalt'))
+            ->modalHeading(__('Kaydı Çoğalt'))
             ->modalDescription(__('Kopya yayında olmadan, kapalı olarak oluşturulur.'))
             ->modalSubmitActionLabel(__('Çoğalt'))
             ->visible(fn (Model $record): bool => $resource::canCreate() && ! (method_exists($record, 'trashed') && $record->trashed()))
@@ -77,7 +80,7 @@ final class Duplicate
     public static function campaign(string $resource): Action
     {
         return self::action($resource, function (Campaign $copy): void {
-            self::suffix($copy, 'name', __('(kopya)'));
+            self::suffix($copy, 'name');
             self::uniqueSlugs($copy);
             $copy->is_active = false;
             $copy->is_featured = false;
@@ -88,7 +91,7 @@ final class Duplicate
     public static function post(string $resource): Action
     {
         return self::action($resource, function (BlogPost $copy): void {
-            self::suffix($copy, 'title', __('(kopya)'));
+            self::suffix($copy, 'title');
             self::uniqueSlugs($copy);
             $copy->published_at = null;
             $copy->is_featured = false;
@@ -96,17 +99,23 @@ final class Duplicate
         });
     }
 
-    /** "Yaz Kampanyası (kopya)" in every language that has the text. */
-    private static function suffix(Model $copy, string $attribute, string $suffix): void
+    /**
+     * "Yaz Kampanyası (kopya)" in every language that has the text, each in
+     * its own words ("Summer Offer (copy)"), whatever the panel's language.
+     */
+    private static function suffix(Model $copy, string $attribute): void
     {
         foreach ($copy->getTranslations($attribute) as $locale => $value) {
             if (filled($value)) {
-                $copy->setTranslation($attribute, $locale, $value.' '.$suffix);
+                $copy->setTranslation($attribute, $locale, $value.' '.__('(kopya)', [], (string) $locale));
             }
         }
     }
 
-    /** Each language's address gets "-kopya", "-kopya-2"… until nothing holds it. */
+    /**
+     * Each language's address gets its own word for a copy ("-kopya",
+     * "-copy"), then "-kopya-2"… until nothing holds it.
+     */
     private static function uniqueSlugs(Model $copy): void
     {
         foreach ($copy->getTranslations('slug') as $locale => $slug) {
@@ -114,11 +123,12 @@ final class Duplicate
                 continue;
             }
 
-            $candidate = $slug.'-kopya';
+            $word = Str::slug(__('(kopya)', [], (string) $locale), '-', (string) $locale) ?: 'kopya';
+            $candidate = $slug.'-'.$word;
             $number = 2;
 
-            while ($copy::query()->withTrashed()->where('slug->'.$locale, $candidate)->exists()) {
-                $candidate = $slug.'-kopya-'.$number++;
+            while ($copy::query()->withTrashed()->where(fn (Builder $query) => collect(Locales::known())->each(fn (string $known) => $query->orWhere('slug->'.$known, $candidate)))->exists()) {
+                $candidate = $slug.'-'.$word.'-'.$number++;
             }
 
             $copy->setTranslation('slug', $locale, $candidate);

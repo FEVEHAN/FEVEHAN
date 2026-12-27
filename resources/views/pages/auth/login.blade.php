@@ -22,7 +22,7 @@
     <x-error-summary :title="__('Giriş Yapılamadı')" :errors="filled($failed) ? [[$failed, '#login-email']] : []" />
     <x-field :label="__('E-posta')" name="email" id="login-email" type="email" autocomplete="username webauthn" inputmode="email" required spellcheck="false" />
     <x-password-field id="login-password" :label="__('Şifre')" autocomplete="current-password" />
-    <div class="cluster cluster--between"><x-choice :label="__('Beni hatırla.')" name="remember" :checked="old('email') === null || old('remember') !== null" compact /><a class="text-link text-sm" href="{{ route('forgot-password') }}">{{ __('Şifremi Unuttum') }}</a></div>
+    <div class="cluster cluster--between"><x-choice :label="__('Beni hatırla.')" name="remember" :checked="true" sent-with="email" compact /><a class="text-link text-sm" href="{{ route('forgot-password') }}">{{ __('Şifremi Unuttum') }}</a></div>
     <x-button variant="primary" type="submit" block>{{ __('Giriş Yap') }}</x-button>
   </form>
   <p class="divider divider--text">{{ __('ya da') }}</p>

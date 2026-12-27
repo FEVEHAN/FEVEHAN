@@ -9,6 +9,7 @@ use App\Filament\Resources\Customers\CustomerResource;
 use App\Filament\Resources\Shared\Display;
 use App\Models\Coupon;
 use App\Models\User;
+use App\Support\Localization\Locales;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -161,10 +162,9 @@ class CouponsRelationManager extends RelationManager
                     'per_user_limit' => 1,
                     'used_count' => 0,
                     'single_use' => true,
-                    'is_combinable' => false,
                     'user_id' => $customer->getKey(),
                     'source' => CouponSource::Manual,
-                    'description' => $description !== null ? ['tr' => $description, 'en' => $description] : null,
+                    'description' => $description !== null ? Locales::each(fn (): string => $description) : null,
                     'is_active' => true,
                 ]);
 

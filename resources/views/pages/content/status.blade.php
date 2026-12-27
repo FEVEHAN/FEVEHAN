@@ -38,7 +38,7 @@
 @forelse ($pastIncidents as $incident)
 @include('pages.content.programs.incident', ['incident' => $incident])
 @empty
-<div class="card card--subtle"><x-empty-state icon="clock" heading="h3" compact :title="__('Son :days Günde Olay Yok', ['days' => $days])">{{ __('Çözülen olaylar :days gün boyunca burada kalır.', ['days' => $days]) }}</x-empty-state></div>
+<div class="card card--subtle"><x-empty-state icon="clock" heading="h3" compact :title="trans_choice('{1} Son :days Günde Olay Yok|[0,*] Son :days Günde Olay Yok', \App\Domain\Status\StatusBoard::DAYS, ['days' => $days])">{{ trans_choice('{1} Çözülen olaylar :days gün boyunca burada kalır.|[0,*] Çözülen olaylar :days gün boyunca burada kalır.', \App\Domain\Status\StatusBoard::DAYS, ['days' => $days]) }}</x-empty-state></div>
 @endforelse
 </section>
 </div>

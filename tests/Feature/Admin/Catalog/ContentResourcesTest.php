@@ -80,7 +80,7 @@ class ContentResourcesTest extends TestCase
                 'title' => ['tr' => 'Mum Nasıl Yakılır?', 'en' => 'How to Burn a Candle'],
                 'slug' => ['tr' => 'mum-nasil-yakilir', 'en' => 'how-to-burn-a-candle'],
                 'body' => ['tr' => $body, 'en' => ''],
-                'summary' => ['tr' => [['line' => 'İlk yakışta yüzey kenara kadar erisin.']]],
+                'summary' => ['tr' => '<ul><li>İlk yakışta yüzey kenara kadar erisin.</li></ul>'],
                 'blog_category_id' => $category->getKey(),
                 'author_id' => $author->getKey(),
                 'product_ids' => [$products[1]->getKey(), $products[0]->getKey()],

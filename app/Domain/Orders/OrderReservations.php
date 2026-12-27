@@ -7,10 +7,9 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\CouponRedemption;
-use App\Models\GiftCard;
-use App\Models\GiftCardTransaction;
 use App\Models\Order;
 use App\Models\ProductVariant;
+use App\Support\Localization\Locales;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
@@ -28,11 +27,15 @@ use Illuminate\Support\Facades\DB;
  */
 class OrderReservations
 {
-    public function __construct(private LoyaltyService $loyalty) {}
+    public function __construct(
+        private LoyaltyService $loyalty,
+        private OrderRefunds $refunds,
+    ) {}
 
-    public function release(Order $order): void
+    /** Returns what went back to the gift card the order was paid with, kuruş. */
+    public function release(Order $order): int
     {
-        DB::transaction(function () use ($order): void {
+        return DB::transaction(function () use ($order): int {
             $now = now();
 
             $order->couponRedemptions()->whereNull('reverted_at')->with('coupon')->get()
@@ -44,29 +47,16 @@ class OrderReservations
                     }
                 });
 
-            $order->giftCardTransactions()->get()->groupBy('gift_card_id')
-                ->each(function ($transactions, int $giftCardId) use ($order): void {
-                    $spent = -1 * (int) $transactions->sum('amount');
-                    $card = $spent > 0 ? GiftCard::query()->whereKey($giftCardId)->lockForUpdate()->first() : null;
-
-                    if ($card === null) {
-                        return;
-                    }
-
-                    $card->forceFill(['balance' => $card->balance + $spent])->save();
-                    GiftCardTransaction::query()->create([
-                        'gift_card_id' => $card->getKey(),
-                        'order_id' => $order->getKey(),
-                        'amount' => $spent,
-                        'balance_after' => $card->balance,
-                        'note' => [
-                            'tr' => __(':number iptal edildi', ['number' => $order->number], 'tr'),
-                            'en' => __(':number iptal edildi', ['number' => $order->number], 'en'),
-                        ],
-                    ]);
-                });
+            /* All of the gift card spend but the price of a bought card somebody already used (gift card terms § 8). */
+            $restored = $this->refunds->restoreGiftCardSpend(
+                $order,
+                $this->refunds->giftCardSpendLeft($order) - $this->refunds->keptOnGiftCards($order),
+                Locales::each(fn (string $locale): string => __(':number iptal edildi', ['number' => $order->number], $locale)),
+            );
 
             $this->loyalty->refund($order);
+
+            return $restored;
         });
     }
 
@@ -79,7 +69,8 @@ class OrderReservations
             if ($order === null
                 || $order->status !== OrderStatus::PendingPayment
                 || $order->payment_method !== PaymentMethod::Card
-                || $order->payment_status === PaymentStatus::Paid) {
+                || $order->isPaid()
+                || $order->payments()->where('status', PaymentStatus::Paid->value)->exists()) {
                 return false;
             }
 
@@ -94,8 +85,14 @@ class OrderReservations
                 'status' => OrderStatus::Cancelled,
                 'payment_status' => PaymentStatus::Cancelled,
                 'cancelled_at' => now(),
-                'cancel_reason' => 'payment',
+                'cancel_reason' => OrderStatusTransitions::CANCEL_REASONS['payment'],
             ])->save();
+            $order->events()->create([
+                'status' => 'cancelled',
+                'is_estimate' => false,
+                'notify_customer' => false,
+                'happened_at' => now(),
+            ]);
 
             $this->release($order);
 

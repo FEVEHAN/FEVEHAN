@@ -13,6 +13,12 @@
     : __('“:message”', ['message' => $order->gift_message]) }}</x-mail.box>
 @endif
 <x-mail.rows :rows="$rows" />
+@if (filled($receiptUrl ?? null))
+<x-mail.button :href="$trackingUrl" position="first">{{ __('Kargoyu Takip Et') }}</x-mail.button>
+<x-mail.button :href="$receiptUrl" secondary position="last">{{ __('Hediye Fişini Aç') }}</x-mail.button>
+<x-mail.paragraph muted small>{{ __('Hediye fişiyle ürünü fiyatını görmeden değiştirebilir ya da iade edebilirsiniz. Fişi açarsanız hediyenin ne olduğunu görürsünüz.') }}</x-mail.paragraph>
+@else
 <x-mail.button :href="$trackingUrl">{{ __('Kargoyu Takip Et') }}</x-mail.button>
+@endif
 <x-mail.paragraph muted small>{{ __('Sürprizi bozmamak için ürün ve fiyat bilgisi bu e-postada yok. E-posta adresinizi yalnızca bu bildirim için kullandık.') }}</x-mail.paragraph>
 @endsection

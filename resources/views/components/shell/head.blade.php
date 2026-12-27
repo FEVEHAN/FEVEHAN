@@ -30,10 +30,13 @@
         $alternates = [];
 
         foreach (\App\Support\Localization\Locales::all() as $code) {
-            $alternates[$code] = shop_url((string) parse_url(locale_url($code), PHP_URL_PATH));
+            /* A record not written in a language has no page of its own there: it is no alternate, and its address in that language names the Turkish page as canonical (the sitemaps list it in Turkish only). */
+            if (\App\Domain\Seo\PublicAddresses::pageHasText($code)) {
+                $alternates[$code] = shop_url((string) parse_url(locale_url($code), PHP_URL_PATH));
+            }
         }
 
-        $own = $alternates[$locale];
+        $own = $alternates[$locale] ?? $alternates[\App\Support\Localization\Locales::DEFAULT];
         /* Pagination is the one query a canonical address keeps (40-urls-and-i18n.md): every page names itself, the first has no query. */
         $pageNumber = (int) request()->query('page', 1);
         $ownPage = $pageNumber > 1 && ! request()->hasAny(['type', 'family', 'sort', 'price', 'in_stock', 'room']) ? $own.'?page='.$pageNumber : $own;
@@ -85,9 +88,10 @@
 @endif
   <meta name="color-scheme" content="only light">
   <meta name="theme-color" content="#FFFFFF">
-  <link rel="manifest" href="{{ $locale === \App\Support\Localization\Locales::DEFAULT ? '/manifest.webmanifest' : '/manifest.'.$locale.'.webmanifest' }}">
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml" sizes="any">
+  <link rel="manifest" href="{{ \App\Domain\Seo\WebApp::manifestPath($locale) }}">
+  <link rel="icon" href="/assets/icons/icon-512.png" type="image/png" sizes="512x512">
+  <link rel="icon" href="/assets/icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 @if (filled(config('shop.ga4')))
   <meta name="ga4" content="{{ config('shop.ga4') }}">
@@ -95,6 +99,10 @@
   <meta name="ga4-user" content="{{ hash_hmac('sha256', (string) auth()->id(), (string) config('app.key')) }}">
 @endauth
   <script{{ $nonce ? new \Illuminate\Support\HtmlString(' nonce="'.e($nonce).'"') : '' }}>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',personalization_storage:'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});</script>
+@endif
+@if (($scriptLines = \App\Domain\Content\TextOverrides::scriptLines(app()->getLocale())) !== [])
+  {{-- The panel's wording of the sentences the scripts print (Ayarlar › Çeviriler): data for storefront.js › t(), not a script. --}}
+  <script type="application/json" id="text-overrides">{{ new \Illuminate\Support\HtmlString(json_encode($scriptLines, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE)) }}</script>
 @endif
   @vite(['resources/css/storefront.css', 'resources/js/storefront.js'])
 @if ($indexable)

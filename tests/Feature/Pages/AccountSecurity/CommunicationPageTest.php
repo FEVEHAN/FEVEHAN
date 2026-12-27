@@ -2,11 +2,13 @@
 
 namespace Tests\Feature\Pages\AccountSecurity;
 
+use App\Models\NewsletterSubscriber;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
- * İletişim Tercihlerim: the consents per channel with their İYS date, the
- * reminders and their channel, and leaving every campaign message at once.
+ * İletişim Tercihlerim: the consents per channel with their İYS date, how
+ * often the campaigns come, the reminders (all by e-mail) and leaving every
+ * campaign message at once.
  */
 class CommunicationPageTest extends AccountSecurityTestCase
 {
@@ -16,7 +18,7 @@ class CommunicationPageTest extends AccountSecurityTestCase
         $user = $this->customer([
             'marketing_email' => true,
             'marketing_consented_at' => '2026-03-12 10:00:00',
-            'notification_preferences' => ['refill' => true, 'back_in_stock' => false, 'channel' => 'sms'],
+            'notification_preferences' => ['refill' => true, 'back_in_stock' => false, 'marketing_frequency' => 'once'],
         ]);
 
         $response = $this->actingAs($user)->get('/hesabim/iletisim-tercihleri/')->assertOk();
@@ -28,7 +30,9 @@ class CommunicationPageTest extends AccountSecurityTestCase
             ->assertSee('name="marketing[sms]" value="1">', false)
             ->assertSee('name="notify[refill]" value="1" checked', false)
             ->assertSee('name="notify[back_in_stock]" value="1">', false)
-            ->assertSee('name="notify_channel" value="sms" checked', false)
+            ->assertSee('name="notify[abandoned_cart]" value="1" checked', false)
+            ->assertSee('name="marketing_frequency" value="once" checked', false)
+            ->assertDontSee('notify_channel', false)
             ->assertSee('name="unsubscribe_all" value="1"', false);
     }
 
@@ -55,7 +59,7 @@ class CommunicationPageTest extends AccountSecurityTestCase
         $this->actingAs($user)->put(route('communication.update'), [
             'marketing' => ['email' => '1', 'sms' => '1'],
             'notify' => ['refill' => '1'],
-            'notify_channel' => 'both',
+            'marketing_frequency' => 'once',
         ])->assertStatus(303)->assertRedirect(route('communication'))->assertSessionHas('status');
 
         $user->refresh();
@@ -65,7 +69,8 @@ class CommunicationPageTest extends AccountSecurityTestCase
         $this->assertNotNull($user->marketing_consented_at);
         $this->assertSame(true, $user->notification_preferences['refill']);
         $this->assertSame(false, $user->notification_preferences['occasions']);
-        $this->assertSame('both', $user->notification_preferences['channel']);
+        $this->assertSame(false, $user->notification_preferences['abandoned_cart']);
+        $this->assertSame('once', $user->notification_preferences['marketing_frequency']);
         $this->assertSame('kept', $user->notification_preferences['other']);
     }
 
@@ -86,12 +91,25 @@ class CommunicationPageTest extends AccountSecurityTestCase
     }
 
     #[Test]
-    public function an_unknown_channel_is_refused(): void
+    public function an_unknown_frequency_is_refused(): void
     {
         $user = $this->customer();
 
-        $this->actingAs($user)->from(route('communication'))->put(route('communication.update'), ['notify_channel' => 'fax'])
+        $this->actingAs($user)->from(route('communication'))->put(route('communication.update'), ['marketing_frequency' => 'daily'])
             ->assertRedirect(route('communication'))
-            ->assertSessionHasErrors('notify_channel');
+            ->assertSessionHasErrors('marketing_frequency');
+    }
+
+    #[Test]
+    public function a_newsletter_consent_shows_as_the_email_consent_and_goes_when_it_is_switched_off(): void
+    {
+        $user = $this->customer(['marketing_email' => false]);
+        $subscriber = NewsletterSubscriber::factory()->create(['email' => $user->email]);
+
+        $this->actingAs($user)->get('/hesabim/iletisim-tercihleri/')->assertOk()->assertSee('name="marketing[email]" value="1" checked', false);
+        $this->actingAs($user)->put(route('communication.update'), ['notify' => ['refill' => '1']])->assertStatus(303);
+
+        $this->assertNotNull($subscriber->fresh()->unsubscribed_at);
+        $this->actingAs($user)->get('/hesabim/iletisim-tercihleri/')->assertOk()->assertSee('name="marketing[email]" value="1">', false);
     }
 }

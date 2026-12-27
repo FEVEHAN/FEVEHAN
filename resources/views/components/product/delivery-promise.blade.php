@@ -39,9 +39,7 @@
         $from = $dispatch->copy()->addWeekdays(1);
         $to = $dispatch->copy()->addWeekdays(2);
 
-        return $from->month === $to->month
-            ? $from->day.'–'.date_text($to, 'day')
-            : date_text($from, 'day').'–'.date_text($to, 'day');
+        return \App\Domain\Orders\DeliveryPlan::range($from, $to);
     };
     $cutoffText = null;
 
@@ -56,7 +54,7 @@
         $cutoffText = __('Bugünün kargosu kapandı; siparişiniz yarın kargoda.');
     }
 
-    $returns = tagged(__(':days gün içinde ücretsiz iade. <0>Koşullar</0>', ['days' => (int) config('shop.return_days', 14)]), ['<a href="'.e(route('shipping-returns')).'">']);
+    $returns = tagged(trans_choice('{1} :days gün içinde ücretsiz iade. <0>Koşullar</0>|[0,*] :days gün içinde ücretsiz iade. <0>Koşullar</0>', (int) config('shop.return_days', 14), ['days' => (int) config('shop.return_days', 14)]), ['<a href="'.e(route('shipping-returns')).'">']);
     $freeShipping = (int) config('shop.free_shipping');
     $toFree = max(0, $freeShipping - $price);
     $points = (int) floor($price / 1000 * (float) config('loyalty.tiers.member.rate', 1));
@@ -87,7 +85,7 @@
     @unless ($short)
         <p class="delivery-promise__row"><x-icon name="card" size="sm" /><span>{{ tagged(__('Peşin fiyatına 3 taksit. <0>Taksit Seçenekleri</0>'), ['<a href="'.e($details).'#installments">']) }}</span></p>
         @if ($points > 0)
-            <p class="delivery-promise__row"><x-icon name="award" size="sm" /><span>{{ tagged(__('Üyeler bu üründen <0>:points puan</0> kazanır. <1>Puan Programı</1>', ['points' => number_text($points)]), ['<strong>', '<a href="'.e(route('loyalty-program')).'">']) }}</span></p>
+            <p class="delivery-promise__row"><x-icon name="award" size="sm" /><span>{{ tagged(trans_choice('Üyeler bu üründen <0>:points puan</0> kazanır. <1>Puan Programı</1>', (int) $points, ['points' => number_text($points)]), ['<strong>', '<a href="'.e(route('loyalty-program')).'">']) }}</span></p>
         @endif
         @if ($showsSeason)
             <p class="delivery-promise__row delivery-promise__row--season"><x-icon name="calendar" size="sm" /><span>{{ tagged(__(':season yetişmesi için son sipariş: <0>:date</0>.', ['season' => data_get($season, 'goal', data_get($season, 'name')), 'date' => date_text($lastOrder, 'day')]), ['<strong>']) }}</span></p>

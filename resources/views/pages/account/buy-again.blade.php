@@ -17,7 +17,7 @@
               <section class="card stack stack--md" aria-labelledby="ba-soon">
                 <div class="cluster cluster--between">
                   <h2 class="title-md" id="ba-soon">{{ __('Bitmek Üzere') }}</h2>
-                  <x-badge variant="warning" icon="clock">{{ __(':count Ürün', ['count' => $runningOut->count()]) }}</x-badge>
+                  <x-badge variant="warning" icon="clock">{{ trans_choice(':count Ürün', $runningOut->count(), ['count' => $runningOut->count()]) }}</x-badge>
                 </div>
                 <ul class="line-items" role="list">
 @foreach ($runningOut as $estimate)
@@ -56,7 +56,7 @@
                 <div class="cluster cluster--start cluster--nowrap">
                   <div class="line-item__media"><x-media :image="$offer['product']->images->first()" :shape="$offer['product']->shape" :tone="$offer['product']->tone" place="thumb-80" alt="" /></div>
                   <div class="stack stack--xs">
-                    <h2 class="title-sm" id="ba-sub">{{ __(':count Kez Aldınız: :name', ['count' => $offer['times'], 'name' => $offer['product']->name]) }}</h2>
+                    <h2 class="title-sm" id="ba-sub">{{ trans_choice('{1} :count Kez Aldınız: :name|[0,*] :count Kez Aldınız: :name', (int) ($offer['times']), ['count' => $offer['times'], 'name' => $offer['product']->name]) }}</h2>
                     <p class="text-sm text-secondary">{{ __('Aboneliğe çevirin: her gönderimde :percent indirim, ücretsiz kargo, istediğiniz an iptal. Dolum :interval kapınızda.', ['percent' => percent($discountPercent), 'interval' => $defaultInterval === 1 ? __('her ay') : __(':count ayda bir', ['count' => $defaultInterval])]) }}</p>
                   </div>
                 </div>
@@ -88,7 +88,7 @@
                         <div class="stack stack--xs">
                           <h3 class="line-item__title">@if ($onSale)<a href="{{ $product->url }}">{{ $product->name }}</a>@else{{ $product->name }}@endif</h3>
                           <span class="line-item__meta">{{ implode(' · ', array_filter([$product->kind_name, \App\Domain\Returns\OrderLines::variantLabel($item)], 'filled')) }}</span>
-                          <span class="line-item__meta">{{ __('Son alım :date', ['date' => date_text($item->order->placed_at)]) }}{{ $row['times'] > 1 ? ' · '.__(':count kez aldınız', ['count' => $row['times']]) : '' }}</span>
+                          <span class="line-item__meta">{{ __('Son alım :date', ['date' => date_text($item->order->placed_at)]) }}{{ $row['times'] > 1 ? ' · '.trans_choice('{1} :count kez aldınız|[0,*] :count kez aldınız', (int) ($row['times']), ['count' => $row['times']]) : '' }}</span>
                         </div>
                         <span class="line-item__price">{{ money($price) }}</span>
                       </div>

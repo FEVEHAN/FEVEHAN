@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Domain\Settings\ShopSettings;
+use App\Filament\Auth\EditProfile;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Support\LocalAvatarProvider;
 use App\Filament\Support\PageHelp;
@@ -168,7 +169,7 @@ class AdminPanelProvider extends PanelProvider
             ->searchOnBlur()
             ->selectCurrentPageOnly()
             ->maxSelectableRecords(100)
-            ->emptyStateHeading(fn (Table $table): string => __('Henüz :label yok', ['label' => mb_strtolower($table->getPluralModelLabel(), 'UTF-8')]))
+            ->emptyStateHeading(fn (Table $table): string => __('Henüz :label yok', ['label' => in_sentence($table->getPluralModelLabel())]))
             ->reorderableColumns());
     }
 
@@ -191,7 +192,7 @@ class AdminPanelProvider extends PanelProvider
             ))
             ->login()
             ->passwordReset()
-            ->profile(isSimple: false)
+            ->profile(EditProfile::class, isSimple: false)
             ->emailChangeVerification()
             ->multiFactorAuthentication([
                 AppAuthentication::make()->recoverable()->brandName((string) config('shop.brand')),
@@ -213,9 +214,9 @@ class AdminPanelProvider extends PanelProvider
                     fn (string $code): MenuItem => MenuItem::make('language-'.$code)
                         ->label(fn (): string => Locales::name($code))
                         ->icon(Heroicon::OutlinedLanguage)
-                        ->visible(fn (): bool => Locales::isActive($code) && app()->getLocale() !== $code)
+                        ->visible(fn (): bool => Locales::hasPanel($code) && app()->getLocale() !== $code)
                         ->postAction(fn (): string => route('admin-locale', ['locale' => $code])),
-                    Locales::known(),
+                    (array) config('shop.panel_languages'),
                 ),
                 MenuItem::make()
                     ->label(fn (): string => __('Mağazayı Aç'))
@@ -282,6 +283,9 @@ class AdminPanelProvider extends PanelProvider
                 AuthenticateSession::class,
                 SubstituteBindings::class,
                 DispatchServingFilamentEvent::class,
+            ])
+            ->persistentMiddleware([
+                SetAdminLocale::class,
             ])
             ->authMiddleware([
                 Authenticate::class,

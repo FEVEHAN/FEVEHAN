@@ -58,7 +58,7 @@ final class NewsletterActions
             ->icon(Heroicon::OutlinedEnvelope)
             ->color('gray')
             ->mountUsing(self::saveFirst())
-            ->modalHeading(__('Deneme gönder'))
+            ->modalHeading(__('Deneme Gönder'))
             ->modalDescription(__('Bültenin bir kopyası, konusunun başında “[Deneme]” yazarak hemen gider. Abonelere gönderilmez.'))
             ->modalSubmitActionLabel(__('Gönder'))
             ->schema([
@@ -77,12 +77,12 @@ final class NewsletterActions
                     app(Newsletters::class)->sendTest($record, $address, $user?->first_name);
                 } catch (Throwable $exception) {
                     report($exception);
-                    Notification::make()->danger()->title(__('Deneme e-postası gönderilemedi'))->body(__('E-posta sunucusuna ulaşılamadı.'))->send();
+                    Notification::make()->danger()->title(__('Deneme E-postası Gönderilemedi'))->body(__('E-posta sunucusuna ulaşılamadı.'))->send();
 
                     return;
                 }
 
-                Notification::make()->success()->title(__('Deneme e-postası gönderildi'))->body($address)->send();
+                Notification::make()->success()->title(__('Deneme E-postası Gönderildi'))->body($address)->send();
             });
     }
 
@@ -102,7 +102,7 @@ final class NewsletterActions
             ->action(fn (Newsletter $record, Action $action) => self::run($action, $record, function () use ($record): string {
                 app(Newsletters::class)->start($record, self::user());
 
-                return __('Gönderim başladı');
+                return __('Gönderim başladı.');
             }));
     }
 
@@ -115,7 +115,7 @@ final class NewsletterActions
             ->visible(fn (Newsletter $record): bool => $record->isDraft() && NewsletterResource::allows('send'))
             ->authorize(fn (): bool => NewsletterResource::allows('send'))
             ->mountUsing(self::saveFirst(checked: true))
-            ->modalHeading(__('İleri bir zamana planla'))
+            ->modalHeading(__('İleri Bir Zamana Planla'))
             ->modalDescription(fn (): string => __('Alıcılar gönderim anında belirlenir. Gönderim saatleri: :hours.', ['hours' => self::hours()]))
             ->modalSubmitActionLabel(__('Planla'))
             ->schema([
@@ -132,7 +132,7 @@ final class NewsletterActions
             ->action(fn (Newsletter $record, array $data, Action $action) => self::run($action, $record, function () use ($record, $data): string {
                 app(Newsletters::class)->schedule($record, CarbonImmutable::parse($data['scheduled_at']), self::user());
 
-                return __('Bülten planlandı: :time', ['time' => Display::dateTime($record->scheduled_at)]);
+                return __('Bülten planlandı: :time.', ['time' => Display::dateTime($record->scheduled_at)]);
             }));
     }
 
@@ -142,7 +142,7 @@ final class NewsletterActions
             fn (Newsletter $record): bool => $record->status === NewsletterStatus::Scheduled,
             __('Bülten taslağa döner; düzenleyip yeniden planlayabilirsiniz.'),
             fn (Newsletters $newsletters, Newsletter $record) => $newsletters->unschedule($record),
-            __('Plan iptal edildi'));
+            __('Plan iptal edildi.'));
     }
 
     public static function stop(): Action
@@ -152,7 +152,7 @@ final class NewsletterActions
                 || ($record->status === NewsletterStatus::Sent && $record->logs()->where('status', NotificationStatus::Queued)->exists()),
             __('Sırada bekleyen e-postalar gönderilmez; gitmiş olanlar geri alınamaz.'),
             fn (Newsletters $newsletters, Newsletter $record) => $newsletters->stop($record),
-            __('Gönderim durduruldu'));
+            __('Gönderim durduruldu.'));
     }
 
     public static function resume(): Action
@@ -161,7 +161,7 @@ final class NewsletterActions
             fn (Newsletter $record): bool => $record->status === NewsletterStatus::Stopped,
             __('Bülten kalan kişilere gider; almış olanlara yeniden gönderilmez.'),
             fn (Newsletters $newsletters, Newsletter $record) => $newsletters->resume($record),
-            __('Gönderim sürüyor'));
+            __('Gönderim sürüyor.'));
     }
 
     public static function retry(): Action
@@ -170,7 +170,7 @@ final class NewsletterActions
             fn (Newsletter $record): bool => $record->status === NewsletterStatus::Sent && $record->logs()->where('status', NotificationStatus::Failed)->exists(),
             __('Yalnız gönderilemeyen kişilere yeniden denenir.'),
             fn (Newsletters $newsletters, Newsletter $record) => $newsletters->resume($record),
-            __('Gönderim sürüyor'));
+            __('Gönderim sürüyor.'));
     }
 
     /** A new draft from this one; its sending is not copied. */
@@ -237,7 +237,7 @@ final class NewsletterActions
                     $livewire->resetErrorBag();
                     $livewire->forceRender();
                 } catch (ValidationException $exception) {
-                    Notification::make()->danger()->title(__('Önce eksikleri tamamlayın'))->body(collect($exception->errors())->flatten()->unique()->take(3)->implode(' '))->send();
+                    Notification::make()->danger()->title(__('Önce Eksikleri Tamamlayın'))->body(collect($exception->errors())->flatten()->unique()->take(3)->implode(' '))->send();
 
                     throw $exception;
                 }
@@ -246,7 +246,7 @@ final class NewsletterActions
             $problems = $checked ? app(Newsletters::class)->problems($record->refresh()) : [];
 
             if ($problems !== []) {
-                Notification::make()->danger()->title(__('Bülten bu hâliyle gönderilemez'))->body(implode(' ', $problems))->send();
+                Notification::make()->danger()->title(__('Bülten Bu Hâliyle Gönderilemez'))->body(implode(' ', $problems))->send();
 
                 throw new Halt;
             }

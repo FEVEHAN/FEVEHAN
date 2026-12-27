@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Domain\Content\EditorText;
+use App\Domain\Content\HtmlSanitizer;
 use App\Enums\Availability;
 use App\Enums\ProductBadge;
 use App\Enums\ProductStatus;
@@ -26,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Laravel\Scout\Searchable;
 
@@ -34,6 +37,11 @@ use Laravel\Scout\Searchable;
  * sizes are variants. Lives at /<slug>/ (decision 0058). Card and page
  * read the contract accessors: url, kind_label, size_label, price,
  * compare_at_price, is_sold_out, is_new, badge_label.
+ *
+ * summary and description hold the panel's rich text (HTML): the page
+ * shows summary_html and description_html, everything that wants words
+ * only (meta description, structured data, feeds) reads summary_text and
+ * description_paragraphs.
  *
  * details (translatable) holds the page sections: specs [{icon, label,
  * value}], care [lines], warning, allergens, allergens_note, rooms_text,
@@ -312,12 +320,28 @@ class Product extends Model implements HasRootPath
         });
     }
 
-    /** The description as paragraphs (stored with a blank line between them). */
+    /** The words of the description, block by block, without markup. */
     protected function descriptionParagraphs(): Attribute
     {
-        return Attribute::get(fn (): array => array_values(array_filter(
-            array_map('trim', preg_split('/\R{2,}/', (string) $this->description) ?: []),
-        )));
+        return Attribute::get(fn (): array => EditorText::lines($this->description));
+    }
+
+    /** The description as the page shows it: the editor's text, cleaned. */
+    protected function descriptionHtml(): Attribute
+    {
+        return Attribute::get(fn (): HtmlString => app(HtmlSanitizer::class)->html(EditorText::html($this->description)));
+    }
+
+    /** The summary as the page shows it: the editor's text, cleaned. */
+    protected function summaryHtml(): Attribute
+    {
+        return Attribute::get(fn (): HtmlString => app(HtmlSanitizer::class)->html(EditorText::html($this->summary)));
+    }
+
+    /** The words of the summary in one line: meta description, structured data. */
+    protected function summaryText(): Attribute
+    {
+        return Attribute::get(fn (): string => EditorText::plain($this->summary));
     }
 
     /** An event ticket's day and hour (details.event.starts_at, the shop's time zone); null for other products. */

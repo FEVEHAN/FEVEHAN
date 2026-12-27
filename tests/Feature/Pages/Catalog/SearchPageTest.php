@@ -40,7 +40,7 @@ class SearchPageTest extends CatalogPageTestCase
         $this->assertTrue($items->contains(fn (array $item): bool => $item['t'] === 'Oda Kokusu' && $item['k'] === 'collection'));
         $this->assertTrue($items->contains(fn (array $item): bool => $item['t'] === 'Sedir' && $item['k'] === 'note'));
         $this->assertTrue($items->contains(fn (array $item): bool => $item['u'] === route('faq').'#faq-1'));
-        $this->assertContains(['sedir', 'cedar'], $response->json('synonyms'));
+        $this->assertContains(['sedir', 'cedar', 'zeder', 'ceder', 'cèdre'], $response->json('synonyms'));
     }
 
     public function test_results_list_the_products_and_remember_the_query(): void

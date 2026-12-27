@@ -95,7 +95,7 @@ final class AuthLinks
     {
         $user = self::userFromToken($request);
 
-        return $user !== null && ! $user->hasPassword() && hash_equals(self::activationHash($user), self::tokenHash($request)) ? $user : null;
+        return $user !== null && ! $user->is_admin && ! $user->hasPassword() && hash_equals(self::activationHash($user), self::tokenHash($request)) ? $user : null;
     }
 
     private static function userFromToken(Request $request): ?User

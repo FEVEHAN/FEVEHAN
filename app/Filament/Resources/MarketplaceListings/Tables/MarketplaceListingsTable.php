@@ -90,7 +90,7 @@ class MarketplaceListingsTable
                         $notification = Notification::make();
                         $result === 'pushed'
                             ? $notification->success()->title(__('Pazaryerine gönderildi.'))->send()
-                            : $notification->danger()->title(__('Gönderilemedi.'))->body($record->fresh()->last_error)->send();
+                            : $notification->danger()->title(__('Gönderilemedi'))->body($record->fresh()->last_error)->send();
                     }),
                 EditAction::make(),
                 DeleteAction::make(),

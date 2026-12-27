@@ -44,6 +44,7 @@ class TransferInstructions extends ShopMailable
             'amount' => $amount,
             'deadline' => $this->transferDeadlineText(),
             'bank' => [...$this->bankRows(), [__('Tutar'), $amount]],
+            'digital' => $this->order->isDigitalOnly(),
         ];
     }
 }

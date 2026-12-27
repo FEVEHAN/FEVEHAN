@@ -46,7 +46,7 @@
         ],
     ] : null;
 @endphp
-<x-layouts.store :title="__('Müşteri Yorumları')" :description="__('Satın alan müşterilerimizin düzenlenmemiş değerlendirmeleri: :average ortalama, :count değerlendirme.', ['average' => $average, 'count' => number_text($total)])" current="explore" :robots="$robots" back-top>
+<x-layouts.store :title="__('Müşteri Yorumları')" :description="trans_choice('{1} Satın alan müşterilerimizin düzenlenmemiş değerlendirmeleri: :average ortalama, :count değerlendirme.|[0,*] Satın alan müşterilerimizin düzenlenmemiş değerlendirmeleri: :average ortalama, :count değerlendirme.', $total, ['average' => $average, 'count' => number_text($total)])" current="explore" :robots="$robots" back-top>
 @if ($structured)
 <x-slot:head><x-json-ld :data="$structured" /></x-slot:head>
 @endif
@@ -59,8 +59,8 @@
       <h2 class="visually-hidden" id="rv-score">{{ __('Puan Özeti') }}</h2>
 @if ($total > 0)
       <div class="review-summary">
-        <div class="review-summary__score"><span class="review-summary__value">{{ $average }}</span><span class="rating rating--lg"><span class="rating__stars" data-rating="{{ $stars }}" aria-hidden="true"></span><span class="visually-hidden">{{ __('5 üzerinden :value', ['value' => $average]) }}</span></span><span class="text-sm text-secondary">{{ __(':count değerlendirme', ['count' => number_text($total)]) }}</span></div>
-        <ul class="distribution" role="list" aria-label="{{ __('Puan dağılımı, filtrelemek için seçin') }}">@foreach ($summary['distribution'] as $starCount => $reviewCount)<li><a class="distribution__row" href="{{ route('reviews', ['rating' => $starCount]) }}#rv-list"@if ($rating === $starCount) aria-current="true"@endif><span>{{ $starLabels[$starCount] }}</span><progress class="progress__bar" max="{{ $total }}" value="{{ $reviewCount }}" aria-hidden="true"></progress><span class="distribution__count">{{ tagged(__(':count<0> değerlendirme</0>', ['count' => number_text($reviewCount)]), ['<span class="visually-hidden">']) }}</span></a></li>@endforeach</ul>
+        <div class="review-summary__score"><span class="review-summary__value">{{ $average }}</span><span class="rating rating--lg"><span class="rating__stars" data-rating="{{ $stars }}" aria-hidden="true"></span><span class="visually-hidden">{{ __('5 üzerinden :value', ['value' => $average]) }}</span></span><span class="text-sm text-secondary">{{ trans_choice('{1} :count değerlendirme|[0,*] :count değerlendirme', $total, ['count' => number_text($total)]) }}</span></div>
+        <ul class="distribution" role="list" aria-label="{{ __('Puan dağılımı, filtrelemek için seçin') }}">@foreach ($summary['distribution'] as $starCount => $reviewCount)<li><a class="distribution__row" href="{{ route('reviews', ['rating' => $starCount]) }}#rv-list"@if ($rating === $starCount) aria-current="true"@endif><span>{{ $starLabels[$starCount] }}</span><progress class="progress__bar" max="{{ $total }}" value="{{ $reviewCount }}" aria-hidden="true"></progress><span class="distribution__count">{{ tagged(trans_choice('{1} :count<0> değerlendirme</0>|[0,*] :count<0> değerlendirme</0>', $reviewCount, ['count' => number_text($reviewCount)]), ['<span class="visually-hidden">']) }}</span></a></li>@endforeach</ul>
         <dl class="review-aspects">@foreach ($aspects as $aspect => $score)<div class="review-aspects__item"><dt>{{ $aspect }}</dt><dd>{{ number_text(round($score, 1), 1) }}<span class="visually-hidden"> / 5</span></dd></div>@endforeach</dl>
       </div>
       <p class="text-sm text-secondary">{{ tagged(__('Müşterilerin :percent:suffix 4 ya da 5 yıldız verdi. <0>Yorum Kuralları</0>', ['percent' => percent($summary['high']), 'suffix' => $summary['high_suffix']]), ['<a href="'.e(route('review-rules')).'">']) }}</p>
@@ -84,7 +84,7 @@
           @if ($category)<input type="hidden" name="category" value="{{ $storefront->navKey($category) }}">@endif
           @if ($withPhotos)<input type="hidden" name="photos" value="1">@endif
           @if ($rating)<input type="hidden" name="rating" value="{{ $rating }}">@endif
-          <p class="toolbar__count">{{ __(':total değerlendirmeden :count tanesi', ['total' => number_text($reviews->total()), 'count' => number_text($shown)]) }}</p>
+          <p class="toolbar__count">{{ trans_choice('{1} :total değerlendirmeden :count tanesi|[0,*] :total değerlendirmeden :count tanesi', $reviews->total(), ['total' => number_text($reviews->total()), 'count' => number_text($shown)]) }}</p>
           <div class="toolbar__actions">
             <div class="field"><label class="visually-hidden" for="rv-all-sort">{{ __('Sırala') }}</label><span class="sort-select"><x-icon name="sort" size="sm" class="sort-select__icon" /><x-select id="rv-all-sort" name="sort" :options="$sorts" :value="$sort" /></span></div>
             <noscript><x-button type="submit">{{ __('Uygula') }}</x-button></noscript>
@@ -95,23 +95,25 @@
 @php
     $key = 'rv-'.$review->getKey();
     $author = (string) $review->author_name;
+    $author = $author === \App\Domain\Auth\AccountDeletion::DELETED_AUTHOR ? __($author) : $author;
     $product = $review->product;
     $reviewPhotos = collect($review->photos ?? [])->filter()->values();
     $video = $review->playableVideo();
     $size = $review->variant?->name ?? $product->size_label;
 @endphp
           <li class="review" id="{{ $key }}"><a class="review__product" href="{{ $product->url }}#reviews-title"><x-media :image="$product->images->first()" :shape="$product->shape" :tone="$product->tone" ratio="1x1" place="thumb-56" alt="" />{{ $product->name }}</a>
-<div class="review__header"><span class="rating"><span class="rating__stars" data-rating="{{ (int) $review->rating }}" aria-hidden="true"></span><span class="visually-hidden">{{ __('5 üzerinden :value', ['value' => (int) $review->rating]) }}</span></span><span class="review__meta">{{ date_text($review->published_at) }}</span></div>@if (filled($review->title))<h3 class="review__title">{{ $review->title }}</h3>@endif
-@if (mb_strlen((string) $review->body) > 240)<x-read-more :id="'rv-text-'.$review->getKey()"><p>{{ $review->body }}</p></x-read-more>@else<p>{{ $review->body }}</p>@endif
+<div class="review__header"><span class="rating"><span class="rating__stars" data-rating="{{ (int) $review->rating }}" aria-hidden="true"></span><span class="visually-hidden">{{ __('5 üzerinden :value', ['value' => (int) $review->rating]) }}</span></span><span class="review__meta">{{ date_text($review->published_at) }}</span></div>@if (filled($review->title))<h3 class="review__title"{{ filled($review->locale ?? null) && $review->locale !== app()->getLocale() ? new \Illuminate\Support\HtmlString(' lang="'.e($review->locale).'"') : '' }}>{{ $review->title }}</h3>@endif
+@if (mb_strlen((string) $review->body) > 240)<x-read-more :id="'rv-text-'.$review->getKey()"><p{{ filled($review->locale ?? null) && $review->locale !== app()->getLocale() ? new \Illuminate\Support\HtmlString(' lang="'.e($review->locale).'"') : '' }}>{{ $review->body }}</p></x-read-more>@else<p{{ filled($review->locale ?? null) && $review->locale !== app()->getLocale() ? new \Illuminate\Support\HtmlString(' lang="'.e($review->locale).'"') : '' }}>{{ $review->body }}</p>@endif
 @if ($reviewPhotos->isNotEmpty() || $video)<ul class="review__photos" role="list">@foreach ($reviewPhotos as $photo)<li><button class="gallery__zoom" type="button" command="show-modal" commandfor="{{ $key }}-photos" data-gallery-index="{{ $loop->index }}" aria-haspopup="dialog" aria-label="{{ __(':name fotoğrafı :n, büyüt', ['name' => $author, 'n' => $loop->iteration]) }}"><x-media :image="$photo" :shape="$product->shape" :tone="$product->tone" ratio="1x1" place="thumb-80" alt="" /></button></li>@endforeach
 @if ($video)<li><button class="gallery__zoom gallery__zoom--video" type="button" command="show-modal" commandfor="{{ $key }}-photos" data-gallery-index="{{ $reviewPhotos->count() }}" aria-haspopup="dialog" aria-label="{{ __(':name videosu, oynat', ['name' => $author]) }}"><x-gallery-still :video="$video" small /></button></li>@endif
 </ul><x-lightbox :id="$key.'-photos'" :product="$product" :images="$reviewPhotos" :title="__(':name · Müşteri Fotoğrafları', ['name' => $author])" :label="__(':name fotoğrafları', ['name' => $author])" ratio="1x1" :video="$video" />@endif
 <p class="review__meta"><span class="review__author">{{ $author }}</span> · {{ $product->kind_label }}@if (filled($size)), {{ $size }}@endif</p>@if ($review->is_verified)<span class="review__verified"><x-icon name="verified" size="xs" />{{ __('Doğrulanmış alıcı') }}</span>@endif
-@if (filled($review->reply))<div class="review__reply"><p class="review__reply-title">{{ __('Mağaza yanıtı') }}</p><p>{{ $review->reply }}</p></div>@endif
+@if (filled($incentive = \App\Models\Review::incentiveLabel((int) $review->rewarded_points, $review->reward_coupon_id !== null)))<span class="review__verified"><x-icon name="gift" size="xs" />{{ $incentive }}</span>@endif
+@if (filled($review->reply))<div class="review__reply"><p class="review__reply-title">{{ __('Mağaza yanıtı') }}</p><p{{ filled($review->locale ?? null) && $review->locale !== app()->getLocale() ? new \Illuminate\Support\HtmlString(' lang="'.e($review->locale).'"') : '' }}>{{ $review->reply }}</p></div>@endif
 <form class="review__footer" action="{{ request()->fullUrl() }}#{{ $key }}" method="post">@csrf<span>{{ __('Faydalı mı?') }}</span><x-button variant="tertiary" size="sm" icon-start="thumbs-up" type="submit" name="helpful" :value="$key">{{ tagged(__('Evet<0>, Bu Değerlendirme Faydalı</0> (:count)', ['count' => number_text($review->helpful_count)]), ['<span class="visually-hidden">']) }}</x-button><x-button variant="tertiary" size="sm" icon-start="thumbs-down" type="submit" name="unhelpful" :value="$key">{{ tagged(__('Hayır<0>, Faydalı Değil</0> (:count)', ['count' => number_text($review->unhelpful_count)]), ['<span class="visually-hidden">']) }}</x-button><a class="review__report" href="{{ route('contact', ['topic' => 'review', 'review' => $key]) }}">{{ tagged(__('Bildir<0>: :name değerlendirmesi</0>', ['name' => $author]), ['<span class="visually-hidden">']) }}</a></form></li>
 @endforeach
         </ul></noscript></div>
-        <x-pagination :paginator="$reviews" mode="load-more" fragment="rv-list" :status="__(':total değerlendirmeden :count tanesini görüntülüyorsunuz.', ['total' => number_text($reviews->total()), 'count' => number_text($shown)])" :progress-label="__('Görüntülenen değerlendirmeler')" :button-label="__('Daha Fazla Değerlendirme')" />
+        <x-pagination :paginator="$reviews" mode="load-more" fragment="rv-list" :status="trans_choice('{1} :total değerlendirmeden :count tanesini görüntülüyorsunuz.|[0,*] :total değerlendirmeden :count tanesini görüntülüyorsunuz.', (int) ($reviews->total()), ['total' => number_text($reviews->total()), 'count' => number_text($shown)])" :progress-label="__('Görüntülenen değerlendirmeler')" :button-label="__('Daha Fazla Değerlendirme')" />
 @elseif ($filtered)
         <x-empty-state icon="filter" :title="__('Bu Seçime Uyan Değerlendirme Yok')" heading="h3">{{ __('Seçimi kaldırın; tüm değerlendirmeler burada.') }}<x-slot:actions><x-button :href="route('reviews')">{{ __('Tüm Değerlendirmeler') }}</x-button></x-slot:actions></x-empty-state>
 @else

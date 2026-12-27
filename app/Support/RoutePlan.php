@@ -71,6 +71,19 @@ final class RoutePlan
             ->values();
     }
 
+    /**
+     * The name a route was given, without its language prefix; '' for a
+     * route without one. The route cache names such a route itself
+     * ("generated::…"), which is no name of ours: it stays another address
+     * of a page listed under its own.
+     */
+    public static function nameOf(Route $route): string
+    {
+        $name = (string) $route->getName();
+
+        return str_starts_with($name, 'generated::') ? '' : Locales::plainRouteName($name);
+    }
+
     /** "hesabim/siparisler" → "/hesabim/siparisler/". */
     public static function path(string $uri): string
     {

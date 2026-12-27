@@ -77,11 +77,11 @@ class PageTextsTest extends ContentPageTestCase
     public function test_a_sentence_must_keep_its_placeholders(): void
     {
         $this->actingAsAdmin();
-        $source = ':days gün içinde, ücretsiz.';
+        $source = '{1} :days gün içinde, ücretsiz.|[0,*] :days gün içinde, ücretsiz.';
 
         Livewire::test(SettingsPageTexts::class)
             ->set('data.page', 'pages.content.contact')
-            ->set('data.tr.'.TextOverrides::hash($source), 'Ücretsiz.')
+            ->set('data.tr.'.TextOverrides::hash($source), '{1} Ücretsiz.|[0,*] Ücretsiz.')
             ->call('save')
             ->assertHasErrors(['data.tr.'.TextOverrides::hash($source)]);
 

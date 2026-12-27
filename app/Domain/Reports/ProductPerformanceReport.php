@@ -22,6 +22,7 @@ final class ProductPerformanceReport
     {
         $lines = OrderItem::query()
             ->whereIn('order_id', SalesReport::countedOrders($period)->select('id'))
+            ->where('quantity', '>', 0)
             ->toBase()
             ->selectRaw('product_id, sum(quantity) as units, count(distinct order_id) as orders, coalesce(sum(line_total), 0) as revenue, coalesce(sum(returned_quantity), 0) as returned, max(id) as last_line')
             ->groupBy('product_id')

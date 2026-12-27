@@ -10,6 +10,7 @@ use App\Filament\Resources\Products\Pages\CreateProduct;
 use App\Filament\Resources\Products\Pages\EditProduct;
 use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Filament\Resources\Products\ProductResource;
+use App\Models\AdminDraft;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -19,6 +20,9 @@ use App\Models\Subscription;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\Feature\Admin\Catalog\Concerns\ActsAsPanelUser;
 use Tests\TestCase;
@@ -92,7 +96,7 @@ class ProductResourceTest extends TestCase
                 'notes_top' => [['scent_note_id' => $bergamot->getKey()]],
                 'notes_heart' => [['scent_note_id' => $amber->getKey()]],
                 'notes_base' => [['scent_note_id' => $cedar->getKey()]],
-                'details' => ['tr' => ['care' => [['line' => ' Fitili kısaltın. ']], 'notes' => [['tier' => 'top', 'value' => 'Bergamot']]]],
+                'details' => ['tr' => ['care' => '<ul><li> Fitili kısaltın. </li></ul>', 'notes' => [['tier' => 'top', 'value' => 'Bergamot']]]],
             ])
             ->assertSchemaStateSet(['slug.tr' => 'kis-ormani', 'slug.en' => 'winter-forest'])
             ->call('create')
@@ -113,6 +117,24 @@ class ProductResourceTest extends TestCase
             [[$bergamot->getKey(), 'top', 0], [$amber->getKey(), 'heart', 1], [$cedar->getKey(), 'base', 2]],
             $product->notes()->get()->map(fn (ScentNote $note): array => [$note->getKey(), $note->pivot->tier, (int) $note->pivot->sort])->all(),
         );
+    }
+
+    public function test_a_product_saved_untouched_is_the_row_it_was(): void
+    {
+        $this->actingAsAdmin();
+        $product = Product::factory()->create(['rooms' => null, 'occasions' => null, 'video' => null]);
+        $variant = ProductVariant::factory()->for($product)->create(['burn_time' => null, 'is_default' => true, 'sort' => 1]);
+        $rows = fn (): array => [
+            DB::table('products')->where('id', $product->getKey())->first(['rooms', 'occasions', 'video']),
+            DB::table('product_variants')->where('id', $variant->getKey())->first(['name', 'burn_time', 'sort', 'price', 'stock']),
+        ];
+        $before = $rows();
+
+        Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertEquals($before, $rows());
     }
 
     public function test_the_form_reports_slug_price_and_note_mistakes_under_the_fields(): void
@@ -153,6 +175,40 @@ class ProductResourceTest extends TestCase
             ->assertHasErrors(['data.notes_base']);
 
         $this->assertSame(1, Product::query()->count());
+    }
+
+    public function test_a_picture_is_added_to_an_existing_product(): void
+    {
+        $this->actingAsAdmin();
+        Storage::fake('public');
+        $product = Product::factory()->withDefaultVariant()->create(['slug' => ['tr' => 'resimli-urun']]);
+
+        Livewire::test(EditProduct::class, ['record' => 'resimli-urun'])
+            ->set('data.images', ['yeni' => ['path' => [], 'alt' => ['tr' => 'Şişe', 'en' => 'Bottle']]])
+            ->set('data.images.yeni.path', [UploadedFile::fake()->image('a.jpg', 1200, 1500)])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(1, $product->images()->count());
+        Storage::disk('public')->assertExists($product->images()->sole()->path);
+    }
+
+    public function test_an_unsaved_picture_does_not_come_back_broken_from_the_draft(): void
+    {
+        $this->actingAsAdmin();
+        Storage::fake('public');
+        $product = Product::factory()->withDefaultVariant()->create(['slug' => ['tr' => 'taslakli-urun']]);
+
+        Livewire::test(EditProduct::class, ['record' => 'taslakli-urun'])
+            ->set('data.images', ['yeni' => ['path' => [], 'alt' => ['tr' => 'Şişe', 'en' => 'Bottle']]])
+            ->set('data.images.yeni.path', [UploadedFile::fake()->image('a.jpg', 1200, 1500)])
+            ->call('saveDraft');
+
+        $this->assertSame([], AdminDraft::query()->sole()->data['images']['yeni']['path']);
+
+        Livewire::test(EditProduct::class, ['record' => 'taslakli-urun'])
+            ->call('save')
+            ->assertHasNoFormErrors();
     }
 
     public function test_a_changed_slug_keeps_the_old_one_as_a_redirect_and_moves_the_page(): void

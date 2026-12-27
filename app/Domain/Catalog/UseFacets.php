@@ -40,7 +40,7 @@ final class UseFacets
     public static function of(Product $product): array
     {
         return [
-            'room' => $product->variants->map(fn (ProductVariant $variant): ?string => self::room($product, $variant))->filter()->unique()->values()->all(),
+            'room' => $product->variants->flatMap(fn (ProductVariant $variant): array => self::rooms($product, $variant))->unique()->values()->all(),
             'burn' => $product->type === ProductType::Candle
                 ? $product->variants->map(fn (ProductVariant $variant): ?string => self::burn($variant))->filter()->unique()->values()->all()
                 : [],
@@ -48,18 +48,28 @@ final class UseFacets
         ];
     }
 
-    /** The jar's room (CandleSizes); for a reed diffuser the bottle's (selection guide: 100 ml up to 15 m², 200 ml a living room). */
-    private static function room(Product $product, ProductVariant $variant): ?string
+    /**
+     * The jar's room (CandleSizes); for a reed diffuser the bottle's. A 100 ml
+     * bottle fills a small room with five reeds and a living room with all six
+     * (decision 0187); a smaller one a small room, a bigger one a living room.
+     *
+     * @return list<string>
+     */
+    private static function rooms(Product $product, ProductVariant $variant): array
     {
         if ($product->type === ProductType::Candle) {
-            return in_array($variant->size_code, ['small', 'medium', 'large'], true) ? $variant->size_code : null;
+            return in_array($variant->size_code, ['small', 'medium', 'large'], true) ? [$variant->size_code] : [];
         }
 
         if ($product->type === ProductType::ReedDiffuser && preg_match('/(\d+)\s*ml/u', (string) $variant->translate('name', 'tr', false), $match)) {
-            return (int) $match[1] < 150 ? 'small' : 'medium';
+            return match (true) {
+                (int) $match[1] < 100 => ['small'],
+                (int) $match[1] < 150 => ['small', 'medium'],
+                default => ['medium'],
+            };
         }
 
-        return null;
+        return [];
     }
 
     /** "45 saat" → medium. */

@@ -32,7 +32,7 @@ class ViewCustomer extends ViewRecord
 
     public function getHeaderWidgetsColumns(): int|array
     {
-        return ['default' => 2, 'lg' => 4];
+        return ['default' => 1, 'sm' => 2, 'lg' => 4];
     }
 
     public function getTitle(): string|Htmlable

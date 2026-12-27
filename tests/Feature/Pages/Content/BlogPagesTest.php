@@ -63,6 +63,18 @@ class BlogPagesTest extends ContentPageTestCase
     }
 
     #[Test]
+    public function an_article_written_outside_the_panel_still_lists_its_headings(): void
+    {
+        $post = BlogPost::query()->get()->firstOrFail(fn (BlogPost $post): bool => $post->translate('slug', 'tr') === 'mumunuz-neden-tunel-yapiyor');
+        $post->setTranslation('body', 'tr', '<p>Giriş.</p><h2>İlk Yakış</h2><p>Bir.</p><h2 id="fitil">Fitil Boyu</h2><p>İki.</p><h2>İlk Yakış</h2><p>Üç.</p>')->save();
+
+        $this->get('/blog/mumunuz-neden-tunel-yapiyor/')->assertOk()
+            ->assertSee('<h2 id="ilk-yakis">İlk Yakış</h2>', false)
+            ->assertSee('<h2 id="ilk-yakis-2">İlk Yakış</h2>', false)
+            ->assertSeeInOrder(['Bu Yazıda', 'href="#ilk-yakis"', 'href="#fitil"', 'href="#ilk-yakis-2"'], false);
+    }
+
+    #[Test]
     public function the_english_article_answers_at_its_own_address(): void
     {
         $response = $this->get('/en/blog/why-your-candle-tunnels/')->assertOk();
@@ -71,11 +83,12 @@ class BlogPagesTest extends ContentPageTestCase
     }
 
     #[Test]
-    public function a_slug_in_the_other_language_moves_to_the_page_address(): void
+    public function a_slug_in_the_other_language_answers_in_the_language_of_the_address(): void
     {
         $this->get('/blog/why-your-candle-tunnels/')
-            ->assertMovedPermanently()
-            ->assertRedirect(route('blog', ['slug' => 'mumunuz-neden-tunel-yapiyor']));
+            ->assertOk()
+            ->assertSee('<html lang="tr"', false)
+            ->assertSee('<link rel="canonical" href="'.shop_url('/blog/mumunuz-neden-tunel-yapiyor/').'">', false);
     }
 
     #[Test]

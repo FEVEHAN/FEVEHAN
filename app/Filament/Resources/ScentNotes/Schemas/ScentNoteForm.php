@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ScentNotes\Schemas;
 
+use App\Domain\Content\EditorText;
 use App\Enums\NoteTier;
 use App\Filament\Support\ContentFields;
 use App\Filament\Support\Fields;
@@ -72,12 +73,7 @@ class ScentNoteForm
         $path = "content.{$locale}";
 
         return [
-            Repeater::make("{$path}.smell")
-                ->label(__('Nasıl Kokar?'))
-                ->simple(Textarea::make('paragraph')->rows(3)->required()->maxLength(1200))
-                ->reorderable()
-                ->defaultItems(0)
-                ->addActionLabel(__('Paragraf Ekle')),
+            ContentFields::lines("{$path}.smell", __('Nasıl Kokar?'), bullets: false),
             Grid::make(['default' => 1, 'md' => 2])->schema([
                 TextInput::make("{$path}.character")->label(__('Karakteri'))->maxLength(120),
                 TextInput::make("{$path}.season")->label(__('Mevsimi'))->maxLength(160),
@@ -135,6 +131,24 @@ class ScentNoteForm
     }
 
     /**
+     * The paragraphs and the questions as the editors show them.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public static function fill(array $data): array
+    {
+        foreach ((array) ($data['content'] ?? []) as $locale => $page) {
+            if (is_array($page)) {
+                $data['content'][$locale]['smell'] = EditorText::fromLines($page['smell'] ?? [], bullets: false);
+                $data['content'][$locale]['faq'] = ContentFields::faqText($page['faq'] ?? []);
+            }
+        }
+
+        return $data;
+    }
+
+    /**
      * The note page per language without empty parts; a language with
      * nothing left goes (its page is then not shown).
      *
@@ -157,7 +171,7 @@ class ScentNoteForm
             ));
 
             $content[$locale] = [
-                'smell' => array_values(array_filter(array_map(fn (mixed $line): string => trim((string) $line), (array) ($page['smell'] ?? [])), 'strlen')),
+                'smell' => ContentFields::cleanLines($page['smell'] ?? null, "content.{$locale}.smell", 1200),
                 'character' => trim((string) ($page['character'] ?? '')),
                 'season' => trim((string) ($page['season'] ?? '')),
                 'profile' => array_map('intval', array_filter((array) ($page['profile'] ?? []), 'filled')),
@@ -166,7 +180,7 @@ class ScentNoteForm
                 'ours' => trim((string) ($page['ours'] ?? '')),
                 'pairs' => $rows('pairs', ['note', 'why']),
                 'home' => ContentFields::cleanIconRows($page['home'] ?? []),
-                'faq' => ContentFields::cleanFaq($page['faq'] ?? [], richAnswer: false),
+                'faq' => ContentFields::cleanFaq($page['faq'] ?? null, "content.{$locale}.faq", richAnswer: false),
             ];
         }
 

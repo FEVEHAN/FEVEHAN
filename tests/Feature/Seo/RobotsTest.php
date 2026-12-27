@@ -22,7 +22,7 @@ class RobotsTest extends TestCase
         $text = $response->getContent();
 
         $this->assertStringStartsWith("User-agent: *\nAllow: /\nDisallow: /", $text);
-        $this->assertStringEndsWith("\n\nSitemap: ".shop_url('sitemap.xml')."\nSitemap: ".shop_url('sitemap-tr.xml')."\nSitemap: ".shop_url('sitemap-en.xml')."\n", $text);
+        $this->assertStringEndsWith("\n\nSitemap: ".shop_url('sitemap.xml')."\nSitemap: ".shop_url('en/sitemap.xml')."\n", $text);
         $this->assertMatchesRegularExpression('/\A(User-agent: \*\nAllow: \/\n)(Disallow: \/[a-z0-9\/-]+\/\n)+\n(Sitemap: \S+\n)+\z/', $text);
     }
 

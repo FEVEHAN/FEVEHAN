@@ -112,6 +112,7 @@ class ActivityLogResource extends Resource
         return $schema->components([
             Section::make(__('Etkinlik'))
                 ->columns(['default' => 1, 'md' => 2])
+                ->columnSpanFull()
                 ->schema([
                     TextEntry::make('created_at')->label(__('Zaman'))->dateTime('d.m.Y H:i:s'),
                     TextEntry::make('user.full_name')->label(__('Kişi'))->placeholder(__('Silinmiş kullanıcı')),
@@ -133,11 +134,11 @@ class ActivityLogResource extends Resource
                     RepeatableEntry::make('rows')
                         ->hiddenLabel()
                         ->state(fn (ActivityLog $record): array => collect((array) $record->changes)
-                            ->map(fn (mixed $change, string $column): array => ['column' => ActivityDisplay::field($column), 'old' => ActivityDisplay::value($column, $change['old'] ?? null), 'new' => ActivityDisplay::value($column, $change['new'] ?? null)])
+                            ->map(fn (mixed $change, string $column): array => ['column' => ActivityDisplay::field($column), 'old' => ActivityDisplay::value($column, $change['old'] ?? null, $record->subject_type), 'new' => ActivityDisplay::value($column, $change['new'] ?? null, $record->subject_type)])
                             ->values()
                             ->all())
                         ->table([
-                            TableColumn::make(__('Neresi')),
+                            TableColumn::make(__('Neresi'))->width('16rem'),
                             TableColumn::make(__('Önce')),
                             TableColumn::make(__('Sonra')),
                         ])

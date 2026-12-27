@@ -33,24 +33,35 @@ final class SearchText
      * @var list<list<string>>
      */
     public const SYNONYMS = [
-        ['mum', 'kokulu mum', 'candle'],
-        ['sprey', 'oda spreyi', 'oda kokusu', 'spray', 'parfüm'],
-        ['difüzör', 'çubuklu difüzör', 'oda kokusu', 'koku çubuğu', 'diffuser'],
-        ['tütsü', 'buhur', 'incense', 'tütsülük'],
-        ['dolum', 'yedek', 'refill'],
-        ['hediye', 'armağan', 'gift'],
-        ['vanilya', 'vanilla'],
-        ['lavanta', 'lavender'],
-        ['sedir', 'cedar'],
-        ['gül', 'rose'],
-        ['odunsu', 'woody'],
-        ['çiçeksi', 'floral'],
-        ['isli', 'dumanlı', 'smoky'],
+        ['mum', 'kokulu mum', 'candle', 'kerze', 'duftkerze', 'kaars', 'geurkaars', 'bougie'],
+        ['sprey', 'oda spreyi', 'oda kokusu', 'spray', 'parfüm', 'raumspray', 'roomspray', 'parfum'],
+        ['difüzör', 'çubuklu difüzör', 'oda kokusu', 'koku çubuğu', 'diffuser', 'diffusor', 'geurstokjes', 'diffuseur'],
+        ['tütsü', 'buhur', 'incense', 'tütsülük', 'räucherstäbchen', 'wierook', 'encens'],
+        ['dolum', 'yedek', 'refill', 'nachfüllung', 'navulling', 'recharge'],
+        ['hediye', 'armağan', 'gift', 'geschenk', 'cadeau'],
+        ['vanilya', 'vanilla', 'vanille'],
+        ['lavanta', 'lavender', 'lavendel', 'lavande'],
+        ['sedir', 'cedar', 'zeder', 'ceder', 'cèdre'],
+        ['gül', 'rose', 'roos'],
+        ['odunsu', 'woody', 'holzig', 'houtachtig', 'boisé'],
+        ['çiçeksi', 'floral', 'blumig', 'bloemig'],
+        ['isli', 'dumanlı', 'smoky', 'rauchig', 'rokerig', 'fumé'],
     ];
 
-    private const FOLD = ['ç' => 'c', 'ğ' => 'g', 'ı' => 'i', 'ö' => 'o', 'ş' => 's', 'ü' => 'u', 'â' => 'a', 'î' => 'i', 'û' => 'u', 'é' => 'e'];
+    /**
+     * The letters a query loses, as Str::ascii() folds the stored text
+     * (Product::buildSearchText): Turkish, then German, Dutch and French.
+     */
+    /** The languages that write a label with every word large. */
+    private const TITLE_CASE = ['tr', 'en', 'de'];
 
-    /** Turkish lower case without the Turkish letters: "Çiçeksi" → "ciceksi". */
+    private const FOLD = [
+        'ç' => 'c', 'ğ' => 'g', 'ı' => 'i', 'ö' => 'o', 'ş' => 's', 'ü' => 'u', 'â' => 'a', 'î' => 'i', 'û' => 'u', 'é' => 'e',
+        'ä' => 'a', 'ß' => 'ss', 'à' => 'a', 'á' => 'a', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'ï' => 'i', 'í' => 'i', 'ô' => 'o',
+        'ó' => 'o', 'ù' => 'u', 'ú' => 'u', 'ÿ' => 'y', 'ñ' => 'n', 'œ' => 'oe', 'æ' => 'ae',
+    ];
+
+    /** Turkish lower case without the Turkish letters: "Çiçeksi" → "ciceksi"; "Räucherstäbchen" → "raucherstabchen". */
     public static function fold(string $text): string
     {
         return strtr(tr_lower($text), self::FOLD);
@@ -69,26 +80,42 @@ final class SearchText
         ));
     }
 
-    /** Words a title keeps in lower case (Turkish and English conjunctions and prepositions). */
-    private const SMALL_WORDS = ['ve', 'ile', 'için', 'veya', 'ya', 'da', 'de', 'and', 'or', 'for', 'of', 'the', 'in', 'to', 'with'];
+    /** Words a title keeps in lower case (conjunctions, prepositions and articles of the shop's languages). */
+    private const SMALL_WORDS = [
+        've', 'ile', 'için', 'veya', 'ya', 'da', 'de', 'and', 'or', 'for', 'of', 'the', 'in', 'to', 'with',
+        'und', 'oder', 'für', 'mit', 'der', 'die', 'das', 'en', 'voor', 'met', 'het', 'et', 'ou', 'pour', 'avec', 'le', 'la', 'les',
+        'du', 'des', 'au', 'aux',
+    ];
+
+    /** A conjunction or preposition in any of the languages ("ve", "and", "und"): never a spelling suggestion. */
+    public static function isSmallWord(string $word): bool
+    {
+        return in_array(self::phrase($word), array_map(self::phrase(...), self::SMALL_WORDS), true);
+    }
 
     /**
      * A search shown as a label in title case: "hediye seti" → "Hediye Seti",
-     * "mum ve difüzör" → "Mum ve Difüzör" (Turkish i and ı kept apart).
+     * "mum ve difüzör" → "Mum ve Difüzör" (Turkish i and ı kept apart on
+     * the Turkish pages only: "iris" is "İris" there and "Iris" in English).
+     * German too, whose nouns carry a capital ("Duftkerze Vanille"); Dutch
+     * and French write only the first word large ("Bougie parfumée").
      */
     public static function display(string $text): string
     {
         $words = preg_split('/\s+/u', trim($text), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $locale = app()->getLocale();
+        $turkish = $locale === 'tr';
+        $everyWord = in_array($locale, self::TITLE_CASE, true);
 
-        return implode(' ', array_map(function (string $word, int $index): string {
-            $lower = tr_lower($word);
+        return implode(' ', array_map(function (string $word, int $index) use ($turkish, $everyWord): string {
+            $lower = $turkish ? tr_lower($word) : mb_strtolower($word);
 
-            if ($index > 0 && in_array($lower, self::SMALL_WORDS, true)) {
+            if ($index > 0 && (! $everyWord || in_array($lower, self::SMALL_WORDS, true))) {
                 return $lower;
             }
 
             $first = mb_substr($lower, 0, 1);
-            $first = strtr($first, ['i' => 'İ', 'ı' => 'I']);
+            $first = $turkish ? strtr($first, ['i' => 'İ', 'ı' => 'I']) : $first;
 
             return mb_strtoupper($first).mb_substr($lower, 1);
         }, $words, array_keys($words)));

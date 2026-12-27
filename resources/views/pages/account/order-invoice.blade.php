@@ -34,13 +34,13 @@
     <section class="card stack stack--sm" aria-labelledby="inv-buyer">
       <h2 class="title-sm" id="inv-buyer">{{ __('Alıcı') }}</h2>
       <p class="text-sm">{{ $buyer }}@foreach ((array) ($billing['lines'] ?? []) as $line)<br>{{ $line }}@endforeach
-@if ($corporate && filled($billing['tax_number'] ?? null))<br>{{ trim(($billing['tax_office'] ?? '').' '.$billing['tax_number']) }}@endif</p>
+@if ($corporate && filled($billing['tax_number'] ?? null))<br>{{ trim(($billing['tax_office'] ?? '').' '.$billing['tax_number']) }}@elseif (! $corporate && filled($order->national_id))<br>{{ __('T.C. kimlik no.: :number', ['number' => \App\Support\Format::maskedIdentity($order->national_id)]) }}@endif</p>
     </section>
   </div>
   <x-table :caption="__('Fatura Kalemleri')" :columns="[__('Ürün'), __('Adet'), __('Birim Fiyat'), __('Tutar')]" :rows="$rows" :numeric="[1, 2, 3]" />
   <section class="card stack stack--md" aria-labelledby="inv-total">
     <h2 class="title-sm" id="inv-total">{{ __('Ödeme Özeti') }}</h2>
-    <x-totals :rows="$presenter->totals()" :note="__('Fiyatlara :rate KDV dâhildir; KDV tutarı :amount.', ['rate' => percent((int) config('shop.vat_rate')), 'amount' => money((int) $order->tax_total)])" />
+    <x-totals :rows="$presenter->totals(invoice: true)" :note="__('Fiyatlara :rate KDV dâhildir; KDV tutarı :amount.', ['rate' => percent((int) config('shop.vat_rate')), 'amount' => money((int) $order->tax_total)])" />
     <p class="text-sm text-secondary"><x-icon name="card" size="sm" class="icon--inline" /> {{ $presenter->paymentLine() }}</p>
   </section>
   <div class="cluster no-print"><x-button icon-start="printer" class="js-only" data-print>{{ __('Yazdır') }}</x-button><x-button variant="tertiary" :href="route('order-detail', $order)">{{ __('Siparişe Dön') }}</x-button></div>

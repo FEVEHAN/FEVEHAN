@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ServicePages\Support;
 use App\Domain\Content\SafetyNotices;
 use App\Filament\Resources\ServicePages\ServicePageSettings;
 use App\Filament\Support\CatalogRoles;
+use App\Support\Localization\Locales;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
 use Filament\Notifications\Notification;
@@ -66,7 +67,7 @@ final class NoticeActions
                 SafetyNotices::send(SafetyNotices::id($saved));
 
                 Notification::make()->success()
-                    ->title(__('Gönderim başladı'))
+                    ->title(__('Gönderim Başladı'))
                     ->body(__(':count kişiye gidiyor. Sonucu Bildirim Kayıtları’nda görebilirsiniz.', ['count' => $figures['buyers'] - $figures['sent']]))
                     ->send();
             });
@@ -93,8 +94,8 @@ final class NoticeActions
 
                 if (data_get(end($stages), 'stage.tr') !== 'Kapanış') {
                     $stages[(string) Str::uuid()] = [
-                        'stage' => ['tr' => 'Kapanış', 'en' => 'Closed'],
-                        'date' => ['tr' => date_text(now(), locale: 'tr'), 'en' => date_text(now(), locale: 'en')],
+                        'stage' => Locales::each(fn (string $locale): string => __('Kapanış', [], $locale)),
+                        'date' => Locales::each(fn (string $locale): string => date_text(now(), locale: $locale)),
                         'state' => 'complete',
                     ];
                 }
@@ -103,7 +104,7 @@ final class NoticeActions
                 $set('recalls.past', [$arguments['item'] => [...$notice, 'timeline' => $stages], ...(array) $get('recalls.past')]);
                 $component->rawState($open);
 
-                Notification::make()->success()->title(__('Duyuru kapananlara taşındı'))->body(__('Geçerli olması için sayfayı kaydedin.'))->send();
+                Notification::make()->success()->title(__('Duyuru Kapananlara Taşındı'))->body(__('Geçerli olması için sayfayı kaydedin.'))->send();
             });
     }
 

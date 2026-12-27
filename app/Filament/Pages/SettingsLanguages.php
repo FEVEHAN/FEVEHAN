@@ -2,8 +2,12 @@
 
 namespace App\Filament\Pages;
 
+use App\Domain\Content\LanguagePack;
+use App\Support\Format;
 use App\Support\Localization\Locales;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\TextInput;
@@ -91,6 +95,57 @@ class SettingsLanguages extends SettingsPage
         ];
     }
 
+    /**
+     * “Hazır Çevirileri Yükle”: the ready translations of the stored content
+     * (App\Domain\Content\LanguagePack) for the languages that have a pack.
+     * Only empty fields are written, so it may be run again after new
+     * content arrives; what the staff wrote in a language is never touched.
+     *
+     * @return list<Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('importPacks')
+                ->label(__('Hazır Çevirileri Yükle'))
+                ->icon(Heroicon::OutlinedArrowDownTray)
+                ->color('gray')
+                ->visible(fn (): bool => LanguagePack::available() !== [])
+                ->schema([
+                    CheckboxList::make('codes')
+                        ->label(__('Diller'))
+                        ->options(fn (): array => collect(LanguagePack::available())->mapWithKeys(fn (string $code): array => [$code => Locales::turkishName($code)])->all())
+                        ->default(fn (): array => LanguagePack::available())
+                        ->required(),
+                ])
+                ->modalHeading(__('Hazır Çevirileri Yükle'))
+                ->modalDescription(__('Sayfaların, yasal metinlerin, kategorilerin, ürünlerin ve kampanyaların hazır çevirileri seçtiğiniz dillerin boş alanlarına yazılır. Dolu alanlara dokunulmaz; Türkçesi sonradan değişmiş bir metin atlanır, onu kaydın kendi formundan çevirirsiniz.'))
+                ->modalSubmitActionLabel(__('Yükle'))
+                ->action(function (array $data): void {
+                    abort_unless(static::canAccess(), 403);
+
+                    $lines = [];
+                    $failed = [];
+
+                    foreach (array_intersect((array) ($data['codes'] ?? []), LanguagePack::available()) as $code) {
+                        $result = LanguagePack::import($code);
+                        $lines[] = __(':language: :filled alan yazıldı, :kept alan zaten doluydu.', [
+                            'language' => Locales::turkishName($code),
+                            'filled' => Format::number($result['filled']),
+                            'kept' => Format::number($result['kept']),
+                        ]);
+                        $failed = [...$failed, ...$result['failed']];
+                    }
+
+                    Notification::make()->success()->title(__('Hazır Çeviriler Yüklendi'))->body(implode(' ', $lines))->send();
+
+                    if ($failed !== []) {
+                        Notification::make()->warning()->persistent()->title(__('Yazılamayan Kayıtlar'))->body(implode(' ', array_slice($failed, 0, 5)))->send();
+                    }
+                }),
+        ];
+    }
+
     /** @return list<string> */
     private static function savedCodes(): array
     {
@@ -130,7 +185,9 @@ class SettingsLanguages extends SettingsPage
 
     /**
      * A new language needs its routes: the route cache is rebuilt so the
-     * addresses exist (they answer 404 until the language is on).
+     * addresses exist (they answer 404 until the language is on). The
+     * service worker and the manifests follow the languages by themselves
+     * (App\Domain\Seo\WebApp): no file of the site is rewritten here.
      */
     protected function afterSave(): void
     {
@@ -142,11 +199,6 @@ class SettingsLanguages extends SettingsPage
 
             if ($cached) {
                 Artisan::call('route:cache');
-            }
-
-            /* The service worker, the offline pages and the manifests follow the languages that are on. */
-            if (! app()->runningUnitTests() && is_file(public_path('build/manifest.json'))) {
-                Artisan::call('pwa:build');
             }
         } catch (Throwable $exception) {
             report($exception);

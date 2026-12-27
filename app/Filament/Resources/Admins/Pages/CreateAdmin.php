@@ -4,7 +4,9 @@ namespace App\Filament\Resources\Admins\Pages;
 
 use App\Enums\UserRole;
 use App\Filament\Resources\Admins\AdminResource;
+use App\Models\User;
 use Filament\Resources\Pages\CreateRecord;
+use Illuminate\Database\Eloquent\Model;
 
 class CreateAdmin extends CreateRecord
 {
@@ -31,6 +33,19 @@ class CreateAdmin extends CreateRecord
             'email_verified_at' => now(),
             'password_changed_at' => now(),
         ];
+    }
+
+    /**
+     * is_admin and role are not fillable (decision 0190): written here on purpose.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    protected function handleRecordCreation(array $data): Model
+    {
+        $user = new User;
+        $user->forceFill($data)->save();
+
+        return $user;
     }
 
     protected function getRedirectUrl(): string

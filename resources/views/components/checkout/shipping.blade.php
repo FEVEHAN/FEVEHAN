@@ -6,7 +6,8 @@
     radio: the summary's shipping row and total follow the choice (js/fields.js, data-checkout); Livewire:
     wire:model.live="shippingMethod" lands on the radios. Gift wrap (gift_wrap) opens the note card
     (gift_message, x-gift-note), the delivery day (days: x-day-picker; "Başka Gün" opens delivery_date
-    between date-min and date-max) and the digital gift receipt (gift_receipt_email).
+    between date-min and date-max) and the digital gift receipt (gift_receipt_email). season: the note
+    card's (x-gift-note): the shop's by default, false for none.
 --}}
 @props([
     'methods' => [],
@@ -19,16 +20,15 @@
     'days' => [],
     'dateMin' => null,
     'dateMax' => null,
+    'season' => null,
 ])
 @php
     $control = $attributes->whereStartsWith(['wire:model', 'x-model', 'wire:change']);
     $bag = $errors ?? null;
-    $hasOld = (old() ?? []) !== [];
     $methods = collect($methods)->values();
     $selected = (string) old('shipping_method', $value ?? $methods->first()['value'] ?? '');
     $pickup = $methods->contains(fn (array $method): bool => $method['value'] === 'pickup');
     $point = (string) old('pickup_point', '');
-    $giftWrap = $hasOld ? old('gift_wrap') !== null : (bool) $giftWrap;
     $day = old('delivery_day');
     $checkedDay = $day === null ? 0 : (int) collect($days)->search(fn (array $item): bool => (string) $item['value'] === (string) $day);
 @endphp
@@ -47,7 +47,7 @@
 @endif
 @if ($pickupStores !== [])
 <div class="pickup-panel pickup-panel--store">
-<x-field :label="__('Mağaza')" id="pickup-store" name="pickup_store" :tip="__('Hazır olunca e-posta ve kod gelir; siparişiniz mağazada :days gün bekler. Teslim alırken kodu ve kimliğinizi gösterin.', ['days' => \App\Domain\Orders\StorePickup::holdDays()])" :error="$bag?->first('pickup_store') ?: null"><select class="select" id="pickup-store" name="pickup_store" data-required-if="shipping_method=store">
+<x-field :label="__('Mağaza')" id="pickup-store" name="pickup_store" :tip="trans_choice('{1} Hazır olunca e-posta ve kod gelir; siparişiniz mağazada :days gün bekler. Teslim alırken kodu ve kimliğinizi gösterin.|[0,*] Hazır olunca e-posta ve kod gelir; siparişiniz mağazada :days gün bekler. Teslim alırken kodu ve kimliğinizi gösterin.', (int) (\App\Domain\Orders\StorePickup::holdDays()), ['days' => \App\Domain\Orders\StorePickup::holdDays()])" :error="$bag?->first('pickup_store') ?: null"><select class="select" id="pickup-store" name="pickup_store" data-required-if="shipping_method=store">
 <option value="">{{ __('Mağaza Seçin') }}</option>
 @foreach ($pickupStores as $storeValue => $storeLabel)
 <option value="{{ $storeValue }}" @selected((string) $storeValue === (string) old('pickup_store', ''))>{{ $storeLabel }}</option>
@@ -57,9 +57,9 @@
 @endif
 <div class="buy-box__extras">
 <div class="personalize">
-<x-choice :label="__('Hediye Paketi')" name="gift_wrap" :checked="$giftWrap" :hint="__('Ücretsiz')" :tip="__('Pakete fiyat ve fatura konmaz, fatura e-postayla gönderilir.')" input-class="personalize__toggle" />
+<x-choice :label="__('Hediye Paketi')" name="gift_wrap" :checked="(bool) $giftWrap" sent-with="shipping_method" :hint="__('Ücretsiz')" :tip="__('Pakete fiyat ve fatura konmaz, fatura e-postayla gönderilir.')" input-class="personalize__toggle" />
 <div class="personalize__fields">
-<x-gift-note id="gift-message" name="gift_message" :value="old('gift_message', $giftMessage) ?? ''" :rows="2" />
+<x-gift-note id="gift-message" name="gift_message" :value="old('gift_message', $giftMessage) ?? ''" :rows="2" :season="$season" />
 @if ($days !== [])
 <x-day-picker name="delivery_day" :days="$days" :legend="__('Teslim Günü')" :checked="$checkedDay" />
 <div class="day-picker__other">

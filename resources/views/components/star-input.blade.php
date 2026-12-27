@@ -16,9 +16,11 @@
     $error ??= FormMarkup::error($name, $errors ?? null);
     [$rootAttributes, $controlAttributes] = FormMarkup::split($attributes);
     $rest = Attributes::tail($rootAttributes->except('class'));
+    /* Written out for the same reason as the set's places: every language finds its five lines. */
+    $names = [1 => __('1 yıldız'), 2 => __('2 yıldız'), 3 => __('3 yıldız'), 4 => __('4 yıldız'), 5 => __('5 yıldız')];
 @endphp
 @if ($legend !== false)
 <fieldset class="{{ Attributes::classes($rootAttributes, ['fieldset']) }}"{{ Attributes::of(['role' => filled($error) ? 'radiogroup' : null, 'aria-invalid' => filled($error) ? 'true' : null]) }}{{ $rest }}><legend class="{{ $hideLegend ? 'visually-hidden' : 'fieldset__legend' }}">{{ $legend }}</legend><div class="star-input">@else
 <div class="{{ Attributes::classes($rootAttributes, ['star-input']) }}"{{ $rest }}>@endif
-@foreach (range(1, 5) as $stars)<input{{ Attributes::of(['class' => 'star-input__input', 'type' => 'radio', 'name' => $name, 'id' => "{$prefix}-{$stars}", 'value' => $stars, 'checked' => $value !== false && $value !== null && (int) $value === $stars]) }}{{ Attributes::tail($controlAttributes) }}><label class="star-input__label" for="{{ $prefix }}-{{ $stars }}"><x-icon name="star" /><span class="visually-hidden">{{ __($stars.' yıldız') }}</span></label>@endforeach
+@foreach (range(1, 5) as $stars)<input{{ Attributes::of(['class' => 'star-input__input', 'type' => 'radio', 'name' => $name, 'id' => "{$prefix}-{$stars}", 'value' => $stars, 'checked' => $value !== false && $value !== null && (int) $value === $stars]) }}{{ Attributes::tail($controlAttributes) }}><label class="star-input__label" for="{{ $prefix }}-{{ $stars }}"><x-icon name="star" /><span class="visually-hidden">{{ $names[$stars] }}</span></label>@endforeach
 </div>@if ($legend !== false)</fieldset>@endif

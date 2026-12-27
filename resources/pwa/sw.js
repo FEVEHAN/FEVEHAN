@@ -21,10 +21,10 @@
  *
  * Updates: a new worker installs and waits. The page shows "Yeni sürüm hazır";
  * "Yenile" posts {type: 'SKIP_WAITING'}, the worker activates and the page
- * reloads once (js/enhance.js). `php artisan pwa:build` (run after
- * `vite build`) writes public/sw.js from this template: VERSION from a hash
- * of this file and the precached files, the precache list from the Vite
- * manifest and NETWORK_ONLY from the private routes.
+ * reloads once (js/enhance.js). Laravel answers /sw.js from this template
+ * (App\Domain\Seo\WebApp): VERSION from a hash of this file and the
+ * precached files, the precache list from the Vite manifest and
+ * NETWORK_ONLY from the private routes.
  */
 const VERSION = '__VERSION__';
 const PRECACHE = `precache-${VERSION}`;
@@ -43,7 +43,7 @@ const PRECACHE_URLS = __PRECACHE_URLS__;
 // Second safety net: personal or payment pages are never stored, even if a
 // response says public by mistake (the private routes, Turkish and English).
 const NETWORK_ONLY = [
-  /* routes:start (php artisan pwa:build writes this from the private routes) */
+  /* routes:start (written from the private routes when /sw.js is asked for) */
   __NETWORK_ONLY__,
   /* routes:end */
   // Logout and the Livewire endpoint have no page of their own.
@@ -54,7 +54,9 @@ const VERSIONED = /^\/build\/assets\/.+-[A-Za-z0-9_-]{8}\.(css|js|svg|woff2)$/;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(PRECACHE).then((cache) => cache.addAll(PRECACHE_URLS.map((url) => new Request(url, { cache: 'reload' }))))
+    // Without cookies: these pages are nobody's own, and a request with the session cookie
+    // would write the older session back over the visitor's first add to cart (decision 0186).
+    caches.open(PRECACHE).then((cache) => cache.addAll(PRECACHE_URLS.map((url) => new Request(url, { cache: 'reload', credentials: 'omit' }))))
   );
   // The new worker waits; the page decides when to switch (SKIP_WAITING).
 });

@@ -13,8 +13,10 @@
     ? __('Değişim ürününüz paketiniz kuryeye verildiği gün kargoya verilir; iadenin depomuza ulaşmasını beklemezsiniz.')
     : __('Değişim ürününüz paketiniz şubede okutulduğu gün kargoya verilir; iadenin depomuza ulaşmasını beklemezsiniz.') }}</x-mail.paragraph>
 @endif
-<x-mail.button :href="route('return-detail', $returnRequest)">{{ __('İadeyi Takip Et') }}</x-mail.button>
+<x-mail.button :href="$trackUrl">{{ __('İadeyi Takip Et') }}</x-mail.button>
 @if ($hasCode && ! $pickup)
-<x-mail.paragraph muted small>{{ __('Son gönderim tarihi geçerse hesabınızdan yeni kod alabilirsiniz.') }}</x-mail.paragraph>
+<x-mail.paragraph muted small>{{ $hasAccount
+    ? __('Son gönderim tarihi geçerse hesabınızdan yeni kod alabilirsiniz.')
+    : __('Son gönderim tarihi geçerse bu e-postayı yanıtlayın; size yeni kod gönderelim.') }}</x-mail.paragraph>
 @endif
 @endsection

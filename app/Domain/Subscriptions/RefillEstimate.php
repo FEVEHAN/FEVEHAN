@@ -33,7 +33,7 @@ final readonly class RefillEstimate
     public function leftText(): string
     {
         return $this->daysLeft() > 0
-            ? __('Tahminen :count gün kaldı', ['count' => $this->daysLeft()])
+            ? trans_choice('Tahminen :count gün kaldı', $this->daysLeft(), ['count' => $this->daysLeft()])
             : __('Tahminen bitti');
     }
 
@@ -44,13 +44,13 @@ final readonly class RefillEstimate
         $product = $this->product();
 
         if ($product->type === ProductType::Incense) {
-            return __(':size, günde bir çubukla yaklaşık :days gün; :ago gün önce teslim edildi.', ['size' => $size, 'days' => $this->lifetime, 'ago' => $this->used]);
+            return trans_choice(':size, günde bir çubukla yaklaşık :days gün; :ago gün önce teslim edildi.', $this->used, ['size' => $size, 'days' => $this->lifetime, 'ago' => $this->used]);
         }
 
         $burn = (string) $product->burn_time;
 
         return $product->type === ProductType::Refill
-            ? __(':size dolum yaklaşık :burn kokar; :ago gün önce teslim edildi.', ['size' => $size, 'burn' => $burn, 'ago' => $this->used])
-            : __(':size difüzör yaklaşık :burn kokar; :ago gün önce teslim edildi.', ['size' => $size, 'burn' => $burn, 'ago' => $this->used]);
+            ? trans_choice(':size dolum yaklaşık :burn kokar; :ago gün önce teslim edildi.', $this->used, ['size' => $size, 'burn' => $burn, 'ago' => $this->used])
+            : trans_choice(':size difüzör yaklaşık :burn kokar; :ago gün önce teslim edildi.', $this->used, ['size' => $size, 'burn' => $burn, 'ago' => $this->used]);
     }
 }

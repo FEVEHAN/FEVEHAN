@@ -68,7 +68,7 @@ class ProductTypeSelectTest extends TestCase
         $delete = TestAction::make('deleteProductType')->schemaComponent('general.product_type_id');
         $page = Livewire::test(EditProduct::class, ['record' => $product->getKey()]);
 
-        $page->callAction($delete)->assertNotified('Tür silinemedi.');
+        $page->callAction($delete)->assertNotified('Tür Silinemedi');
         $this->assertSame(1, ProductTypeOption::query()->where('key', ProductType::RoomSpray->value)->count());
 
         $page->fillForm(['product_type_id' => $unused->getKey()])->callAction($delete)->assertNotified('Tür silindi.');

@@ -6,9 +6,11 @@ use App\Domain\Analytics\Ga4;
 use App\Domain\Auth\SignInRecorder;
 use App\Domain\Cart\CartLine;
 use App\Domain\Cart\CartService;
+use App\Domain\Checkout\TypedFields;
 use App\Domain\Orders\ConfirmOrder;
 use App\Domain\Orders\DeliveryPlan;
 use App\Domain\Orders\OrderAccess;
+use App\Domain\Orders\OrderAddOns;
 use App\Domain\Orders\OrderException;
 use App\Domain\Orders\OrderReservations;
 use App\Domain\Orders\PlaceOrder;
@@ -17,6 +19,7 @@ use App\Domain\Payments\CardPayment;
 use App\Domain\Payments\Installments;
 use App\Domain\Payments\PaymentException;
 use App\Domain\Product\WishlistService;
+use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod as PaymentMethodType;
 use App\Enums\PaymentStatus;
 use App\Events\CheckoutStarted;
@@ -31,6 +34,7 @@ use App\Models\PaymentMethod;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -51,11 +55,13 @@ class CheckoutController extends Controller
 
     public function __construct(private CartService $cart) {}
 
-    public function show(Request $request): View|RedirectResponse
+    public function show(Request $request, TypedFields $typedFields): View|RedirectResponse
     {
         if ($this->cart->isEmpty()) {
             return redirect()->route('cart');
         }
+
+        $typedFields->restore($request);
 
         $user = $request->user();
 
@@ -144,14 +150,22 @@ class CheckoutController extends Controller
     /**
      * The confirmation: only for the session that placed the order, its
      * owner or the bank's signed way back; anyone else gets 404. A card
-     * order still waiting for the bank shows the waiting state.
+     * order still waiting for the bank shows the waiting state. An order
+     * cancelled since says so: its owner gets the order's own page, a
+     * visitor without an account what happened to the money. added, refused:
+     * the payment for one more product the bank's page returned from.
      */
-    public function complete(Request $request, Order $order): View|RedirectResponse
+    public function complete(Request $request, Order $order, OrderAddOns $addOns): View|RedirectResponse
     {
-        abort_unless(OrderAccess::allows($request, $order), 404);
+        if (! OrderAccess::allows($request, $order)) {
+            abort_unless(OrderAccess::hasExpiredLink($request), 404);
+
+            return OrderAccess::lookUp($order);
+        }
 
         if ($request->hasValidSignature()) {
             OrderAccess::remember($request, $order);
+            OrderAccess::keepSignedAcrossLanguages($request, 'order-confirmation', ['order' => $order] + Arr::only($request->query(), ['added', 'refused']));
         }
 
         $order->loadMissing(['items.product', 'items.variant', 'payments', 'user']);
@@ -166,14 +180,24 @@ class CheckoutController extends Controller
             return view('pages.checkout.payment-waiting', ['order' => $order]);
         }
 
+        $isOwner = $request->user() !== null && (int) $request->user()->getKey() === (int) $order->user_id;
+
+        if ($order->status === OrderStatus::Cancelled) {
+            return $isOwner
+                ? redirect()->route('order-detail', $order)
+                : view('pages.checkout.order-cancelled', ['order' => $order]);
+        }
+
         $user = $order->user;
-        $sameSession = $request->user() === null || (int) $request->user()->getKey() === (int) $order->user_id;
+        $sameSession = $request->user() === null || $isOwner;
         $newAccount = (bool) $order->getAttribute('account_created') && $user instanceof User && ! $user->hasPassword() && $sameSession;
 
         return view('pages.checkout.order-confirmation', [
             'order' => $order,
-            'transfer' => $order->payment_method === PaymentMethodType::BankTransfer && $order->payment_status !== PaymentStatus::Paid,
+            'transfer' => $order->payment_method === PaymentMethodType::BankTransfer && $order->payment_status === PaymentStatus::Pending,
             'newAccount' => $newAccount,
+            'addOn' => $addOns->offer($order),
+            'addOnResult' => $addOns->result($order, (int) $request->query('added', '0'), (int) $request->query('refused', '0')),
         ]);
     }
 
@@ -216,6 +240,9 @@ class CheckoutController extends Controller
         $net = max(0, $base - $totals->pointsValue);
         $shipping = $physical ? $totals->shipping : 0;
         $cart = $this->cart->cart();
+        $addresses = $user !== null
+            ? Address::query()->where('user_id', $user->getKey())->with(['city', 'district', 'place'])->orderByDesc('is_default')->latest('id')->get()
+            : collect();
 
         return [
             'lines' => $lines,
@@ -235,7 +262,8 @@ class CheckoutController extends Controller
             'dateMax' => $plan->dateMax(),
             'installments' => Installments::plans($net, Installments::cap($lines->pluck('productId'))),
             'cod' => PlaceOrder::allowsCashOnDelivery($lines, $net + $shipping + (int) config('shop.cod_fee')),
-            'addresses' => $user !== null ? Address::query()->where('user_id', $user->getKey())->with(['city', 'district', 'place'])->orderByDesc('is_default')->latest('id')->get() : collect(),
+            'addresses' => $addresses,
+            'billingAddress' => $addresses->firstWhere('is_billing_default', true),
             'cards' => $user !== null ? PaymentMethod::query()->where('user_id', $user->getKey())->orderByDesc('is_default')->latest('id')->get() : collect(),
             'giftWrap' => (bool) ($cart?->gift_wrap ?? false),
             'giftMessage' => (string) ($cart?->gift_message ?? ''),

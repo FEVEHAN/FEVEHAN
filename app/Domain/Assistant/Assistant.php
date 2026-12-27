@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Support\Format;
+use App\Support\Localization\Locales;
 use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
 
@@ -63,7 +64,7 @@ final class Assistant
 
     public function answer(string $question, ?User $user): Reply
     {
-        $lower = Format::lower($question);
+        $lower = self::lower($question);
         $words = Words::of($question);
 
         if (($emergency = Topics::emergency($lower)) !== null) {
@@ -74,7 +75,7 @@ final class Assistant
             return $this->order(strtoupper($number[0]), $user);
         }
 
-        if ($this->mentions($lower, self::PERSON)) {
+        if ($this->mentions($lower, Lexicon::with('person', self::PERSON))) {
             return $this->handOver('other', $user);
         }
 
@@ -82,7 +83,7 @@ final class Assistant
             return $faq;
         }
 
-        if ($this->mentions($lower, self::ACCOUNT) || ($this->mentions($lower, self::SHIPMENT) && $this->mentions($lower, self::WHEREABOUTS))) {
+        if ($this->mentions($lower, Lexicon::with('account', self::ACCOUNT)) || ($this->mentions($lower, Lexicon::with('shipment', self::SHIPMENT)) && $this->mentions($lower, Lexicon::with('whereabouts', self::WHEREABOUTS)))) {
             return $this->handOver($this->accountTopic($lower), $user);
         }
 
@@ -91,7 +92,7 @@ final class Assistant
         }
 
         foreach (self::TOPICS as $topic => $triggers) {
-            if ($this->mentions($lower, $triggers)) {
+            if ($this->mentions($lower, Lexicon::with($topic, $triggers))) {
                 return match ($topic) {
                     'return' => $this->returns(),
                     'gift' => $this->gifts(),
@@ -103,6 +104,15 @@ final class Assistant
         return $this->fromFaq($words, self::FAQ_SHARE)
             ?? $this->fromProducts($words)
             ?? (($broad = Topics::broad($lower)) !== null ? Topics::answer($broad) : $this->unknown());
+    }
+
+    /**
+     * The question in small letters, the way its language writes them: the
+     * Turkish “I” is “ı”, everywhere else it is “i” (“Invoice”, “Incense”).
+     */
+    private static function lower(string $text): string
+    {
+        return app()->getLocale() === Locales::DEFAULT ? Format::lower($text) : mb_strtolower($text);
     }
 
     /** The first message of every conversation. */
@@ -169,7 +179,7 @@ final class Assistant
         $days = (int) config('shop.return_days');
 
         return Reply::tagged(tagged(
-            __('Teslimden itibaren :days gün içinde Hesabım › Siparişlerim’den iade talebi oluşturun; iade kodu e-postanıza gelir, paketi kodla kargo şubesine bırakırsınız. İade kargosu ücretsizdir. <0>Kargo ve İade</0>', ['days' => $days]),
+            trans_choice('{1} Teslimden itibaren :days gün içinde Hesabım › Siparişlerim’den iade talebi oluşturun; iade kodu e-postanıza gelir, paketi kodla kargo şubesine bırakırsınız. İade kargosu ücretsizdir. <0>Kargo ve İade</0>|[0,*] Teslimden itibaren :days gün içinde Hesabım › Siparişlerim’den iade talebi oluşturun; iade kodu e-postanıza gelir, paketi kodla kargo şubesine bırakırsınız. İade kargosu ücretsizdir. <0>Kargo ve İade</0>', (int) $days, ['days' => $days]),
             ['<a href="'.e(route('shipping-returns')).'#sr-return">'],
         ), note: __('Kaynak: Kargo ve İade sayfası.'));
     }
@@ -210,7 +220,11 @@ final class Assistant
 
     /**
      * The FAQ answer whose question shares most of the question's words,
-     * when it shares at least the given part of them.
+     * when it shares at least the given part of them. “The same question”
+     * (FAQ_CLOSE) holds both ways: the FAQ question's own words must be in
+     * the visitor's too, so “How do I return a product?” is not “Which
+     * products cannot be returned?” (the word that turns it round is
+     * missing).
      *
      * @param  list<string>  $words
      */
@@ -227,12 +241,16 @@ final class Assistant
                 $inQuestion = Words::overlap($words, $asked);
                 $inAnswer = Words::overlap(array_values(array_filter($words, fn (string $word): bool => ! Words::any($word, $asked))), $answered);
 
-                return ['item' => $item, 'asked' => $inQuestion, 'score' => 2 * $inQuestion + $inAnswer];
+                return ['item' => $item, 'asked' => $inQuestion, 'score' => 2 * $inQuestion + $inAnswer, 'covered' => Words::overlap($asked, $words) / max(1, count($asked))];
             })
             ->sortByDesc('score')
             ->first();
 
         if ($best === null || $best['asked'] < 2 || $best['score'] < 2 * $share * count($words)) {
+            return null;
+        }
+
+        if ($share >= self::FAQ_CLOSE && $best['covered'] < $share) {
             return null;
         }
 
@@ -254,7 +272,7 @@ final class Assistant
     private function fromProducts(array $words): ?Reply
     {
         $hits = collect($words)
-            ->filter(fn (string $word): bool => mb_strlen($word) >= 3 && ! str_starts_with($word, 'koku'))   // every product has a scent
+            ->filter(fn (string $word): bool => mb_strlen($word) >= 3 && ! str_starts_with($word, 'koku') && ! in_array($word, ['scent', 'scents', 'scented', 'fragrance'], true))   // every product has a scent
             ->take(8)
             ->reduce(function (Collection $scores, string $word): Collection {
                 $found = $this->search($word);
@@ -291,7 +309,7 @@ final class Assistant
     /** The ids of the products with this word, or with its stem. @return Collection<int, int> */
     private function search(string $word): Collection
     {
-        $word = Format::lower($word);
+        $word = self::lower($word);
 
         foreach (array_unique([mb_strlen($word), mb_strlen($word) - 2, mb_strlen($word) - 3]) as $length) {
             if ($length < 3 || ($length < mb_strlen($word) && $length < 4)) {
@@ -318,8 +336,8 @@ final class Assistant
     private function accountTopic(string $lower): string
     {
         return match (true) {
-            $this->mentions($lower, ['iade', 'param$', 'paramı', 'refund', 'return']) => 'return',
-            $this->mentions($lower, ['fatura', 'ödeme', 'invoice', 'payment']) => 'payment',
+            $this->mentions($lower, Lexicon::with('refund', ['iade', 'param$', 'paramı', 'refund', 'return'])) => 'return',
+            $this->mentions($lower, Lexicon::with('payment', ['fatura', 'ödeme', 'invoice', 'payment'])) => 'payment',
             default => 'order',
         };
     }

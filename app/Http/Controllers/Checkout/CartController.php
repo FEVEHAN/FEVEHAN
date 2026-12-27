@@ -6,12 +6,14 @@ use App\Domain\Cart\CartException;
 use App\Domain\Cart\CartLine;
 use App\Domain\Cart\CartService;
 use App\Domain\Catalog\HomeShowcase;
+use App\Domain\Checkout\TypedFields;
 use App\Domain\Product\RecentlyViewed;
 use App\Domain\Product\WishlistService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Checkout\CartUpdateRequest;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\View\Components\Support\FormMarkup;
 use App\View\Storefront;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -33,7 +35,7 @@ class CartController extends Controller
     /** Lines taken out, kept for “Geri Al” until the page is left: token => line. */
     public const REMOVED_KEY = 'cart.removed';
 
-    public function __construct(private CartService $cart) {}
+    public function __construct(private CartService $cart, private TypedFields $typedFields) {}
 
     public function show(Request $request, Storefront $storefront, HomeShowcase $showcase, RecentlyViewed $recent): View
     {
@@ -57,7 +59,7 @@ class CartController extends Controller
             'cartModel' => $this->cart->cart(),
             'removed' => $removed,
             'samples' => $this->samples(),
-            'selectedSamples' => $this->cart->samples(),
+            'selectedSamples' => FormMarkup::sent('gift_message') ? (array) $request->old('samples') : $this->cart->samples(),
             'recommendations' => $this->cart->recommendations(4),
             'service' => $this->cart,
         ]);
@@ -160,6 +162,9 @@ class CartController extends Controller
             return $this->removeDiscount($request);
         }
 
+        /* Applied or refused, the page comes back with what was typed in it. */
+        $request->merge($this->typedFields->read($request));
+
         $data = $request->validate(
             ['coupon_code' => ['required', 'string', 'max:40']],
             ['coupon_code.*' => __('İndirim kodunu ya da hediye kartı kodunu yazın.')],
@@ -171,13 +176,13 @@ class CartController extends Controller
             throw ValidationException::withMessages(['coupon_code' => $exception->getMessage()]);
         }
 
-        $status = __('Kod uygulandı: :effect.', ['effect' => $label]);
+        $status = __('Kod uygulandı: :effect.', ['effect' => rtrim($label, '.')]);
 
         if ($request->expectsJson()) {
             return response()->json(['status' => $status, 'total' => money($this->cart->totals()->total)]);
         }
 
-        return redirect()->to($this->back($request), 303)->with('status', $status);
+        return $this->returnTyped($request)->with('status', $status);
     }
 
     public function removeDiscount(Request $request): RedirectResponse|JsonResponse
@@ -190,7 +195,7 @@ class CartController extends Controller
             return response()->json(['status' => $status, 'total' => money($this->cart->totals()->total)]);
         }
 
-        return redirect()->to($this->back($request), 303)->with('status', $status);
+        return $this->returnTyped($request)->with('status', $status);
     }
 
     /** “Bu siparişte kullan” on its own (the switch posts the cart form; this is its no-JavaScript address). */
@@ -261,6 +266,15 @@ class CartController extends Controller
             ->orderByDesc('sales_90d')
             ->limit(4)
             ->get();
+    }
+
+    /** Back to the page the code box is on, with what was typed in its form. */
+    private function returnTyped(Request $request): RedirectResponse
+    {
+        $typed = $this->typedFields->read($request);
+        $response = redirect()->to($this->back($request), 303);
+
+        return $typed === [] ? $response : $response->withInput($typed);
     }
 
     /** Back to the page the box sits on: the cart or the checkout. */

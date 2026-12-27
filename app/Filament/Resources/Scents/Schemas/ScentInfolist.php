@@ -24,7 +24,7 @@ class ScentInfolist
                         TextEntry::make('name_tr')->label(__('Ad (Türkçe)'))->state(fn (Scent $record): string => (string) $record->translate('name', 'tr')),
                         ...Fields::otherLanguageEntries('name', __('Ad')),
                         TextEntry::make('family')->label(__('Koku'))->state(fn (Scent $record): ?string => $record->scentFamily?->translate('name', 'tr'))->placeholder(__('Yok')),
-                        IconEntry::make('is_active')->label(__('Sayfası yayında'))->boolean(),
+                        IconEntry::make('is_active')->label(__('Sayfası Yayında'))->boolean(),
                         TextEntry::make('lead')->label(__('Giriş Cümlesi'))->placeholder(__('Yok'))->columnSpanFull(),
                     ]),
                 Section::make(__('Bu Koleksiyonun Ürünleri'))

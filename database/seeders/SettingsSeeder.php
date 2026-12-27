@@ -9,13 +9,12 @@ use Illuminate\Database\Seeder;
 
 /**
  * Panel settings and important days (data.py › SEASON, MEGA,
- * POPULAR_SEARCHES, GIFT_MESSAGES, GIFT_QUICK, OCCASIONS).
+ * POPULAR_SEARCHES, OCCASIONS).
  *
  * season: {name: {tr, en}, day, last_order, cutoff, label_last};
  * announcement: true for the default line, a text (or {tr, en}) replaces it;
  * mega: {layout, counts, promo, products: {category slug: [product slugs]}};
- * popular_searches: Turkish search words (translation keys);
- * gift_messages: {occasions: [{key, name, messages}], quick: [keys]}.
+ * popular_searches: Turkish search words (translation keys).
  */
 class SettingsSeeder extends Seeder
 {

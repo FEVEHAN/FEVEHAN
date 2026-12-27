@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Domain\Catalog\FilterPath;
+use App\Domain\Orders\OrderAccess;
 use App\Enums\ProductType;
 use App\Models\GiftCard;
 use App\Models\GiftReceipt;
@@ -28,24 +29,27 @@ class GiftLinkController
     /**
      * The gift card (pages_promo.py › gift_card_view): the card and the
      * sender's note first, the code under them, how to use it, then the
-     * best-loved products the card covers.
+     * best-loved products what is left on it covers. A card that is closed,
+     * ran out or was spent says so instead, without its code.
      */
     public function giftCard(Request $request, Storefront $storefront): View
     {
         $this->ensureSigned($request);
 
-        $card = GiftCard::query()
-            ->where('token', (string) $request->query('t'))
-            ->where('is_active', true)
-            ->firstOrFail();
+        $card = GiftCard::query()->where('token', (string) $request->query('t'))->firstOrFail();
 
-        $amount = (int) $card->initial_amount;
-        $spend = $card->isUsable() ? (int) $card->balance : $amount;
+        OrderAccess::keepSignedAcrossLanguages($request, 'gift-card-view', ['t' => $card->token]);
+
+        if (! $card->isUsable()) {
+            return view('pages.public.gift-card-closed', ['card' => $card]);
+        }
+
+        $spend = (int) $card->balance;
         $category = $storefront->categories()->first();
 
         return view('pages.public.gift-card-view', [
             'card' => $card,
-            'amount' => $amount,
+            'amount' => (int) $card->initial_amount,
             'spend' => $spend,
             'picks' => $this->picksWithin($spend),
             'giftCardUrl' => $storefront->giftCard()?->url,
@@ -66,6 +70,8 @@ class GiftLinkController
             ->with('order')
             ->where('token', (string) $request->query('t'))
             ->firstOrFail();
+
+        OrderAccess::keepSignedAcrossLanguages($request, 'gift-receipt', ['t' => $receipt->token]);
 
         /* The way to change or return it (GiftReturnController) opens from this signed page only. */
         $request->session()->put(GiftReturnController::SESSION_KEY, (int) $receipt->getKey());

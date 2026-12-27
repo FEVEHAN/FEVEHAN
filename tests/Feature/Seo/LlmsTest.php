@@ -53,11 +53,14 @@ class LlmsTest extends MirrorPagesTestCase
             '',
             '## English',
             '',
+            'Home fragrance, candles and incense: scented candles, room sprays, reed diffusers, incense and gift sets. Shipped from Türkiye. A Markdown copy of every page is published at the same address with index.md added. Prices include VAT and are in Turkish lira.',
+            '',
             '- [Test Page]('.shop_url('en/assets/seo-test/mirror/test/index.md').'): Test page description.',
             '',
             '## Ek',
             '',
             '- [Tüm içerik tek dosyada]('.shop_url('llms-full.txt').'): bu sayfaların Markdown metinleri art arda',
+            '- [All content in one file]('.shop_url('llms-full.txt').'): the Markdown text of these pages, one after another',
             '',
         ]), $response->getContent());
     }
@@ -69,7 +72,7 @@ class LlmsTest extends MirrorPagesTestCase
         $response->assertOk()->assertHeader('Content-Type', 'text/plain; charset=utf-8');
 
         $this->assertSame(
-            '# '.config('shop.brand').": tüm içerik\n\n".trim(self::turkishMarkdown())."\n\n---\n\n".trim(self::englishMarkdown())."\n",
+            '# '.config('shop.brand').": tüm içerik · all content\n\n".trim(self::turkishMarkdown())."\n\n---\n\n".trim(self::englishMarkdown())."\n",
             $response->getContent(),
         );
     }

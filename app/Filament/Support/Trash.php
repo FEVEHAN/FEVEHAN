@@ -33,7 +33,7 @@ final class Trash
             } catch (ValidationException $exception) {
                 Notification::make()
                     ->danger()
-                    ->title(__('Geri yüklenemedi'))
+                    ->title(__('Geri Yüklenemedi'))
                     ->body((string) collect($exception->errors())->flatten()->first())
                     ->send();
 

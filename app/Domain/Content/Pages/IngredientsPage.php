@@ -2,11 +2,11 @@
 
 namespace App\Domain\Content\Pages;
 
+use App\Domain\Product\SafetySheets;
 use App\Enums\ProductType;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Ingredients and safety (pages_info.py › ingredients): the allergens each
@@ -44,7 +44,7 @@ class IngredientsPage implements ContentPage
         return [
             'allergens' => $allergens,
             'email' => (string) config('shop.company.email'),
-            'hasSheets' => collect(Storage::disk('local')->files('legal/gbf'))->contains(fn (string $file): bool => str_ends_with($file, '.pdf')),
+            'hasSheets' => SafetySheets::any(),
             'claims' => array_values((array) config('shop.company.claims')),
         ];
     }

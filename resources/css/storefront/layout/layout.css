@@ -52,15 +52,22 @@
 
 /* Halves: two actions share the width in equal columns, labels centred
    (payment failed: "Başka Kartla Dene" | "Havale ile Öde"); on phones each
-   takes the full width, one under the other. */
+   takes the full width, one under the other. A label never sticks out of
+   its half: where one does not fit ("114 Centre antipoison" in a narrow
+   card), each action takes a row of its own, full width. The half is the
+   row less half the gap. */
 .cluster--halves > * {
   flex: 1 1 100%;
 }
 
 @media (min-width: 640px) {
-  .cluster--halves {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .cluster--halves > * {
+    flex-basis: calc(50% - var(--space-1));
+    min-width: fit-content;
+  }
+
+  .cluster--lg.cluster--halves > * {
+    flex-basis: calc(50% - var(--space-2));
   }
 }
 

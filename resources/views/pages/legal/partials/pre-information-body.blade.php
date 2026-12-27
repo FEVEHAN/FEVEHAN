@@ -12,6 +12,8 @@
      *   variant_name, quantity, line_total);
      * - total: the amount to pay, kuruş; shipping: the shipping fee, kuruş
      *   (0: free);
+     * - added (optional): one product added to a paid order (decision
+     *   0163): it comes in that order's box and is paid by card at once;
      * - draft (optional): the draft line; by default while the Page
      *   "pre-information" is below version 1.0.
      *
@@ -40,10 +42,14 @@
 @endphp
 <p>{{ tagged(__('<0>Satıcı:</0> :company, :address, MERSİS :mersis, :phone, :email', ['company' => $company['legal'], 'address' => $company['address'], 'mersis' => $company['mersis'], 'phone' => $company['phone'], 'email' => $company['email']]), ['<strong>']) }}</p>
 <p>{{ tagged(__('<0>Ürünler:</0> :products.', ['products' => $products]), ['<strong>']) }}</p>
-<p>{{ tagged($shipping === 0
-    ? __('<0>Toplam:</0> :total (KDV dâhil). Kargo ücretsiz. Havalede :rate indirim uygulanır; taksitli ödemede vade farkı, kapıda ödemede :fee hizmet bedeli eklenir.', $terms)
-    : __('<0>Toplam:</0> :total (KDV dâhil). Kargo ücreti :shipping. Havalede :rate indirim uygulanır; taksitli ödemede vade farkı, kapıda ödemede :fee hizmet bedeli eklenir.', $terms), ['<strong>']) }}</p>
-<p>{{ tagged(__('<0>Teslimat:</0> Seçtiğiniz kargo firmasıyla, en geç 30 gün içinde.'), ['<strong>']) }}</p>
+<p>{{ tagged(match (true) {
+    (bool) ($added ?? false) => __('<0>Toplam:</0> :total (KDV dâhil), kartla tek çekim. Kargo ücretsiz.', $terms),
+    $shipping === 0 => __('<0>Toplam:</0> :total (KDV dâhil). Kargo ücretsiz. Havalede :rate indirim uygulanır; taksitli ödemede vade farkı, kapıda ödemede :fee hizmet bedeli eklenir.', $terms),
+    default => __('<0>Toplam:</0> :total (KDV dâhil). Kargo ücreti :shipping. Havalede :rate indirim uygulanır; taksitli ödemede vade farkı, kapıda ödemede :fee hizmet bedeli eklenir.', $terms),
+}, ['<strong>']) }}</p>
+<p>{{ tagged(($added ?? false)
+    ? __('<0>Teslimat:</0> Siparişinizle aynı kutuda, en geç 30 gün içinde.')
+    : __('<0>Teslimat:</0> Seçtiğiniz kargo firmasıyla, en geç 30 gün içinde.'), ['<strong>']) }}</p>
 <p>{{ tagged(__('<0>Cayma hakkı:</0> Teslimden itibaren 14 gün içinde gerekçe göstermeden cayma hakkınız vardır. Ambalajı açılmış oda spreyleri ve kişiye özel ürünler hijyen ve kişiselleştirme nedeniyle cayma hakkı kapsamı dışındadır.'), ['<strong>']) }}</p>
 @if ($draft)
 <p class="text-secondary">{{ __('Taslak metin. Yayından önce hukuki kontrolden geçirilecektir.') }}</p>

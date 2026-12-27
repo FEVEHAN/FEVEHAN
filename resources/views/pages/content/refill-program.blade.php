@@ -14,7 +14,7 @@
     $twoWays = $refill && $words->shows('plan_refill') && $words->shows('plan_empty');
 @endphp
 <x-layouts.store :title="$words->title()" :description="$words->description()" current="explore" :back="route('services')">
-<x-page-header :title="$words->title()" :description="$refill ? $words->lead() : __('Boş kaplarınızı bize gönderin; bize ulaşan her boş kap için :points puan kazanın.', ['points' => $points])" :crumbs="[[__('Ana Sayfa'), route('home')], [__('Hizmetlerimiz'), route('services')], [__('Dolum Programı'), null]]">
+<x-page-header :title="$words->title()" :description="$refill ? $words->lead() : trans_choice('{1} Boş kaplarınızı bize gönderin; bize ulaşan her boş kap için :points puan kazanın.|[0,*] Boş kaplarınızı bize gönderin; bize ulaşan her boş kap için :points puan kazanın.', (int) config('loyalty.container'), ['points' => $points])" :crumbs="[[__('Ana Sayfa'), route('home')], [__('Hizmetlerimiz'), route('services')], [__('Dolum Programı'), null]]">
 <x-slot:actions><x-button icon-start="refresh" :href="route('returns')">{{ $words->button('hero') }}</x-button></x-slot:actions>
 </x-page-header>
 <div class="section"><div class="container stack stack--xl">
@@ -28,7 +28,7 @@
 <x-plan-card :title="$words->heading('plan_refill')" :eyebrow="$words->intro('plan_refill')" :price="money($refill->price)" :unit="$refill->size_label" featured id="rf-plan-refill" :items="$words->lines('plan_refill')"><x-slot:action><x-button variant="primary" block :href="$refill->category?->url ?? $refill->url">{{ $words->button('plan_refill') }}</x-button></x-slot:action></x-plan-card>
 @endif
 @if ($words->shows('plan_empty'))
-<x-plan-card :title="$words->heading('plan_empty')" :eyebrow="$words->intro('plan_empty')" :price="__(':count puan', ['count' => $points])" :unit="__('kap başına')" id="rf-plan-empty" :items="$words->lines('plan_empty')"><x-slot:action><x-button block :href="route('returns')">{{ $words->button('plan_empty') }}</x-button></x-slot:action></x-plan-card>
+<x-plan-card :title="$words->heading('plan_empty')" :eyebrow="$words->intro('plan_empty')" :price="trans_choice(':count puan', (int) config('loyalty.container'), ['count' => $points])" :unit="__('kap başına')" id="rf-plan-empty" :items="$words->lines('plan_empty')"><x-slot:action><x-button block :href="route('returns')">{{ $words->button('plan_empty') }}</x-button></x-slot:action></x-plan-card>
 @endif
 </x-plan-grid>
 </section>
@@ -38,7 +38,7 @@
 @include('pages.content.programs.steps', ['items' => $words->rows('steps')])
 </div>
 <ul class="stack" role="list">@if ($words->shows('plan_empty'))
-<x-plan-card :title="$words->heading('plan_empty')" :eyebrow="$words->intro('plan_empty')" :price="__(':count puan', ['count' => $points])" :unit="__('kap başına')" id="rf-plan-empty" :items="$words->lines('plan_empty')"><x-slot:action><x-button block :href="route('returns')">{{ $words->button('plan_empty') }}</x-button></x-slot:action></x-plan-card>
+<x-plan-card :title="$words->heading('plan_empty')" :eyebrow="$words->intro('plan_empty')" :price="trans_choice(':count puan', (int) config('loyalty.container'), ['count' => $points])" :unit="__('kap başına')" id="rf-plan-empty" :items="$words->lines('plan_empty')"><x-slot:action><x-button block :href="route('returns')">{{ $words->button('plan_empty') }}</x-button></x-slot:action></x-plan-card>
 @endif</ul>
 </section>
 @endif

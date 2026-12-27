@@ -48,7 +48,7 @@ class RolesBlueprintTest extends TestCase
             'coupons' => [CouponResource::class, ['viewAny' => 'AS', 'view' => 'AS', 'create' => 'A', 'update' => 'A', 'delete' => 'A', 'assign' => 'A', 'export' => 'A', 'toggle' => 'A']],
             'customers' => [CustomerResource::class, ['viewAny' => 'AS', 'view' => 'AS', 'update' => 'AS', 'withdrawConsent' => 'AS', 'adjustPoints' => 'A', 'export' => 'A', 'assignCoupon' => 'A']],
             'event-tickets' => [EventTicketResource::class, ['viewAny' => 'AS', 'view' => 'AS', 'checkIn' => 'AS', 'cancel' => 'A']],
-            'gift-cards' => [GiftCardResource::class, ['viewAny' => 'AS', 'view' => 'AS', 'update' => 'A', 'resend' => 'AS', 'toggle' => 'A']],
+            'gift-cards' => [GiftCardResource::class, ['viewAny' => 'AS', 'view' => 'AS', 'update' => 'A', 'resend' => 'AS', 'toggle' => 'A', 'reissue' => 'A']],
             'marketplace-listings' => [MarketplaceListingResource::class, ['viewAny' => 'AS', 'view' => 'AS', 'create' => 'A', 'update' => 'A', 'delete' => 'A', 'sync' => 'AS']],
             'newsletter-subscribers' => [NewsletterSubscriberResource::class, ['viewAny' => 'AS', 'view' => 'AS', 'unsubscribe' => 'AS', 'export' => 'A']],
             'notification-logs' => [NotificationLogResource::class, ['viewAny' => 'AS', 'view' => 'AS', 'delete' => 'A', 'deleteAny' => 'A']],

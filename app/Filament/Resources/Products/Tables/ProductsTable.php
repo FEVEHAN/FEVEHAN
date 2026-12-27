@@ -8,6 +8,7 @@ use App\Enums\ProductBadge;
 use App\Enums\ProductStatus;
 use App\Filament\Resources\Products\ProductResource;
 use App\Filament\Resources\Products\Schemas\ProductFormData;
+use App\Filament\Resources\Shared\MissingTranslationFilter;
 use App\Filament\Support\BulkUndo;
 use App\Filament\Support\Options;
 use App\Filament\Support\StorefrontAction;
@@ -92,7 +93,7 @@ class ProductsTable
                         ProductStatus::Archived => 'gray',
                     }),
                 TextColumn::make('availability')
-                    ->label(__('Erişilebilirlik'))
+                    ->label(__('Satış Durumu'))
                     ->badge()
                     ->color(fn (Availability $state): string => $state === Availability::Discontinued ? 'gray' : (string) $state->getColor())
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -109,6 +110,7 @@ class ProductsTable
             ])
             ->filters([
                 Trash::filter(),
+                ...MissingTranslationFilter::all(),
                 SelectFilter::make('type')->attribute('product_type_id')
                     ->label(__('Tür'))
                     ->options(fn (): array => ProductTypeOption::options())
@@ -117,7 +119,7 @@ class ProductsTable
                     ->label(__('Durum'))
                     ->options(ProductStatus::class),
                 SelectFilter::make('availability')
-                    ->label(__('Erişilebilirlik'))
+                    ->label(__('Satış Durumu'))
                     ->options(Availability::class),
                 SelectFilter::make('category_id')
                     ->label(__('Kategori'))
@@ -133,8 +135,8 @@ class ProductsTable
                 SelectFilter::make('stock_state')
                     ->label(__('Stok Durumu'))
                     ->options([
-                        'out' => __('Tükenen boyu olan'),
-                        'low' => __('Eşik altında boyu olan'),
+                        'out' => __('Tükenen Boyu Olan'),
+                        'low' => __('Eşik Altında Boyu Olan'),
                     ])
                     ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
                         'out' => $query->whereHas('variants', fn (Builder $query): Builder => $query->whereNotNull('stock')->where('stock', '<=', 0)),

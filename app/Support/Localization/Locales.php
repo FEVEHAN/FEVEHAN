@@ -34,6 +34,9 @@ final class Locales
     /** @var array<string, string>|null */
     private static ?array $alternates = null;
 
+    /** @var array<string, string>|null */
+    private static ?array $switchUrls = null;
+
     /**
      * Every language the shop has, Turkish first.
      *
@@ -130,6 +133,24 @@ final class Locales
         return in_array($code, self::all(), true);
     }
 
+    /**
+     * The languages the panel itself can be read in: those of
+     * config/shop.php › panel_languages that are on, Turkish first. A
+     * language outside this list is a customer language only: the panel
+     * manages it and stays in the staff member's own.
+     *
+     * @return array<int, string>
+     */
+    public static function panel(): array
+    {
+        return array_values(array_intersect(self::all(), (array) config('shop.panel_languages', [self::DEFAULT])));
+    }
+
+    public static function hasPanel(string $code): bool
+    {
+        return in_array($code, self::panel(), true);
+    }
+
     /** The languages other than Turkish that are on. @return array<int, string> */
     public static function others(): array
     {
@@ -159,6 +180,29 @@ final class Locales
     public static function region(string $code): string
     {
         return self::registry()[$code]['region'] ?? '';
+    }
+
+    /**
+     * A language's name in Turkish ("Almanca"), the panel's source language
+     * and a translation key; a language without one keeps its own name.
+     */
+    public static function turkishName(string $code): string
+    {
+        return [
+            'tr' => 'Türkçe',
+            'en' => 'İngilizce',
+            'de' => 'Almanca',
+            'nl' => 'Felemenkçe',
+            'fr' => 'Fransızca',
+        ][$code] ?? self::name($code);
+    }
+
+    /** The locale a language's words are put in alphabetical order by ("tr_TR", "en_GB", "de"). */
+    public static function collation(?string $code = null): string
+    {
+        $code ??= app()->getLocale();
+
+        return ['tr' => 'tr_TR', 'en' => 'en_GB'][$code] ?? $code;
     }
 
     /** The Open Graph locale of a language ("tr_TR", "en_GB"); "de" gives "de_DE". */
@@ -255,6 +299,29 @@ final class Locales
         self::$alternates = $urls;
     }
 
+    /**
+     * The language menu's own targets, when they differ from the hreflang
+     * addresses: a filtered or ordered list is canonical at its category
+     * (setAlternates), yet the language menu keeps the visitor's selection
+     * (/mum/once-en-ucuz/ ↔ /en/candles/cheapest-first/).
+     *
+     * @param  array<string, string>  $urls
+     */
+    public static function setSwitchUrls(array $urls): void
+    {
+        self::$switchUrls = $urls;
+    }
+
+    /** The address the language menu opens for a language: the same view of the same page. */
+    public static function switchUrl(string $locale): string
+    {
+        if (self::$switchUrls !== null && isset(self::$switchUrls[$locale])) {
+            return self::withQuery(self::$switchUrls[$locale]);
+        }
+
+        return self::alternate($locale);
+    }
+
     /** Alternates for a root model (product, category, scent); the model is also noted as the page's record, for the untranslated notice. */
     public static function alternatesFor(HasRootPath $model): array
     {
@@ -267,6 +334,27 @@ final class Locales
         }
 
         return $urls;
+    }
+
+    /**
+     * A value in every language the shop knows, code => value: how a stored
+     * text is written (an order's note, a coupon's description), so that a
+     * language turned on later already has its own.
+     *
+     * @template T
+     *
+     * @param  callable(string): T  $value
+     * @return array<string, T>
+     */
+    public static function each(callable $value): array
+    {
+        $values = [];
+
+        foreach (self::known() as $code) {
+            $values[$code] = $value($code);
+        }
+
+        return $values;
     }
 
     /** Runs a callback with the application in another language. */
@@ -282,11 +370,16 @@ final class Locales
         }
     }
 
-    /** The current page in another language. */
+    /**
+     * The current page in another language, with the query the visitor
+     * came with (a search's ?q=, a variant's ?size=, a signed link's ?t=):
+     * names and code values of the query are the same in every language.
+     * The head reads the path only (canonical and hreflang carry no query).
+     */
     public static function alternate(string $locale): string
     {
         if (self::$alternates !== null && isset(self::$alternates[$locale])) {
-            return self::$alternates[$locale];
+            return self::withQuery(self::$alternates[$locale]);
         }
 
         $route = request()->route();
@@ -297,19 +390,30 @@ final class Locales
         }
 
         $name = self::plainRouteName($name);
-        $parameters = $route->parameters();
+
+        /* Only what the address itself carries: a route's defaults (->defaults('page', …)) are not parameters of the address. */
+        $parameters = array_intersect_key($route->parameters(), array_flip($route->parameterNames()));
 
         return self::in($locale, function () use ($name, $parameters): string {
             try {
-                return route($name, $parameters);
+                return self::withQuery(route($name, $parameters));
             } catch (Throwable) {
                 return route('home');
             }
         });
     }
 
+    /** An address with the current request's query string (GET pages only). */
+    private static function withQuery(string $url): string
+    {
+        $query = request()->isMethod('GET') ? (string) request()->getQueryString() : '';
+
+        return $query === '' || str_contains($url, '?') ? $url : $url.'?'.$query;
+    }
+
     public static function reset(): void
     {
         self::$alternates = null;
+        self::$switchUrls = null;
     }
 }

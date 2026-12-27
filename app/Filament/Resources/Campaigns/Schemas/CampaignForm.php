@@ -49,11 +49,13 @@ class CampaignForm
                             ->label(__('Başlangıç'))
                             ->native(false)
                             ->seconds(false)
+                            ->dehydrateStateUsing(Fields::keepsSeconds('starts_at'))
                             ->displayFormat('d.m.Y H:i'),
                         DateTimePicker::make('ends_at')
                             ->label(__('Bitiş'))
                             ->native(false)
                             ->seconds(false)
+                            ->dehydrateStateUsing(Fields::keepsSeconds('ends_at', dayEnd: true))
                             ->displayFormat('d.m.Y H:i')
                             ->after('starts_at'),
                         Select::make('coupon_code')
@@ -63,7 +65,7 @@ class CampaignForm
                             ->placeholder(__('Kuponsuz')),
                         TextInput::make('sort')->label(__('Sıralama'))->integer()->minValue(0)->maxValue(65535)->default(0),
                         Toggle::make('is_active')->label(__('Etkin'))->default(true),
-                        Toggle::make('is_featured')->label(__('Öne çıkan')),
+                        Toggle::make('is_featured')->label(__('Öne Çıkan')),
                         Fields::shape(),
                         Fields::tone(),
                     ])

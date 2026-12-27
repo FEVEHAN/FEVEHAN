@@ -76,19 +76,4 @@ class SubscriptionCheckoutTest extends CheckoutTestCase
             ->assertSee('Abonelik kartla ödenir.')
             ->assertDontSee('name="save_card"', false);
     }
-
-    /** @return array<string, string> */
-    private function bankFields(string $html): array
-    {
-        preg_match_all('/<input type="hidden" name="([^"]+)" value="([^"]*)">/', $html, $matches, PREG_SET_ORDER);
-        $fields = [];
-
-        foreach ($matches as [, $name, $value]) {
-            $fields[$name] = html_entity_decode($value);
-        }
-
-        unset($fields['_token']);
-
-        return $fields;
-    }
 }

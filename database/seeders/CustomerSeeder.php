@@ -242,14 +242,13 @@ class CustomerSeeder extends Seeder
                 'source' => CouponSource::Campaign,
                 'source_label' => ['tr' => 'Kış Kampanyası', 'en' => 'Winter Offer'],
                 'description' => ['tr' => 'Mum ve difüzörlerde geçerli.', 'en' => 'Valid on candles and diffusers.'],
-                'is_combinable' => false, 'used_count' => 1,
+                'used_count' => 1,
             ],
             'HOSGELDIN10' => [
                 'type' => CouponType::Percent, 'value' => 10, 'min_basket' => 0, 'per_user_limit' => 1,
                 'starts_at' => '2026-01-01 00:00:00', 'expires_at' => '2027-01-31 23:59:59',
                 'source' => CouponSource::Newsletter,
                 'description' => ['tr' => 'Bülten aboneliğiyle gelen, ilk siparişe özel indirim.', 'en' => 'A first-order discount that comes with the newsletter.'],
-                'is_combinable' => false,
             ],
             'YILBASI20' => [
                 'type' => CouponType::Percent, 'value' => 20, 'min_basket' => 0,
@@ -266,7 +265,6 @@ class CustomerSeeder extends Seeder
                 'single_use' => true, 'per_user_limit' => 1, 'user_id' => $this->customer->getKey(),
                 'source' => CouponSource::Review,
                 'description' => ['tr' => 'Kuru Gül değerlendirmeniz için teşekkürler.', 'en' => 'Thank you for your Dried Rose review.'],
-                'is_combinable' => false,
             ],
             'DOGUMGUNU15' => [
                 'type' => CouponType::Percent, 'value' => 15, 'min_basket' => 75000,
@@ -274,7 +272,6 @@ class CustomerSeeder extends Seeder
                 'single_use' => true, 'per_user_limit' => 1, 'user_id' => $this->customer->getKey(),
                 'source' => CouponSource::Birthday,
                 'description' => ['tr' => 'Doğum gününüz için.', 'en' => 'For your birthday.'],
-                'is_combinable' => false,
             ],
             'KARGO0' => [
                 'type' => CouponType::FreeShipping, 'value' => 0, 'min_basket' => 0,
@@ -283,7 +280,6 @@ class CustomerSeeder extends Seeder
                 'source' => CouponSource::Tier,
                 'source_label' => ['tr' => 'Gümüş Üyelik', 'en' => 'Silver Membership'],
                 'description' => ['tr' => 'Bir siparişte, tutardan bağımsız.', 'en' => 'On one order, whatever the amount.'],
-                'is_combinable' => true,
             ],
             'YAZ20' => [
                 'type' => CouponType::Percent, 'value' => 20, 'min_basket' => 0,
@@ -291,7 +287,6 @@ class CustomerSeeder extends Seeder
                 'single_use' => true, 'per_user_limit' => 1, 'user_id' => $this->customer->getKey(),
                 'source' => CouponSource::Campaign,
                 'description' => ['tr' => 'Yaz kampanyası.', 'en' => 'Summer offer.'],
-                'is_combinable' => false,
             ],
         ];
 
@@ -472,7 +467,7 @@ class CustomerSeeder extends Seeder
             'phone' => $this->customer->phone,
             'locale' => 'tr',
             'shipping_address' => $this->home->toSnapshot(),
-            'billing_address' => $this->home->toSnapshot(),
+            'billing_address' => $this->home->toInvoiceSnapshot(),
             'coupon_code' => $attributes['coupon_code'] ?? null,
             'gift_wrap' => $attributes['gift_wrap'] ?? false,
             'gift_message' => $attributes['gift_message'] ?? null,

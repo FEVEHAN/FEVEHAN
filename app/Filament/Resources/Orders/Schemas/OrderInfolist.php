@@ -2,21 +2,29 @@
 
 namespace App\Filament\Resources\Orders\Schemas;
 
+use App\Domain\Orders\DeliveryPlan;
 use App\Domain\Orders\OrderStatusTransitions;
+use App\Enums\BillingType;
 use App\Enums\OrderStatus;
 use App\Filament\Resources\Customers\CustomerResource;
+use App\Filament\Resources\Orders\Actions\OrderActions;
+use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\ReturnRequests\ReturnRequestResource;
 use App\Filament\Resources\Shared\Display;
+use App\Filament\Support\Fields;
 use App\Models\Order;
 use App\Models\OrderEvent;
 use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Models\ReturnRequest;
 use App\Models\Shipment;
+use App\Support\Format;
 use App\Support\Localization\Locales;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -25,9 +33,10 @@ use Filament\Support\Enums\FontFamily;
 use Filament\Support\Enums\FontWeight;
 
 /**
- * The order page (docs/40-blueprints/orders.md › Görüntüleme): the state
- * first, then the lines and the totals, the customer and the addresses,
- * the money and the parcels, and the timeline the customer sees.
+ * The order page (docs/40-blueprints/orders.md › Görüntüleme): the
+ * customer's cancellation request while it waits, the state, then the lines
+ * and the totals, the customer and the addresses, the money and the
+ * parcels, and the timeline the customer sees.
  */
 class OrderInfolist
 {
@@ -36,20 +45,41 @@ class OrderInfolist
         return $schema
             ->columns(3)
             ->components([
+                self::cancellationRequest()->columnSpanFull(),
                 self::summary()->columnSpanFull(),
                 Grid::make(1)
-                    ->columnSpan(['default' => 3, 'xl' => 2])
-                    ->schema([self::lines(), self::payments(), self::shipments(), self::timeline(), self::returns()]),
+                    ->columnSpan(['default' => 'full', 'xl' => 2])
+                    ->schema([self::lines(), self::payments(), RefundsSection::make(), self::shipments(), self::timeline(), self::returns()]),
                 Grid::make(1)
-                    ->columnSpan(['default' => 3, 'xl' => 1])
+                    ->columnSpan(['default' => 'full', 'xl' => 1])
                     ->schema([self::totals(), self::customer(), self::addresses()]),
+            ]);
+    }
+
+    /** What the customer wants cancelled, with the move that answers it: the whole order, or the lines they chose. */
+    private static function cancellationRequest(): Callout
+    {
+        $asksWhole = fn (Order $order): bool => ($order->cancellationRequest()?->request['units'] ?? []) === [];
+
+        return Callout::make(__('Müşteri iptal istiyor'))
+            ->key('cancellationRequest')
+            ->warning()
+            ->visible(fn (Order $record): bool => $record->cancellationRequest() !== null)
+            ->description(fn (Order $record): string => implode(' ', array_filter([
+                __(':request, :date.', ['request' => $record->cancellationRequest()->note, 'date' => Display::dateTime($record->cancellationRequest()->happened_at)]),
+                __('Paketi durdurun; müşteri sonucu aynı gün bekliyor.'),
+                OrderResource::allows('cancel') ? null : __('İptali ve para iadesini yönetici yapar.'),
+            ])))
+            ->actions([
+                OrderActions::cancel()->hidden(fn (Order $record): bool => ! $asksWhole($record)),
+                OrderActions::cancelLines()->hidden(fn (Order $record): bool => $asksWhole($record)),
             ]);
     }
 
     private static function summary(): Section
     {
         return Section::make(__('Özet'))
-            ->columns(['default' => 2, 'lg' => 4])
+            ->columns(['default' => 1, 'sm' => 2, 'lg' => 4])
             ->schema([
                 TextEntry::make('status')
                     ->label(__('Durum'))
@@ -82,6 +112,11 @@ class OrderInfolist
                     ->formatStateUsing(fn ($state): ?string => is_string($state) ? $state : Display::date($state))
                     ->placeholder(__('Yok'))
                     ->visible(fn (Order $record): bool => $record->delivered_at === null && $record->status->isOpen()),
+                TextEntry::make('delivery_date')
+                    ->label(__('Müşterinin Seçtiği Gün'))
+                    ->formatStateUsing(fn (string $state): ?string => Display::date($state))
+                    ->helperText(fn (Order $record): string => __('Kargo günü: :date', ['date' => date_text(DeliveryPlan::dispatchOf($record), 'day')]))
+                    ->visible(fn (Order $record): bool => $record->waitsForChosenDay()),
                 TextEntry::make('delivered_at')
                     ->label(__('Teslim Tarihi'))
                     ->formatStateUsing(fn ($state): ?string => Display::dateTime($state))
@@ -96,7 +131,7 @@ class OrderInfolist
                     ->placeholder(__('Kesilmedi')),
                 TextEntry::make('refundable')
                     ->label(__('İade Edilebilir'))
-                    ->state(fn (Order $record): int => app(OrderStatusTransitions::class)->refundableAmount($record))
+                    ->state(fn (Order $record): int => app(OrderStatusTransitions::class)->returnableAmount($record))
                     ->formatStateUsing(fn (int $state): string => Display::money($state))
                     ->visible(fn (Order $record): bool => app(OrderStatusTransitions::class)->canRefund($record)),
             ]);
@@ -118,7 +153,7 @@ class OrderInfolist
                     ->schema([
                         TextEntry::make('name')
                             ->label(__('Ürün'))
-                            ->helperText(fn (OrderItem $record): ?string => $record->variant_name),
+                            ->helperText(fn (OrderItem $record): ?string => implode(' · ', array_filter([$record->variant_name, $record->isAddOn() ? __('Sonradan eklendi') : null])) ?: null),
                         TextEntry::make('sku')
                             ->label(__('SKU'))
                             ->fontFamily(FontFamily::Mono)
@@ -161,7 +196,8 @@ class OrderInfolist
                 TextEntry::make('shipping_total')
                     ->label(__('Kargo'))
                     ->formatStateUsing(fn (?int $state): string => (int) $state > 0 ? Display::money($state) : __('Ücretsiz'))
-                    ->alignEnd(),
+                    ->alignEnd()
+                    ->visible(fn (Order $record): bool => ! $record->isDigitalOnly()),
                 $amount('cod_fee', __('Kapıda Ödeme Bedeli')),
                 $amount('installment_fee', __('Taksit Farkı')),
                 $amount('gift_wrap_total', __('Hediye Paketi')),
@@ -206,7 +242,7 @@ class OrderInfolist
                     ->placeholder(__('Yok')),
                 TextEntry::make('locale')
                     ->label(__('Dil'))
-                    ->formatStateUsing(fn (?string $state): string => Locales::name($state ?: Locales::DEFAULT)),
+                    ->formatStateUsing(fn (?string $state): string => Fields::localeLabel($state ?: Locales::DEFAULT)),
                 TextEntry::make('customer_note')
                     ->label(__('Müşteri Notu'))
                     ->placeholder(__('Yok')),
@@ -223,15 +259,22 @@ class OrderInfolist
                 TextEntry::make('shipping_address')
                     ->label(__('Teslimat Adresi'))
                     ->state(fn (Order $record): array => self::addressLines($record->shipping_address ?? []))
-                    ->listWithLineBreaks(),
+                    ->listWithLineBreaks()
+                    ->visible(fn (Order $record): bool => ! $record->isDigitalOnly()),
                 TextEntry::make('delivery_note')
                     ->label(__('Teslimat Notu'))
                     ->state(fn (Order $record): ?string => $record->delivery_note ?? ($record->shipping_address['delivery_note'] ?? null))
-                    ->placeholder(__('Yok')),
+                    ->placeholder(__('Yok'))
+                    ->visible(fn (Order $record): bool => ! $record->isDigitalOnly()),
                 TextEntry::make('billing_address')
                     ->label(__('Fatura Adresi'))
                     ->state(fn (Order $record): array => self::billingLines($record))
                     ->listWithLineBreaks(),
+                TextEntry::make('national_id')
+                    ->label(__('T.C. Kimlik Numarası'))
+                    ->state(fn (Order $record): ?string => Format::maskedIdentity($record->national_id))
+                    ->placeholder(__('Yazılmadı; fatura :number ile kesilir.', ['number' => config('shop.end_consumer_national_id')]))
+                    ->visible(fn (Order $record): bool => ! self::isCorporateInvoice($record)),
             ]);
     }
 
@@ -258,7 +301,11 @@ class OrderInfolist
                             ->placeholder(__('Yok')),
                         TextEntry::make('method')
                             ->label(__('Yöntem'))
-                            ->helperText(fn ($record): ?string => $record->card_label),
+                            ->helperText(fn (Payment $record): ?string => implode(' · ', array_filter([
+                                $record->card_label,
+                                $record->isAddOn() ? __('Sonradan eklenen ürün') : null,
+                                $record->wasSentBack() ? __('Karta geri gönderildi') : null,
+                            ])) ?: null),
                         TextEntry::make('status')
                             ->label(__('Durum'))
                             ->badge(),
@@ -418,22 +465,30 @@ class OrderInfolist
     private static function billingLines(Order $order): array
     {
         $billing = $order->billing_address ?? [];
-
-        if ($billing === [] || $billing === $order->shipping_address) {
-            return [__('Teslimat adresiyle aynı.')];
-        }
-
         $lines = self::addressLines($billing);
 
-        if (($billing['billing_type'] ?? null) === 'corporate') {
+        if ($order->isDigitalOnly()) {
+            /* Nothing is shipped: the invoice address is the only one, written out. */
+            $lines = $lines ?: self::addressLines($order->shipping_address ?? []);
+        } elseif ($lines === [] || $lines === self::addressLines($order->shipping_address ?? [])) {
+            $lines = [__('Teslimat adresiyle aynı.')];
+        }
+
+        if (self::isCorporateInvoice($order)) {
             array_unshift($lines, (string) ($billing['company'] ?? ''));
             $lines[] = __('Vergi dairesi: :office, vergi no: :number', [
                 'office' => $billing['tax_office'] ?? __('Yok'),
                 'number' => $billing['tax_number'] ?? __('Yok'),
             ]);
+            $lines[] = ($billing['e_invoice'] ?? false) ? __('e-Fatura mükellefi') : null;
         }
 
         return array_values(array_filter($lines));
+    }
+
+    private static function isCorporateInvoice(Order $order): bool
+    {
+        return ($order->billing_address['billing_type'] ?? null) === BillingType::Corporate->value;
     }
 
     /** @return array<int, string> */

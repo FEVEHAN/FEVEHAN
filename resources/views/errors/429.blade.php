@@ -21,7 +21,7 @@
 <div class="section">
   <div class="container container--narrow stack stack--xl">
     <x-shell.system-panel icon="shield" :title="__('Çok Fazla Deneme Yaptınız')" code="429">
-      {{ __('Çok fazla deneme yapıldı. :minutes dakika sonra tekrar deneyin.', ['minutes' => max(1, $minutes)]) }}
+      {{ trans_choice('{1} Çok fazla deneme yapıldı. :count dakika sonra tekrar deneyin.|[2,*] Çok fazla deneme yapıldı. :count dakika sonra tekrar deneyin.', max(1, $minutes), ['count' => max(1, $minutes)]) }}
       {{ __('Hesabınızı korumak için girişi kısa bir süre durdurduk. Beklemek istemiyorsanız şifrenizi yenileyin; bağlantı e-postanıza hemen gelir.') }}
       <x-slot:facts><span><x-status tone="warning">{{ __('Geçici olarak durduruldu') }}</x-status></span></x-slot:facts>
       <x-slot:body><div class="stat-tiles"><x-stat-tile :label="__('Kalan Süre')" :value="$countdown" /><x-stat-tile :label="__('Yeniden Deneme')" :value="time_text(now()->addSeconds($wait))" />@if ($limit !== null)<x-stat-tile :label="__('Kalan Hak')" :value="'0 / '.$limit" />@endif<x-stat-tile :label="__('Hesabınız')" :value="__('Güvende')" /></div></x-slot:body>

@@ -123,6 +123,35 @@ class WishlistTest extends ProductPageTestCase
             ->assertSee('wl-sort', false);
     }
 
+    public function test_a_sold_out_favourite_is_watched_only_while_the_member_can_be_written_to(): void
+    {
+        $elif = $this->elif();
+        $promise = 'Stoka girince e-postayla haber veririz';
+        $askLink = 'data-stock-alert="sabun-cicegi"';
+
+        $this->actingAs($elif)->get(route('wishlist'))->assertOk()
+            ->assertSee($promise)->assertDontSee($askLink, false)->assertDontSee('E-posta İzniniz Kapalı');
+
+        $elif->forceFill(['notification_preferences' => ['back_in_stock' => false]])->save();
+        $this->actingAs($elif)->get(route('wishlist'))->assertOk()
+            ->assertDontSee($promise)->assertSee($askLink, false)->assertDontSee('E-posta İzniniz Kapalı');
+
+        $elif->forceFill(['notification_preferences' => null, 'marketing_email' => false])->save();
+        $this->actingAs($elif)->get(route('wishlist'))->assertOk()
+            ->assertDontSee($promise)->assertSee($askLink, false)
+            ->assertSee('E-posta İzniniz Kapalı')->assertSee(route('communication').'#cm-promo', false);
+    }
+
+    public function test_a_saved_size_that_sold_out_is_named_when_nobody_will_write(): void
+    {
+        $elif = $this->elif();
+        $elif->forceFill(['marketing_email' => false])->save();
+        WishlistItem::query()->whereRelation('wishlist', 'user_id', $elif->getKey())->where('product_id', $this->product('amber-ve-sedir')->getKey())
+            ->firstOrFail()->variant->update(['stock' => 0]);
+
+        $this->actingAs($elif)->get(route('wishlist'))->assertOk()->assertSee('Kaydettiğiniz boyut tükendi');
+    }
+
     public function test_the_list_sorts_by_price_drop(): void
     {
         $elif = $this->elif();

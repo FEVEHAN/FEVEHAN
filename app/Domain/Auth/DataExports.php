@@ -202,7 +202,7 @@ final class DataExports
     /** @return array<string, mixed> */
     private function row(Model $model): array
     {
-        $model->setRelations([]);
+        $model->setRelations([])->makeVisible('national_id');
 
         return array_map(fn (mixed $value): mixed => $this->value($value), Arr::except($model->attributesToArray(), self::INTERNAL));
     }

@@ -21,10 +21,12 @@ class FeedController
     {
         abort_unless(Locales::isActive($locale), 404);
 
+        $headers = ['X-Robots-Tag' => 'noindex', 'Content-Language' => $locale];
+
         return match ($format) {
-            'json' => $this->generatedFile($request, $feed->json($locale), 'application/json; charset=utf-8', ['X-Robots-Tag' => 'noindex']),
-            'csv' => $this->generatedFile($request, $feed->csv($locale), 'text/csv; charset=utf-8', ['X-Robots-Tag' => 'noindex']),
-            default => $this->generatedFile($request, $feed->xml($locale), 'application/xml; charset=utf-8', ['X-Robots-Tag' => 'noindex']),
+            'json' => $this->generatedFile($request, $feed->json($locale), 'application/json; charset=utf-8', $headers),
+            'csv' => $this->generatedFile($request, $feed->csv($locale), 'text/csv; charset=utf-8', $headers),
+            default => $this->generatedFile($request, $feed->xml($locale), 'application/xml; charset=utf-8', $headers),
         };
     }
 }

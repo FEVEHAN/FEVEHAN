@@ -2,13 +2,13 @@
 
 namespace App\Filament\Resources\Categories\Schemas;
 
+use App\Domain\Content\EditorText;
 use App\Filament\Support\ContentFields;
 use App\Filament\Support\Fields;
 use App\Filament\Support\Options;
 use App\Filament\Support\RichText;
 use App\Models\Category;
 use Closure;
-use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -29,24 +29,7 @@ class CategoryForm
                     Section::make(__('Rehber'))->columnSpanFull()->key('guide-tab')->schema([
                         Fields::localeTabs('guide', fn (string $locale): array => [
                             TextInput::make("guide.{$locale}.title")->label(__('Rehber Başlığı'))->maxLength(120),
-                            ContentFields::richText("guide.{$locale}.intro", __('Giriş')),
-                            Repeater::make("guide.{$locale}.sections")
-                                ->label(__('Bölümler'))
-                                ->schema([
-                                    TextInput::make('title')->label(__('Başlık'))->required()->maxLength(120),
-                                    TextInput::make('id')
-                                        ->label(__('Çapa'))
-                                        ->maxLength(60)
-                                        ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
-                                        ->helperText(__('Boşsa başlıktan üretilir; içindekiler bağlantısı buna gider.')),
-                                    ContentFields::richText('html', __('Metin'))->required()->columnSpanFull(),
-                                ])
-                                ->columns(2)
-                                ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
-                                ->collapsible()
-                                ->reorderable()
-                                ->defaultItems(0)
-                                ->addActionLabel(__('Bölüm Ekle')),
+                            ContentFields::sections("guide.{$locale}.text", __('Rehber Metni')),
                         ]),
                     ]),
                     Section::make(__('Sık Sorulan Sorular'))->columnSpanFull()->key('faq-tab')->schema([
@@ -87,7 +70,7 @@ class CategoryForm
                     TextInput::make('sort')->label(__('Sıralama'))->integer()->minValue(0)->maxValue(65535)->default(0),
                     Fields::translatableTextarea('lead', __('Giriş Cümlesi'), 300, 2),
                     Fields::translatableTextarea('description', __('Açıklama'), 2000, 4),
-                    Toggle::make('is_active')->label(__('Mağazada görünür'))->default(true),
+                    Toggle::make('is_active')->label(__('Mağazada görünür.'))->default(true),
                 ])
                 ->columnSpanFull(),
             Section::make(__('Maket'))
@@ -96,6 +79,29 @@ class CategoryForm
                 ->collapsible()
                 ->columnSpanFull(),
         ];
+    }
+
+    /**
+     * The stored guide and questions as the editors show them: one text per
+     * language, its sections under second-level headings.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public static function fill(array $data): array
+    {
+        foreach ((array) ($data['guide'] ?? []) as $locale => $guide) {
+            $data['guide'][$locale] = [
+                'title' => data_get($guide, 'title'),
+                'text' => EditorText::join(data_get($guide, 'intro'), data_get($guide, 'sections')),
+            ];
+        }
+
+        foreach ((array) ($data['faq'] ?? []) as $locale => $rows) {
+            $data['faq'][$locale] = ContentFields::faqText($rows);
+        }
+
+        return $data;
     }
 
     /**
@@ -111,30 +117,24 @@ class CategoryForm
             $guide = [];
 
             foreach ((array) $data['guide'] as $locale => $section) {
+                $text = EditorText::split(data_get($section, 'text'));
                 $taken = [];
                 $sections = [];
 
-                foreach ((array) data_get($section, 'sections', []) as $row) {
-                    $title = trim((string) data_get($row, 'title', ''));
-                    $html = RichText::clean(data_get($row, 'html'));
-
-                    if ($title === '' || $html === null) {
-                        continue;
-                    }
-
-                    $id = trim((string) data_get($row, 'id', '')) ?: (Str::slug($title, '-', 'tr') ?: 'bolum');
+                foreach ($text['sections'] as $row) {
+                    $id = preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $row['id']) === 1 ? $row['id'] : (Str::slug($row['title'], '-', 'tr') ?: 'bolum');
 
                     for ($base = $id, $number = 2; isset($taken[$id]); $number++) {
                         $id = "{$base}-{$number}";
                     }
 
                     $taken[$id] = true;
-                    $sections[] = ['id' => $id, 'title' => $title, 'html' => $html];
+                    $sections[] = ['id' => $id, 'title' => $row['title'], 'html' => RichText::clean($row['html']) ?? ''];
                 }
 
                 $guide[$locale] = [
                     'title' => trim((string) data_get($section, 'title', '')),
-                    'intro' => RichText::clean(data_get($section, 'intro')),
+                    'intro' => RichText::clean($text['intro']),
                     'sections' => $sections,
                 ];
             }
@@ -145,8 +145,8 @@ class CategoryForm
         if (array_key_exists('faq', $data)) {
             $faq = [];
 
-            foreach ((array) $data['faq'] as $locale => $rows) {
-                $faq[$locale] = ContentFields::cleanFaq($rows);
+            foreach ((array) $data['faq'] as $locale => $text) {
+                $faq[$locale] = ContentFields::cleanFaq($text, "faq.{$locale}");
             }
 
             $data['faq'] = ContentFields::prune($faq);

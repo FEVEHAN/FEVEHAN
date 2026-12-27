@@ -26,7 +26,7 @@
     $company = config('shop.company');
 @endphp
 <x-layouts.system :title="__('Çok Yakında')">
-<x-shell.night-hero id="cs-hero" :eyebrow="$label ? __('Açılış · :date', ['date' => $label]) : __('Açılış')" :title="__('Evin Kokusu Yolda')" :lead="__('Soya mumları, oda kokuları ve tütsüler; küçük partilerle, elde dökülür. Açılışı ilk siz duyun, ilk siparişinizde %15 indirim kazanın.')" :alt="__('Karanlıkta yanan bir soya mumu')">
+<x-shell.night-hero id="cs-hero" :eyebrow="$label ? __('Açılış · :date', ['date' => $label]) : __ctx('launch', 'Açılış')" :title="__('Evin Kokusu Yolda')" :lead="__('Soya mumları, oda kokuları ve tütsüler; küçük partilerle, elde dökülür. Açılışı ilk siz duyun, ilk siparişinizde %15 indirim kazanın.')" :alt="__('Karanlıkta yanan bir soya mumu')">
   <x-slot:actions><x-button href="#cs-signup">{{ __('Açılış Listesine Katıl') }}</x-button></x-slot:actions>
 </x-shell.night-hero>
 <section class="section" aria-labelledby="cs-signup">
@@ -66,7 +66,7 @@
     </div>
     <ul class="grid grid--3" role="list">
 @foreach ($categories as $category)
-      <li><article class="editorial-card"><x-media :shape="$category->shape" :tone="$category->tone" ratio="3x2" :lit="$category->shape === 'jar'" /><span class="editorial-card__meta">{{ __(':count ürün', ['count' => number_text($storefront->productCount($category))]) }}</span><h3 class="editorial-card__title">{{ $category->name }}</h3>@if (filled($category->lead))<p class="editorial-card__excerpt">{{ $category->lead }}</p>@endif</article></li>
+      <li><article class="editorial-card"><x-media :shape="$category->shape" :tone="$category->tone" ratio="3x2" :lit="$category->shape === 'jar'" /><span class="editorial-card__meta">{{ trans_choice('{1} :count ürün|[0,*] :count ürün', $storefront->productCount($category), ['count' => number_text($storefront->productCount($category))]) }}</span><h3 class="editorial-card__title">{{ $category->name }}</h3>@if (filled($category->lead))<p class="editorial-card__excerpt">{{ $category->lead }}</p>@endif</article></li>
 @endforeach
     </ul>
   </div>

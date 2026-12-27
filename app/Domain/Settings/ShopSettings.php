@@ -4,6 +4,7 @@ namespace App\Domain\Settings;
 
 use App\Models\Setting;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -62,6 +63,12 @@ final class ShopSettings
     /** Setting "loyalty": any key of config/loyalty.php; tiers by key. */
     public const LOYALTY = 'loyalty';
 
+    /**
+     * Setting "exchange_rates": the central bank's daily rate of each display currency, written by
+     * `currency:rates` (ExchangeRates): {"USD": {"rate": 51.5072, "date": "2026-12-24", "fetched_at": "2026-12-24T16:00:03+03:00"}}.
+     */
+    public const EXCHANGE_RATES = 'exchange_rates';
+
     /** The cache of the settings above, cleared when one of them is saved. */
     public const CACHE_KEY = 'settings.shop-config';
 
@@ -85,9 +92,10 @@ final class ShopSettings
 
     /**
      * Every currency the shop knows, on or off, as the panel lists them
-     * (config('shop.currencies') holds only the ones that are on).
+     * (config('shop.currencies') holds only the ones a visitor can choose:
+     * on and with a rate). `rate` here is the panel's manual rate.
      *
-     * @return array<string, array{label: string, name: string, active?: bool}>
+     * @return array<string, array{label: string, name: string, active?: bool, rate?: float}>
      */
     public static function allCurrencies(): array
     {
@@ -96,10 +104,77 @@ final class ShopSettings
         return is_array($stored) && $stored !== [] ? $stored : (array) (self::$defaults['shop']['currencies'] ?? config('shop.currencies'));
     }
 
+    /**
+     * The currencies a visitor can choose, each with the `rate` its
+     * approximate prices use (the lira one unit costs). A currency that is
+     * off (Ayarlar › Marka ve Bölge) is gone from the shop, and so is one
+     * without a rate: a wrong or zero price is never shown. The Turkish
+     * lira cannot be turned off and has no rate.
+     *
+     * @param  array<string, array<string, mixed>>  $currencies
+     * @param  array<string, mixed>  $fetched
+     * @return array<string, array<string, mixed>>
+     */
+    public static function offeredCurrencies(array $currencies, array $fetched): array
+    {
+        $offered = [];
+
+        foreach ($currencies as $code => $currency) {
+            $currency = (array) $currency;
+            $rate = $code !== 'TRY' && ($currency['active'] ?? true) !== false
+                ? self::exchangeRate($currency, $fetched[$code] ?? null)
+                : null;
+            unset($currency['rate']);
+
+            if ($code === 'TRY') {
+                $offered[$code] = $currency;
+            } elseif ($rate !== null) {
+                $offered[$code] = [...$currency, 'rate' => $rate];
+            }
+        }
+
+        return $offered;
+    }
+
+    /**
+     * The rate in use: the panel's manual rate when one is written, else
+     * the central bank's while it is fresh (config shop.exchange.max_age_days
+     * since the last successful fetch); null when neither is known.
+     */
+    public static function exchangeRate(mixed $currency, mixed $fetched): ?float
+    {
+        $manual = (float) data_get($currency, 'rate', 0);
+
+        if ($manual > 0) {
+            return $manual;
+        }
+
+        $rate = (float) data_get($fetched, 'rate', 0);
+        $fetchedAt = data_get($fetched, 'fetched_at');
+
+        if ($rate <= 0 || ! is_string($fetchedAt) || $fetchedAt === '') {
+            return null;
+        }
+
+        return Carbon::parse($fetchedAt)->lt(now()->subDays((int) config('shop.exchange.max_age_days', 7))) ? null : $rate;
+    }
+
+    /**
+     * The stored central bank rates, fresh or not (the panel shows them).
+     *
+     * @return array<string, array{rate?: float, date?: string, fetched_at?: string}>
+     */
+    public static function fetchedRates(): array
+    {
+        $rates = self::stored()[self::EXCHANGE_RATES] ?? [];
+
+        return is_array($rates) ? $rates : [];
+    }
+
     /** @return list<string> */
     public static function keys(): array
     {
-        return [...array_keys(self::SHOP_KEYS), self::CHECKOUT, self::COMPANY, self::BANKS, self::POPULAR_SEARCHES, self::LOYALTY];
+        return [...array_keys(self::SHOP_KEYS), self::CHECKOUT, self::COMPANY, self::BANKS, self::POPULAR_SEARCHES, self::LOYALTY, self::EXCHANGE_RATES];
     }
 
     public static function apply(): void
@@ -113,6 +188,8 @@ final class ShopSettings
         try {
             $stored = self::stored();
         } catch (QueryException) {
+            config(['shop.currencies' => self::offeredCurrencies((array) self::$defaults['shop']['currencies'], [])]);
+
             return;
         }
 
@@ -124,12 +201,7 @@ final class ShopSettings
             }
         }
 
-        /* A currency that is off (Ayarlar › Marka ve Bölge) is gone from the shop; the Turkish lira cannot be turned off. */
-        config(['shop.currencies' => array_filter(
-            (array) config('shop.currencies'),
-            fn (mixed $currency, string $code): bool => $code === 'TRY' || ($currency['active'] ?? true) !== false,
-            ARRAY_FILTER_USE_BOTH,
-        )]);
+        config(['shop.currencies' => self::offeredCurrencies((array) config('shop.currencies'), (array) ($stored[self::EXCHANGE_RATES] ?? []))]);
 
         /* FEVEHAN's name and social accounts are fixed (hard-coded in config/shop.php). */
         config(['shop.brand' => self::$defaults['shop']['brand'] ?? 'FEVEHAN', 'shop.social' => self::$defaults['shop']['social'] ?? []]);

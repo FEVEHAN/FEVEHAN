@@ -23,7 +23,7 @@ enum ReferralStatus: string implements HasColor, HasLabel
         return match ($this) {
             self::Opened => __('Davet Açıldı'),
             self::Pending => __('Puan Bekliyor'),
-            self::Rewarded => __(':points Puan Kazandınız', ['points' => config('loyalty.referral')]),
+            self::Rewarded => trans_choice('{1} :points Puan Kazandınız|[0,*] :points Puan Kazandınız', (int) (config('loyalty.referral')), ['points' => config('loyalty.referral')]),
             self::Cancelled => __('İptal Edildi'),
         };
     }

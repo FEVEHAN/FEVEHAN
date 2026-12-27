@@ -2,22 +2,22 @@
 
 namespace App\Http\Controllers\Seo;
 
+use App\Domain\Seo\WebApp;
 use App\Support\Localization\Locales;
-use Illuminate\Support\Facades\File;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * /manifest.<kod>.webmanifest for a language whose static file pwa:build
- * has not written yet: the English manifest with its address and language
- * code swapped (the same rule as App\Console\Commands\BuildPwa).
+ * /manifest.webmanifest and /manifest.<kod>.webmanifest: the web app
+ * manifest of a language that is on (App\Domain\Seo\WebApp); a language
+ * that is off has none.
  */
 class ManifestController
 {
-    public function show(string $locale): Response
+    public function show(WebApp $app, string $locale = Locales::DEFAULT): Response
     {
-        abort_unless(Locales::isActive($locale) && $locale !== Locales::DEFAULT, 404);
+        $manifest = $app->manifest($locale);
 
-        $manifest = str_replace(['/en/', '"lang": "en"'], ["/{$locale}/", '"lang": "'.$locale.'"'], File::get(resource_path('pwa/manifest.en.webmanifest')));
+        abort_if($manifest === null, 404);
 
         return response($manifest, 200, ['Content-Type' => 'application/manifest+json', 'Cache-Control' => 'public, max-age=3600']);
     }

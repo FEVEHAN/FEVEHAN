@@ -73,7 +73,7 @@ final class ConfirmationActions
                 $livewire,
                 'event-confirmed',
                 new EventConfirmed($record, Carbon::parse($data['deliver_on']), (int) $data['quantity'], $data['note'] ?? null),
-                __('Etkinlik onaylandı: :count adet, teslim :date', ['count' => number_text((int) $data['quantity']), 'date' => date_text(Carbon::parse($data['deliver_on']))]),
+                trans_choice('Etkinlik onaylandı: :count adet, teslim :date', (int) $data['quantity'], ['count' => number_text((int) $data['quantity']), 'date' => date_text(Carbon::parse($data['deliver_on']))]),
             ));
     }
 

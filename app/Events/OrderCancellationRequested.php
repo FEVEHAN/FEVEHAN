@@ -16,7 +16,7 @@ class OrderCancellationRequested
     public function __construct(
         public Order $order,
         public ?string $reason = null,
-        /** @var list<int> the order items asked to be cancelled; empty for the whole order */
-        public array $itemIds = [],
+        /** @var array<int, int> the units asked to be cancelled, order_item_id => units; empty for the whole order */
+        public array $units = [],
     ) {}
 }

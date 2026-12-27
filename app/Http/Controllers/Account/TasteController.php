@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Account;
 
+use App\Domain\Notifications\MessagePreferences;
+use App\Domain\Notifications\Notifier;
 use App\Domain\Subscriptions\BuyAgain;
 use App\Enums\OrderStatus;
 use App\Enums\ProductType;
@@ -103,10 +105,11 @@ class TasteController extends Controller
         return view('pages.account.buy-again', $buyAgain->page($request->user()));
     }
 
-    public function reminders(Request $request): View
+    public function reminders(Request $request, Notifier $notifier): View
     {
         $user = $request->user();
         $today = CarbonImmutable::today();
+        $preferences = MessagePreferences::ofMember($user);
         $reminders = $user->reminders()->with(['occasion', 'product'])->orderBy('created_at')->orderBy('id')->get();
         $occasions = Occasion::query()->orderBy('sort')->orderBy('id')->get();
         $byOccasion = $reminders->where('kind', 'occasion')->keyBy('occasion_id');
@@ -114,6 +117,8 @@ class TasteController extends Controller
         $editing = $request->filled('edit') ? $personal->firstWhere('id', (int) $request->query('edit')) : null;
 
         return view('pages.account.reminders', [
+            'emailConsent' => $notifier->hasMarketingConsent((string) $user->email, $user),
+            'switchedOff' => ! $preferences['occasions'] || ! $preferences['refill'],
             'upcoming' => $this->upcoming($reminders, $today),
             'occasions' => $occasions->map(fn (Occasion $occasion): array => [
                 'key' => $occasion->key,
@@ -133,7 +138,7 @@ class TasteController extends Controller
                 'id' => $reminder->getKey(),
                 'slug' => (string) $reminder->product->slug,
                 'title' => (string) $reminder->product->name,
-                'meta' => __('Tahmini bitiş · :days gün önce e-posta', ['days' => $reminder->days_before]),
+                'meta' => trans_choice('{1} Tahmini bitiş · :days gün önce e-posta|[0,*] Tahmini bitiş · :days gün önce e-posta', (int) ($reminder->days_before), ['days' => $reminder->days_before]),
                 'tile' => $this->tile($reminder->remind_on),
                 'on' => $reminder->is_active,
             ])->all(),
@@ -239,8 +244,8 @@ class TasteController extends Controller
         $reviews = $user->reviews()->count();
         $answered = filled($profile['finder_answered_at'] ?? null) ? CarbonImmutable::parse($profile['finder_answered_at']) : null;
         $parts = array_values(array_filter([
-            $items > 0 ? __(':count ürün siparişiniz', ['count' => number_text($items)]) : null,
-            $reviews > 0 ? __(':count değerlendirmeniz', ['count' => number_text($reviews)]) : null,
+            $items > 0 ? trans_choice(':count ürün siparişiniz', (int) $items, ['count' => number_text($items)]) : null,
+            $reviews > 0 ? trans_choice(':count değerlendirmeniz', $reviews, ['count' => number_text($reviews)]) : null,
             $answered !== null ? __(':date:suffixki Koku Bulucu yanıtlarınız', ['date' => date_text($answered, 'day'), 'suffix' => tr_suffix(date_text($answered, 'day'))]) : null,
         ]));
 
@@ -340,7 +345,7 @@ class TasteController extends Controller
 
         return $days->map(function (array $day, int $index) use ($today, $season): array {
             $left = (int) $today->diffInDays($day['date']);
-            $parts = [$day['kind'], $left === 0 ? __('Bugün') : __(':count gün kaldı', ['count' => $left])];
+            $parts = [$day['kind'], $left === 0 ? __('Bugün') : trans_choice(':count gün kaldı', $left, ['count' => $left])];
             $lastOrder = $season['last_order'] ?? null;
 
             if ($index === 0 && $lastOrder !== null && ! $lastOrder->isBefore($today) && $lastOrder->isBefore($day['date'])) {
@@ -408,7 +413,7 @@ class TasteController extends Controller
         return __('“:title” eklendi; :date gününden :before size yazarız.', [
             'title' => $reminder->title,
             'date' => date_text($reminder->nextDate()),
-            'before' => tr_lower($this->before($reminder->days_before)),
+            'before' => in_sentence($this->before($reminder->days_before)),
         ]);
     }
 
@@ -447,8 +452,8 @@ class TasteController extends Controller
     private function before(int $days): string
     {
         return $days > 0 && $days % 7 === 0
-            ? __(':count hafta önce', ['count' => intdiv($days, 7)])
-            : __(':count gün önce', ['count' => $days]);
+            ? trans_choice(':count hafta önce', intdiv($days, 7), ['count' => intdiv($days, 7)])
+            : trans_choice(':count gün önce', $days, ['count' => $days]);
     }
 
     /**
@@ -475,10 +480,10 @@ class TasteController extends Controller
         return $key instanceof \BackedEnum ? (string) $key->value : (string) $key;
     }
 
-    /** Lower case in the page's language. */
+    /** As a word inside a sentence in the page's language. */
     private static function lower(string $text): string
     {
-        return app()->getLocale() !== 'tr' ? mb_strtolower($text) : tr_lower($text);
+        return in_sentence($text);
     }
 
     /**

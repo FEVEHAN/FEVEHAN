@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Shop;
 use App\Domain\Cart\CartException;
 use App\Domain\Cart\CartService;
 use App\Domain\Content\BoxSet;
+use App\Domain\Product\GiftCardOptions;
+use App\Http\Requests\Account\AddressRequest;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Support\Localization\Locales;
@@ -14,6 +16,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Propaganistas\LaravelPhone\PhoneNumber;
+use Propaganistas\LaravelPhone\Rules\Phone;
 
 /**
  * Add to cart (route cart.add) from every product form: the product card's
@@ -32,6 +36,11 @@ class CartActionController
     public function add(Request $request, CartService $cart): JsonResponse|RedirectResponse
     {
         $giftCard = (array) config('shop.gift_card');
+        $phoneCountry = strtoupper(trim((string) $request->input('recipient_phone_country', 'TR')));
+        $request->merge([
+            'recipient_phone_country' => $phoneCountry,
+            'recipient_phone' => filled($request->input('recipient_phone')) ? AddressRequest::nationalNumber((string) $request->input('recipient_phone'), $phoneCountry) : null,
+        ]);
 
         $data = $request->validate([
             'product' => ['nullable', 'string', 'max:255', 'required_without_all:products,bundle,items'],
@@ -54,15 +63,23 @@ class CartActionController
             'amount' => ['nullable', 'string', 'max:10'],
             'custom_amount' => ['nullable', 'required_if:amount,custom', 'integer', 'between:'.intdiv((int) $giftCard['min'], 100).','.intdiv((int) $giftCard['max'], 100)],
             'delivery' => ['nullable', Rule::in(['email', 'self'])],
-            'recipient_name' => ['nullable', 'required_if:delivery,email', 'string', 'max:80'],
-            'recipient_email' => ['nullable', 'required_if:delivery,email', 'email', 'max:255'],
-            'recipient_phone' => ['nullable', 'string', 'max:30'],
-            'recipient_phone_country' => ['nullable', 'string', 'size:2'],
-            'message' => ['nullable', 'string', 'max:200'],
-            'send_date' => ['nullable', 'date', 'after_or_equal:today'],
+            'recipient_name' => ['exclude_if:delivery,self', 'nullable', 'required_if:delivery,email', 'string', 'max:80'],
+            'recipient_email' => ['exclude_if:delivery,self', 'nullable', 'required_if:delivery,email', 'email', 'max:255'],
+            'recipient_phone_country' => ['exclude_if:delivery,self', 'nullable', Rule::in(array_keys((array) config('shop.phone_countries', []) + (array) config('shop.phone_countries_more', [])))],
+            'recipient_phone' => array_values(array_filter([
+                'exclude_if:delivery,self',
+                'nullable',
+                'required_if:delivery,email',
+                'string',
+                'max:20',
+                $phoneCountry === 'TR' ? 'regex:/^5\d{9}$/' : null,
+                (new Phone)->countryField('recipient_phone_country'),
+            ])),
+            'message' => ['exclude_if:delivery,self', 'nullable', 'string', 'max:200'],
+            'send_date' => ['exclude_if:delivery,self', 'nullable', 'date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:'.GiftCardOptions::make()->lastSendDate()->toDateString()],
             'box_type' => ['nullable', Rule::in(['kraft', 'wooden'])],
             'gift_message' => ['nullable', 'string', 'max:'.(int) config('shop.gift_wrap.note_chars', 200)],
-        ]);
+        ], $this->messages($giftCard));
 
         try {
             $added = filled($data['product'] ?? null)
@@ -79,6 +96,44 @@ class CartActionController
         }
 
         return redirect()->route('cart', [], 303)->with('status', $message);
+    }
+
+    /**
+     * What the buy box, the gift card form and the box builder say when a
+     * field is wrong, in the page's language (the framework's own lines
+     * would name the fields by their codes).
+     *
+     * @param  array<string, mixed>  $giftCard  config('shop.gift_card')
+     * @return array<string, string>
+     */
+    private function messages(array $giftCard): array
+    {
+        $note = __('Not en fazla :max karakter olabilir.', ['max' => number_text((int) config('shop.gift_wrap.note_chars', 200))]);
+
+        return [
+            'product.*' => __('Bu ürün şu anda satışta değil.'),
+            'quantity.*' => __('Adet 1 ile :max arasında olmalı.', ['max' => number_text(CartService::LINE_LIMIT)]),
+            'custom_amount.*' => __('Tutar :min ile :max arasında olmalı.', [
+                'min' => money((int) $giftCard['min'], false),
+                'max' => money((int) $giftCard['max'], false),
+            ]),
+            'recipient_name.*' => __('Alıcının adını yazın.'),
+            'recipient_email.required_if' => __('Alıcının e-posta adresini yazın.'),
+            'recipient_email.*' => __('Alıcının e-posta adresini kontrol edin.'),
+            'recipient_phone.required_if' => __('Alıcının cep telefonu numarasını yazın.'),
+            'recipient_phone.*' => __('Geçerli bir cep telefonu numarası girin.'),
+            'recipient_phone.'.Phone::class => __('Geçerli bir cep telefonu numarası girin.'),
+            'recipient_phone_country.*' => __('Listeden bir ülke kodu seçin.'),
+            'send_date.*' => __('Gönderim tarihi bugün ile bir yıl sonrası arasında olmalı.'),
+            'message.*' => $note,
+            'gift_message.*' => $note,
+            'subscription_interval.*' => __('Teslimat sıklığını seçin.'),
+            'personalization_text.required_if_accepted' => __('Etikete yazılacak metni yazın.'),
+            'personalization_text.*' => __('Etiket yazısı en fazla :max karakter olabilir.', ['max' => number_text(24)]),
+            'label_text.*' => __('Etiket yazısı en fazla :max karakter olabilir.', ['max' => number_text(28)]),
+            'label_confirm.*' => __('Etiket yazısını kontrol edip onaylayın.'),
+            'in' => __('Listeden bir seçenek seçin.'),
+        ];
     }
 
     /**
@@ -195,8 +250,9 @@ class CartActionController
             'delivery' => $data['delivery'] ?? 'email',
             'recipient_name' => $data['recipient_name'] ?? null,
             'recipient_email' => $data['recipient_email'] ?? null,
-            'recipient_phone' => $data['recipient_phone'] ?? null,
-            'recipient_phone_country' => $data['recipient_phone_country'] ?? null,
+            'recipient_phone' => filled($data['recipient_phone'] ?? null)
+                ? (new PhoneNumber((string) $data['recipient_phone'], (string) $data['recipient_phone_country']))->formatE164()
+                : null,
             'message' => $data['message'] ?? null,
             'send_date' => $data['send_date'] ?? null,
         ], fn (mixed $value): bool => filled($value));

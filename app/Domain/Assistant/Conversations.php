@@ -149,7 +149,7 @@ final class Conversations
                 $text = self::plain($message);
                 $time = isset($message['at']) ? time_text(now()->parse($message['at'])) : '';
 
-                return trim($time.' '.$who.': '.trim($text));
+                return trim($time.' '.labelled($who, trim($text)));
             })
             ->implode("\n");
     }

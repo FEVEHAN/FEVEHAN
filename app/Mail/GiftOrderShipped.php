@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 
 /**
  * Hediye yolda: alıcıya, ürün ve fiyat olmadan. Olay: OrderShipped (hediye alıcısının adresi varsa).
+ * Dijital hediye fişi açıldıysa (GiftReceipts) fiş sayfasının bağlantısı da gider.
  *
  * Design system: design-system/emails/gift-order-shipped.html (75-emails.md).
  */
@@ -55,7 +56,24 @@ class GiftOrderShipped extends ShopMailable
                 filled($delivery) ? [__('Tahmini Teslim'), $delivery] : null,
             ])),
             'trackingUrl' => route('order-tracking', ['order_number' => Str::lower($order->number)]),
+            'receiptUrl' => $this->receiptUrl(),
         ];
+    }
+
+    /**
+     * The gift receipt's page, for the address the buyer gave for the
+     * digital receipt (orders.gift_receipt_email) once the receipt is
+     * open; any other recipient gets the notice alone.
+     */
+    public function receiptUrl(): ?string
+    {
+        $order = $this->order;
+
+        if (blank($order->gift_receipt_email) || Str::lower((string) $order->gift_receipt_email) !== Str::lower($this->recipientEmail)) {
+            return null;
+        }
+
+        return $order->giftReceiptRecord?->setRelation('order', $order)->viewUrl($order->locale);
     }
 
     /** @return array<int, Address> */

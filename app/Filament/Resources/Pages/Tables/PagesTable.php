@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Pages\Tables;
 
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Resources\ServicePages\ServicePageResource;
+use App\Filament\Resources\Shared\MissingTranslationFilter;
 use App\Filament\Support\StorefrontAction;
 use App\Filament\Support\Trash;
 use App\Models\Page;
@@ -34,6 +35,7 @@ class PagesTable
             ))
             ->filters([
                 Trash::filter(),
+                ...MissingTranslationFilter::all(),
                 TernaryFilter::make('is_published')->label(__('Yayında')),
                 TernaryFilter::make('legal')
                     ->label(__('Yasal Metin'))

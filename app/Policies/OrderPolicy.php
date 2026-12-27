@@ -42,6 +42,12 @@ class OrderPolicy
         return $this->owns($user, $order);
     }
 
+    /** The recipient and the send day of a gift card the order bought, until it is sent. */
+    public function changeGiftCard(User $user, Order $order): Response
+    {
+        return $this->owns($user, $order);
+    }
+
     public function writeReview(User $user, Order $order): Response
     {
         return $this->owns($user, $order);

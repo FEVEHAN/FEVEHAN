@@ -19,7 +19,7 @@ class NewsletterInfolist
     {
         return $schema->components([
             Section::make(__('Durum'))
-                ->columns(['default' => 2, 'md' => 4])
+                ->columns(['default' => 1, 'sm' => 2, 'md' => 4])
                 ->columnSpanFull()
                 ->poll(fn (Newsletter $record): ?string => $record->status === NewsletterStatus::Sending
                     || ($record->status === NewsletterStatus::Sent && Newsletters::figures($record)['queued'] > 0) ? '5s' : null)

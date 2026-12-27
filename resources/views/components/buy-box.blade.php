@@ -29,11 +29,17 @@
      * A product that cannot be bought (sold out, upcoming, discontinued)
      * shows why, the stock alert form (#stok-bildirimi; the size radios
      * belong to it) or, discontinued, the closest products (alternatives).
+     * A sold-out size of a product on sale (only a product in sizes has
+     * the link): "Gelince Haber Ver" opens the shell's dialog, which takes
+     * the size from this form; a page drawn
+     * with such a size also carries the form for visitors without
+     * JavaScript (noscript#stok-bildirimi).
      * variant: the chosen size (default ?size=, then the default one).
      * notice: the alert's sentence for a sold-out or discontinued product.
      * season and now: the delivery promise's (product/delivery-promise).
      * in-wishlist: the heart is pressed (the visitor's favourite).
-     * summary: one line under the name (a gift set's product-header__summary);
+     * summary: the short text under the name (product-header__summary),
+     * the record's sanitised HtmlString or a plain string;
      * in-stock: say "Stokta" when the stock is not low (a gift set).
      * corporate: the price list by quantity (?view=b2b, decision 0115;
      * App\Domain\Product\CorporatePricing): ['company', 'min', 'max',
@@ -46,7 +52,7 @@
      */
     $availability = $product->availability instanceof \BackedEnum ? $product->availability->value : (string) ($product->availability ?? 'available');
     $variants = collect($product->variants ?? [])->sortBy(fn ($item) => $item->sort ?? 0)->values();
-    $variant ??= $variants->first(fn ($item) => filled(request('size')) && ($item->size_code ?? null) === request('size'))
+    $variant ??= $variants->first(fn ($item) => filled(request('size')) && ($item->size_code ?? $item->sku ?? null) === request('size'))
         ?? $variants->first(fn ($item) => (bool) ($item->is_default ?? false))
         ?? $variants->first(fn ($item) => ! ($item->is_sold_out ?? false))
         ?? $variants->first();
@@ -75,7 +81,7 @@
         'label' => $sizeName($item),
         'meta' => isset($sizeNames[$item->size_code ?? '']) ? $item->name : null,
         'state' => ($item->is_sold_out ?? false) ? 'unavailable' : null,
-        'variant' => $waiting ? null : ['price' => money((int) $item->price), 'left' => money(max(0, $freeShipping - (int) $item->price))],
+        'variant' => $waiting ? null : array_filter(['price' => money((int) $item->price), 'left' => money(max(0, $freeShipping - (int) $item->price)), 'approx' => money_approx((int) $item->price)], fn (?string $text): bool => $text !== null),
     ])->all();
     $sizeValues = $variants->map(fn ($item) => $item->size_code ?? $item->sku)->all();
     $checked = max(0, (int) $variants->search(fn ($item) => $item === $variant));
@@ -93,7 +99,7 @@
         $firstTier = $tiers->first();
         $tierRows = $tiers->map(fn (array $tier, int $index): array => [
             'cells' => [
-                $tier['max'] === null ? __(':min Adet ve Üzeri', ['min' => $tier['min']]) : __(':min–:max Adet', ['min' => $tier['min'], 'max' => $tier['max']]),
+                $tier['max'] === null ? trans_choice('{1} :min Adet ve Üzeri|[0,*] :min Adet ve Üzeri', (int) ($tier['min']), ['min' => $tier['min']]) : __(':min–:max Adet', ['min' => $tier['min'], 'max' => $tier['max']]),
                 percent($tier['discount']),
                 money($tier['unit']),
             ],
@@ -102,17 +108,25 @@
         $tierData = json_encode($tiers->map(fn (array $tier): array => [(int) $tier['min'], round($tier['unit'] / 100, 2)])->all());
         $corporateMin = (int) ($corporate['min'] ?? $firstTier['min']);
     }
+
+    /* One paragraph is the line itself; more of them stand under each other. */
+    $summaryLine = match (true) {
+        blank($summary) => null,
+        ! $summary instanceof \Illuminate\Support\HtmlString => (string) $summary,
+        preg_match('~^<p>((?:(?!</?p\b).)*)</p>$~s', trim((string) $summary), $found) === 1 => new \Illuminate\Support\HtmlString($found[1]),
+        default => null,
+    };
 @endphp
 <div {{ $attributes->class(['stack', 'stack--md']) }} data-buy-box{{ $variantOut ? ' data-variant-out' : '' }}>
     <div class="product-header"><p class="product-header__eyebrow">{{ $eyebrow }}</p><div class="product-header__title-row"><h1 class="product-header__title">{{ $product->name }}</h1>@if ($product->rating_count)<x-rating :value="$product->rating_avg" :count="$product->rating_count" href="#reviews-title" />@endif
-</div>@if (filled($summary))<p class="product-header__summary">{{ $summary }}</p>@endif
+</div>@if ($summaryLine !== null)<p class="product-header__summary">{{ $summaryLine }}</p>@elseif (filled($summary))<div class="product-header__summary stack stack--xs">{{ $summary }}</div>@endif
 </div>
     <div class="stack stack--xs">
         @if ($state === 'discontinued')
             <p class="text-secondary">{{ __('Son satış fiyatı :price · Artık satılmıyor', ['price' => money($price)]) }}</p>
         @elseif ($state === 'b2b')
-            <x-price :amount="$firstTier['unit']" size="lg" :prefix="__('Birim')" :current="['data-tier-unit' => true]" />
-            <p class="text-sm text-secondary">{{ __('KDV hariç · :min adetten itibaren · Perakende fiyat :price (KDV dâhil)', ['min' => $corporateMin, 'price' => money((int) ($corporate['retail'] ?? $price))]) }}</p>
+            <x-price :amount="$firstTier['unit']" size="lg" :prefix="__('Birim')" :current="['data-tier-unit' => true]" :approx="false" />
+            <p class="text-sm text-secondary">{{ trans_choice('{1} KDV hariç · :min adetten itibaren · Perakende fiyat :price (KDV dâhil)|[0,*] KDV hariç · :min adetten itibaren · Perakende fiyat :price (KDV dâhil)', (int) $corporateMin, ['min' => $corporateMin, 'price' => money((int) ($corporate['retail'] ?? $price))]) }}</p>
         @elseif ($state === 'subscription')
             <x-price :amount="$subscriptionPrice" size="lg" :current="['data-variant-target' => 'price']" />
         @else
@@ -177,9 +191,12 @@
             @if (isset($extras) && $extras->isNotEmpty())
                 <div class="buy-box__extras">{{ $extras }}</div>
             @endif
-            <div class="buy-box__actions"><x-quantity :value="1" :min="1" :max="max(1, min((int) $maxQuantity, $stock ?? (int) $maxQuantity))" :label="__('Adet')" id="qty" /><x-wishlist-button :product="$product" :pressed="$inWishlist" :label="__('Favorilere Ekle')" form-action /><x-button variant="primary" type="submit" data-variant-target="submit">{{ $submitLabel }}</x-button><x-stock-alert-link :product="$product" :size="false" class="button--primary buy-box__notify" /></div>
+            <div class="buy-box__actions"><x-quantity :value="1" :min="1" :max="max(1, min((int) $maxQuantity, $stock ?? (int) $maxQuantity))" :label="__('Adet')" id="qty" /><x-wishlist-button :product="$product" :pressed="$inWishlist" :label="__('Favorilere Ekle')" form-action /><x-button variant="primary" type="submit" data-variant-target="submit">{{ $submitLabel }}</x-button>@unless ($single)<x-stock-alert-link :product="$product" :size="false" :href="$variantOut ? '#stok-bildirimi' : '#stock-alert'" class="button--primary buy-box__notify" />@endunless</div>
             <x-product.delivery-promise :product="$product" :price="$price" :kind="in_array($state, ['preorder', 'subscription'], true) ? $state : 'default'" :ships-at="$availableAt" :season="$season" :now="$now" />
         </form>
+        @if ($variantOut)
+            <noscript id="stok-bildirimi"><form class="stack stack--sm" action="{{ route('stock-alert.store') }}" method="post">@csrf<input type="hidden" name="product" value="{{ $product->slug }}"><input type="hidden" name="size" value="{{ $sizeValues[$checked] ?? '' }}"><x-field :label="__('E-posta Adresiniz')" name="email" id="notify-email" type="email" autocomplete="email" required /><x-button variant="primary" type="submit" block icon-start="bell">{{ __('Gelince Haber Ver') }}</x-button><p class="text-xs text-secondary">{{ tagged(__('Tek bir e-posta gönderilir; kampanya iletisi değildir. <0>Stok Bildirimlerim</0>'), ['<a href="'.e(route('stock-alerts')).'">']) }}</p></form></noscript>
+        @endif
     @endif
     <div class="buy-box__links"><a href="#details">{{ __('Ürün Bilgileri') }}</a><a href="{{ route('shipping-returns') }}">{{ __('Kargo ve İade') }}</a><form action="{{ route('compare.store') }}" method="post">@csrf<input type="hidden" name="product" value="{{ $product->slug }}"><x-button variant="tertiary" size="sm" icon-start="layers" type="submit">{{ __('Karşılaştır') }}</x-button></form><x-button variant="tertiary" size="sm" icon-start="share" class="js-only" data-share>{{ __('Paylaş') }}</x-button></div>
     {{ $after ?? '' }}

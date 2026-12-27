@@ -17,7 +17,7 @@
     $uptime = data_get($service, 'uptime');
     if (is_numeric($uptime)) {
         $number = number_text($uptime, floor($uptime) == $uptime ? 0 : 2);
-        $uptime = app()->getLocale() !== 'tr' ? $number.'%' : '%'.$number;
+        $uptime = \App\Support\Format::percentOf($number);
     }
     $label = $problems === 0
         ? __(':name, son 30 gün: :uptime erişilebilir', ['name' => $name, 'uptime' => $uptime])

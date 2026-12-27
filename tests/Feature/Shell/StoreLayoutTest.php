@@ -95,6 +95,64 @@ class StoreLayoutTest extends TestCase
         $this->assertSame('Sevgililer Günü’ne', $season['goal']);
     }
 
+    public function test_the_dated_lines_leave_after_the_last_order_day_and_the_name_and_colour_after_the_season(): void
+    {
+        Setting::put('season', ['name' => ['tr' => 'Yılbaşı', 'en' => 'New Year'], 'theme' => 'newyear', 'last_order' => '2026-12-22', 'day' => '2026-12-31']);
+        $page = '<x-layouts.store title="Mum" drawer><p>İçerik</p></x-layouts.store>';
+        $free = money((int) config('shop.free_shipping'), false).' üzeri ücretsiz kargo';
+
+        Carbon::setTestNow('2026-12-22 23:30:00');
+
+        $this->blade($page)
+            ->assertSee('<html lang="tr" dir="ltr" data-season="newyear"', false)
+            ->assertSee('<p>'.$free.' · <a href="'.route('gift-guide').'">Yılbaşı için son sipariş: 22 Aralık</a></p>', false)
+            ->assertSee('<span class="site-menu__promo-eyebrow">Yılbaşı · Son sipariş 22 Aralık</span>', false)
+            ->assertSee('<span class="collection-card__title">Yılbaşı Hediye Rehberi</span>', false);
+
+        Carbon::setTestNow('2026-12-23 00:30:00');
+        app()->forgetScopedInstances();
+
+        $this->blade($page)
+            ->assertSee('<html lang="tr" dir="ltr" data-season="newyear"', false)
+            ->assertSee('<p>'.$free.'</p>', false)
+            ->assertDontSee('son sipariş', false)
+            ->assertDontSee('Son sipariş', false)
+            ->assertDontSee('site-menu__promo', false)
+            ->assertSee('<span class="collection-card__title">Yılbaşı Hediye Rehberi</span>', false);
+
+        Carbon::setTestNow('2027-01-01 00:30:00');
+        app()->forgetScopedInstances();
+
+        $this->blade($page)
+            ->assertSee('<html lang="tr" dir="ltr">', false)
+            ->assertSee('<p>'.$free.'</p>', false)
+            ->assertSee('<span class="collection-card__title">Hediye Rehberi</span>', false)
+            ->assertDontSee('Yılbaşı');
+    }
+
+    public function test_a_season_without_a_day_of_its_own_ends_with_its_last_order_day(): void
+    {
+        Setting::put('season', ['name' => ['tr' => 'Sevgililer Günü', 'en' => 'Valentine’s Day'], 'theme' => 'love', 'last_order' => '2027-02-10']);
+
+        Carbon::setTestNow('2027-02-10 18:00:00');
+        $season = app(Storefront::class)->season();
+
+        $this->assertTrue($season['open']);
+        $this->assertFalse($season['over']);
+        $this->assertSame('sevgililer-gunu', $season['key']);
+        $this->assertSame('love', app(Storefront::class)->seasonTheme());
+
+        Carbon::setTestNow('2027-02-11 09:00:00');
+        app()->forgetScopedInstances();
+        $season = app(Storefront::class)->season();
+
+        $this->assertFalse($season['open']);
+        $this->assertTrue($season['over']);
+        $this->assertNull(app(Storefront::class)->seasonLine());
+        $this->assertNull(app(Storefront::class)->seasonTheme());
+        $this->assertSame('Hediye Rehberi', app(Storefront::class)->giftGuideTitle());
+    }
+
     public function test_the_season_goal_is_the_dative_in_turkish_and_the_name_in_english(): void
     {
         $this->assertSame('Yılbaşına', app(Storefront::class)->season()['goal']);
@@ -213,6 +271,8 @@ class StoreLayoutTest extends TestCase
     public function test_the_currency_choice_is_kept_and_the_visitor_goes_back(): void
     {
         $back = route('about');
+        /* A currency is offered once it has a rate (ShopSettings::offeredCurrencies). */
+        config(['shop.currencies.USD' => ['label' => 'USD · $', 'name' => 'ABD doları', 'active' => true, 'rate' => 51.5072]]);
 
         $this->from($back)
             ->post(route('locale.currency'), ['currency' => 'USD'])

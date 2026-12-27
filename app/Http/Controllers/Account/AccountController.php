@@ -36,7 +36,7 @@ class AccountController extends Controller
         $openOrders = Order::query()
             ->forUser($user)
             ->ofStatus(OrderStatus::PendingPayment, OrderStatus::Processing, OrderStatus::Shipped)
-            ->with(['items.product.images'])
+            ->with(['items.product.images', 'returns.items'])
             ->latestFirst()
             ->limit(5)
             ->get();

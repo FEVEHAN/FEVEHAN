@@ -71,6 +71,13 @@ class SecurityArchBlueprintTest extends TestCase
         $this->assertStringContainsString('LiveSupport::socket()', $this->source('app/Http/Middleware/SecurityHeaders.php'));
     }
 
+    public function test_no_other_site_may_frame_the_shop_or_the_panel(): void
+    {
+        foreach (['/', '/giris/', '/boyle-bir-sayfa-yok/', '/admin/login'] as $address) {
+            $this->get($address)->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        }
+    }
+
     public function test_the_policy_is_report_only_until_enforced_and_hsts_is_written_only_on_https(): void
     {
         config(['app.csp_enforce' => false]);
@@ -274,7 +281,7 @@ class SecurityArchBlueprintTest extends TestCase
 
     public function test_the_service_worker_keeps_only_public_responses_and_personal_paths_come_from_the_network(): void
     {
-        $sw = file_get_contents(public_path('sw.js'));
+        $sw = (string) $this->get('/sw.js')->assertOk()->getContent();
 
         $this->assertStringContainsString('NETWORK_ONLY', $sw);
         $pattern = RoutePlan::networkOnlyPattern();

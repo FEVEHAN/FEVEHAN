@@ -77,7 +77,7 @@ class AnswerLiveChat extends Page
             return;
         }
 
-        Notification::make()->warning()->title(__('Müşteri bu konuşmayı sildi'))->send();
+        Notification::make()->warning()->title(__('Müşteri bu konuşmayı sildi.'))->send();
         $this->redirect(LiveChatResource::getUrl('index'));
     }
 
@@ -96,7 +96,7 @@ class AnswerLiveChat extends Page
         $this->validate(['text' => ['required', 'string', 'max:2000']], attributes: ['text' => __('Yanıt')]);
 
         if (! $this->canReply() || ! app(LiveSupport::class)->reply($this->conversation(), $this->agent(), $this->text)) {
-            Notification::make()->warning()->title(__('Bu görüşme bitti ya da başka bir temsilcide'))->send();
+            Notification::make()->warning()->title(__('Bu görüşme bitti ya da başka bir temsilcide.'))->send();
 
             return;
         }
@@ -123,7 +123,7 @@ class AnswerLiveChat extends Page
                     $this->authorizeStaff();
 
                     if (! app(LiveSupport::class)->take($this->conversation(), $this->agent())) {
-                        Notification::make()->warning()->title(__('Bu görüşme bitti ya da başka bir temsilcide'))->send();
+                        Notification::make()->warning()->title(__('Bu görüşme bitti ya da başka bir temsilcide.'))->send();
                     }
                 }),
             Action::make('takeOver')
@@ -136,7 +136,7 @@ class AnswerLiveChat extends Page
                     $this->authorizeStaff();
 
                     if (! app(LiveSupport::class)->takeOver($this->conversation(), $this->agent())) {
-                        Notification::make()->warning()->title(__('Bu görüşme bitti ya da başka bir temsilcide'))->send();
+                        Notification::make()->warning()->title(__('Bu görüşme bitti ya da başka bir temsilcide.'))->send();
                     }
                 }),
             Action::make('close')
@@ -148,7 +148,7 @@ class AnswerLiveChat extends Page
                 ->action(function (): void {
                     $this->authorizeStaff();
                     app(LiveSupport::class)->close($this->conversation());
-                    Notification::make()->success()->title(__('Görüşme bitti'))->send();
+                    Notification::make()->success()->title(__('Görüşme bitti.'))->send();
                 }),
             Action::make('request')
                 ->label(__('Talebi Aç'))

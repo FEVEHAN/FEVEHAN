@@ -33,7 +33,7 @@
 <section class="card stack stack--md" aria-labelledby="sd-pickup"><h2 class="title-md" id="sd-pickup">{{ __('Mağazadan Teslim') }}</h2>
 <p class="text-secondary">{{ __('Ödemede “Mağazadan Teslim”i seçin; siparişiniz hazır olunca e-posta ve teslim kodu gelir. Kargo ücreti yoktur.') }}</p>
 <ol class="care-list" role="list">
-@foreach ([[__('Sipariş Verin'), __('Bu sitede sipariş verin ve bu mağazayı seçin.')], [__('Kodu Bekleyin'), __('Teslim kodunuz genellikle ertesi iş günü gelir.')], [__('Teslim Alın'), __('Kodu ve kimliğinizi gösterin; sipariş :days gün bekler.', ['days' => $holdDays])]] as [$step, $text])
+@foreach ([[__('Sipariş Verin'), __('Bu sitede sipariş verin ve bu mağazayı seçin.')], [__('Kodu Bekleyin'), __('Teslim kodunuz genellikle ertesi iş günü gelir.')], [__('Teslim Alın'), trans_choice('{1} Kodu ve kimliğinizi gösterin; sipariş :days gün bekler.|[0,*] Kodu ve kimliğinizi gösterin; sipariş :days gün bekler.', (int) $holdDays, ['days' => $holdDays])]] as [$step, $text])
 <li class="care-list__item"><div><p class="text-semibold">{{ $step }}</p><p class="text-sm text-secondary">{{ $text }}</p></div></li>
 @endforeach
 </ol></section>

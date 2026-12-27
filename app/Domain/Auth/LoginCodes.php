@@ -14,7 +14,8 @@ use Illuminate\Support\Str;
  * ten minutes, only the hash is kept, five wrong tries and it lapses. The
  * e-mail goes through LoginCodeRequested (login-code). Whether the
  * address has an account is never told: the page says the same either
- * way and a code goes out only to an account. The address waiting for
+ * way and a code goes out only to a customer's account: six digits from an
+ * inbox never open the panel (decision 0190). The address waiting for
  * its code and when it was sent stay in the session (the resend
  * countdown starts from the server's time).
  */
@@ -39,7 +40,7 @@ final class LoginCodes
         $email = self::normalize($email);
         $user = User::query()->where('email', $email)->first();
 
-        if ($user !== null) {
+        if ($user !== null && ! $user->is_admin) {
             LoginCode::query()
                 ->where('email', $email)
                 ->where('purpose', self::PURPOSE)
@@ -116,7 +117,7 @@ final class LoginCodes
         $loginCode->forceFill(['used_at' => now()])->save();
         $user = User::query()->whereKey($loginCode->user_id)->first() ?? User::query()->where('email', $email)->first();
 
-        if ($user === null) {
+        if ($user === null || $user->is_admin) {
             return 'expired';
         }
 

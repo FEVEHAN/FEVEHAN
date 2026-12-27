@@ -6,8 +6,11 @@ use App\Domain\Cart\CartService;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Database\Seeders\SettingsSeeder;
+use Dom\Element;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
@@ -86,6 +89,58 @@ abstract class CheckoutTestCase extends TestCase
             'installments' => 1,
             'accept_terms' => '1',
         ], $overrides);
+    }
+
+    /**
+     * The bank's answer as the hand-over page (payment-3ds) posts it.
+     *
+     * @return array<string, string>
+     */
+    protected function bankFields(string $html): array
+    {
+        preg_match_all('/<input type="hidden" name="([^"]+)" value="([^"]*)">/', $html, $matches, PREG_SET_ORDER);
+        $fields = [];
+
+        foreach ($matches as [, $name, $value]) {
+            $fields[$name] = html_entity_decode($value);
+        }
+
+        unset($fields['_token']);
+
+        return $fields;
+    }
+
+    /** A control of the page by its name (and value): the page's own form first, then the forms beside it. */
+    protected function formField(TestResponse $page, string $name, ?string $value = null): Element
+    {
+        $selector = '[name="'.$name.'"]'.($value !== null ? '[value="'.$value.'"]' : '');
+        $document = HTMLDocument::createFromString($page->getContent(), LIBXML_NOERROR);
+        $field = $document->querySelector('#checkout-form '.$selector) ?? $document->querySelector($selector);
+        $this->assertNotNull($field, $name);
+
+        return $field;
+    }
+
+    /** What the control shows: the text typed, the option chosen. */
+    protected function formValue(TestResponse $page, string $name): ?string
+    {
+        $field = $this->formField($page, $name);
+
+        return match (strtolower($field->tagName)) {
+            'textarea' => $field->textContent,
+            'select' => $field->querySelector('option[selected]')?->getAttribute('value'),
+            default => $field->getAttribute('value'),
+        };
+    }
+
+    protected function assertTicked(TestResponse $page, string $name, ?string $value = null): void
+    {
+        $this->assertTrue($this->formField($page, $name, $value)->hasAttribute('checked'), $name);
+    }
+
+    protected function assertNotTicked(TestResponse $page, string $name, ?string $value = null): void
+    {
+        $this->assertFalse($this->formField($page, $name, $value)->hasAttribute('checked'), $name);
     }
 
     /** Storefront addresses end with a slash; the test client would trim it and meet the 301. */

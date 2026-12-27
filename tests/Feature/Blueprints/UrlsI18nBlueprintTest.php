@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Blueprints;
 
+use App\Domain\Catalog\CategoryListing;
 use App\Domain\Orders\RecordNumber;
 use App\Domain\Settings\ShopSettings;
 use App\Enums\Availability;
@@ -159,6 +160,11 @@ class UrlsI18nBlueprintTest extends TestCase
         $this->assertStringContainsString('<link rel="canonical" href="'.shop_url('/oda-kokusu/').'">', $filtered);
         $this->assertStringContainsString('<meta name="robots" content="noindex, follow">', $filtered);
 
+        /* More products than one page of the list holds, so that it has a second page. */
+        Product::factory()->count(CategoryListing::PER_PAGE)->ofType(ProductType::RoomSpray)->withDefaultVariant()->create([
+            'category_id' => Category::query()->where('slug->tr', 'oda-kokusu')->sole()->getKey(),
+        ]);
+
         $second = (string) $this->get('/oda-kokusu/sayfa-2/')->assertOk()->getContent();
         $this->assertStringContainsString('<link rel="canonical" href="'.shop_url('/oda-kokusu/sayfa-2/').'">', $second);
         $first = (string) $this->get('/oda-kokusu/')->getContent();
@@ -230,7 +236,8 @@ class UrlsI18nBlueprintTest extends TestCase
     {
         $this->assertSame('Bu cümle hiçbir yerde çevrilmedi.', __('Bu cümle hiçbir yerde çevrilmedi.'));
         $this->assertSame('Bu cümle hiçbir yerde çevrilmedi.', Locales::in('en', fn () => __('Bu cümle hiçbir yerde çevrilmedi.')));
-        $this->assertFileDoesNotExist(lang_path('de.json'));
+        $this->assertFileDoesNotExist(lang_path('es.json'));
+        $this->assertSame('Bu cümle hiçbir yerde çevrilmedi.', Locales::in('es', fn () => __('Bu cümle hiçbir yerde çevrilmedi.')));
     }
 
     public function test_the_payment_provider_speaks_turkish_or_english_and_the_currency_is_display_only_with_lira_always_on(): void

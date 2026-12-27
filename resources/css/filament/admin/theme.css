@@ -19,6 +19,47 @@
 }
 
 /*
+ * In a table of records an amount ("TRY 3,015.00") or a code
+ * ("IYZ-000318-1") never breaks inside itself: on a tablet the words beside
+ * it wrap instead. The column takes the value's width: the entry's own
+ * grid would let the column shrink under it.
+ */
+.fi-in-table-repeatable td .fi-in-text-item.fi-align-end,
+.fi-in-table-repeatable td .fi-in-text-item.fi-font-mono {
+    overflow: visible;
+    white-space: nowrap;
+}
+
+.fi-in-table-repeatable td .fi-in-entry-content-col:has(.fi-in-text-item.fi-align-end, .fi-in-text-item.fi-font-mono) {
+    min-width: max-content;
+}
+
+/*
+ * On a tablet the sub-navigation stays the dropdown a phone has: as a side
+ * list it would leave a form 424px of a 768px screen, three fields in a row
+ * 111px each. The list comes back where the panel's own menu does (lg).
+ */
+@media (min-width: 48rem) and (max-width: 63.999rem) {
+    .fi-page-sub-navigation-dropdown {
+        display: block;
+    }
+
+    .fi-page-main-sub-navigation-mobile-menu-render-hook-ctn {
+        display: contents;
+    }
+
+    .fi-page-sub-navigation-sidebar-ctn {
+        display: none;
+    }
+
+    .fi-page.fi-page-has-sub-navigation.fi-page-has-sub-navigation-start .fi-page-main,
+    .fi-page.fi-page-has-sub-navigation.fi-page-has-sub-navigation-end .fi-page-main {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/*
  * A record page (infolist) and the windows that show a record: every field
  * is a tile with its own border and a quiet ground, the label small and
  * muted above, the value larger and heavier, so a page reads at a glance.

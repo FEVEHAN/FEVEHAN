@@ -15,6 +15,7 @@ use App\Enums\PaymentMethod as PaymentMethodType;
 use App\Enums\PaymentStatus;
 use App\Events\StockDepleted;
 use App\Events\SubscriptionPaymentFailed;
+use App\Models\Address;
 use App\Models\LoginActivity;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -22,8 +23,8 @@ use App\Models\Payment;
 use App\Models\PaymentMethod;
 use App\Models\ProductVariant;
 use App\Models\Subscription;
-use App\Support\Localization\Locales;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -55,7 +56,7 @@ class RenewSubscription
         $card = $this->card($subscription);
 
         if ($card === null) {
-            return $this->failed($subscription, __('Kayıtlı kart yok'));
+            return $this->failed($subscription, 'Kayıtlı kart yok');
         }
 
         $order = $this->makeOrder($subscription);
@@ -82,7 +83,7 @@ class RenewSubscription
         } catch (PaymentException|Throwable $exception) {
             report($exception);
 
-            return $this->refused($subscription, $order, $payment, null, __('Ödeme sağlayıcısına ulaşılamadı'));
+            return $this->refused($subscription, $order, $payment, null, 'Ödeme sağlayıcısına ulaşılamadı');
         }
 
         if (! $result->successful) {
@@ -147,6 +148,7 @@ class RenewSubscription
             $user = $subscription->user;
             $address = $subscription->address;
             $snapshot = $address !== null ? $address->toSnapshot() : [];
+            $last = $this->lastOrder($subscription);
             $unit = $subscription->unit_price;
             $total = $unit * $quantity;
             $vat = (int) config('shop.vat_rate', 20);
@@ -177,7 +179,8 @@ class RenewSubscription
                 'phone' => $address?->phone ?? $user->phone,
                 'locale' => $user->locale ?: app()->getLocale(),
                 'shipping_address' => $snapshot,
-                'billing_address' => $snapshot,
+                'billing_address' => $this->invoiceTo($last, $snapshot),
+                'national_id' => $last?->national_id,
                 'carrier' => $carrier,
                 'shipping_method' => $carrier,
                 'points_rate' => $this->loyalty->rate($user),
@@ -192,29 +195,47 @@ class RenewSubscription
         });
     }
 
+    /** The order before this delivery; the first one carries the subscription among its lines. */
+    private function lastOrder(Subscription $subscription): ?Order
+    {
+        return $subscription->orders()->first()
+            ?? OrderItem::query()->find($subscription->first_order_item_id)?->order;
+    }
+
+    /**
+     * To whom the invoice is written: as on the order before. An invoice
+     * address that was also the delivery address moves with the delivery.
+     *
+     * @param  array<string, mixed>  $delivery
+     * @return array<string, mixed>
+     */
+    private function invoiceTo(?Order $last, array $delivery): array
+    {
+        $billing = (array) $last?->billing_address;
+        $place = ['first_name', 'last_name', 'lines'];
+        $moves = $billing === [] || Arr::only($billing, $place) == Arr::only((array) $last?->shipping_address, $place);
+
+        return $moves ? $delivery + Arr::only($billing, Address::INVOICE_FIELDS) : $billing;
+    }
+
     private function addItem(Order $order, Subscription $subscription, int $quantity, int $unit): void
     {
         $variant = $subscription->variant;
         $product = $variant->product;
         $names = $product->getTranslations('name');
-        $variantNames = [];
-
-        foreach (Locales::known() as $locale) {
-            $variantNames[$locale] = Locales::in($locale, fn (): string => (string) $variant->label);
-        }
-
         $item = new OrderItem;
         $item->forceFill([
             'order_id' => $order->getKey(),
             'product_id' => $product->getKey(),
             'product_variant_id' => $variant->getKey(),
             'name' => $names,
-            'variant_name' => array_filter($variantNames, fn (string $name): bool => $name !== '') ?: null,
+            'variant_name' => $variant->labels(),
             'sku' => $variant->sku,
             'unit_price' => $unit,
             'compare_at_price' => $variant->price,
             'quantity' => $quantity,
             'line_total' => $unit * $quantity,
+            'discount_total' => 0,
             'options' => ['subscription' => (int) $subscription->interval_months, 'renewal' => $subscription->number],
             'returned_quantity' => 0,
         ])->save();
@@ -270,7 +291,7 @@ class RenewSubscription
         return $this->failed($subscription, $reason);
     }
 
-    /** The delivery waits: the customer is told once for it, the try is counted, the grace runs out in GRACE_DAYS. */
+    /** The delivery waits: the customer is told once for it, the try is counted, the grace runs out in GRACE_DAYS. $reason is a translation key. */
     private function failed(Subscription $subscription, string $reason): RenewalOutcome
     {
         $first = $subscription->payment_attempts === 0;
@@ -285,12 +306,17 @@ class RenewSubscription
         return RenewalOutcome::Failed;
     }
 
+    /**
+     * Why the charge was refused, as a translation key (the Turkish sentence):
+     * the e-mail translates it into the member's language, so it is not
+     * translated here in the language of whoever started the run.
+     */
     private function bankResponse(PaymentResult $result): string
     {
         return match ($result->failureCode) {
-            '54' => __('Kartın süresi dolmuş'),
-            '51' => __('Kartın limiti yetersiz'),
-            default => __('Banka işlemi onaylamadı'),
+            '54' => 'Kartın süresi dolmuş',
+            '51' => 'Kartın limiti yetersiz',
+            default => 'Banka işlemi onaylamadı',
         };
     }
 

@@ -3,7 +3,7 @@
 namespace App\Mail\Support;
 
 /**
- * The 72 e-mails by name and group, as the design system lists them
+ * The e-mails by name and group, as the design system lists them
  * (design-system/src/emails.py › EMAILS): what the panel calls each one.
  */
 final class MailCatalog
@@ -19,7 +19,7 @@ final class MailCatalog
         'payment-link' => ['Sipariş', 'Ödeme Bağlantısı'],
         'order-updated' => ['Sipariş', 'Sipariş Güncellendi'],
         'cancel-request-received' => ['Sipariş', 'İptal Talebi Alındı (Müşteri)'],
-        'order-cancelled' => ['Sipariş', 'Sipariş İptali (Mağaza)'],
+        'order-cancelled' => ['Sipariş', 'Sipariş İptal Edildi'],
         'invoice-ready' => ['Sipariş', 'e-Arşiv Fatura'],
         'pre-order' => ['Sipariş', 'Ön Sipariş Alındı'],
         'shipped' => ['Kargo', 'Kargoya Verildi'],
@@ -38,6 +38,7 @@ final class MailCatalog
         'review-reminder' => ['Değerlendirme', 'Değerlendirme Hatırlatma'],
         'review-published' => ['Değerlendirme', 'Değerlendirme Yayınlandı ve Yanıtlandı'],
         'review-rejected' => ['Değerlendirme', 'Değerlendirme Yayınlanmadı (Gerekçeli)'],
+        'review-removed' => ['Değerlendirme', 'Değerlendirme Yayından Kaldırıldı (Gerekçeli)'],
         'satisfaction-survey' => ['Değerlendirme', 'Memnuniyet Sorusu (NPS, İzinli)'],
         'welcome' => ['Hesap', 'Hoş Geldiniz'],
         'verify-email' => ['Hesap', 'E-posta Doğrulama'],
@@ -59,6 +60,7 @@ final class MailCatalog
         'browse-abandonment' => ['Hatırlatma', 'Baktığınız Ürün (İzinli)'],
         'reorder-reminder' => ['Hatırlatma', 'Yeniden Sipariş Hatırlatma (İzinli)'],
         'date-reminder' => ['Hatırlatma', 'Özel Gün Hatırlatma (İzinli)'],
+        'favourites-update' => ['Hatırlatma', 'Favorilerdeki Değişiklik (İzinli)'],
         'first-burn-care' => ['Hatırlatma', 'İlk Yakış Önerisi (Teslimden 1 Gün Sonra)'],
         'newsletter-confirm' => ['Bülten', 'Bülten Onayı'],
         'newsletter-welcome' => ['Bülten', 'Bültene Hoş Geldiniz (İzinli)'],

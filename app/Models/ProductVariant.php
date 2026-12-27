@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasTranslations;
+use App\Support\Localization\Locales;
 use Database\Factories\ProductVariantFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -109,6 +110,18 @@ class ProductVariant extends Model
         return Attribute::get(fn (): string => isset(self::SIZE_NAMES[$this->size_code])
             ? __(self::SIZE_NAMES[$this->size_code]).' · '.$this->name
             : (string) $this->name);
+    }
+
+    /** The label in every language, as an order line keeps it; null when the size has no name. @return array<string, string>|null */
+    public function labels(): ?array
+    {
+        $labels = [];
+
+        foreach (Locales::known() as $locale) {
+            $labels[$locale] = Locales::in($locale, fn (): string => (string) $this->label);
+        }
+
+        return array_filter($labels, filled(...)) ?: null;
     }
 
     protected function discountPercent(): Attribute

@@ -302,7 +302,7 @@ class LaravelBuildBlueprintTest extends TestCase
     public function test_the_documented_commands_exist_and_the_schedule_runs_the_listed_ones(): void
     {
         $commands = array_keys(Artisan::all());
-        foreach (['subscriptions:run', 'shipments:sync', 'reminders:send', 'support:close-idle', 'csp:violations', 'indexnow:submit', 'scout:sync-index-settings', 'webpush:keys', 'pwa:build', 'horizon', 'reverb:start', 'automations:satisfaction-survey', 'loyalty:expire'] as $command) {
+        foreach (['subscriptions:run', 'shipments:sync', 'reminders:send', 'support:close-idle', 'csp:violations', 'indexnow:submit', 'scout:sync-index-settings', 'webpush:keys', 'horizon', 'reverb:start', 'automations:satisfaction-survey', 'loyalty:expire'] as $command) {
             $this->assertContains($command, $commands, $command);
         }
 

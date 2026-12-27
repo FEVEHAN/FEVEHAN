@@ -5,6 +5,7 @@ use App\Domain\Seo\Sitemap;
 use App\Http\Controllers\Admin\AdminLocaleController;
 use App\Http\Controllers\Admin\PrintDocumentController;
 use App\Http\Controllers\Admin\ShipmentLabelController;
+use App\Http\Controllers\Dev\FakeBankController;
 use App\Http\Controllers\Dev\MailPreviewController;
 use App\Http\Controllers\Dev\StyleguideController;
 use App\Http\Controllers\Security\CspReportController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Seo\LlmsController;
 use App\Http\Controllers\Seo\ManifestController;
 use App\Http\Controllers\Seo\RobotsController;
 use App\Http\Controllers\Seo\SecurityTxtController;
+use App\Http\Controllers\Seo\ServiceWorkerController;
 use App\Http\Controllers\Seo\SitemapController;
 use App\Http\Controllers\Shop\SlugController;
 use App\Support\Localization\Locales;
@@ -78,16 +80,19 @@ Route::withoutMiddleware([
     AddQueuedCookiesToResponse::class,
 ])->group(function (): void {
     Route::get('robots.txt', RobotsController::class)->name('robots');
-    Route::get('sitemap.xml', [SitemapController::class, 'index'])->name('sitemap.index');
-    /* One file per language and group, under the language's own prefix: /sitemap-pages.xml, /en/sitemap-pages.xml. */
+    /* A sitemap of its own per language, under the language's prefix: its index (/sitemap.xml, /en/sitemap.xml) and one file per group (/sitemap-pages.xml, /en/sitemap-pages.xml). */
     foreach (Locales::known() as $code) {
+        Route::get(Sitemap::indexPath($code), [SitemapController::class, 'index'])
+            ->defaults('locale', $code)
+            ->name($code === Locales::DEFAULT ? 'sitemap.index' : 'sitemap.'.$code.'.index');
         Route::get(Locales::prefix($code).'sitemap-{name}.xml', [SitemapController::class, 'show'])
             ->defaults('locale', $code)
             ->where('name', '(?:'.implode('|', array_keys(Sitemap::GROUPS)).')(?:-[0-9]+)?')
             ->name($code === Locales::DEFAULT ? 'sitemap.show' : 'sitemap.'.$code.'.show');
     }
-    Route::get('sitemap-{locale}.xml', [SitemapController::class, 'language'])->whereIn('locale', Locales::known())->name('sitemap.language');
-    /* A language's manifest the build has not written yet (pwa:build writes the static file, which wins). */
+    /* The service worker and each language's manifest are built when asked for (App\Domain\Seo\WebApp): nothing is written into public/. */
+    Route::get('sw.js', ServiceWorkerController::class)->name('service-worker');
+    Route::get('manifest.webmanifest', [ManifestController::class, 'show'])->name('manifest.default');
     Route::get('manifest.{locale}.webmanifest', [ManifestController::class, 'show'])->whereIn('locale', array_diff(Locales::known(), [Locales::DEFAULT]))->name('manifest');
     Route::get('.well-known/security.txt', SecurityTxtController::class)->name('security-txt');
     Route::get('.well-known/change-password', fn () => redirect()->route('account-security', [], 302))->name('change-password');
@@ -104,7 +109,7 @@ Route::withoutMiddleware([
 });
 
 /* The parcel label the team prints (panel staff only). */
-Route::post('admin/language/{locale}', AdminLocaleController::class)->middleware(['auth'])->whereIn('locale', Locales::known())->name('admin-locale');
+Route::post('admin/language/{locale}', AdminLocaleController::class)->middleware(['auth'])->whereIn('locale', (array) config('shop.panel_languages'))->name('admin-locale');
 Route::get('admin/shipments/{shipment}/label', ShipmentLabelController::class)->middleware(['auth'])->name('shipment-label');
 
 /* The documents the team prints: packing list (A5), gift note and gift receipt (A6), return form (A4). */
@@ -122,6 +127,11 @@ Route::get('design/{path?}', StyleguideController::class)->where('path', '.*')->
     PreventRequestForgery::class,
     AddQueuedCookiesToResponse::class,
 ])->name('styleguide');
+
+/* The fake gateway's bank page (payments.fake.bank_page); 404 otherwise. */
+if (! app()->isProduction()) {
+    Route::get('_fake-bank', FakeBankController::class)->name('dev.fake-bank');
+}
 
 /* E-mail previews, local development only: /_mail/ lists them, /_mail/<name> and /_mail/<name>.txt. */
 if (app()->isLocal()) {

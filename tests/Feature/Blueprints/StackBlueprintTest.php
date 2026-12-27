@@ -84,8 +84,8 @@ class StackBlueprintTest extends TestCase
         $this->assertContains('https://packages.filamentphp.com/composer', $repos);
 
         $provider = file_get_contents(app_path('Providers/Filament/AdminPanelProvider.php'));
-        $this->assertStringContainsString('SharpThemePlugin::make()', $provider);
-        $this->assertStringContainsString('CompactThemePlugin::make()', $provider);
+        $this->assertStringContainsString('SharpThemePlugin::class', $provider);
+        $this->assertStringContainsString('CompactThemePlugin::class', $provider);
     }
 
     public function test_boost_and_blueprint_are_dev_packages_and_the_three_skills_are_installed(): void

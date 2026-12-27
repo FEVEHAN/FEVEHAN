@@ -212,7 +212,7 @@ class ReturnsBlueprintTest extends TestCase
         $return = $this->returnOf(['status' => ReturnStatus::Inspecting]);
 
         $this->viewPage($return)->mountAction('refund')->assertSchemaStateSet(['amount' => 1250.0, 'restock' => true]);
-        $this->viewPage($return)->callAction('refund', ['amount' => '99999'])->assertNotified();
+        $this->viewPage($return)->callAction('refund', ['amount' => '99999'])->assertHasActionErrors(['amount']);
         $this->assertSame(ReturnStatus::Inspecting, $return->fresh()->status);
 
         $this->viewPage($return)->callAction('refund', ['amount' => '0'])->assertHasActionErrors(['amount']);

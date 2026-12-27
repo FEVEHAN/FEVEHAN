@@ -21,7 +21,7 @@ enum ReviewStatus: string implements HasColor, HasLabel
     public function label(): string
     {
         return match ($this) {
-            self::Pending => __('Onay Bekliyor'),
+            self::Pending => __ctx('review', 'Onay Bekliyor'),
             self::Published => __('Yayında'),
             self::Rejected => __('Reddedildi'),
             self::Removed => __('Kaldırıldı'),

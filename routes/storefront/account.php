@@ -44,6 +44,7 @@ Route::middleware('auth')->prefix(lp('hesabim', 'account'))->group(function (): 
     Route::post(lp('siparisler/{order}/iade', 'orders/{order}/return'), [ReturnController::class, 'store'])->name('return-request.store');
     Route::get(lp('iadeler', 'returns'), [ReturnController::class, 'index'])->name('returns')->kind('private');
     Route::get(lp('iadeler/{return}', 'returns/{return}'), [ReturnController::class, 'show'])->name('return-detail')->kind('private');
+    Route::post(lp('iadeler/{return}/yeni-kod', 'returns/{return}/new-code'), [ReturnController::class, 'renewCode'])->name('return-code.renew');
 
     Route::get(lp('abonelikler', 'subscriptions'), [SubscriptionController::class, 'index'])->name('subscriptions')->kind('private');
     Route::get(lp('abonelikler/{subscription}', 'subscriptions/{subscription}'), [SubscriptionController::class, 'show'])->name('subscription-detail')->kind('private');

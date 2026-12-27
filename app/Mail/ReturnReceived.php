@@ -53,7 +53,7 @@ class ReturnReceived extends ShopMailable
             $pickup ? __('2. Kurye geldiğinde paketi teslim edin.') : __('2. Şubede iade kodunu söyleyin.'),
             $return->resolution === ReturnResolution::Exchange
                 ? __('3. Paketiniz kargoya verildiği gün değişim ürününüzü gönderiyoruz.')
-                : __('3. Ürün bize ulaşınca, en geç iade bildiriminizden sonraki :days gün içinde ödemenizi aldığımız yönteme iade ederiz.', ['days' => self::REFUND_DAYS]),
+                : $this->refundStep($return),
         ];
 
         return [
@@ -69,8 +69,21 @@ class ReturnReceived extends ShopMailable
                 : MailText::tagged(__('<0>İade Numarası:</0> :number', ['number' => $return->number]), ['<strong>']),
             'lines' => $this->returnLines($return),
             'steps' => new HtmlString(implode('<br>', array_map(fn (string $step): string => e($step), $steps))),
-            'detailUrl' => route('return-detail', $return),
+            'detailUrl' => $this->returnUrl($return),
         ];
+    }
+
+    /** The last step, by where the money goes. */
+    private function refundStep(ReturnRequest $return): string
+    {
+        $to = $this->refundDestination($return);
+
+        return match (true) {
+            $to->storeCredit > 0 => __('3. Ürün bize ulaşıp kontrol edilince bedelini hediye kartı bakiyenize ekleriz.'),
+            $to->money === 0 && $to->giftCard > 0 => __('3. Ürün bize ulaşıp kontrol edilince bedelini siparişte kullandığınız hediye kartına geri yükleriz.'),
+            $to->account() !== null => __('3. Ürün bize ulaşınca, en geç iade bildiriminizden sonraki :days gün içinde ödemenizi yazdığınız banka hesabına göndeririz.', ['days' => self::REFUND_DAYS]),
+            default => __('3. Ürün bize ulaşınca, en geç iade bildiriminizden sonraki :days gün içinde ödemenizi aldığımız yönteme iade ederiz.', ['days' => self::REFUND_DAYS]),
+        };
     }
 
     /**
@@ -97,9 +110,9 @@ class ReturnReceived extends ShopMailable
                 'code' => $return->return_code,
                 'date' => date_text($return->return_code_expires_at),
             ]), ['<strong>', '<br>', '<strong>', MailText::codeTag(), '<br>', '<strong>']),
-            'lines' => array_map(fn (array $line): array => ['price' => ''] + $line, $this->returnLines($return)),
+            'lines' => $this->returnLines($return),
             'steps' => new HtmlString(implode('<br>', array_map(fn (string $step): string => e($step), $steps))),
-            'detailUrl' => null,
+            'detailUrl' => $this->returnUrl($return),
         ];
     }
 }

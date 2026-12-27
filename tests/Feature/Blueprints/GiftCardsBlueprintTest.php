@@ -132,7 +132,7 @@ class GiftCardsBlueprintTest extends TestCase
     /** Model: satır 7. */
     public function test_the_model_has_the_documented_fields_notes_and_transactions(): void
     {
-        foreach (['code', 'initial_amount', 'balance', 'expires_at', 'user_id', 'recipient_name', 'recipient_email', 'sender_name', 'message', 'deliver_at', 'delivered_at', 'token', 'order_item_id', 'is_active'] as $column) {
+        foreach (['code', 'initial_amount', 'balance', 'expires_at', 'user_id', 'recipient_name', 'recipient_email', 'recipient_phone', 'sender_name', 'message', 'deliver_at', 'delivered_at', 'token', 'order_item_id', 'is_active'] as $column) {
             $this->assertTrue(Schema::hasColumn('gift_cards', $column), $column);
         }
         foreach (['amount', 'balance_after', 'order_id', 'note'] as $column) {

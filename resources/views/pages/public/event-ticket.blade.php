@@ -56,7 +56,7 @@
     </div>
   </section>
 @endforeach
-  <x-alert kind="info" :title="__('Gelemezseniz')">{{ __('Etkinlikten :hours saat öncesine kadar siparişinizi iptal edebilirsiniz; ücret ödeme yönteminize iade edilir.', ['hours' => \App\Domain\Tickets\Tickets::CANCEL_HOURS]) }}</x-alert>
+  <x-alert kind="info" :title="__('Gelemezseniz')">{{ trans_choice('{1} Etkinlikten :hours saat öncesine kadar siparişinizi iptal edebilirsiniz; ücret ödeme yönteminize iade edilir.|[0,*] Etkinlikten :hours saat öncesine kadar siparişinizi iptal edebilirsiniz; ücret ödeme yönteminize iade edilir.', (int) (\App\Domain\Tickets\Tickets::CANCEL_HOURS), ['hours' => \App\Domain\Tickets\Tickets::CANCEL_HOURS]) }}</x-alert>
 </div>
 @endif
 </x-layouts.store>

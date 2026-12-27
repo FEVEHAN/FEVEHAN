@@ -20,12 +20,12 @@
 <div class="card"><fieldset class="fieldset"><legend class="fieldset__legend fieldset__legend--title">{{ __('3. Not Kartı') }}</legend><div class="stack stack--md"><x-gift-note id="bb-note" name="gift_message" :label="__('Notunuz')" :tip="__('İsteğe bağlı; en fazla :count karakter, basılı yazı.', ['count' => number_text(config('shop.gift_wrap.note_chars'))])" :value="$giftMessage" wire:model="giftMessage" /></div></fieldset></div>
 </form>
 <aside class="card stack stack--md box-summary" aria-labelledby="bb-sum">
-<div class="cluster cluster--between"><h2 class="title-sm" id="bb-sum">{{ __('Setiniz') }}</h2><x-progress-ring :value="$chosen->count()" :max="$size" :label="__(':max üründen :count tanesi seçildi', ['max' => number_text($size), 'count' => number_text($chosen->count())])" :center="$chosen->count().'/'.$size" size="sm" /></div>
+<div class="cluster cluster--between"><h2 class="title-sm" id="bb-sum">{{ __('Setiniz') }}</h2><x-progress-ring :value="$chosen->count()" :max="$size" :label="trans_choice('{1} :max üründen :count tanesi seçildi|[0,*] :max üründen :count tanesi seçildi', (int) $size, ['max' => number_text($size), 'count' => number_text($chosen->count())])" :center="$chosen->count().'/'.$size" size="sm" /></div>
 <x-box-slots :items="$chosen" :size="$size" />
-<p class="text-sm" aria-live="polite">@if ($full){{ __('Setiniz dolu; başka bir ürün seçmek için önce birini çıkarın.') }}@elseif ($left === 0){{ __('Setiniz hazır: :percent indirim sepette uygulanır.', ['percent' => $discount]) }}@elseif ($left === $size){{ __(':count ürün seçin, :percent indirim açılsın.', ['count' => number_text($size), 'percent' => $discount]) }}@elseif ($left === 1){{ __('Bir ürün daha seçin, :percent indirim açılsın.', ['percent' => $discount]) }}@else{{ __(':count ürün daha seçin, :percent indirim açılsın.', ['count' => number_text($left), 'percent' => $discount]) }}@endif</p>
+<p class="text-sm" aria-live="polite">@if ($full){{ __('Setiniz dolu; başka bir ürün seçmek için önce birini çıkarın.') }}@elseif ($left === 0){{ __('Setiniz hazır: :percent indirim sepette uygulanır.', ['percent' => $discount]) }}@elseif ($left === $size){{ trans_choice('{1} :count ürün seçin, :percent indirim açılsın.|[0,*] :count ürün seçin, :percent indirim açılsın.', (int) $size, ['count' => number_text($size), 'percent' => $discount]) }}@elseif ($left === 1){{ __('Bir ürün daha seçin, :percent indirim açılsın.', ['percent' => $discount]) }}@else{{ trans_choice('{1} :count ürün daha seçin, :percent indirim açılsın.|[0,*] :count ürün daha seçin, :percent indirim açılsın.', (int) $left, ['count' => number_text($left), 'percent' => $discount]) }}@endif</p>
 <x-kv :items="[
     ['label' => __('Ürünler'), 'value' => money($subtotal), 'numeric' => true],
-    [__('Set İndirimi'), __(':count üründe :percent', ['count' => number_text($size), 'percent' => $discount])],
+    [__('Set İndirimi'), trans_choice('{1} :count üründe :percent|[0,*] :count üründe :percent', (int) $size, ['count' => number_text($size), 'percent' => $discount])],
     [__('Hediye Kutusu'), $boxPrice],
     [__('Not Kartı'), __('Ücretsiz')],
 ]" />

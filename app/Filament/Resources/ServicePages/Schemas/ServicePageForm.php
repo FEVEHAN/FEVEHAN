@@ -26,6 +26,7 @@ use Filament\Schemas\Components\UnorderedList;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Str;
+use Illuminate\Translation\MessageSelector;
 
 /**
  * The form of a service page, built from its definition (ServicePageTexts).
@@ -110,7 +111,7 @@ class ServicePageForm
         $fields = [];
 
         if (! ($section['always'] ?? false)) {
-            $fields[] = Toggle::make("{$path}.hidden")->label(__('Bu bölümü sayfada gizle'));
+            $fields[] = Toggle::make("{$path}.hidden")->label(__('Bu bölümü sayfada gizle.'));
         }
 
         if (isset($section['heading'])) {
@@ -285,6 +286,11 @@ class ServicePageForm
         }
 
         $line = App::make('translator')->get($source, [], $locale);
+
+        // A plural line ("one|many") is shown as its plural form; the page itself picks by the number.
+        if ($locale !== Locales::DEFAULT && is_string($line) && str_contains($line, '|')) {
+            $line = (new MessageSelector)->choose($line, 2, $locale);
+        }
 
         return is_string($line) && ($locale === Locales::DEFAULT || $line !== $source) ? $line : null;
     }

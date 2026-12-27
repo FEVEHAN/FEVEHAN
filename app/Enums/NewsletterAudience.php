@@ -25,9 +25,9 @@ enum NewsletterAudience: string implements HasLabel
     public function label(): string
     {
         return match ($this) {
-            self::Confirmed => __('Onaylı aboneler'),
-            self::Pending => __('Onay bekleyen aboneler'),
-            self::Customers => __('İzinli müşteriler'),
+            self::Confirmed => __('Onaylı Aboneler'),
+            self::Pending => __('Onay Bekleyen Aboneler'),
+            self::Customers => __('İzinli Müşteriler'),
         };
     }
 

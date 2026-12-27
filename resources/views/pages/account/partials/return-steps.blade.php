@@ -1,7 +1,7 @@
 {{-- “Sonra Ne Olur?” beside the return form (pages_account._steps_card): the four steps after the request. carrier: the carrier's name. --}}
 @php
     $steps = [
-        [__('Kodunuz gelir.'), __('E-posta ve SMS ile; karekod bu sayfada da durur.')],
+        [__('Kodunuz gelir.'), __('E-postayla; karekod iade sayfanızda da durur.')],
         [__('Şubeye bırakırsınız.'), __(':carrier şubesinde kodu okutun.', ['carrier' => $carrier])],
         [__('Kontrol ederiz.'), __('Bize ulaşınca en geç 2 iş günü.')],
         [__('Paranız döner.'), __('Seçtiğiniz yönteme, size e-postayla haber vererek.')],

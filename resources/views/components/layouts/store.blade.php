@@ -46,7 +46,7 @@
     ];
 @endphp
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="ltr"@if ($storefront->seasonTheme()) data-season="{{ $storefront->seasonTheme() }}"@endif>
+<html lang="{{ app()->getLocale() }}" dir="ltr"@if ($storefront->seasonTheme()) data-season="{{ $storefront->seasonTheme() }}"@endif{{ $storefront->currencyAttributes() }}>
 <x-shell.head :title="$title" :description="$description" :robots="$robots" :canonical="$canonical" :og-type="$ogType" :og-image="$ogImage" speculation>
 {{ $head ?? '' }}
 </x-shell.head>

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Content\Blog;
 
+use App\Domain\Content\HeadingAnchors;
 use App\Domain\Content\HtmlSanitizer;
 use Dom\Element;
 use Dom\HTMLDocument;
@@ -12,7 +13,8 @@ use Illuminate\Support\HtmlString;
  * An article's text for the page (pages_content.py › article): cleaned,
  * cut in two where the video and the inline product stand (after the
  * first media_after top-level blocks), and its h2 headings with their ids
- * for the table of contents.
+ * for the table of contents. A text that was not saved from the panel (an
+ * import, a seed) gets its anchors here, so the contents never go missing.
  */
 final class ArticleBody
 {
@@ -24,7 +26,7 @@ final class ArticleBody
 
     public function __construct(?string $html, private readonly ?int $mediaAfter = null)
     {
-        $clean = app(HtmlSanitizer::class)->clean($html);
+        $clean = HeadingAnchors::add(app(HtmlSanitizer::class)->clean($html));
 
         if (trim($clean) === '') {
             return;

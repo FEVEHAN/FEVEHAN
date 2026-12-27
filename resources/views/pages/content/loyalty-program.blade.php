@@ -16,13 +16,15 @@
     $welcome = number_text($loyalty['welcome']);
     $value = money($hundredPoints);
     /* “Her 10 TL’ye” keeps its no-break space (65-turkish-writing D): these keys are built here, not in attributes. */
-    $tierRate = fn (array $tier): string => trans_choice("Her 10\u{00A0}TL’ye :rate puan", $tier["rate_value"], ["rate" => $tier["rate"]]);
+    /* The same sentence is printed elsewhere without a number to count by, so a language that needs “1 point / 2 points” keeps that pair under “…@count”. */
+    $rateKey = "Her 10\u{00A0}TL’ye :rate puan";
+    $tierRate = fn (array $tier): string => trans_choice(trans()->has($rateKey."@count") ? $rateKey."@count" : $rateKey, $tier["rate_value"], ["rate" => $tier["rate"]]);
     $shopping = __("Her 10\u{00A0}TL’ye :rate1, :tier2:at2 :rate2, :tier3:at3 :rate3 puan", [
         'rate1' => $first['rate'],
         'tier2' => $second['name'], 'at2' => tr_suffix($second['name']), 'rate2' => $second['rate'],
         'tier3' => $third['name'], 'at3' => tr_suffix($third['name']), 'rate3' => $third['rate'],
     ]);
-    $birthday = __(':points1, :tier2:at2 :points2, :tier3:at3 :points3 puan', [
+    $birthday = trans_choice('{1} :points1, :tier2:at2 :points2, :tier3:at3 :points3 puan|[0,*] :points1, :tier2:at2 :points2, :tier3:at3 :points3 puan', (int) ($first['birthday']), [
         'points1' => number_text($first['birthday']),
         'tier2' => $second['name'], 'at2' => tr_suffix($second['name']), 'points2' => number_text($second['birthday']),
         'tier3' => $third['name'], 'at3' => tr_suffix($third['name']), 'points3' => number_text($third['birthday']),
@@ -57,11 +59,11 @@
 <x-totals :rows="[
     [__('Ürünler'), money($example['items'])],
     [__('Kupon, :percent', ['percent' => percent($example['coupon_percent'])]), '−'.money($example['coupon']), 'discount'],
-    [__('Puan Kullanımı, :count Puan', ['count' => number_text($example['points_used'])]), '−'.money($example['points_value']), 'discount'],
+    [trans_choice('{1} Puan Kullanımı, :count Puan|[0,*] Puan Kullanımı, :count Puan', (int) ($example['points_used']), ['count' => number_text($example['points_used'])]), '−'.money($example['points_value']), 'discount'],
     [__('Kargo'), $example['shipping'] === null ? __('Ücretsiz') : money($example['shipping'])],
     [__('Puan Kazandıran Tutar'), money($example['base']), 'total'],
 ]" />
-<p class="text-sm text-secondary">{{ __(':base × :rate ÷ 10 = :exact puan; küsurat atılır.', ['base' => money($example['base']), 'rate' => $example['rate'], 'exact' => $example['exact']]) }}</p><p class="cluster cluster--xs"><x-badge variant="success" icon="award">{{ __('+:count Puan', ['count' => number_text($example['earned'])]) }}</x-badge><span class="text-sm">{{ __('bekleyen puan olarak hesabınıza yazılır.') }}</span></p></article><div><x-value-list stacked :items="$words->rows('calc')" /></div></div>
+<p class="text-sm text-secondary">{{ __(':base × :rate ÷ 10 = :exact puan; küsurat atılır.', ['base' => money($example['base']), 'rate' => $example['rate'], 'exact' => $example['exact']]) }}</p><p class="cluster cluster--xs"><x-badge variant="success" icon="award">{{ trans_choice('{1} +:count Puan|[0,*] +:count Puan', (int) ($example['earned']), ['count' => number_text($example['earned'])]) }}</x-badge><span class="text-sm">{{ __('bekleyen puan olarak hesabınıza yazılır.') }}</span></p></article><div><x-value-list stacked :items="$words->rows('calc')" /></div></div>
 <x-contrast :yes="['title' => $words->heading('yes'), 'items' => $words->rows('yes')]" :no="['title' => $words->heading('no'), 'items' => $words->rows('no')]" />
 </section>
 @endif
@@ -75,12 +77,12 @@
 <x-plan-grid>
 @foreach ($tiers as $index => $tier)
 @php
-    $items = [$tierRate($tier), __('Doğum gününde :points puan', ['points' => number_text($tier['birthday'])]), ...$tier['benefits']];
+    $items = [$tierRate($tier), trans_choice('{1} Doğum gününde :points puan|[0,*] Doğum gününde :points puan', (int) ($tier['birthday']), ['points' => number_text($tier['birthday'])]), ...$tier['benefits']];
     if ($tier['threshold'] === 0) {
-        $items[] = __('İlk siparişte :points puan hoş geldin', ['points' => $welcome]);
+        $items[] = trans_choice('{1} İlk siparişte :points puan hoş geldin|[0,*] İlk siparişte :points puan hoş geldin', (int) $loyalty['welcome'], ['points' => $welcome]);
     }
 @endphp
-<x-plan-card :id="'lp-tier-'.$index" :title="$tier['name']" :items="$items" :eyebrow="$tier['threshold'] === 0 ? __('Koşulsuz') : __('Son :months Ay Harcama', ['months' => $window])" :price="$tier['threshold'] === 0 ? __('Ücretsiz') : money($tier['threshold'])" :unit="$tier['threshold'] === 0 ? null : __('ve üzeri')" :featured="$index === $last" :flag="$index === $last ? __('En Çok Ayrıcalık') : null" />
+<x-plan-card :id="'lp-tier-'.$index" :title="$tier['name']" :items="$items" :eyebrow="$tier['threshold'] === 0 ? __('Koşulsuz') : trans_choice('{1} Son :months Ay Harcama|[0,*] Son :months Ay Harcama', (int) $loyalty['tier_window_months'], ['months' => $window])" :price="$tier['threshold'] === 0 ? __('Ücretsiz') : money($tier['threshold'])" :unit="$tier['threshold'] === 0 ? null : __('ve üzeri')" :featured="$index === $last" :flag="$index === $last ? __('En Çok Ayrıcalık') : null" />
 @endforeach
 </x-plan-grid>
 </section>

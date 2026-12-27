@@ -7,6 +7,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
+use App\Models\WishlistItem;
 use Illuminate\Support\Str;
 
 /**
@@ -108,6 +109,40 @@ final class MailLines
     }
 
     /**
+     * Favourites that changed (favourites-update): what changed under the
+     * linked name, today's price beside it.
+     *
+     * @param  iterable<WishlistItem>  $cheaper
+     * @param  iterable<WishlistItem>  $restocked
+     * @return list<Line>
+     */
+    public static function fromFavourites(iterable $cheaper, iterable $restocked): array
+    {
+        $line = function (WishlistItem $item, string $news): array {
+            $variant = $item->variant ?? $item->product->defaultVariant();
+
+            return [
+                'image' => self::image($item->product),
+                'name' => (string) $item->product->name,
+                'meta' => implode(' · ', array_filter([$variant !== null ? self::sizeLabel($variant, (string) $variant->name) : '', $news], 'filled')),
+                'price' => money((int) $item->currentPrice()),
+                'url' => route('product', $item->product),
+            ];
+        };
+        $lines = [];
+
+        foreach ($cheaper as $item) {
+            $lines[] = $line($item, __('eklediğinizde :amount', ['amount' => money($item->added_price)]));
+        }
+
+        foreach ($restocked as $item) {
+            $lines[] = $line($item, __('yeniden stokta'));
+        }
+
+        return $lines;
+    }
+
+    /**
      * "Orta · 220 g" for a candle size, otherwise the size as bought ("100 ml").
      */
     public static function sizeLabel(?ProductVariant $variant, string $name): string
@@ -125,7 +160,7 @@ final class MailLines
         $image = $product?->images->sortBy('sort')->first();
 
         if ($image instanceof ProductImage) {
-            return str_starts_with($image->path, 'http') ? $image->path : shop_url($image->path);
+            return $image->publicUrl(320);
         }
 
         return shop_url('assets/media/'.($product?->translate('slug', 'tr') ?? 'urun').'-1.png');

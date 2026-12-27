@@ -25,7 +25,9 @@ class PaymentReceived extends ShopMailable
 
     public function preheader(): string
     {
-        return __('Siparişinizi hazırlamaya başladık.');
+        return $this->order->isDigitalOnly()
+            ? __('Siparişiniz e-postayla teslim edilir.')
+            : __('Siparişinizi hazırlamaya başladık.');
     }
 
     /** @return array<int, Address> */
@@ -39,6 +41,7 @@ class PaymentReceived extends ShopMailable
         return [
             'amount' => money($this->order->payable_amount),
             'delivery' => MailText::dayRange($this->order->estimated_delivery_from, $this->order->estimated_delivery_to),
+            'digital' => $this->order->isDigitalOnly(),
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Mail\Support;
 
+use App\Support\Format;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
@@ -53,7 +54,7 @@ final class MailText
 
     /**
      * An estimated delivery window: "17–18 Aralık", "17 Aralık",
-     * "31 Aralık – 2 Ocak" (English: "17–18 December").
+     * "31 Aralık – 2 Ocak" (English: "17–18 December", German: "17.–18. Dezember").
      */
     public static function dayRange(?CarbonInterface $from, ?CarbonInterface $to = null): string
     {
@@ -65,11 +66,7 @@ final class MailText
             return date_text($from, 'day');
         }
 
-        if ($from->isSameMonth($to)) {
-            return $from->day.'–'.date_text($to, 'day');
-        }
-
-        return date_text($from, 'day').' – '.date_text($to, 'day');
+        return Format::dayRange($from, $to, null, ' – ');
     }
 
     /** "16 Aralık 2026, 14:32" / "16 December 2026, 14:32". */

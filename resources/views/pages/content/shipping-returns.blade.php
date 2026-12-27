@@ -47,7 +47,7 @@
     [__('Kapıda Ödeme'), '+'.$codFee, __('2–4 iş günü')],
 ]" />
 <div class="prose">
-<p>{{ __('Hafta içi saat :time:suffix kadar verilen siparişler aynı gün kargoya verilir; sonrası ertesi iş günü. :carriers ile gönderiyoruz; ödeme adımında seçebilirsiniz. Takip numarası e-postanıza ve SMS ile gelir.', ['time' => $cutoffTime, 'suffix' => tr_suffix($cutoffTime, 'dative'), 'carriers' => $carriers]) }}</p>
+<p>{{ __('Hafta içi saat :time:suffix kadar verilen siparişler aynı gün kargoya verilir; sonrası ertesi iş günü. :carriers ile gönderiyoruz; ödeme adımında seçebilirsiniz. Takip numarası e-postanıza gelir.', ['time' => $cutoffTime, 'suffix' => tr_suffix($cutoffTime, 'dative'), 'carriers' => $carriers]) }}</p>
 </div>
 </section>
 <section class="stack stack--md" aria-labelledby="sr-times">
@@ -67,10 +67,10 @@
 <h2 class="title-md" id="sr-return">{{ __('İade') }}</h2>
 </div>
 @include('pages.content.partials.row-steps', ['steps' => [
-    [__('Talep Oluşturun'), __('Hesabım › Siparişlerim’den, :days gün içinde; giriş yapmadan sipariş takibinden de.', ['days' => $returnDays])],
-    [__('Kodu Alın'), __('İade kodu e-postanıza ve SMS ile gelir; kutu ve fatura gerekmez.')],
+    [__('Talep Oluşturun'), trans_choice('{1} Hesabım › Siparişlerim’den, :days gün içinde. Şifreniz yoksa “Şifremi Unuttum” ile belirleyin.|[0,*] Hesabım › Siparişlerim’den, :days gün içinde. Şifreniz yoksa “Şifremi Unuttum” ile belirleyin.', (int) $returnDays, ['days' => $returnDays])],
+    [__('Kodu Alın'), __('İade kodu e-postanıza ve SMS ile gelir; fatura ve orijinal kutu gerekmez, sağlam bir paket yeter.')],
     [__('Şubeye Bırakın'), __('Yurtiçi Kargo şubesinde kodu söyleyin; iade kargosu ücretsiz.')],
-    [__('Paranız İade Edilir'), __('Ürün bize ulaşınca, en geç iade bildiriminizden sonraki :days gün içinde.', ['days' => $returnDays])],
+    [__('Paranız İade Edilir'), trans_choice('{1} Ürün bize ulaşınca, en geç iade bildiriminizden sonraki :days gün içinde.|[0,*] Ürün bize ulaşınca, en geç iade bildiriminizden sonraki :days gün içinde.', (int) $returnDays, ['days' => $returnDays])],
 ]])
 <div class="cluster cluster--halves"><x-button variant="primary" icon-start="return" :href="route('returns')">{{ __('İade Başlat') }}</x-button><x-button :href="route('order-tracking')">{{ __('Siparişimi Bul') }}</x-button></div>
 </section>
@@ -79,7 +79,7 @@
 <h2 class="title-md" id="sr-what">{{ __('Neler İade Edilir?') }}</h2>
 </div>
 <x-contrast :yes="['title' => __('İade Edilir'), 'items' => [
-    [__('Bütün Ürünler'), __('Teslimden itibaren :days gün içinde, gerekçe göstermeden.', ['days' => $returnDays])],
+    [__('Bütün Ürünler'), trans_choice('{1} Teslimden itibaren :days gün içinde, gerekçe göstermeden.|[0,*] Teslimden itibaren :days gün içinde, gerekçe göstermeden.', (int) $returnDays, ['days' => $returnDays])],
     [__('Setteki Ürünler'), __('Tek tek iade edilebilir; indirim kalan ürünlere göre yeniden hesaplanır.')],
     [__('Hediye Gelen Ürünler'), __('Hediye fişindeki kodla; para gönderene, bilgi size.')],
 ]]" :no="['title' => __('İade Edilemez'), 'items' => [

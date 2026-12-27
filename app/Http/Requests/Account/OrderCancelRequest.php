@@ -9,8 +9,10 @@ use Illuminate\Validation\Rule;
 
 /**
  * The cancel form (pages_account.order_cancel): the lines to cancel
- * (items[], every line checked at first) and an optional reason. The
- * order itself is authorised in the controller (OrderPolicy::cancel).
+ * (items[], every line checked at first), the units of a line bought more
+ * than once (quantities[line]) and an optional reason. The order itself is
+ * authorised in the controller (OrderPolicy::cancel); what can still be
+ * cancelled is checked against it (OrderCancellation).
  */
 class OrderCancelRequest extends FormRequest
 {
@@ -27,8 +29,23 @@ class OrderCancelRequest extends FormRequest
         return [
             'items' => ['required', 'array', 'min:1', 'max:100'],
             'items.*' => ['integer', 'distinct'],
+            'quantities' => ['nullable', 'array'],
+            'quantities.*' => ['integer', 'min:1', 'max:100'],
             'reason' => ['nullable', 'string', Rule::in(array_keys(OrderCancellation::REASONS))],
         ];
+    }
+
+    /** @return array<int, int|null>  order item id => units; null: all of the line */
+    public function units(): array
+    {
+        $quantities = (array) $this->validated('quantities', []);
+        $units = [];
+
+        foreach ((array) $this->validated('items') as $id) {
+            $units[(int) $id] = isset($quantities[$id]) ? (int) $quantities[$id] : null;
+        }
+
+        return $units;
     }
 
     /** @return array<string, string> */

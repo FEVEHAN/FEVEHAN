@@ -27,6 +27,11 @@ class EditScentNote extends EditRecord
         ];
     }
 
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        return ScentNoteForm::fill($data);
+    }
+
     protected function prepareFormData(array $data): array
     {
         return ScentNoteForm::prepare($data);

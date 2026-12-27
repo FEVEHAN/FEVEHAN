@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin\Sales;
 
+use App\Domain\Orders\DeliveryPlan;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
@@ -26,6 +27,7 @@ use App\Models\Order;
 use App\Models\OrderEvent;
 use App\Models\OrderItem;
 use App\Models\Payment;
+use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\ReturnItem;
 use App\Models\ReturnRequest;
@@ -90,6 +92,46 @@ class OrderResourceTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertDatabaseHas('admin_notes', ['notable_id' => $order->id, 'body' => 'Müşteri aradı.']);
+    }
+
+    public function test_the_team_sees_what_was_added_later_and_how_it_was_paid(): void
+    {
+        $this->actingAsAdmin();
+        $order = Order::factory()->create();
+        OrderItem::factory()->for($order)->create();
+        $trimmer = OrderItem::factory()->for($order)->create(['name' => ['tr' => 'Fitil Makası'], 'variant_name' => null, 'options' => ['add_on' => true]]);
+        Payment::factory()->for($order)->create(['added_variant_id' => $trimmer->product_variant_id, 'raw' => ['sent_back' => true]]);
+        OrderEvent::factory()->for($order)->create(['status' => 'lines_added', 'note' => ['tr' => '1 × Fitil Makası', 'en' => '1 × Wick Trimmer'], 'happened_at' => now()]);
+
+        $this->get(OrderResource::getUrl('view', ['record' => $order]))->assertOk()
+            ->assertSee('Sonradan eklendi')
+            ->assertSee('Visa •••• 4242 · Sonradan eklenen ürün · Karta geri gönderildi')
+            ->assertSee('Siparişe Ürün Eklendi')
+            ->assertSee('1 × Fitil Makası');
+    }
+
+    public function test_the_day_the_customer_chose_decides_when_the_parcel_leaves(): void
+    {
+        $this->travelTo('2026-12-14 10:00:00');
+        $this->actingAsAdmin();
+        $order = Order::factory()->create(['carrier' => 'yurtici', 'placed_at' => now()]);
+        OrderItem::factory()->for($order)->create();
+        $order->forceFill(['shipping_method' => 'yurtici', 'delivery_date' => '2026-12-24'])->save();
+
+        Livewire::test(ListOrders::class)->assertSee('Kargo günü: 22 Aralık');
+        Livewire::test(ViewOrder::class, ['record' => $order->getRouteKey()])
+            ->assertSee('Müşterinin Seçtiği Gün')->assertSee('24 Aralık 2026')->assertSee('Kargo günü: 22 Aralık')
+            ->mountAction('ship')
+            ->assertMountedActionModalSee('Müşteri teslim günü olarak 24 Aralık seçti; kargo günü 22 Aralık.')
+            ->assertSchemaStateSet(['estimated_from' => '2026-12-24', 'estimated_to' => '2026-12-24']);
+
+        $order->forceFill(['delivery_date' => null])->save();
+        [$from, $to] = DeliveryPlan::arrivalOf($order->fresh(), 'yurtici');
+        Livewire::test(ViewOrder::class, ['record' => $order->getRouteKey()])
+            ->assertDontSee('Müşterinin Seçtiği Gün')
+            ->mountAction('ship')
+            ->assertMountedActionModalDontSee('paket erken ulaşabilir')
+            ->assertSchemaStateSet(['estimated_from' => $from->toDateString(), 'estimated_to' => $to->toDateString()]);
     }
 
     public function test_customers_and_editors_cannot_open_orders(): void
@@ -263,6 +305,76 @@ class OrderResourceTest extends TestCase
         Event::assertDispatched(PaymentLinkSent::class, fn (PaymentLinkSent $event): bool => $event->order->is($order)
             && str_contains($event->url, strtolower($order->number))
             && str_contains($event->url, 'signature='));
+    }
+
+    public function test_the_identity_number_of_the_invoice_is_masked_until_the_team_opens_it(): void
+    {
+        $order = Order::factory()->shipped()->create(['national_id' => '10000000146']);
+        $support = $this->actingAsAdmin(UserRole::Support);
+
+        $this->get(OrderResource::getUrl('view', ['record' => $order]))
+            ->assertOk()
+            ->assertSee('••••••••146')
+            ->assertDontSee('10000000146');
+
+        Livewire::test(ViewOrder::class, ['record' => $order->getRouteKey()])
+            ->mountAction('revealIdentity')
+            ->assertActionMounted('revealIdentity')
+            ->assertMountedActionModalSee('10000000146');
+
+        $this->assertDatabaseHas('admin_notes', [
+            'notable_type' => $order->getMorphClass(),
+            'notable_id' => $order->id,
+            'user_id' => $support->id,
+            'body' => 'Kimlik numarası görüntülendi.',
+        ]);
+    }
+
+    public function test_an_invoice_without_an_identity_number_says_which_one_is_used(): void
+    {
+        $this->actingAsAdmin();
+        $order = Order::factory()->shipped()->create();
+
+        $this->get(OrderResource::getUrl('view', ['record' => $order]))
+            ->assertOk()
+            ->assertSee('Yazılmadı; fatura 11111111111 ile kesilir.');
+
+        Livewire::test(ViewOrder::class, ['record' => $order->getRouteKey()])->assertActionHidden('revealIdentity');
+    }
+
+    public function test_a_company_invoice_shows_its_tax_details_also_at_the_delivery_address(): void
+    {
+        $this->actingAsAdmin();
+        $order = Order::factory()->shipped()->create();
+        $order->forceFill(['billing_address' => [
+            'billing_type' => 'corporate', 'company' => 'Demir Mimarlık Ltd. Şti.', 'tax_office' => 'Kadıköy', 'tax_number' => '1234567890', 'e_invoice' => true,
+        ] + $order->shipping_address])->save();
+
+        $this->get(OrderResource::getUrl('view', ['record' => $order]))
+            ->assertOk()
+            ->assertSeeInOrder(['Fatura Adresi', 'Demir Mimarlık Ltd. Şti.', 'Teslimat adresiyle aynı.', 'Vergi dairesi: Kadıköy, vergi no: 1234567890', 'e-Fatura mükellefi'])
+            ->assertDontSee('T.C. Kimlik Numarası');
+    }
+
+    public function test_an_order_nobody_delivers_shows_the_invoice_address_alone(): void
+    {
+        $this->actingAsAdmin();
+        $card = ProductVariant::factory()->for(Product::factory()->giftCard())->create();
+        $candle = ProductVariant::factory()->create();
+        $digital = Order::factory()->has(OrderItem::factory()->state(['product_id' => $card->product_id, 'product_variant_id' => $card->getKey()]), 'items')->create(['shipping_total' => 0]);
+        $parcel = Order::factory()->has(OrderItem::factory()->state(['product_id' => $candle->product_id, 'product_variant_id' => $candle->getKey()]), 'items')->create(['shipping_total' => 0]);
+
+        $this->get(OrderResource::getUrl('view', ['record' => $digital]))
+            ->assertOk()
+            ->assertSeeInOrder(['Fatura Adresi', 'Caferağa Mah. Moda Cad. No.: 12', 'Kadıköy / İstanbul'])
+            ->assertDontSee('Teslimat Adresi')
+            ->assertDontSee('Teslimat Notu')
+            ->assertDontSee('Ücretsiz')
+            ->assertDontSee('Teslimat adresiyle aynı.');
+
+        $this->get(OrderResource::getUrl('view', ['record' => $parcel]))
+            ->assertOk()
+            ->assertSeeInOrder(['Ara Toplam', 'Kargo', 'Ücretsiz', 'Teslimat Adresi', 'Teslimat Notu', 'Fatura Adresi', 'Teslimat adresiyle aynı.']);
     }
 
     public function test_an_invoice_is_recorded(): void

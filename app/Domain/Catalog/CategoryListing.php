@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\ScentFamily;
+use App\Support\Format;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -27,12 +28,12 @@ use Illuminate\Support\Collection;
  * from items(). An unknown value is ignored, never an error.
  *
  * "Daha Fazla Göster" is a link to …/sayfa-2/ that works without JavaScript:
- * page n shows the first n × 12 products, so the status line ("14 üründen
- * 12 tanesini…") always describes what is on the screen.
+ * page n shows the first n × 15 products, so the status line ("29 üründen
+ * 15 tanesini…") always describes what is on the screen.
  */
 final class CategoryListing
 {
-    public const PER_PAGE = 12;
+    public const PER_PAGE = 15;
 
     public const PRICE_STEP = 50;
 
@@ -134,6 +135,19 @@ final class CategoryListing
     public function isEmpty(): bool
     {
         return $this->count() === 0;
+    }
+
+    /**
+     * The page's robots: null for the plain category that has products
+     * (Category::isIndexable, told the count this list already holds); a
+     * filtered or sorted list is another state of the address and an empty
+     * category has nothing to index: "noindex, follow".
+     */
+    public function robots(): ?string
+    {
+        $indexable = $this->category->setAttribute('products_count', $this->total())->isIndexable();
+
+        return $indexable && ! $this->isFiltered() && $this->sort === SortOption::Featured ? null : 'noindex, follow';
     }
 
     public function sort(): SortOption
@@ -459,7 +473,7 @@ final class CategoryListing
             ->map(function (Collection $group, string $type) use ($limit): array {
                 /** @var Product $cheapest */
                 $cheapest = $group->sortBy(fn (Product $product): int => (int) $product->price)->first();
-                $text = __(':count ürün · :price’den.', ['count' => number_text($group->count()), 'price' => money((int) $cheapest->price)]);
+                $text = trans_choice('{1} :count ürün · :price’den.|[0,*] :count ürün · :price’den.', $group->count(), ['count' => number_text($group->count()), 'price' => money((int) $cheapest->price)]);
 
                 if ($limit !== null && (int) $cheapest->price <= $limit) {
                     $text .= ' '.__(':name bütçenize uyar.', ['name' => $cheapest->name]);
@@ -494,7 +508,7 @@ final class CategoryListing
     /** Why nothing is shown, and the way forward (decision 0126). */
     public function emptyReason(): string
     {
-        $name = app()->getLocale() === 'tr' ? tr_lower($this->category->name) : mb_strtolower($this->category->name);
+        $name = in_sentence((string) $this->category->name);
 
         if ($this->total() === 0) {
             return __('Bu bölümde şu an satışta ürün yok; mağazanın öteki bölümlerine göz atın ya da bir dakikada size uyan kokuyu birlikte bulalım.');
@@ -513,9 +527,7 @@ final class CategoryListing
     /** "0–100 TL", "TRY 0–100": a price range as the filter's summary writes it. */
     public static function range(int $low, int $high): string
     {
-        return app()->getLocale() !== 'tr'
-            ? 'TRY'."\u{00A0}".number_text($low).'–'.number_text($high)
-            : number_text($low).'–'.number_text($high)."\u{00A0}TL";
+        return Format::moneyRange($low, $high);
     }
 
     /** The category's address with these filters. @param  array<string, mixed>  $state */

@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\BillingType;
 use Database\Factories\AddressFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,23 +14,28 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * An address-book entry: delivery address and, with billing_type, the
- * invoice details (T.C. kimlik no. for a person, tax office and number for
- * a company). The screen shows it in two lines (lines()).
+ * invoice details (T.C. kimlik no. for a person, encrypted; tax office and
+ * number for a company). The screen shows it in two lines (lines()).
  */
 #[Fillable([
     'user_id', 'title', 'first_name', 'last_name', 'phone', 'phone_country', 'city_id', 'district_id', 'place_id',
     'line', 'postal_code', 'delivery_note', 'billing_type', 'national_id', 'company', 'tax_office', 'tax_number',
     'e_invoice', 'is_default', 'is_billing_default',
 ])]
+#[Hidden(['national_id'])]
 class Address extends Model
 {
     /** @use HasFactory<AddressFactory> */
     use HasFactory;
 
+    /** Of an invoice snapshot, what says to whom it is written; the rest is the address. */
+    public const INVOICE_FIELDS = ['billing_type', 'company', 'tax_office', 'tax_number', 'e_invoice'];
+
     protected function casts(): array
     {
         return [
             'billing_type' => BillingType::class,
+            'national_id' => 'encrypted',
             'e_invoice' => 'boolean',
             'is_default' => 'boolean',
             'is_billing_default' => 'boolean',
@@ -59,6 +66,22 @@ class Address extends Model
         return $this->belongsTo(Place::class);
     }
 
+    /**
+     * The same recipient at the same door: an address that is there already
+     * is not added again.
+     *
+     * @param  Builder<Address>  $query
+     * @param  array<string, mixed>  $address
+     */
+    public function scopeSameAs(Builder $query, array $address): void
+    {
+        $query->where('first_name', $address['first_name'] ?? '')
+            ->where('last_name', $address['last_name'] ?? '')
+            ->where('line', $address['line'] ?? '')
+            ->where('city_id', $address['city_id'] ?? null)
+            ->where('district_id', $address['district_id'] ?? null);
+    }
+
     protected function fullName(): Attribute
     {
         return Attribute::get(fn (): string => trim($this->first_name.' '.$this->last_name));
@@ -80,7 +103,7 @@ class Address extends Model
         ];
     }
 
-    /** The snapshot an order keeps (orders.shipping_address, billing_address). */
+    /** The snapshot a delivery keeps (orders.shipping_address): who and where, nothing of the invoice. @return array<string, mixed> */
     public function toSnapshot(): array
     {
         return [
@@ -99,8 +122,19 @@ class Address extends Model
             'postal_code' => $this->postal_code,
             'delivery_note' => $this->delivery_note,
             'lines' => $this->lines(),
+        ];
+    }
+
+    /**
+     * The snapshot an invoice keeps (orders.billing_address): the address and
+     * the company. The T.C. kimlik no. has its own column, orders.national_id.
+     *
+     * @return array<string, mixed>
+     */
+    public function toInvoiceSnapshot(): array
+    {
+        return $this->toSnapshot() + [
             'billing_type' => $this->billing_type?->value,
-            'national_id' => $this->national_id,
             'company' => $this->company,
             'tax_office' => $this->tax_office,
             'tax_number' => $this->tax_number,

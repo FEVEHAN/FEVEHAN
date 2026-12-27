@@ -73,6 +73,7 @@ class ProductSchemaTest extends ProductPageTestCase
         $this->assertStringStartsWith('https://', $offer['url']);
         $this->assertSame(parse_url($this->productUrl('amber-ve-sedir', $locale), PHP_URL_PATH), parse_url($offer['url'], PHP_URL_PATH));
         $this->assertSame('MerchantReturnPolicy', $offer['hasMerchantReturnPolicy']['@type']);
+        $this->assertSame('https://schema.org/FreeReturn', $offer['hasMerchantReturnPolicy']['returnFees']);
         $this->assertSame('OfferShippingDetails', $offer['shippingDetails']['@type']);
         $this->assertSame('TR', $offer['shippingDetails']['shippingDestination']['addressCountry']);
         $this->assertSame('ShippingDeliveryTime', $offer['shippingDetails']['deliveryTime']['@type']);
@@ -110,6 +111,16 @@ class ProductSchemaTest extends ProductPageTestCase
         $variant->update(['compare_at_price' => null]);
 
         $this->assertArrayNotHasKey('priceSpecification', $this->offerOf($this->productSchema('amber-ve-sedir', 'tr')));
+    }
+
+    public function test_a_product_with_nothing_written_yet_still_has_a_meta_description(): void
+    {
+        $product = $this->product('amber-ve-sedir');
+        $product->update(['notes_summary' => [], 'summary' => [], 'seo_description' => [], 'description' => []]);
+
+        $response = $this->get($this->productUrl('amber-ve-sedir'))->assertOk();
+
+        $this->assertMatchesRegularExpression('/<meta name="description" content="Amber ve Sedir\.[^"]+">/u', $response->getContent());
     }
 
     public function test_a_waiting_product_says_when_it_arrives(): void

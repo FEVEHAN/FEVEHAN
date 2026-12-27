@@ -38,7 +38,7 @@ class DateReminder extends ShopMailable
 
     public function preheader(): string
     {
-        return __(':date için hediye seçmenin tam zamanı.', ['date' => date_text($this->date, 'month')]);
+        return __(':date için hediye seçmenin tam zamanı.', ['date' => date_text($this->date, 'day')]);
     }
 
     public function isMarketing(): bool
@@ -54,7 +54,7 @@ class DateReminder extends ShopMailable
 
     protected function data(): array
     {
-        $day = date_text($this->date, 'month');
+        $day = date_text($this->date, 'day');
 
         return [
             'title' => $this->title(),

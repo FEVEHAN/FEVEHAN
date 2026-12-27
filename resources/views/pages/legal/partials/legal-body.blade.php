@@ -22,7 +22,7 @@
 <p>{{ tagged(__('<0>Taraflar:</0> Satıcı :company (:address, MERSİS :mersis); alıcı, siparişi veren ve teslimat bilgilerini yazan kişidir.', ['company' => $company['legal'], 'address' => $company['address'], 'mersis' => $company['mersis']]), ['<strong>']) }}</p>
 <p>{{ tagged(__('<0>Konu:</0> Ön bilgilendirme formunda yazan ürünlerin satışı ve teslimi. 6502 sayılı Kanun ve Mesafeli Sözleşmeler Yönetmeliği uygulanır.'), ['<strong>']) }}</p>
 <p>{{ tagged(__('<0>Bedel ve ödeme:</0> Toplam :total (KDV dâhil), seçilen ödeme yöntemiyle. Kart bilgileri ödeme kuruluşunda işlenir.', ['total' => money((int) ($total ?? 0))]), ['<strong>']) }}</p>
-<p>{{ tagged(__('<0>Cayma hakkı:</0> Teslimden itibaren 14 gün; iade kargosu ücretsizdir. Bedel, ürün bize ulaşınca, en geç iade bildiriminizden sonraki 14 gün içinde ödeme yönteminize iade edilir.'), ['<strong>']) }}</p>
+<p>{{ tagged(__('<0>Cayma hakkı:</0> Teslimden itibaren 14 gün; iade kargosu ücretsizdir. Bedel, cayma bildiriminiz bize ulaştıktan sonra en geç 14 gün içinde ödeme aracınıza iade edilir.'), ['<strong>']) }}</p>
 <p>{{ tagged(__('<0>Uyuşmazlık:</0> Tüketici hakem heyetleri ve tüketici mahkemeleri yetkilidir.'), ['<strong>']) }}</p>
 @if ($draft)
 <p class="text-secondary">{{ __('Taslak metin. Yayından önce hukuki kontrolden geçirilecektir.') }}</p>

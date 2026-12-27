@@ -51,6 +51,7 @@ class ReturnRejected extends ShopMailable
 
         return [
             'lines' => $this->returnLines($this->returnRequest),
+            'detailUrl' => $this->returnUrl($this->returnRequest),
             'reasonText' => $reason !== '' ? MailText::tagged(__('<0>Gerekçe:</0> :reason', ['reason' => $reason]), ['<strong>']) : null,
         ];
     }

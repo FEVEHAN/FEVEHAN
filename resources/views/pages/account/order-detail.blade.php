@@ -11,47 +11,54 @@
 
     $status = $order->status;
     $delivered = in_array($status, [OrderStatus::Delivered, OrderStatus::PartiallyReturned], true);
+    $digital = $presenter->isDigital();
+    $cancelRequested = $order->cancellationRequest() !== null;
     $shipment = $order->latestShipment;
     $stage = match ($status) {
-        OrderStatus::PendingPayment => 0,
-        OrderStatus::Processing => $presenter->isDigital() ? null : 1,
+        OrderStatus::PendingPayment => $digital ? null : 0,
+        OrderStatus::Processing => $digital ? null : 1,
         OrderStatus::Shipped => 2,
         OrderStatus::Cancelled => null,
-        default => 4,
+        default => $digital ? null : 4,
     };
     $expected = $presenter->expectedText();
     $deadline = $window->deadline();
     $returnOpen = $window->isOpen();
     $loyaltyConfig = config('loyalty');
 
-    $panel = $presenter->pickupPanel() ?? $presenter->carrierPanel() ?? match (true) {
+    $dueWords = $order->transfer_due_at ? [
+        'date' => $order->transfer_due_at->isToday() ? __('bugün') : date_text($order->transfer_due_at, 'day'),
+        'time' => time_text($order->transfer_due_at),
+        'suffix' => tr_suffix(time_text($order->transfer_due_at), 'dative'),
+    ] : null;
+
+    $panel = $presenter->pickupPanel() ?? $presenter->digitalPanel() ?? $presenter->carrierPanel() ?? match (true) {
         $status === OrderStatus::PendingPayment => [
             'icon' => 'clock',
             'tone' => 'warning',
             'title' => $status->label(),
-            'text' => $order->transfer_due_at
-                ? tagged(__('Ödemenizi <0>:date, :time</0>:suffix kadar bekliyoruz; ödeme gelince siparişiniz hazırlanır.', [
-                    'date' => $order->transfer_due_at->isToday() ? __('bugün') : date_text($order->transfer_due_at, 'day'),
-                    'time' => time_text($order->transfer_due_at),
-                    'suffix' => tr_suffix(time_text($order->transfer_due_at), 'dative'),
-                ]), ['<strong>'])
-                : __('Ödemeniz gelince siparişiniz hazırlanır.'),
+            'text' => match (true) {
+                $dueWords !== null && $digital => tagged(__('Ödemenizi <0>:date, :time</0>:suffix kadar bekliyoruz; ödeme gelince siparişiniz e-postayla teslim edilir.', $dueWords), ['<strong>']),
+                $dueWords !== null => tagged(__('Ödemenizi <0>:date, :time</0>:suffix kadar bekliyoruz; ödeme gelince siparişiniz hazırlanır.', $dueWords), ['<strong>']),
+                $digital => __('Ödemeniz gelince siparişiniz e-postayla teslim edilir.'),
+                default => __('Ödemeniz gelince siparişiniz hazırlanır.'),
+            },
         ],
         $status === OrderStatus::Processing => [
             'icon' => 'box',
             'tone' => null,
             'title' => $status->label(),
             'text' => $expected
-                ? tagged(__('Tahmini teslim <0>:date</0>; kargoya verilince SMS ve e-posta gelir.', ['date' => $expected]), ['<strong>'])
-                : __('Kargoya verilince SMS ve e-posta gelir.'),
+                ? tagged(__('Tahmini teslim <0>:date</0>; kargoya verilince e-posta göndeririz.', ['date' => $expected]), ['<strong>'])
+                : __('Kargoya verilince e-posta göndeririz.'),
         ],
         $status === OrderStatus::Shipped => [
             'icon' => 'truck',
             'tone' => null,
             'title' => $status->label(),
             'text' => $expected
-                ? tagged(__('Tahmini teslim <0>:date</0>; kurye çıkınca SMS gelir. Teslimatta imza gerekmez.', ['date' => $expected]), ['<strong>'])
-                : __('Kurye çıkınca SMS gelir. Teslimatta imza gerekmez.'),
+                ? tagged(__('Tahmini teslim <0>:date</0>; dağıtıma çıkınca e-posta göndeririz. Teslimatta imza gerekmez.', ['date' => $expected]), ['<strong>'])
+                : __('Dağıtıma çıkınca e-posta göndeririz. Teslimatta imza gerekmez.'),
         ],
         $delivered => [
             'icon' => 'check',
@@ -68,15 +75,13 @@
             'icon' => 'return',
             'tone' => null,
             'title' => $status->label(),
-            'text' => __('Ürünler bize ulaştı ve paranız iade edildi; ayrıntılar İadelerim sayfasında.'),
+            'text' => $presenter->activeReturns()->isNotEmpty() ? __('Ürünler bize ulaştı; para iadesinin ayrıntıları İadelerim sayfasında.') : __('Siparişin tamamı iade edildi.'),
         ],
         default => [
             'icon' => 'close',
             'tone' => 'danger',
             'title' => $status->label(),
-            'text' => $order->cancelled_at
-                ? __(':date:suffix iptal edildi. Ödeme yaptıysanız paranız aynı gün iade edildi.', ['date' => date_text($order->cancelled_at), 'suffix' => tr_suffix(date_text($order->cancelled_at))])
-                : __('Sipariş iptal edildi. Ödeme yaptıysanız paranız aynı gün iade edildi.'),
+            'text' => $presenter->cancelledText(),
         ],
     };
     $timeline = $delivered || $status === OrderStatus::Returned ? [] : $presenter->timeline();
@@ -86,11 +91,20 @@
     $couponOpen = $order->reviews->isEmpty();
     $parcels = $presenter->parcels();
     $pickupShop = $order->pickupShop();
-    $inTransitAlert = $order->isStorePickup() && ! $delivered && $status !== OrderStatus::Cancelled && $status !== OrderStatus::Returned ? [__('İade Teslimden Sonra Açılır'), __('Siparişinizi teslim aldıktan sonra :days gün içinde ücretsiz iade başlatabilirsiniz.', ['days' => (int) config('shop.return_days')])] : match ($status) {
-        OrderStatus::Shipped => [__('İade Teslimden Sonra Açılır'), __('Siparişiniz teslim edilince :days gün içinde ücretsiz iade başlatabilirsiniz. Kargoya verildiği için artık iptal edilemez.', ['days' => (int) config('shop.return_days')])],
-        OrderStatus::Processing, OrderStatus::PendingPayment => [__('İade Teslimden Sonra Açılır'), __('Siparişiniz teslim edilince :days gün içinde ücretsiz iade başlatabilirsiniz. Kargoya verilene kadar ücretsiz iptal edebilirsiniz.', ['days' => (int) config('shop.return_days')])],
+    $inTransitAlert = $digital ? null : ($order->isStorePickup() && ! $delivered && $status !== OrderStatus::Cancelled && $status !== OrderStatus::Returned ? [__('İade Teslimden Sonra Açılır'), trans_choice('{1} Siparişinizi teslim aldıktan sonra :days gün içinde ücretsiz iade başlatabilirsiniz.|[0,*] Siparişinizi teslim aldıktan sonra :days gün içinde ücretsiz iade başlatabilirsiniz.', (int) config('shop.return_days'), ['days' => (int) config('shop.return_days')])] : match ($status) {
+        OrderStatus::Shipped => [__('İade Teslimden Sonra Açılır'), trans_choice('{1} Siparişiniz teslim edilince :days gün içinde ücretsiz iade başlatabilirsiniz. Kargoya verildiği için artık iptal edilemez.|[0,*] Siparişiniz teslim edilince :days gün içinde ücretsiz iade başlatabilirsiniz. Kargoya verildiği için artık iptal edilemez.', (int) config('shop.return_days'), ['days' => (int) config('shop.return_days')])],
+        OrderStatus::Processing, OrderStatus::PendingPayment => [__('İade Teslimden Sonra Açılır'), trans_choice('{1} Siparişiniz teslim edilince :days gün içinde ücretsiz iade başlatabilirsiniz. Kargoya verilene kadar ücretsiz iptal edebilirsiniz.|[0,*] Siparişiniz teslim edilince :days gün içinde ücretsiz iade başlatabilirsiniz. Kargoya verilene kadar ücretsiz iptal edebilirsiniz.', (int) config('shop.return_days'), ['days' => (int) config('shop.return_days')])],
         default => null,
+    });
+    $cancelHint = match (true) {
+        $digital || $delivered => trans_choice('{1} Etkinliğine en az :hours saat kalan bileti ücretsiz iptal edebilirsiniz.|[0,*] Etkinliğine en az :hours saat kalan bileti ücretsiz iptal edebilirsiniz.', \App\Domain\Tickets\Tickets::CANCEL_HOURS, ['hours' => \App\Domain\Tickets\Tickets::CANCEL_HOURS]),
+        $order->isStorePickup() => __('Mağazada hazır olana kadar ücretsiz iptal edebilirsiniz.'),
+        default => __('Kargoya verilene kadar ücretsiz iptal edebilirsiniz.'),
     };
+
+    if ($digital && ! $delivered && ! $order->items->contains(fn ($item): bool => $item->product?->type === \App\Enums\ProductType::EventTicket)) {
+        $cancelHint = __('Harcanmamış hediye kartını ücretsiz iptal edebilirsiniz.');
+    }
 @endphp
 <x-layouts.account :title="$order->number" current="orders" :facts="$presenter->facts()">
 <x-slot:actions>
@@ -108,16 +122,20 @@
                     <x-order-track :stage="$stage" :labels="$presenter->trackLabels()" labelled />
 @endif
 @if ($status === OrderStatus::PendingPayment)
-<x-slot:foot><x-button variant="primary" size="sm" :href="route('order-pay', $order)">{{ __('Ödemeyi Tamamla') }}</x-button></x-slot:foot>
-@elseif ($status === OrderStatus::Processing)
-<x-slot:foot><p class="text-sm">{{ $order->isStorePickup() ? __('Mağazada hazır olana kadar ücretsiz iptal edebilirsiniz.') : __('Kargoya verilene kadar ücretsiz iptal edebilirsiniz.') }}</p><x-button size="sm" :href="route('order-cancel', $order)">{{ __('Siparişi İptal Et') }}</x-button></x-slot:foot>
+<x-slot:foot><x-button variant="primary" size="sm" :href="route('order-pay', $order)">{{ __('Ödemeyi Tamamla') }}</x-button><x-button variant="tertiary" size="sm" :href="route('order-cancel', $order)">{{ __('Siparişi İptal Et') }}</x-button></x-slot:foot>
+@elseif ($cancelRequested && ($status === OrderStatus::Processing || $delivered))
+<x-slot:foot><p class="text-sm">{{ __('İptal talebiniz atölyede; sonucu aynı gün e-postayla yazacağız.') }}</p></x-slot:foot>
+@elseif ($status === OrderStatus::Processing && $cancellable)
+<x-slot:foot><p class="text-sm">{{ $cancelHint }}</p><x-button size="sm" :href="route('order-cancel', $order)">{{ __('Siparişi İptal Et') }}</x-button></x-slot:foot>
 @elseif ($status === OrderStatus::Shipped && $order->isStorePickup())
 <x-slot:foot><div class="stack stack--xs"><p class="text-sm text-secondary">{{ __('Teslim kodu') }}</p><x-copy-field :value="$order->tracking_number" :label="__('Teslim Kodu')" /></div>@if ($pickupShop)<x-button size="sm" icon-start="compass" :href="$pickupShop['directions']" rel="noopener" target="_blank">{{ __('Yol Tarifi') }}</x-button>@endif</x-slot:foot>
 @elseif ($parcels !== [])
 <x-slot:foot>@foreach ($parcels as $parcel)<div class="stack stack--xs"><p class="text-sm text-secondary">{{ __(':carrier · takip numarası', ['carrier' => $parcel['carrier']]) }}</p><x-copy-field :value="$parcel['number']" :label="__('Takip Numarası')" /></div>@if ($parcel['url'])<x-button size="sm" icon-end="external-link" :href="$parcel['url']" rel="noopener" target="_blank">{{ __('Kargo Sitesinde Takip Et') }}</x-button>@endif
 @endforeach</x-slot:foot>
-@elseif ($delivered && $deadline)
-<x-slot:foot>@if ($returnOpen)<p class="text-sm">{{ tagged($window->daysLeft() === 0 ? __('İade için son gün <0>bugün</0>') : __('İade için son gün <0>:date</0> · :count gün kaldı', ['date' => date_text($deadline, 'day'), 'count' => $window->daysLeft()]), ['<strong>']) }}</p><x-button size="sm" icon-start="return" :href="route('return-request', $order)">{{ __('İade Başlat') }}</x-button>@elseif ($deadline->isFuture())<p class="text-sm">{{ __('Bu siparişte iade edilebilecek başka ürün yok.') }}</p>@else<p class="text-sm">{{ __('İade süresi :date:suffix doldu.', ['date' => date_text($deadline, 'day'), 'suffix' => tr_suffix(date_text($deadline, 'day'))]) }}</p>@endif</x-slot:foot>
+@elseif ($delivered && $cancellable && ! $returnOpen)
+<x-slot:foot><p class="text-sm">{{ $cancelHint }}</p><x-button size="sm" :href="route('order-cancel', $order)">{{ __('Bileti İptal Et') }}</x-button></x-slot:foot>
+@elseif ($delivered && $deadline && ! $digital)
+<x-slot:foot>@if ($returnOpen)<p class="text-sm">{{ tagged($window->daysLeft() === 0 ? __('İade için son gün <0>bugün</0>') : trans_choice('İade için son gün <0>:date</0> · :count gün kaldı', $window->daysLeft(), ['date' => date_text($deadline, 'day'), 'count' => $window->daysLeft()]), ['<strong>']) }}</p><x-button size="sm" icon-start="return" :href="route('return-request', $order)">{{ __('İade Başlat') }}</x-button>@elseif ($deadline->isFuture())<p class="text-sm">{{ __('Bu siparişte iade edilebilecek başka ürün yok.') }}</p>@else<p class="text-sm">{{ __('İade süresi :date:suffix doldu.', ['date' => date_text($deadline, 'day'), 'suffix' => tr_suffix(date_text($deadline, 'day'))]) }}</p>@endif</x-slot:foot>
 @endif
                   </x-order-status>
 @if ($timeline !== [])
@@ -135,9 +153,9 @@
 @if ($toReview->isNotEmpty())
                   <section class="reward-panel" aria-labelledby="dv-rate">
                     <div class="reward-panel__head">
-                      <p class="reward-panel__eyebrow"><x-icon name="gift" size="sm" />{{ $couponOpen ? __(':points Puana ve :percent Kupona Kadar', ['points' => number_text($rewardTotal), 'percent' => percent((int) $loyaltyConfig['review_coupon_percent'])]) : __(':points Puana Kadar', ['points' => number_text($rewardTotal)]) }}</p>
+                      <p class="reward-panel__eyebrow"><x-icon name="gift" size="sm" />{{ $couponOpen ? trans_choice('{1} :points Puana ve :percent Kupona Kadar|[0,*] :points Puana ve :percent Kupona Kadar', (int) $rewardTotal, ['points' => number_text($rewardTotal), 'percent' => percent((int) $loyaltyConfig['review_coupon_percent'])]) : trans_choice('{1} :points Puana Kadar|[0,*] :points Puana Kadar', (int) $rewardTotal, ['points' => number_text($rewardTotal)]) }}</p>
                       <h2 class="reward-panel__title" id="dv-rate">{{ __('Kokular Evinize Nasıl Yerleşti?') }}</h2>
-                      <p class="reward-panel__text">{{ __('Her ürüne :points puan, fotoğraflıya :photo.', ['points' => number_text((int) $loyaltyConfig['review_points']), 'photo' => number_text((int) $loyaltyConfig['review_photo_points'])]) }}@if ($couponOpen) {{ __('Bu siparişin ilk değerlendirmesi yayınlanınca sonraki siparişinizde geçerli :percent kupon hesabınıza eklenir.', ['percent' => percent((int) $loyaltyConfig['review_coupon_percent'])]) }}@endif</p>
+                      <p class="reward-panel__text">{{ trans_choice('{1} Her ürüne :points puan, fotoğraflıya :photo.|[0,*] Her ürüne :points puan, fotoğraflıya :photo.', (int) $loyaltyConfig['review_points'], ['points' => number_text((int) $loyaltyConfig['review_points']), 'photo' => number_text((int) $loyaltyConfig['review_photo_points'])]) }}@if ($couponOpen) {{ __('Bu siparişin ilk değerlendirmesi yayınlanınca sonraki siparişinizde geçerli :percent kupon hesabınıza eklenir.', ['percent' => percent((int) $loyaltyConfig['review_coupon_percent'])]) }}@endif</p>
                     </div>
                     <form class="card stack stack--md" action="{{ route('review-write', $order) }}" method="get">
                       <input type="hidden" name="order_number" value="{{ $order->number }}">
@@ -161,9 +179,40 @@
                     <h2 class="title-md" id="od-tickets">{{ __('Biletleriniz') }}</h2>
                     <div class="cluster">
 @foreach ($tickets as $ticket)
-                      <x-button variant="primary" icon-start="gift" :href="$ticket->viewUrl()">{{ __('Biletleri Aç') }}: {{ $ticket->product?->name }}</x-button>
+                      <x-button variant="primary" icon-start="gift" :href="$ticket->viewUrl()">{{ labelled(__('Biletleri Aç'), (string) $ticket->product?->name) }}</x-button>
 @endforeach
                     </div>
+                  </section>
+@endif
+@if ($giftCards->isNotEmpty())
+@php
+    /* A gift card not sent yet: the buyer corrects who gets it and when (gift card terms § 2). Only the card whose form came back shows the typed values and the errors. */
+    $giftCardOptions = \App\Domain\Product\GiftCardOptions::make();
+@endphp
+                  <section class="stack stack--md" aria-labelledby="od-gift-cards">
+                    <div class="stack stack--xs">
+                      <h2 class="title-md" id="od-gift-cards">{{ __('Gönderilmeyi Bekleyen Hediye Kartları') }}</h2>
+                      <p class="text-secondary">{{ __('Kart gönderilene kadar alıcının bilgilerini ve gönderim gününü değiştirebilirsiniz.') }}</p>
+                    </div>
+@foreach ($giftCards as $giftCard)
+@php
+    $cardId = (int) $giftCard->getKey();
+    $posted = (int) old('gift_card') === $cardId;
+    $cardError = fn (string $field): ?string => $posted ? null : '';
+    $cardPhone = filled($giftCard->recipient_phone) ? new \Propaganistas\LaravelPhone\PhoneNumber((string) $giftCard->recipient_phone) : null;
+    $phoneError = $posted ? ($errors->first('recipient_phone') ?: $errors->first('recipient_phone_country')) : '';
+@endphp
+                    <form class="card stack stack--md" action="{{ route('order-gift-card.update', [$order, $giftCard]) }}" method="post" aria-labelledby="od-gc-{{ $cardId }}">@csrf<input type="hidden" name="gift_card" value="{{ $cardId }}">
+                      <h3 class="title-sm" id="od-gc-{{ $cardId }}">{{ __('Hediye Kartı') }} · {{ money((int) $giftCard->initial_amount) }}</h3>
+                      <x-field :label="__('Alıcının Adı')" name="recipient_name" :id="'od-gc-name-'.$cardId" :value="$posted ? old('recipient_name') : (string) $giftCard->recipient_name" :error="$cardError('recipient_name')" autocomplete="off" maxlength="80" required />
+                      <x-field :label="__('Alıcının E-posta Adresi')" name="recipient_email" :id="'od-gc-email-'.$cardId" type="email" :value="$posted ? old('recipient_email') : (string) $giftCard->recipient_email" :error="$cardError('recipient_email')" autocomplete="off" maxlength="255" required />
+@if (! $giftCard->isForBuyer())
+                      <x-field :label="__('Alıcının Cep Telefonu')" name="recipient_phone" :id="'od-gc-phone-'.$cardId" optional :hint="__('Kart gönderilince kısa bir SMS’le haber veririz.')" :error="$phoneError"><x-phone-input :id="'od-gc-phone-'.$cardId" name="recipient_phone" :value="$posted ? (string) old('recipient_phone') : ($cardPhone !== null ? \App\Http\Requests\Account\AddressRequest::nationalNumber((string) $giftCard->recipient_phone, (string) $cardPhone->getCountry()) : '')" :country="$posted ? (string) old('recipient_phone_country', 'TR') : ($cardPhone?->getCountry() ?? 'TR')" :error="$phoneError" /></x-field>
+@endif
+                      <x-field :label="__('Gönderim Tarihi')" name="send_date" :id="'od-gc-date-'.$cardId" optional :hint="$giftCardOptions->sendDateHint()" :error="$cardError('send_date')"><x-date-input :id="'od-gc-date-'.$cardId" name="send_date" :value="$posted ? (string) old('send_date') : (string) $giftCard->deliver_at?->toDateString()" :min="$giftCardOptions->today->toDateString()" :max="$giftCardOptions->lastSendDate()->toDateString()" :error="$cardError('send_date')" /></x-field>
+                      <div><x-button variant="primary" size="sm" type="submit">{{ __('Kaydet') }}<span class="visually-hidden">: {{ __('Hediye Kartı') }} {{ $loop->iteration }}</span></x-button></div>
+                    </form>
+@endforeach
                   </section>
 @endif
                   <section class="stack stack--md" aria-labelledby="{{ $delivered ? 'dv-items' : 'od-items' }}">
@@ -206,6 +255,9 @@
                   <section class="card stack stack--md" aria-labelledby="sm-total">
                     <h2 class="title-sm" id="sm-total">{{ __('Ödeme Özeti') }}</h2>
                     <x-totals :rows="$presenter->totals()" :note="$presenter->pointsNote()" />
+@if ($givenBack = $presenter->givenBackNote())
+                    <p class="text-sm text-secondary">{{ $givenBack }}</p>
+@endif
                     <p class="text-sm text-secondary"><x-icon name="card" size="sm" class="icon--inline" /> {{ $presenter->paymentLine() }}</p>
                   </section>
                   <section class="card stack stack--sm" aria-labelledby="sm-addr">

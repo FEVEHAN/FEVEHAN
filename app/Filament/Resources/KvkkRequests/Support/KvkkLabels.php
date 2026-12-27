@@ -69,16 +69,4 @@ final class KvkkLabels
             array_filter((array) $request->requests, 'is_string'),
         ));
     }
-
-    /** “••••••••146”: the last three digits only. */
-    public static function maskedIdentity(KvkkRequest $request): ?string
-    {
-        $identity = (string) $request->national_id;
-
-        if ($identity === '') {
-            return null;
-        }
-
-        return str_repeat('•', max(0, mb_strlen($identity) - 3)).mb_substr($identity, -3);
-    }
 }

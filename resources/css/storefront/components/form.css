@@ -214,6 +214,15 @@
   padding-block: calc(var(--float-up) + var(--text-md-line) * var(--float-scale)) var(--space-1);
 }
 
+/* A chosen option longer than the select (a long topic on a phone) goes on
+   to a second line under the label instead of ending in an ellipsis: the box
+   grows, the chevron and the tip stay centred. An engine that does not wrap
+   a select keeps the ellipsis. */
+.field--float .select {
+  height: auto;
+  white-space: normal;
+}
+
 /* Textarea: at rest the label sits on the first line, where the text
    starts once typed. */
 .field--float .textarea {

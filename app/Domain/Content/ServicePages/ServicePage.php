@@ -182,9 +182,17 @@ final class ServicePage
         return strtr($line, $replace);
     }
 
-    /** The page's language of a Turkish text; the text itself when it has no translation. */
+    /**
+     * The page's language of a Turkish text; the text itself when it has no
+     * translation. A text that is only a value to fill in (":founding",
+     * "+:label_price") has no words to translate and is not looked up.
+     */
     private function line(string $text): string
     {
+        if (preg_match('/^[^\p{L}\p{N}]*:[a-z_]+$/u', $text) === 1) {
+            return $text;
+        }
+
         $line = $text === '' ? '' : __($text);
 
         return is_string($line) ? $line : $text;

@@ -30,9 +30,12 @@ use Illuminate\Support\Str;
  * kind "public").
  *
  * - Fixed pages: the GET routes marked ->kind('public') without parameters
- *   (RoutePlan), Turkish and English paired by route name.
+ *   (RoutePlan), Turkish and English paired by route name. A route without
+ *   a name is another address of a page listed under its own, so it is in
+ *   no list; cached routes do not change that (RoutePlan::nameOf).
  * - Records: published products (with their photos), active categories
- *   (a subcategory after its parent) and scent pages, published scent
+ *   that have a product on sale (a subcategory after its parent; an empty
+ *   one is "noindex", Category::isIndexable) and scent pages, published scent
  *   notes, published blog posts and the topics, tags and authors that have
  *   one.
  * - Campaigns: none one by one. A running campaign has no page of its own
@@ -120,13 +123,14 @@ class PublicAddresses
 
         foreach (RoutePlan::ofKind('public') as $route) {
             /** @var Route $route */
-            if (str_contains($route->uri(), '{') || $route->getName() === null) {
+            $routeName = (string) $route->getName();
+            $name = RoutePlan::nameOf($route);
+
+            if (str_contains($route->uri(), '{') || $name === '') {
                 continue;
             }
 
-            $name = (string) $route->getName();
-            $locale = Locales::ofRouteName($name);
-            $paths[Locales::plainRouteName($name)][$locale] = RoutePlan::path($route->uri());
+            $paths[$name][Locales::ofRouteName($routeName)] = RoutePlan::path($route->uri());
         }
 
         $pages = Page::query()->published()->get(['key', 'updated_at'])->keyBy('key');
@@ -175,12 +179,23 @@ class PublicAddresses
     private function categories(): array
     {
         $categories = Category::query()->active()->with('parent')->orderBy('sort')->orderBy('id')->get();
+        $onSale = Product::query()->visible()->toBase()->selectRaw('category_id, count(*) as products')->groupBy('category_id')->pluck('products', 'category_id');
+        $children = Category::query()->whereNotNull('parent_id')->pluck('parent_id', 'id');
         $entries = [];
 
-        foreach ($categories->whereNull('parent_id') as $root) {
+        /* The count Category::products_count would ask for one by one: its own products and its subcategories'. */
+        foreach ($categories as $category) {
+            $ids = [$category->id, ...$children->filter(fn (int $parent): bool => $parent === $category->id)->keys()->all()];
+            $category->setAttribute('products_count', (int) $onSale->only($ids)->sum());
+        }
+
+        /* An empty category is "noindex" (Category::isIndexable): it is in no list until a product is on sale in it. */
+        $indexable = $categories->filter(fn (Category $category): bool => $category->isIndexable());
+
+        foreach ($indexable->whereNull('parent_id') as $root) {
             $entries[] = $this->recordEntry('collection', $root);
 
-            foreach ($categories->where('parent_id', $root->id) as $child) {
+            foreach ($indexable->where('parent_id', $root->id) as $child) {
                 $entries[] = $this->recordEntry('collection', $child);
             }
         }
@@ -198,7 +213,7 @@ class PublicAddresses
             ->orderBy('id')
             ->get()
             ->map(fn (Product $product): array => $this->recordEntry('product', $product, $product->images
-                ->map(fn (ProductImage $image): string => self::absolute($image->path))
+                ->map(fn (ProductImage $image): string => $image->publicUrl())
                 ->values()
                 ->all()))
             ->all();
@@ -229,6 +244,10 @@ class PublicAddresses
                 $urls = [];
 
                 foreach (Locales::all() as $locale) {
+                    if (! self::hasText($note, $locale)) {
+                        continue;
+                    }
+
                     Locales::in($locale, function () use ($note, $locale, &$urls): void {
                         $urls[$locale] = shop_url((string) parse_url(route('scent-note', $note), PHP_URL_PATH));
                     });
@@ -324,6 +343,31 @@ class PublicAddresses
         foreach (['name', 'title'] as $attribute) {
             if (in_array($attribute, $record->getTranslatableAttributes(), true)) {
                 return filled($record->getTranslations($attribute)[$locale] ?? null);
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Whether the page being answered is written in a language: every record
+     * it is about (the route's models and the root record noted by
+     * Locales::alternatesFor) has its text there. The head reads it: a page
+     * shown in Turkish under another language's address names the Turkish
+     * page as canonical and is no hreflang alternate, as it is in no sitemap
+     * of that language.
+     */
+    public static function pageHasText(string $locale): bool
+    {
+        if ($locale === Locales::DEFAULT) {
+            return true;
+        }
+
+        $records = [...array_values(request()->route()?->parameters() ?? []), request()->attributes->get('page_record')];
+
+        foreach ($records as $record) {
+            if ($record instanceof Model && ! self::hasText($record, $locale)) {
+                return false;
             }
         }
 

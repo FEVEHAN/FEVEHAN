@@ -14,9 +14,6 @@ use Illuminate\Mail\Mailables\Address;
  */
 class PaymentIncomplete extends ShopMailable
 {
-    /** Hours the products stay reserved for a retried payment. */
-    public const HOLD_HOURS = 24;
-
     public function __construct(public Order $order)
     {
         $this->locale($order->locale);
@@ -29,7 +26,7 @@ class PaymentIncomplete extends ShopMailable
 
     public function preheader(): string
     {
-        return __('Kartınızdan para çekilmedi; ürünler :hours saat ayrıldı.', ['hours' => self::HOLD_HOURS]);
+        return __('Kartınızdan para çekilmedi; ürünler :minutes dakika ayrıldı.', ['minutes' => self::holdMinutes()]);
     }
 
     /** @return array<int, Address> */
@@ -42,8 +39,18 @@ class PaymentIncomplete extends ShopMailable
     {
         return [
             'lines' => MailLines::fromOrderItems($this->order->items),
-            'payUrl' => SignedLinks::payOrder($this->order, now()->addHours(self::HOLD_HOURS)),
-            'hours' => self::HOLD_HOURS,
+            'payUrl' => SignedLinks::payOrder($this->order, now()->addMinutes(self::holdMinutes())),
+            'minutes' => self::holdMinutes(),
         ];
+    }
+
+    /**
+     * Minutes the products stay reserved for a retried payment: the same
+     * time the payment-failed page counts down and after which the unpaid
+     * order is closed (orders:release-card-reservations).
+     */
+    public static function holdMinutes(): int
+    {
+        return (int) config('loyalty.reservation_minutes', 30);
     }
 }

@@ -2,19 +2,26 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Enums\OrderStatus;
 use App\Enums\UserRole;
 use App\Filament\Resources\ActivityLogs\Pages\ListActivityLogs;
 use App\Filament\Resources\ActivityLogs\Pages\ViewActivityLog;
 use App\Filament\Support\ActivityDisplay;
 use App\Models\ActivityLog;
 use App\Models\Coupon;
+use App\Models\Order;
 use App\Models\Page;
 use App\Models\Setting;
 use App\Models\User;
+use App\Observers\ActivityObserver;
+use App\Providers\AdminServiceProvider;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
+use ReflectionClass;
 use Tests\TestCase;
 
 /**
@@ -104,6 +111,62 @@ class ActivityLogTest extends TestCase
         $this->assertSame('Evet', ActivityDisplay::value('is_active', 1));
         $this->assertSame('Boş', ActivityDisplay::value('cta_label', null));
         $this->assertSame('20 Aralık 2026, 05:23', ActivityDisplay::value('paid_at', '2026-12-20 05:23:00'));
+    }
+
+    public function test_a_text_in_two_languages_reads_per_language_and_a_cut_one_by_its_beginning(): void
+    {
+        $this->assertSame('TR: Amber Mum · EN: Amber Candle', ActivityDisplay::value('name', '{"tr":"Amber Mum","en":"Amber Candle"}'));
+        $this->assertSame('Amber Mum', ActivityDisplay::value('name', '{"tr":"Amber Mum","en":""}'));
+        $this->assertSame('Merhaba dünya İkinci', ActivityDisplay::value('note', '<p>Merhaba <strong>dünya</strong></p><p>İkinci</p>'));
+        $this->assertSame('a, b, c', ActivityDisplay::value('tags', '["a","b","c"]'));
+        $this->assertSame('Ayrıntılı içerik', ActivityDisplay::value('value', '[{"id":"mum","title":{"tr":"Mum"}}]'));
+
+        $stored = mb_substr((string) json_encode(['tr' => '<p>Üç ana <strong>ailemiz</strong> var.</p>'.str_repeat(' Çok uzun bir yazı.', 40)]), 0, 300).'…';
+        $read = ActivityDisplay::value('body', $stored);
+
+        $this->assertStringStartsWith('Üç ana ailemiz var. Çok uzun bir yazı.', $read);
+        $this->assertStringNotContainsString('\\u', $read);
+        $this->assertStringNotContainsString('{', $read);
+    }
+
+    public function test_a_status_a_carrier_and_a_day_read_as_the_order_page_shows_them(): void
+    {
+        $this->assertSame(OrderStatus::Shipped->label(), ActivityDisplay::value('status', OrderStatus::Shipped->value, Order::class));
+        $this->assertSame(OrderStatus::Shipped->label(), ActivityDisplay::value('status', OrderStatus::Shipped->value, (new Order)->getMorphClass()));
+        $this->assertSame(config('shop.carriers.aras'), ActivityDisplay::value('carrier', 'aras', Order::class));
+        $this->assertSame('Mağazadan Teslim', ActivityDisplay::value('carrier', 'store', Order::class));
+        $this->assertSame('21 Aralık 2026', ActivityDisplay::value('estimated_from', '2026-12-21 00:00:00', Order::class));
+    }
+
+    public function test_every_column_a_watched_record_can_log_has_a_panel_name_with_an_english_value(): void
+    {
+        $english = json_decode(File::get(lang_path('en.json')), true, flags: JSON_THROW_ON_ERROR);
+        $watched = (new ReflectionClass(AdminServiceProvider::class))->getConstant('AUDITED');
+        $never = (new ReflectionClass(ActivityObserver::class))->getConstant('HIDDEN');
+        $unnamed = [];
+
+        foreach ($watched as $class) {
+            $model = new $class;
+
+            foreach (array_diff(Schema::getColumnListing($model->getTable()), $never, $model->getHidden()) as $column) {
+                if (! array_key_exists(ActivityDisplay::field($column), $english)) {
+                    $unnamed[] = class_basename($class).'.'.$column;
+                }
+            }
+        }
+
+        $this->assertNotEmpty($watched);
+        $this->assertSame([], $unnamed);
+    }
+
+    public function test_a_column_reads_in_english_for_a_member_who_works_in_english(): void
+    {
+        app()->setLocale('en');
+
+        $this->assertSame('Availability', ActivityDisplay::field('availability'));
+        $this->assertSame('Note Summary', ActivityDisplay::field('notes_summary'));
+        $this->assertSame('Invoice Link', ActivityDisplay::field('invoice_url'));
+        $this->assertSame('Billing Address', ActivityDisplay::field('billing_address'));
     }
 
     public function test_the_administrator_clears_the_activity_log(): void

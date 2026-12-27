@@ -6,8 +6,10 @@ use App\Domain\Cart\CartException;
 use App\Domain\Cart\CartService;
 use App\Models\Cart;
 use App\Models\Coupon;
+use App\Models\CouponRedemption;
 use App\Models\GiftCard;
 use App\Models\LoyaltyAccount;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
@@ -84,6 +86,38 @@ class CartServiceTest extends TestCase
         $token = session(CartService::SESSION_TOKEN);
         $this->assertIsString($token);
         $this->assertDatabaseHas('carts', ['session_id' => $token, 'user_id' => null]);
+    }
+
+    public function test_a_guest_cart_survives_a_parallel_request_that_writes_the_older_session_back(): void
+    {
+        $variant = $this->variant();
+
+        $this->cart()->add($variant->id, 1);
+        $token = session(CartService::SESSION_TOKEN);
+
+        /* The other request read the session before the add and saved it after: the token is gone, the id is the same. */
+        session()->forget(CartService::SESSION_TOKEN);
+        app()->forgetScopedInstances();
+        request()->cookies->set((string) config('session.cookie'), session()->getId());
+
+        $this->assertSame(1, $this->cart()->count());
+        $this->assertSame($token, session(CartService::SESSION_TOKEN));
+
+        $this->cart()->add($variant->id, 1);
+        $this->assertSame(1, Cart::query()->count());
+        $this->assertSame(2, $this->cart()->count());
+    }
+
+    public function test_another_session_does_not_see_the_guest_cart(): void
+    {
+        $this->cart()->add($this->variant()->id, 1);
+
+        session()->invalidate();
+        app()->forgetScopedInstances();
+        request()->cookies->set((string) config('session.cookie'), session()->getId());
+
+        $this->assertNull($this->cart()->cart());
+        $this->assertSame(0, $this->cart()->count());
     }
 
     public function test_other_options_make_another_line(): void
@@ -260,6 +294,70 @@ class CartServiceTest extends TestCase
                 $this->assertSame($message, $exception->getMessage());
             }
         }
+    }
+
+    public function test_a_single_use_coupon_works_once_for_each_member(): void
+    {
+        $member = User::factory()->create();
+        $coupon = Coupon::factory()->create(['code' => 'BIRKEZ', 'type' => 'percent', 'value' => 10, 'single_use' => true, 'per_user_limit' => null]);
+        $this->actingAs($member);
+        $this->cart()->add($this->variant()->id);
+        $this->cart()->applyCode('BIRKEZ');
+        $this->cart()->removeCode('BIRKEZ');
+        $use = CouponRedemption::query()->create(['coupon_id' => $coupon->id, 'order_id' => Order::factory()->create()->id, 'user_id' => $member->id, 'amount' => 100]);
+
+        try {
+            $this->cart()->applyCode('BIRKEZ');
+            $this->fail('The coupon applied a second time.');
+        } catch (CartException $exception) {
+            $this->assertSame('Bu kodun kullanım hakkı doldu.', $exception->getMessage());
+        }
+
+        /* The order was cancelled: its use is given back. */
+        $use->forceFill(['reverted_at' => now()])->save();
+
+        $this->assertSame('%10 indirim', $this->cart()->applyCode('BIRKEZ'));
+    }
+
+    public function test_the_members_coupons_that_fit_the_cart_are_offered_the_best_first(): void
+    {
+        $member = User::factory()->create();
+        $this->cart()->add($this->variant(price: 100000)->id);
+        Coupon::factory()->forUser($member)->create(['code' => 'DOGUM15', 'type' => 'percent', 'value' => 15]);
+        Coupon::factory()->forUser($member)->create(['code' => 'KARGO0', 'type' => 'free_shipping', 'value' => 0]);
+        $member->savedCoupons()->attach(Coupon::factory()->create(['code' => 'KIS300', 'type' => 'amount', 'value' => 30000]));
+        /* None of these: too small a cart, used up, over, not begun, someone else's, public but not saved. */
+        Coupon::factory()->forUser($member)->create(['code' => 'BUYUK', 'type' => 'percent', 'value' => 50, 'min_basket' => 500000]);
+        Coupon::factory()->forUser($member)->create(['code' => 'BITTI', 'type' => 'percent', 'value' => 50, 'usage_limit' => 1, 'used_count' => 1]);
+        Coupon::factory()->forUser($member)->create(['code' => 'ESKI', 'type' => 'percent', 'value' => 50, 'expires_at' => now()->subDay()]);
+        Coupon::factory()->forUser($member)->create(['code' => 'YARIN', 'type' => 'percent', 'value' => 50, 'starts_at' => now()->addDay()]);
+        Coupon::factory()->forUser()->create(['code' => 'BASKASI', 'type' => 'percent', 'value' => 50]);
+        Coupon::factory()->create(['code' => 'HERKES', 'type' => 'percent', 'value' => 50]);
+
+        $this->assertSame([], $this->cart()->couponOffers());
+
+        $this->actingAs($member);
+        $this->cart()->add($this->variant(price: 20000)->id);
+
+        $this->assertSame([
+            ['code' => 'KIS300', 'label' => '300,00'.self::NBSP.'TL İndirim'],
+            ['code' => 'DOGUM15', 'label' => '180,00'.self::NBSP.'TL İndirim'],
+            ['code' => 'KARGO0', 'label' => 'Ücretsiz Kargo'],
+        ], $this->cart()->couponOffers());
+
+        $this->cart()->applyCode('DOGUM15');
+
+        $this->assertSame([], $this->cart()->couponOffers(), 'One coupon goes on an order.');
+    }
+
+    public function test_a_free_shipping_coupon_is_not_offered_when_delivery_is_free_already(): void
+    {
+        $member = User::factory()->create();
+        Coupon::factory()->forUser($member)->create(['code' => 'KARGO0', 'type' => 'free_shipping', 'value' => 0]);
+        $this->actingAs($member);
+        $this->cart()->add($this->variant(price: 150000)->id);
+
+        $this->assertSame([], $this->cart()->couponOffers());
     }
 
     public function test_a_personal_coupon_asks_a_guest_to_sign_in(): void

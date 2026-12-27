@@ -26,6 +26,10 @@ return [
     /* The fake gateway's test answers: a payment_token of "fail" is refused with this code. */
     'fake' => [
         'decline_code' => '05',
+        /* The test bank's 3D Secure page (approve / refuse) before the answer; local only. */
+        'bank_page' => (bool) env('PAYMENT_FAKE_BANK', false),
+        /* Set to a message, every refund is refused with it (tests); empty: refunds go through. */
+        'refund_error' => env('PAYMENT_FAKE_REFUND_ERROR'),
     ],
 
     /*

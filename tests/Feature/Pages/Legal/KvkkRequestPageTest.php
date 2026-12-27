@@ -45,7 +45,7 @@ class KvkkRequestPageTest extends LegalPageTestCase
         $response->assertOk()
             ->assertSee('<h1 class="title-lg">KVKK Application Form</h1>', false)
             ->assertSee('<link rel="canonical" href="'.shop_url('/en/data-request-form/').'">', false)
-            ->assertSee('Ask for your data to be corrected if it has been processed incompletely or incorrectly')
+            ->assertSee('Ask for my data to be corrected if it has been processed incompletely or incorrectly')
             ->assertSee('How Does Your Request Progress?');
 
         $this->assertTitle($response, 'KVKK Application Form');

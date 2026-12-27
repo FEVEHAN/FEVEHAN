@@ -75,14 +75,15 @@ class ReturnPagesTest extends AccountOrdersTestCase
     }
 
     #[Test]
-    public function a_room_spray_or_a_line_already_returned_cannot_be_sent(): void
+    public function a_room_spray_without_its_statement_or_a_line_already_returned_cannot_be_sent(): void
     {
         Event::fake([ReturnRequested::class]);
         $order = $this->order('ORD-2026-000287');
         $spray = $order->items->first(fn ($item): bool => $item->product->slug === 'yesil-incir');
         $rose = $order->items->first(fn ($item): bool => $item->product->slug === 'kuru-gul');
 
-        foreach ([$spray, $rose] as $line) {
+        /* The spray comes back only with the statement that it is unopened; the rose is in a return already. */
+        foreach ([[$spray, 'unopened.'.$spray->getKey()], [$rose, 'items']] as [$line, $error]) {
             $this->actingAs($this->elif)
                 ->from(route('return-request', $order))
                 ->post(route('return-request.store', $order), [
@@ -91,7 +92,7 @@ class ReturnPagesTest extends AccountOrdersTestCase
                     'refund_method' => 'original',
                 ])
                 ->assertRedirect(route('return-request', $order))
-                ->assertSessionHasErrors('items');
+                ->assertSessionHasErrors($error);
         }
 
         Event::assertNothingDispatched();

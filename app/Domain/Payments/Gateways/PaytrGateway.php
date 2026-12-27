@@ -9,7 +9,10 @@ use App\Domain\Payments\PaymentGateway;
 use App\Domain\Payments\PaymentRedirect;
 use App\Domain\Payments\PaymentRequest;
 use App\Domain\Payments\PaymentResult;
+use App\Domain\Payments\RefundResult;
 use App\Models\OrderItem;
+use App\Models\Payment;
+use App\Models\Product;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -35,6 +38,8 @@ class PaytrGateway implements PaymentGateway
 
     private const PAGE_URL = 'https://www.paytr.com/odeme/guvenli/';
 
+    private const REFUND_URL = 'https://www.paytr.com/odeme/iade';
+
     public function name(): string
     {
         return self::NAME;
@@ -58,12 +63,15 @@ class PaytrGateway implements PaymentGateway
         $testMode = filter_var(config('shop.payment.paytr.test_mode', true), FILTER_VALIDATE_BOOL) ? '1' : '0';
         $noInstallment = $request->installments > 1 ? '0' : '1';
         $maxInstallment = $request->installments > 1 ? (string) $request->installments : '0';
+        $line = fn (OrderItem|Product $named, int $price, int $quantity): array => [
+            Str::limit((string) $named->translate('name', $order->locale === 'tr' ? 'tr' : 'en'), 90, ''),
+            number_format($price / 100, 2, '.', ''),
+            $quantity,
+        ];
         $basket = base64_encode(json_encode(
-            $order->items->map(fn (OrderItem $item): array => [
-                Str::limit((string) $item->name, 90, ''),
-                number_format($item->unit_price / 100, 2, '.', ''),
-                (int) $item->quantity,
-            ])->values()->all(),
+            $request->addOn !== null
+                ? [$line($request->addOn->product, $request->amount, 1)]
+                : $order->items->map(fn (OrderItem $item): array => $line($item, (int) $item->unit_price, (int) $item->quantity))->values()->all(),
             JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR,
         ));
 
@@ -120,6 +128,39 @@ class PaytrGateway implements PaymentGateway
     public function charge(PaymentRequest $request): PaymentResult
     {
         throw new PaymentException('PayTR cannot charge a saved card; subscriptions need a provider that keeps cards (iyzico).');
+    }
+
+    /**
+     * PayTR's refund service (İade API): the order number of the attempt
+     * and the amount in lira, signed like the token (merchant_id,
+     * merchant_oid, return_amount and the salt). A part of a payment can be
+     * sent back, more than once.
+     */
+    public function refund(Payment $payment, int $amount): RefundResult
+    {
+        [$merchantId, $key, $salt] = $this->keys();
+        $fields = [
+            'merchant_id' => $merchantId,
+            'merchant_oid' => (string) $payment->reference,
+            'return_amount' => number_format($amount / 100, 2, '.', ''),
+        ];
+        $fields['paytr_token'] = base64_encode(hash_hmac('sha256', implode('', $fields).$salt, $key, true));
+
+        try {
+            $response = Http::asForm()->timeout((int) config('payments.timeout', 20))->post(self::REFUND_URL, $fields);
+        } catch (ConnectionException $exception) {
+            throw new PaymentException('PayTR could not be reached: '.$exception->getMessage(), previous: $exception);
+        }
+
+        $answer = $response->json();
+
+        if (! is_array($answer)) {
+            throw new PaymentException('PayTR answered '.$response->status().' without JSON.');
+        }
+
+        return ($answer['status'] ?? null) === 'success'
+            ? new RefundResult(true, $amount, (string) ($answer['merchant_oid'] ?? $payment->reference))
+            : new RefundResult(false, 0, error: trim('PayTR '.($answer['err_no'] ?? '').' '.($answer['err_msg'] ?? '')));
     }
 
     public function complete(Request $request): PaymentResult

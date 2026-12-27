@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Categories\Tables;
 
 use App\Filament\Resources\Categories\CategoryResource;
+use App\Filament\Resources\Shared\MissingTranslationFilter;
 use App\Filament\Support\BulkUndo;
 use App\Filament\Support\DeleteGuard;
 use App\Filament\Support\StorefrontAction;
@@ -50,10 +51,11 @@ class CategoriesTable
             ])
             ->filters([
                 Trash::filter(),
+                ...MissingTranslationFilter::all(),
                 TernaryFilter::make('is_active')->label(__('Görünür')),
                 SelectFilter::make('level')
                     ->label(__('Düzey'))
-                    ->options(['root' => __('Ana kategori'), 'child' => __('Alt kategori')])
+                    ->options(['root' => __('Ana Kategori'), 'child' => __('Alt Kategori')])
                     ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
                         'root' => $query->whereNull('parent_id'),
                         'child' => $query->whereNotNull('parent_id'),

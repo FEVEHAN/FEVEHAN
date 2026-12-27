@@ -135,7 +135,13 @@ class OrderPagesTest extends AccountOrdersTestCase
         $this->actingAs($this->elif)->get(route('order-invoice', $order))->assertOk()
             ->assertSee('Fatura Kalemleri')
             ->assertSee('data-print', false)
-            ->assertSee(config('shop.company.legal'));
+            ->assertSee(config('shop.company.legal'))
+            ->assertDontSee('T.C. kimlik no.');
+
+        $order->forceFill(['national_id' => '10000000146'])->save();
+        $this->actingAs($this->elif)->get(route('order-invoice', $order))->assertOk()
+            ->assertSee('T.C. kimlik no.: ••••••••146')
+            ->assertDontSee('10000000146');
 
         Storage::fake('local');
         Storage::disk('local')->put('invoices/ORD-2026-000287.pdf', '%PDF-1.4 sample');

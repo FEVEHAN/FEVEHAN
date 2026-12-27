@@ -203,13 +203,13 @@ class SecurityAuditBlueprintTest extends TestCase
         $this->assertStringNotContainsString("'public'", file_get_contents(app_path('Filament/Resources/FormSubmissions/Actions/ConfirmationActions.php')));
     }
 
-    public function test_the_panel_has_ten_file_uploads_and_each_prevents_path_tampering(): void
+    public function test_the_panel_has_eleven_file_uploads_and_each_prevents_path_tampering(): void
     {
         $uploads = collect(File::allFiles(app_path('Filament')))->sum(fn ($file): int => substr_count($file->getContents(), 'FileUpload::make'));
         $guards = collect(File::allFiles(app_path('Filament')))->sum(fn ($file): int => substr_count($file->getContents(), '->preventFilePathTampering('));
 
-        $this->assertSame(10, $uploads);
-        $this->assertSame(10, $guards);
+        $this->assertSame(11, $uploads);
+        $this->assertSame(11, $guards);
         $this->assertNotSame([], $this->scan('preventFileAttachmentPathTampering'));
     }
 

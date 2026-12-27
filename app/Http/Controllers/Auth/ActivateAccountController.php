@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Domain\Auth\AuthLinks;
 use App\Domain\Auth\ExpiredLink;
 use App\Domain\Auth\SignInRecorder;
+use App\Domain\Orders\OrderAccess;
 use App\Http\Requests\Auth\ActivateAccountRequest;
 use App\Models\User;
 use Illuminate\Auth\Events\Verified;
@@ -31,6 +32,8 @@ class ActivateAccountController
         if ($user === null) {
             return ExpiredLink::response($request);
         }
+
+        OrderAccess::keepSignedAcrossLanguages($request, 'activate-account', ['t' => (string) $request->query('t')]);
 
         $order = $user->orders()
             ->with('items.product.images')

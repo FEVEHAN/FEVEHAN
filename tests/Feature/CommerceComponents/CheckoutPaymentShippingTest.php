@@ -112,7 +112,7 @@ class CheckoutPaymentShippingTest extends TestCase
         ];
         $points = ['kadikoy-1' => 'Kadıköy Moda Kargomatı · 350 m'];
 
-        $html = (string) $this->blade('<x-checkout.shipping :methods="$methods" :pickup-points="$points" gift-message="Mutlu yıllar!" wire:model.live="shippingMethod" />', ['methods' => $methods, 'points' => $points]);
+        $html = (string) $this->blade('<x-checkout.shipping :methods="$methods" :pickup-points="$points" gift-message="Mutlu yıllar!" :season="false" wire:model.live="shippingMethod" />', ['methods' => $methods, 'points' => $points]);
 
         $this->assertStringContainsString('<span class="visually-hidden">Adım 4: </span>Kargo</h2>', $html);
         $this->assertMatchesRegularExpression('/name="shipping_method" value="yurtici"\s+checked\s+data-fee="0.00" wire:model.live="shippingMethod">/', $html);
@@ -134,7 +134,7 @@ class CheckoutPaymentShippingTest extends TestCase
     {
         $methods = [['value' => 'aras', 'title' => 'Aras Kargo', 'meta' => null, 'fee' => 0]];
 
-        $html = (string) $this->blade('<x-checkout.shipping :methods="$methods" />', ['methods' => $methods]);
+        $html = (string) $this->blade('<x-checkout.shipping :methods="$methods" :season="false" />', ['methods' => $methods]);
 
         $this->assertStringNotContainsString('pickup-panel', $html);
         $this->assertStringNotContainsString('option-card__meta', $html);

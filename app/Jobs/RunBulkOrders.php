@@ -51,7 +51,7 @@ class RunBulkOrders implements ShouldQueue
     {
         $skipped = count($result['skipped']);
         $title = $skipped > 0
-            ? __(':done sipariş güncellendi, :skipped sipariş atlandı.', ['done' => $result['done'], 'skipped' => $skipped])
+            ? __(':done Sipariş Güncellendi, :skipped Sipariş Atlandı', ['done' => $result['done'], 'skipped' => $skipped])
             : __(':done sipariş güncellendi.', ['done' => $result['done']]);
 
         $reasons = collect($result['skipped'])->take(10)->map(fn (string $reason, string $number): string => $number.': '.$reason)->implode("\n");

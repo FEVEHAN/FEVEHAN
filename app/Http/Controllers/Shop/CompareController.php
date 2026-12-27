@@ -67,7 +67,7 @@ class CompareController
         }
 
         if (! $this->comparison->add($product)) {
-            return $this->toList()->with('warning', __('En çok :max ürün karşılaştırılır. Birini çıkarıp yenisini ekleyin.', ['max' => Comparison::MAX]));
+            return $this->toList()->with('warning', trans_choice('{1} En çok :max ürün karşılaştırılır. Birini çıkarıp yenisini ekleyin.|[0,*] En çok :max ürün karşılaştırılır. Birini çıkarıp yenisini ekleyin.', (int) (Comparison::MAX), ['max' => Comparison::MAX]));
         }
 
         return $this->toList()->with('status', __(':name karşılaştırmaya eklendi.', ['name' => $product->name]));

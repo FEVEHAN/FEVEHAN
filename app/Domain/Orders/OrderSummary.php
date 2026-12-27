@@ -8,15 +8,25 @@ use App\Models\Order;
 /**
  * A placed order's summary rows for <x-totals> (pages_checkout.py ›
  * summary_rows): what was taken off, what was added by the payment
- * chosen, the gift card part and the total still to be paid. The
- * confirmation, the payment link and the payment-failed page share it.
+ * chosen, the gift card part and the total left to the payment method. The
+ * confirmation, the payment link, the payment-failed page and the
+ * account's order page share it.
  */
 final class OrderSummary
 {
+    /** The order's total as the lists write it: “1.790,00 TL”, or that a gift card paid all of it. */
+    public static function total(Order $order): string
+    {
+        return (int) $order->payable_amount === 0 && (int) $order->gift_card_total > 0
+            ? __('Hediye kartıyla ödendi')
+            : money((int) $order->payable_amount);
+    }
+
     /**
+     * @param  bool  $invoice  the invoice's rows: a gift card is a way of paying, not a discount, so the total holds it
      * @return list<array{label: string, value: string, kind: string|null, tag?: string|null}>
      */
-    public static function rows(Order $order): array
+    public static function rows(Order $order, bool $invoice = false): array
     {
         $free = __('Ücretsiz');
         $rows = [['label' => __('Ara Toplam'), 'value' => money((int) $order->subtotal), 'kind' => null]];
@@ -49,11 +59,11 @@ final class OrderSummary
             $rows[] = ['label' => __('Kapıda Ödeme Hizmet Bedeli'), 'value' => money((int) $order->cod_fee), 'kind' => null];
         }
 
-        if ((int) $order->gift_card_total > 0) {
+        if (! $invoice && (int) $order->gift_card_total > 0) {
             $rows[] = ['label' => __('Hediye Kartı'), 'value' => '−'.money((int) $order->gift_card_total), 'kind' => 'discount'];
         }
 
-        $rows[] = ['label' => __('Toplam'), 'value' => money((int) $order->payable_amount), 'kind' => 'total'];
+        $rows[] = ['label' => __('Toplam'), 'value' => money((int) ($invoice ? $order->grand_total : $order->payable_amount)), 'kind' => 'total'];
 
         return $rows;
     }

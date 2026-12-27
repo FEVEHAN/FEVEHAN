@@ -12,6 +12,7 @@ use Illuminate\Mail\Mailables\Address;
 
 /**
  * İade onaylandı: kod ve şubeye teslim; değişimde yeni ürün şubede okutulunca çıkar. Olay: ReturnApproved.
+ * Süresi dolan kodun yerine yenisi verilince de gider ($renewed). Olay: ReturnCodeRenewed.
  *
  * Design system: design-system/emails/return-label.html (75-emails.md).
  */
@@ -19,7 +20,7 @@ class ReturnLabel extends ShopMailable
 {
     use DescribesReturn;
 
-    public function __construct(public ReturnRequest $returnRequest)
+    public function __construct(public ReturnRequest $returnRequest, public bool $renewed = false)
     {
         $this->locale($returnRequest->order->locale);
     }
@@ -74,12 +75,18 @@ class ReturnLabel extends ShopMailable
         }
 
         return [
-            'intro' => $this->isPickup()
-                ? __('İade talebinizi onayladık. Ürünü orijinal kutusunda ya da sağlam bir pakette hazırlayın; kurye adresinizden ücretsiz alacak.')
-                : __('İade talebinizi onayladık. Ürünü orijinal kutusunda ya da sağlam bir pakette, :days gün içinde herhangi bir :carrier şubesine verin; ücret ödemezsiniz.', [
+            'intro' => match (true) {
+                $this->isPickup() && $this->renewed => __('İadeniz için yeni kodunuz hazır. Ürünü orijinal kutusunda ya da sağlam bir pakette hazırlayın; kurye adresinizden ücretsiz alacak.'),
+                $this->isPickup() => __('İade talebinizi onayladık. Ürünü orijinal kutusunda ya da sağlam bir pakette hazırlayın; kurye adresinizden ücretsiz alacak.'),
+                $this->renewed => __('İadeniz için yeni kodunuz hazır. Ürünü orijinal kutusunda ya da sağlam bir pakette, :days gün içinde herhangi bir :carrier şubesine verin; ücret ödemezsiniz.', [
                     'days' => (int) config('shop.return_code_days'),
                     'carrier' => $this->carrierName(),
                 ]),
+                default => __('İade talebinizi onayladık. Ürünü orijinal kutusunda ya da sağlam bir pakette, :days gün içinde herhangi bir :carrier şubesine verin; ücret ödemezsiniz.', [
+                    'days' => (int) config('shop.return_code_days'),
+                    'carrier' => $this->carrierName(),
+                ]),
+            },
             'summary' => filled($return->return_code) && $return->return_code_expires_at !== null
                 ? MailText::tagged(__('<0>İade Numarası:</0> :number<1/><2>İade Kodu:</2> <3>:code</3><4/><5>Son Gönderim:</5> :date', [
                     'number' => $return->number,
@@ -91,6 +98,8 @@ class ReturnLabel extends ShopMailable
             'hasCode' => filled($return->return_code),
             'exchange' => $exchange,
             'rows' => $rows,
+            'trackUrl' => $this->returnUrl($return),
+            'hasAccount' => ! $return->isFromGiftReceipt(),
         ];
     }
 

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\CatalogComponents;
 
+use Illuminate\Support\Fluent;
 use Tests\Feature\CatalogComponents\Concerns\BuildsCatalogFixtures;
 use Tests\TestCase;
 
@@ -88,12 +89,30 @@ class BuyBoxTest extends TestCase
         $this->assertStringContainsString('id="qty"', $html);
         $this->assertStringContainsString('formaction="'.route('wishlist.toggle').'"', $html);
         $this->assertStringContainsString('data-variant-target="submit"', $html);
-        $this->assertStringContainsString('class="button button--primary buy-box__notify"', $html);
+        $this->assertStringContainsString('<a class="button button--primary buy-box__notify" href="#stock-alert" data-stock-alert="amber-ve-sedir-kokulu-mum"', $html);
+        $this->assertStringNotContainsString('stok-bildirimi', $html);
         $this->assertStringContainsString('<div class="delivery-promise">', $html);
         $this->assertStringContainsString('<div class="buy-box__links"><a href="#details">Ürün Bilgileri</a><a href="'.route('shipping-returns').'">Kargo ve İade</a>', $html);
         $this->assertStringContainsString('data-share', $html);
         $this->assertStringContainsString('<section class="sticky-buy" hidden data-sticky-buy aria-label="Hızlı satın alma"><div class="sticky-buy__info"><span class="sticky-buy__title">Amber ve Sedir Kokulu Mum</span>', $html);
         $this->assertStringContainsString('form="buy-form"', $html);
+    }
+
+    public function test_the_size_in_the_address_is_chosen_by_code_or_by_stock_code(): void
+    {
+        $product = $this->product(['variants' => [
+            $this->variant(['sku' => 'COK-100', 'name' => '100 ml', 'size_code' => null]),
+            $this->variant(['sku' => 'COK-050', 'name' => '50 ml', 'size_code' => null, 'price' => 59000, 'is_default' => false, 'sort' => 2]),
+        ]]);
+        $render = fn (Fluent $product): string => (string) $this->blade('<x-buy-box :product="$product" :season="false" :now="$now" />@stack(\'dock\')', ['product' => $product, 'now' => self::THURSDAY_MORNING]);
+
+        request()->merge(['size' => 'COK-050']);
+        $html = $render($product);
+        $this->assertStringContainsString('value="COK-050" checked', $html);
+        $this->assertStringNotContainsString('value="COK-100" checked', $html);
+
+        request()->merge(['size' => 'small']);
+        $this->assertStringContainsString('value="small" checked', $render($this->productWithSizes()));
     }
 
     public function test_a_single_size_names_it_in_the_eyebrow_and_warns_of_low_stock(): void
@@ -104,6 +123,7 @@ class BuyBoxTest extends TestCase
 
         $this->assertStringContainsString('<p class="product-header__eyebrow">Kokulu Mum · 220 g</p>', $html);
         $this->assertStringNotContainsString('size-choice', $html);
+        $this->assertStringNotContainsString('data-stock-alert', $html);
         $this->assertStringContainsString('<p class="status status--warning buy-box__stock">Stokta son 3 ürün</p>', $html);
         $this->assertStringContainsString('max="3"', $html);
         $this->assertStringNotContainsString('sticky-buy', $html);
@@ -119,6 +139,18 @@ class BuyBoxTest extends TestCase
         $this->assertStringContainsString('data-add-to-cart data-variant-out>', $html);
         $this->assertStringContainsString('aria-label="Hızlı satın alma" data-variant-out>', $html);
         $this->assertStringContainsString('value="large" checked', $html);
+    }
+
+    public function test_a_page_drawn_with_a_sold_out_size_carries_the_alert_form_for_visitors_without_scripts(): void
+    {
+        request()->merge(['size' => 'large']);
+
+        $html = $this->squish((string) $this->blade('<x-buy-box :product="$product" :season="false" :now="$now" />', ['product' => $this->productWithSizes(), 'now' => self::THURSDAY_MORNING]));
+
+        $this->assertStringContainsString('<a class="button button--primary buy-box__notify" href="#stok-bildirimi" data-stock-alert="amber-ve-sedir-kokulu-mum"', $html);
+        $this->assertStringContainsString('<noscript id="stok-bildirimi"><form class="stack stack--sm" action="'.route('stock-alert.store').'" method="post">', $html);
+        $this->assertStringContainsString('<input type="hidden" name="product" value="amber-ve-sedir-kokulu-mum"><input type="hidden" name="size" value="large">', $html);
+        $this->assertSame(1, substr_count($html, 'id="stok-bildirimi"'));
     }
 
     public function test_a_subscription_product_offers_both_ways_to_buy(): void

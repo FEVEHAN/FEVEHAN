@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Shop;
 
+use App\Domain\Notifications\MessagePreferences;
+use App\Domain\Notifications\Notifier;
 use App\Domain\Product\WishlistEntry;
 use App\Domain\Product\WishlistService;
 use App\Enums\ProductType;
@@ -43,7 +45,10 @@ class WishlistController
     /** Cards in “Favorilerinize Benzer” and “Çok Satanlar”. */
     private const RAIL = 8;
 
-    public function __construct(private readonly WishlistService $wishlist) {}
+    public function __construct(
+        private readonly WishlistService $wishlist,
+        private readonly Notifier $notifier,
+    ) {}
 
     public function index(Request $request, Storefront $storefront): Response
     {
@@ -64,18 +69,21 @@ class WishlistController
         $dropped = $entries->filter(fn (WishlistEntry $entry): bool => $entry->priceDrop() > 0 && ! $this->isSoldOut($entry))->values();
         $owned = $user?->wishlist()->first();
         $families = $this->families($entries);
+        $emailConsent = $user !== null && $this->notifier->hasMarketingConsent((string) $user->email, $user);
+        $preferences = $user !== null ? MessagePreferences::ofMember($user) : MessagePreferences::DEFAULTS;
 
         return response()->view('pages.shop.wishlist', [
             'crumbs' => $crumbs,
             'entries' => $entries,
             'products' => new EloquentCollection($entries->map(fn (WishlistEntry $entry): Product => $entry->product)->all()),
-            'notes' => $this->notes($entries),
+            'notes' => $this->notes($entries, $emailConsent && $preferences['back_in_stock']),
             'buyable' => $entries->filter(fn (WishlistEntry $entry): bool => WishlistService::addsToCart($entry))->values(),
             'dropped' => $dropped,
             'sort' => $sort,
             'user' => $user,
             'shared' => $owned instanceof Wishlist && filled($owned->share_token) ? $owned : null,
-            'preferences' => (array) ($user?->notification_preferences ?? []),
+            'emailConsent' => $emailConsent,
+            'preferences' => $preferences,
             'similar' => $this->similar($entries, $families),
             'families' => $families,
         ]);
@@ -193,12 +201,14 @@ class WishlistController
 
     /**
      * Each card's line (pages_shop.py › wishlist_notes): watched while sold
-     * out, cheaper since it was saved, the last few in stock.
+     * out, cheaper since it was saved, the last few in stock. $watched: the
+     * member is written to when a favourite is back; without it a sold-out
+     * card offers "Gelince Haber Ver" instead of a promise.
      *
      * @param  Collection<int, WishlistEntry>  $entries
      * @return array<string, array{0: string, 1: string}>
      */
-    private function notes(Collection $entries): array
+    private function notes(Collection $entries, bool $watched): array
     {
         $notes = [];
 
@@ -207,7 +217,11 @@ class WishlistController
             $slug = (string) $entry->product->slug;
 
             if ($this->isSoldOut($entry)) {
-                $notes[$slug] = [__('Stoka girince e-postayla haber veririz'), 'info'];
+                if ($watched) {
+                    $notes[$slug] = [__('Stoka girince e-postayla haber veririz'), 'info'];
+                } elseif (! $entry->product->is_sold_out) {
+                    $notes[$slug] = [__('Kaydettiğiniz boyut tükendi'), 'warning'];
+                }
             } elseif ($entry->priceDrop() > 0) {
                 $notes[$slug] = [__('Eklediğinizden beri :amount düştü', ['amount' => money($entry->priceDrop())]), 'success'];
             } elseif ($variant?->is_low_stock) {

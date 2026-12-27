@@ -5,6 +5,7 @@ namespace Tests\Feature\Mail;
 use App\Mail\AbandonedCart;
 use App\Mail\AbandonedCartReminder;
 use App\Mail\BrowseAbandonment;
+use App\Mail\FavouritesUpdate;
 use App\Mail\FirstBurnCare;
 use App\Mail\ReorderReminder;
 use App\Models\Cart;
@@ -12,6 +13,8 @@ use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
+use App\Models\WishlistItem;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Reminders and suggestions (75-emails.md › Hatırlatma ve öneri) against
@@ -72,6 +75,21 @@ class ReminderMailsTest extends MailTestCase
 
         $this->assertMatchesDesign(new BrowseAbandonment($this->elif(), $product));
         $this->assertMatchesDesign(new BrowseAbandonment($this->elif(), $product->fresh()), 'en');
+    }
+
+    public function test_favourites_update_matches_the_design_system(): void
+    {
+        $favourite = fn (string $slug): Collection => WishlistItem::query()
+            ->whereRelation('wishlist', 'user_id', $this->elif()->id)
+            ->where('product_id', $this->product($slug)->id)
+            ->with(['product.variants', 'variant'])
+            ->get();
+        $mail = new FavouritesUpdate($this->elif(), $favourite('kuru-gul'), $favourite('sabun-cicegi'));
+
+        $this->assertTrue($mail->isMarketing());
+        $mail->assertTo('elif.demir@fevehan.com');
+        $this->assertMatchesDesign($mail);
+        $this->assertMatchesDesign(new FavouritesUpdate($this->elif(), $favourite('kuru-gul'), $favourite('sabun-cicegi')), 'en');
     }
 
     public function test_reorder_reminder_matches_the_design_system(): void

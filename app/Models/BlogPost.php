@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Domain\Catalog\SlugReferences;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\HasSectionSlug;
 use App\Models\Concerns\HasTranslations;
+use App\Support\Localization\Locales;
 use Database\Factories\BlogPostFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,6 +42,12 @@ class BlogPost extends Model
         'view_count' => 0,
     ];
 
+    protected static function booted(): void
+    {
+        /* The care guide's chosen articles follow a renamed post (decision 0189). */
+        static::saved(fn (BlogPost $post) => SlugReferences::follow($post));
+    }
+
     protected function casts(): array
     {
         return [
@@ -59,12 +67,24 @@ class BlogPost extends Model
         return [BlogPost::class, BlogCategory::class, Author::class];
     }
 
-    /** The post, category or author at /blog/<slug>/. */
+    /**
+     * The post, category or author at /blog/<slug>/: the slug of the page's
+     * language among all three first, then another language's (the page
+     * still opens in the language of the address, BlogController).
+     */
     public static function findInBlog(string $slug, ?string $locale = null): ?Model
     {
-        return BlogPost::findBySlug($slug, $locale)
-            ?? BlogCategory::findBySlug($slug, $locale)
-            ?? Author::findBySlug($slug, $locale);
+        $locale ??= app()->getLocale();
+
+        foreach ([$locale, ...array_diff(Locales::known(), [$locale])] as $code) {
+            foreach (self::sectionSlugSiblings() as $class) {
+                if (($found = $class::query()->where('slug->'.$code, $slug)->first()) !== null) {
+                    return $found;
+                }
+            }
+        }
+
+        return null;
     }
 
     /** @return BelongsTo<BlogCategory, $this> */

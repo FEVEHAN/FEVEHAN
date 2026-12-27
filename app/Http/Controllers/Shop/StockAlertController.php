@@ -48,7 +48,7 @@ class StockAlertController
 
     private function message(Product $product, ?ProductVariant $variant, bool $created): string
     {
-        $kind = app()->getLocale() === 'tr' ? tr_lower((string) $product->kind_label) : mb_strtolower((string) $product->kind_label);
+        $kind = in_sentence((string) $product->kind_label);
         $size = $variant?->name ?? $product->size_label;
         $name = filled($size)
             ? __(':name (:kind, :size)', ['name' => $product->name, 'kind' => $kind, 'size' => $size])

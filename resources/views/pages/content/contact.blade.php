@@ -23,7 +23,7 @@
 </div>
 <x-action-tiles :actions="[
     ['truck', __('Siparişim Nerede?'), __('Kargo durumu ve takip numarası.'), route('order-tracking')],
-    ['return', __('İade Başlat'), __(':days gün içinde, ücretsiz.', ['days' => $returnDays]), route('returns')],
+    ['return', __('İade Başlat'), trans_choice('{1} :days gün içinde, ücretsiz.|[0,*] :days gün içinde, ücretsiz.', (int) $returnDays, ['days' => $returnDays]), route('returns')],
     ['gift', __('Hediye Kartı Bakiyesi'), __('Kalan tutar ve son kullanma.'), route('gift-card-balance')],
     ['help', __('Sıkça Sorulanlar'), __('Kargo, iade, ürünler, ödeme.'), route('faq')],
 ]" />

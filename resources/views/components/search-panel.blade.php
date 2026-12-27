@@ -33,7 +33,7 @@
     $value ??= (string) request($name, '');
     $index ??= route('search-index');
     $script ??= \Illuminate\Support\Facades\Vite::asset('resources/js/modules/search.js');
-    $trends ??= (array) config('shop.popular_searches', []);
+    $trends ??= array_map(fn (string $text): string => __($text), (array) config('shop.popular_searches', []));
     $shortcuts ??= [
         [__('Sipariş Takibi'), 'truck', route('order-tracking')],
         [__('Kargo ve İade'), 'return', route('shipping-returns')],
@@ -127,7 +127,7 @@
 </ul></section>
                     @endforeach
                 </div>
-                <x-button :href="$searchUrl($value)" icon-end="arrow-right" class="search-page__all" data-search-all>{{ __('“:query” İçin :count Sonucun Tümünü Gör', ['query' => $value, 'count' => number_text($total)]) }}</x-button>
+                <x-button :href="$searchUrl($value)" icon-end="arrow-right" class="search-page__all" data-search-all>{{ (int) $total === 1 ? __('“:query” İçin Sonucu Gör', ['query' => $value]) : trans_choice('{1} “:query” İçin :count Sonucun Tümünü Gör|[0,*] “:query” İçin :count Sonucun Tümünü Gör', (int) $total, ['query' => $value, 'count' => number_text($total)]) }}</x-button>
             @elseif ($value === '')
                 {{-- The live script writes into these; the empty field has no results to draw yet. --}}
                 <p class="search-page__summary" data-search-summary hidden></p>
@@ -145,7 +145,7 @@
         <section class="search-group" aria-labelledby="sa-recent" data-search-recent><div class="search-group__head"><h2 class="search-group__title" id="sa-recent">{{ __('Son Aramalarınız') }}</h2><form action="{{ route('search.clear') }}" method="post" data-search-clear>@csrf<x-button variant="tertiary" size="sm" type="submit" name="clear_recent" value="1">{{ tagged(__('Temizle<0>: Son Aramalarınız</0>'), ['<span class="visually-hidden">']) }}</x-button></form></div><ul class="chip-list" role="list" data-search-recent-list>@foreach ($recent as $text)<li><a class="chip" href="{{ $searchUrl($text) }}"><x-icon name="history" size="sm" />{{ \App\Domain\Catalog\SearchText::display($text) }}</a></li>@endforeach
 </ul></section>
         @if ($trends !== [])
-            <section class="search-group" aria-labelledby="sa-trends"><h2 class="search-group__title" id="sa-trends">{{ __('Bu Hafta En Çok Arananlar') }}</h2><ol class="search-trends" role="list">@foreach ($trends as $text)<li><a class="search-trends__item" href="{{ $searchUrl(__($text)) }}">{{ \App\Domain\Catalog\SearchText::display(__($text)) }}</a></li>@endforeach
+            <section class="search-group" aria-labelledby="sa-trends"><h2 class="search-group__title" id="sa-trends">{{ __('Bu Hafta En Çok Arananlar') }}</h2><ol class="search-trends" role="list">@foreach ($trends as $text)<li><a class="search-trends__item" href="{{ $searchUrl($text) }}">{{ \App\Domain\Catalog\SearchText::display($text) }}</a></li>@endforeach
 </ol></section>
         @endif
         <section class="search-group" aria-labelledby="sa-links"><h2 class="search-group__title" id="sa-links">{{ __('Hızlı Erişim') }}</h2><ul class="search-group__list" role="list">@foreach ($shortcuts as [$label, $icon, $url])<li><a class="search-option" href="{{ $url }}"><x-icon :name="$icon" class="search-option__icon" /><span class="search-option__text"><span class="search-option__title">{{ $label }}</span></span></a></li>@endforeach

@@ -13,9 +13,9 @@
     ];
     $loyalty = config('loyalty');
     $earn = [
-        ['star', __('Değerlendirme Yazın'), __('Bir siparişin ilk değerlendirmesi yayınlanınca :percent kupon; :days gün geçerli.', ['percent' => percent((int) $loyalty['review_coupon_percent']), 'days' => $loyalty['review_coupon_days']])],
+        ['star', __('Değerlendirme Yazın'), trans_choice('{1} Bir siparişin ilk değerlendirmesi yayınlanınca :percent kupon; :days gün geçerli.|[0,*] Bir siparişin ilk değerlendirmesi yayınlanınca :percent kupon; :days gün geçerli.', (int) ($loyalty['review_coupon_days']), ['percent' => percent((int) $loyalty['review_coupon_percent']), 'days' => $loyalty['review_coupon_days']])],
         ['gift', __('Doğum Gününüz'), tagged(__('<0>Doğum tarihiniz</0> kayıtlıysa %15 kupon ve puan.'), ['<a href="'.e(route('profile')).'">'])],
-        ['users', __('Arkadaşınızı Davet Edin'), __('Arkadaşınıza :amount indirim, size :points puan.', ['amount' => money((int) $loyalty['referral_friend_discount']), 'points' => number_text((int) $loyalty['referral'])])],
+        ['users', __('Arkadaşınızı Davet Edin'), trans_choice('{1} Arkadaşınıza :amount indirim, size :points puan.|[0,*] Arkadaşınıza :amount indirim, size :points puan.', (int) $loyalty['referral'], ['amount' => money((int) $loyalty['referral_friend_discount']), 'points' => number_text((int) $loyalty['referral'])])],
         ['mail', __('Bültene Katılın'), __('Abonelere özel dönem kuponları; ayda en fazla iki e-posta.')],
     ];
     $past = array_merge($groups['used'], $groups['expired']);
@@ -24,7 +24,7 @@
 @if (session('status'))
               <x-alert kind="success" role="status">{{ session('status') }}</x-alert>
 @endif
-              <x-alert kind="info" :title="__('Kuponlar Ödemede Kendiliğinden Gelir')">{{ __('Sepetinize uyan kupon ödeme adımında listelenir; aynı siparişte tek indirim kuponu kullanılır, kargo kuponu ve puan onunla birleşir.') }}</x-alert>
+              <x-alert kind="info" :title="__('Kuponlar Ödemede Kendiliğinden Gelir')">{{ __('Sepetinize uyan kuponlar sepette ve ödeme adımında listelenir. Bir siparişte tek kupon geçer; puan ve hediye kartı onunla birlikte kullanılır.') }}</x-alert>
               <x-tabs :label="__('Kupon durumu')" :tabs="$tabs" />
               <h2 class="visually-hidden">{{ $headings[$tab] }}</h2>
 @if ($groups[$tab] === [])

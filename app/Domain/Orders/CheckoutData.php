@@ -17,6 +17,8 @@ final readonly class CheckoutData
      * @param  array<string, mixed>  $shipping  orders.shipping_address
      * @param  array<string, mixed>  $billing  orders.billing_address
      * @param  array<string, mixed>|null  $newAddress  an addresses row to keep in the account
+     * @param  array<string, mixed>|null  $newBillingAddress  a different invoice address typed with an address that is kept: it goes into the account when that address is the account's first
+     * @param  string|null  $nationalId  orders.national_id, the T.C. kimlik no. of a personal invoice
      */
     public function __construct(
         public string $email,
@@ -39,5 +41,7 @@ final readonly class CheckoutData
         public bool $saveCard = false,
         public ?bool $usePoints = null,
         public ?string $express = null,
+        public ?array $newBillingAddress = null,
+        public ?string $nationalId = null,
     ) {}
 }

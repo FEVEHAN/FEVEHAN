@@ -53,7 +53,7 @@
     } elseif ($expires) {
         $days = (int) now()->startOfDay()->diffInDays($expires->copy()->startOfDay(), false);
         $expiry = $days > 0 && $daysLeft
-            ? __('Son gün :date · :days gün kaldı', ['date' => date_text($expires), 'days' => $days])
+            ? trans_choice('Son gün :date · :days gün kaldı', $days, ['date' => date_text($expires), 'days' => $days])
             : __('Son gün :date', ['date' => date_text($expires)]);
     } else {
         $expiry = __('Süresiz');

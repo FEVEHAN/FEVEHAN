@@ -4,6 +4,7 @@ namespace App\Domain\Orders;
 
 use App\Enums\FormType;
 use App\Enums\ProductType;
+use App\Enums\RequestStatus;
 use App\Events\FormSubmitted;
 use App\Models\FormSubmission;
 use App\Models\Order;
@@ -52,6 +53,29 @@ final class JarRefills
         }
 
         return $opened;
+    }
+
+    /**
+     * The service was cancelled before the jar was handled: its request
+     * closes, or asks for the jars that are left (units: how many were
+     * taken out of the line).
+     */
+    public function cancel(OrderItem $item, int $units): void
+    {
+        $request = FormSubmission::query()
+            ->where('type', FormType::JarRefill)
+            ->where('data->order_item_id', $item->getKey())
+            ->where('status', '!=', RequestStatus::Closed)
+            ->first();
+
+        if ($request === null) {
+            return;
+        }
+
+        $data = (array) $request->data;
+        $left = max(0, (int) ($data['jars'] ?? 0) - $units);
+
+        $request->forceFill($left > 0 ? ['data' => ['jars' => $left] + $data] : ['status' => RequestStatus::Closed])->save();
     }
 
     private function exists(OrderItem $item): bool

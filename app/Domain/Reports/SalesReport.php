@@ -7,6 +7,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\ReturnStatus;
 use App\Enums\UserRole;
 use App\Models\Order;
+use App\Models\OrderEvent;
 use App\Models\OrderItem;
 use App\Models\ReturnRequest;
 use App\Models\User;
@@ -28,7 +29,7 @@ final class SalesReport
     public static function countedOrders(Period $period): Builder
     {
         return Order::query()
-            ->whereNotIn('status', array_map(fn (OrderStatus $status): string => $status->value, self::UNCOUNTED))
+            ->whereNotIn('status', array_column(self::UNCOUNTED, 'value'))
             ->whereBetween('placed_at', [$period->from, $period->until]);
     }
 
@@ -51,6 +52,12 @@ final class SalesReport
         $refunds = (int) ReturnRequest::query()
             ->where('status', ReturnStatus::Refunded->value)
             ->whereBetween('refunded_at', [$period->from, $period->until])
+            ->sum('refund_amount');
+
+        /* Money given back without a return; an order that is not counted has none to take off. */
+        $refunds += (int) OrderEvent::query()
+            ->whereBetween('happened_at', [$period->from, $period->until])
+            ->whereHas('order', fn (Builder $order) => $order->whereNotIn('status', array_column(self::UNCOUNTED, 'value')))
             ->sum('refund_amount');
 
         $orders = (int) $totals->orders;

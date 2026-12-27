@@ -43,7 +43,7 @@ class ReferralInvite extends ShopMailable
             'shownUrl' => (string) preg_replace('#^https?://#', '', $url),
             'rows' => [
                 [__('Arkadaşınıza'), __(':amount indirim', ['amount' => $discount])],
-                [__('Size'), __(':count puan', ['count' => number_text((int) config('loyalty.referral'))])],
+                [__('Size'), trans_choice(':count puan', (int) (config('loyalty.referral')), ['count' => number_text((int) config('loyalty.referral'))])],
             ],
             'minBasket' => money((int) config('loyalty.referral_friend_min_basket')),
             'returnDays' => (int) config('loyalty.return_window_days'),

@@ -59,6 +59,7 @@ class SettingsShippingPayment extends SettingsPage
                         ->required(),
                     Repeater::make('shipping.carriers')
                         ->label(__('Kargo Firmaları'))
+                        ->helperText(__('Firma adı başka dilde farklı yazılacaksa karşılığı Ayarlar › Çeviriler’de yazılır.'))
                         ->schema([
                             TextInput::make('key')->label(__('Anahtar'))->required()->maxLength(30)->regex('/^[a-z0-9_-]+$/')->distinct(),
                             TextInput::make('name')->label(__('Ad'))->required()->maxLength(60),

@@ -2,17 +2,25 @@
 
 namespace App\Domain\Returns;
 
+use App\Domain\Loyalty\LoyaltyService;
+use App\Domain\Orders\OrderRefunds;
+use App\Domain\Orders\OrderStatusTransitions;
+use App\Domain\Orders\OrderSummary;
+use App\Domain\Orders\RefundDestination;
 use App\Domain\Orders\StorePickup;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod as PaymentMethodType;
+use App\Enums\PaymentStatus;
+use App\Enums\ReturnResolution;
 use App\Enums\ReturnStatus;
 use App\Enums\ShipmentStatus;
+use App\Models\GiftCard;
 use App\Models\Order;
 use App\Models\OrderEvent;
-use App\Models\OrderItem;
-use App\Models\Payment;
+use App\Models\ReturnItem;
 use App\Models\ReturnRequest;
 use App\Models\Shipment;
+use App\Support\Format;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
@@ -27,7 +35,9 @@ use Illuminate\Support\HtmlString;
  */
 class OrderPresenter
 {
-    public const BRANDS = ['visa' => 'Visa', 'mastercard' => 'Mastercard', 'master' => 'Mastercard', 'troy' => 'Troy', 'amex' => 'American Express', 'american_express' => 'American Express'];
+    private ?GiftCard $waitingGiftCard = null;
+
+    private bool $waitingGiftCardRead = false;
 
     /** The carriers' own tracking sites (the button beside the tracking number). */
     public const CARRIER_URLS = [
@@ -74,8 +84,53 @@ class OrderPresenter
     /** Only gift cards and tickets: nothing is handed to a carrier. */
     public function isDigital(): bool
     {
-        return $this->order->items->isNotEmpty()
-            && $this->order->items->every(fn (OrderItem $item): bool => $item->product !== null && ! $item->product->type->isPhysical());
+        return Order::shipsNothing($this->order->items);
+    }
+
+    /** The order's next gift card still to be sent; null when all have gone out. */
+    public function waitingGiftCard(): ?GiftCard
+    {
+        if (! $this->waitingGiftCardRead) {
+            $this->waitingGiftCardRead = true;
+            $this->waitingGiftCard = GiftCard::query()
+                ->whereIn('order_item_id', $this->order->items->modelKeys())
+                ->awaitingDelivery()
+                ->orderBy('deliver_at')
+                ->first();
+        }
+
+        return $this->waitingGiftCard;
+    }
+
+    /**
+     * A paid order without a parcel, once it needs nothing more: gone by
+     * e-mail, on its way, or its gift card waiting for the chosen day. Null
+     * for any other order or state.
+     *
+     * @return array{icon: string, tone: string|null, title: string, text: string}|null
+     */
+    public function digitalPanel(): ?array
+    {
+        if (! $this->isDigital() || ! in_array($this->order->status, [OrderStatus::Delivered, OrderStatus::PartiallyReturned], true)) {
+            return null;
+        }
+
+        $waiting = $this->waitingGiftCard();
+
+        return match (true) {
+            $waiting?->deliver_at?->isFuture() === true => [
+                'icon' => 'calendar', 'tone' => null, 'title' => __('Gönderim Gününü Bekliyor'),
+                'text' => __('Hediye kartı :date günü e-postayla gönderilecek.', ['date' => date_text($waiting->deliver_at, 'day')]),
+            ],
+            $waiting !== null => [
+                'icon' => 'mail', 'tone' => null, 'title' => __('E-postayla Gönderiliyor'),
+                'text' => __('Hediye kartı birkaç dakika içinde e-postayla gönderilir.'),
+            ],
+            default => [
+                'icon' => 'check', 'tone' => 'success', 'title' => __('Teslim Edildi'),
+                'text' => __('Siparişiniz e-postayla teslim edildi. E-postayı bulamıyorsanız bize yazın.'),
+            ],
+        };
     }
 
     /**
@@ -111,7 +166,7 @@ class OrderPresenter
             $shipment?->status === ShipmentStatus::Failed => [
                 'icon' => 'alert', 'tone' => 'warning', 'title' => $shipment->status->label(),
                 'text' => filled($last['location'] ?? null)
-                    ? tagged(__('Kurye paketi teslim edemedi. Paketinizin beklediği yer: <0>:branch</0>. Takip numaranız ve kimliğinizle alabilirsiniz.', ['branch' => $last['location']]), ['<strong>'])
+                    ? tagged(__('Kurye paketi teslim edemedi. Paketinizin beklediği yer: <0>:branch</0>. Takip numaranız ve kimliğinizle alabilirsiniz.', ['branch' => OrderEvent::place($last['location'])]), ['<strong>'])
                     : __('Kurye paketi teslim edemedi. Takip numaranızla kargo firmasına sorun ya da bize yazın.'),
             ],
             $shipment?->status === ShipmentStatus::OutForDelivery && $today => [
@@ -131,83 +186,98 @@ class OrderPresenter
     {
         return [
             __('Sipariş :date', ['date' => date_text($this->order->placed_at)]),
-            __(':count ürün', ['count' => (int) $this->order->items->sum('quantity')]),
-            money((int) $this->order->grand_total),
+            trans_choice('{1} :count ürün|[0,*] :count ürün', (int) $this->order->items->sum('quantity'), ['count' => (int) $this->order->items->sum('quantity')]),
+            OrderSummary::total($this->order),
         ];
     }
 
     /**
-     * The summary rows (x-totals): subtotal, each discount, shipping,
-     * wrapping, the total.
+     * The summary rows (x-totals).
      *
+     * @param  bool  $invoice  the invoice's rows, with the gift card's part in the total
      * @return list<array<string, mixed>>
      */
-    public function totals(): array
+    public function totals(bool $invoice = false): array
     {
-        $order = $this->order;
-        $free = __('Ücretsiz');
-        $rows = [['label' => __('Ara Toplam'), 'value' => money((int) $order->subtotal)]];
-
-        if ((int) $order->discount_total > 0) {
-            $rows[] = ['label' => __('İndirim'), 'value' => '−'.money((int) $order->discount_total), 'kind' => 'discount', 'tag' => $order->coupon_code];
-        }
-
-        if ((int) $order->points_value > 0) {
-            $rows[] = ['label' => __('Puan İndirimi'), 'value' => '−'.money((int) $order->points_value), 'kind' => 'discount'];
-        }
-
-        if ((int) $order->transfer_discount > 0) {
-            $rows[] = ['label' => __('Havale İndirimi'), 'value' => '−'.money((int) $order->transfer_discount), 'kind' => 'discount'];
-        }
-
-        $rows[] = ['label' => __('Kargo'), 'value' => (int) $order->shipping_total > 0 ? money((int) $order->shipping_total) : $free];
-
-        if ((int) $order->cod_fee > 0) {
-            $rows[] = ['label' => __('Kapıda Ödeme Bedeli'), 'value' => money((int) $order->cod_fee)];
-        }
-
-        if ($order->gift_wrap || (int) $order->gift_wrap_total > 0) {
-            $rows[] = ['label' => __('Hediye Paketi'), 'value' => (int) $order->gift_wrap_total > 0 ? money((int) $order->gift_wrap_total) : $free];
-        }
-
-        $rows[] = ['label' => __('Toplam'), 'value' => money((int) $order->grand_total), 'kind' => 'total'];
-
-        return $rows;
+        return OrderSummary::rows($this->order, $invoice);
     }
 
-    /** “Visa •••• 4242 · Tek Çekim”, “Havale/EFT”, “Kapıda Ödeme”; a gift card part after it. */
+    /** “Visa •••• 4242 · Tek Çekim”, “Havale / EFT”, “Kapıda Ödeme”; a gift card part after it. */
     public function paymentLine(): string
     {
         $order = $this->order;
-        /** @var Payment|null $payment */
-        $payment = $order->payments->first(fn (Payment $payment): bool => $payment->method === PaymentMethodType::Card) ?? $order->payments->first();
-        $method = $order->payment_method;
+        $payment = $order->payment_method === PaymentMethodType::Card ? $order->cardPayment() : null;
+        $giftCard = (int) $order->gift_card_total;
 
-        if ($method === PaymentMethodType::Card && $payment !== null && filled($payment->card_last4)) {
-            $brand = self::BRANDS[strtolower((string) $payment->card_brand)] ?? (string) $payment->card_brand;
-            $installments = (int) ($payment->installments ?? 1);
-            $line = trim($brand.' •••• '.$payment->card_last4).' · '.($installments > 1 ? __(':count Taksit', ['count' => $installments]) : __('Tek Çekim'));
-        } else {
-            $line = $method instanceof PaymentMethodType ? $method->label() : (string) $method;
-        }
+        $line = match (true) {
+            $giftCard > 0 && (int) $order->payable_amount === 0 => null,
+            $payment !== null => $payment->card_label.' · '.($payment->installments > 1 ? __(':count Taksit', ['count' => $payment->installments]) : __('Tek Çekim')),
+            default => $order->payment_method?->label(),
+        };
 
-        if ((int) $order->gift_card_total > 0) {
-            $line .= ' · '.__('Hediye kartı :amount', ['amount' => money((int) $order->gift_card_total)]);
-        }
-
-        return $line;
+        return implode(' · ', array_filter([$line, $giftCard > 0 ? __('Hediye kartı :amount', ['amount' => money($giftCard)]) : null], 'filled'));
     }
 
-    /** The card the money goes back to: “Visa •••• 4242”, null when not paid by card. */
-    public function cardName(): ?string
+    /**
+     * A cancelled order in full: its day (and why, when nobody asked for
+     * it), what went back and where (or is on its way), or that nothing was
+     * taken.
+     */
+    public function cancelledText(): string
     {
-        $payment = $this->order->payments->first(fn (Payment $payment): bool => $payment->method === PaymentMethodType::Card && filled($payment->card_last4));
+        $order = $this->order;
+        $day = $order->cancelled_at !== null ? date_text($order->cancelled_at) : null;
+        $back = app(OrderRefunds::class)->givenBack($order, sentBack: true);
 
-        if ($payment === null) {
+        return implode(' ', array_filter([
+            $day !== null ? $this->cancelledOnText($day) : __('Sipariş iptal edildi.'),
+            $order->paid_at === null && $back['money'] === 0 ? __('Sizden ödeme alınmadı.') : null,
+            $back['money'] > 0 ? $this->moneyBackText($back['money']) : null,
+            $back['gift_card'] > 0 ? __(':amount hediye kartınıza geri yüklendi.', ['amount' => money($back['gift_card'])]) : null,
+            $order->payment_status === PaymentStatus::PartiallyRefunded ? __('Harcama yapılan hediye kartının bedeli iade edilmedi; kart kalan bakiyesiyle geçerli.') : null,
+        ]));
+    }
+
+    /** “17 Aralık 2026’da iptal edildi.”; with the reason when the shop's clock closed the order. */
+    private function cancelledOnText(string $day): string
+    {
+        $words = ['date' => $day, 'suffix' => tr_suffix($day)];
+
+        return match (array_search($this->order->cancel_reason, OrderStatusTransitions::CANCEL_REASONS, true)) {
+            'payment', 'transfer_expired' => __(':date:suffix iptal edildi; ödeme süresinde tamamlanmadı.', $words),
+            'pickup_expired' => __(':date:suffix iptal edildi; mağazadan teslim süresi doldu.', $words),
+            default => __(':date:suffix iptal edildi.', $words),
+        };
+    }
+
+    /** What an order that goes on has given back so far, under its totals; null when nothing. */
+    public function givenBackNote(): ?string
+    {
+        if ($this->order->status === OrderStatus::Cancelled) {
             return null;
         }
 
-        return trim((self::BRANDS[strtolower((string) $payment->card_brand)] ?? (string) $payment->card_brand).' •••• '.$payment->card_last4);
+        $refunds = app(OrderRefunds::class);
+        $total = array_sum($refunds->givenBack($this->order)) + $refunds->storeCreditGiven($this->order);
+
+        return $total > 0 ? __('Bu siparişten iade edilen toplam: :amount.', ['amount' => money($total)]) : null;
+    }
+
+    private function moneyBackText(int $amount): string
+    {
+        $destination = new RefundDestination($this->order, $amount);
+        $card = $destination->card();
+        $sent = ! $this->order->paymentRefunds()->open()->exists();
+        $words = ['amount' => money($amount), 'card' => $card, 'suffix' => tr_suffix((string) $card, 'dative')];
+
+        return match (true) {
+            $card !== null && $sent => __(':amount :card:suffix iade edildi.', $words),
+            $card !== null => __(':amount :card:suffix iade ediliyor.', $words),
+            $destination->toCard() && $sent => __(':amount kartınıza iade edildi.', $words),
+            $destination->toCard() => __(':amount kartınıza iade ediliyor.', $words),
+            $sent => __(':amount banka hesabınıza gönderildi.', $words),
+            default => __(':amount banka hesabınıza gönderiliyor; en geç 14 gün içinde hesabınıza geçer.', $words),
+        };
     }
 
     /**
@@ -259,17 +329,25 @@ class OrderPresenter
     /** The heading of the address card. */
     public function addressTitle(): string
     {
-        return $this->order->isStorePickup() ? __('Teslim Alacağınız Mağaza') : __('Teslimat Adresi');
+        return match (true) {
+            $this->order->isStorePickup() => __('Teslim Alacağınız Mağaza'),
+            $this->isDigital() => __('Fatura Adresi'),
+            default => __('Teslimat Adresi'),
+        };
     }
 
-    /** The delivery address as the card writes it: name, two lines, phone; a Mağazadan Teslim order's shop. */
+    /**
+     * The delivery address as the card writes it: name, two lines, phone; a
+     * Mağazadan Teslim order's shop; the invoice address of an order with
+     * nothing to ship (the only one it asked for).
+     */
     public function addressLines(): HtmlString
     {
         if (($shop = $this->order->pickupShop()) !== null) {
             return new HtmlString(implode('<br>', array_map(e(...), array_filter([$shop['name'], $shop['address'].', '.$shop['city'], $shop['hours'], $shop['phone_text']], 'filled'))));
         }
 
-        $address = (array) ($this->order->shipping_address ?? []);
+        $address = (array) (($this->isDigital() ? $this->order->billing_address : null) ?? $this->order->shipping_address ?? []);
         $lines = array_filter([
             trim(($address['first_name'] ?? '').' '.($address['last_name'] ?? '')),
             ...array_values((array) ($address['lines'] ?? [])),
@@ -301,13 +379,17 @@ class OrderPresenter
         return $this->order->returns->reject(fn (ReturnRequest $return): bool => in_array($return->status, [ReturnStatus::Rejected, ReturnStatus::Cancelled], true))->values();
     }
 
-    /** The points the order earns, less what its returns took back. */
+    /** The points the order earns, less those of the units given back or on their way back. */
     public function points(): int
     {
-        $returned = (int) $this->activeReturns()->sum('refund_amount');
-        $base = max(0, $this->order->pointsBase() - $returned);
+        $returning = $this->activeReturns()
+            ->filter(fn (ReturnRequest $return): bool => $return->status->isOpen() && $return->resolution !== ReturnResolution::Exchange)
+            ->flatMap(fn (ReturnRequest $return): Collection => $return->items->toBase())
+            ->groupBy('order_item_id')
+            ->map(fn (Collection $lines): int => (int) $lines->sum(fn (ReturnItem $line): int => (int) $line->quantity))
+            ->all();
 
-        return (int) floor($base * (float) ($this->order->points_rate ?? 1.0) / 1000);
+        return $this->order->user_id === null ? $this->order->pointsToEarn() : app(LoyaltyService::class)->pointsKept($this->order, $returning);
     }
 
     /** The line under the totals: what the order earns and when it counts. */
@@ -321,19 +403,19 @@ class OrderPresenter
         }
 
         if (! $order->status->wasDelivered()) {
-            return __('Bu siparişten :count puan kazanacaksınız; iade süresi bitince hesabınıza geçer.', ['count' => number_text($points)]);
+            return trans_choice('{1} Bu siparişten :count puan kazanacaksınız; iade süresi bitince hesabınıza geçer.|[0,*] Bu siparişten :count puan kazanacaksınız; iade süresi bitince hesabınıza geçer.', $points, ['count' => number_text($points)]);
         }
 
         $returnNote = $this->activeReturns()->isNotEmpty() ? ' '.__('İadedeki ürünün puanı düşüldü.') : '';
         $deadline = $order->returnDeadline();
 
         if ($order->finalized_at !== null || $deadline === null || $deadline->isPast()) {
-            return __('Bu siparişten :count puan kazandınız.', ['count' => number_text($points)]).$returnNote;
+            return trans_choice('{1} Bu siparişten :count puan kazandınız.|[0,*] Bu siparişten :count puan kazandınız.', $points, ['count' => number_text($points)]).$returnNote;
         }
 
         $day = date_text($deadline, 'day');
 
-        return __('Bu siparişten :count puan kazandınız; :date:suffix kesinleşir.', ['count' => number_text($points), 'date' => $day, 'suffix' => tr_suffix($day)]).$returnNote;
+        return trans_choice('{1} Bu siparişten :count puan kazandınız; :date:suffix kesinleşir.|[0,*] Bu siparişten :count puan kazandınız; :date:suffix kesinleşir.', $points, ['count' => number_text($points), 'date' => $day, 'suffix' => tr_suffix($day)]).$returnNote;
     }
 
     /**
@@ -360,7 +442,7 @@ class OrderPresenter
 
                 return [
                     'title' => $event->title,
-                    'meta' => implode(' · ', array_filter([$when, $event->location], 'filled')),
+                    'meta' => implode(' · ', array_filter([$when, OrderEvent::place($event->location), in_array($event->status, OrderEvent::LINE_CHANGES, true) ? $event->note : null], 'filled')),
                     'state' => $event->is_estimate ? 'current' : 'complete',
                 ];
             })
@@ -397,9 +479,7 @@ class OrderPresenter
 
     public static function weekday(CarbonInterface $date): string
     {
-        $parts = explode(' ', date_text($date, 'weekday'));
-
-        return (string) end($parts);
+        return Format::weekday($date);
     }
 
     /** “+90 532 000 00 00”: a Turkish number grouped, any other as stored. */

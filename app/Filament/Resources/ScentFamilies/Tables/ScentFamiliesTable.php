@@ -34,7 +34,7 @@ class ScentFamiliesTable
                 TextColumn::make('sort')->label(__('Sıralama'))->numeric()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                Filter::make('has_products')->label(__('Ürünü olanlar'))->toggle()->query(fn (Builder $query): Builder => $query->has('products')),
+                Filter::make('has_products')->label(__('Ürünü Olanlar'))->toggle()->query(fn (Builder $query): Builder => $query->has('products')),
             ])
             ->recordActions([
                 ViewAction::make(),

@@ -37,11 +37,25 @@ return [
      * The languages the shop starts with (docs/20-architecture/40-urls-and-i18n.md › Diller).
      * Turkish is the source language and is always on; the panel (Ayarlar › Diller)
      * turns the others on and off and adds new ones over this list.
+     *
+     * German, Dutch and French come translated (lang/<code>.json, lang/<code>/paths.php,
+     * database/data/languages/<code>) and start switched off: the shop turns each on in
+     * the panel once its content is in (Ayarlar › Diller › Hazır Çevirileri Yükle).
      */
     'languages' => [
         'tr' => ['name' => 'Türkçe', 'region' => 'Türkiye', 'active' => true],
         'en' => ['name' => 'English', 'region' => 'International', 'active' => true],
+        'de' => ['name' => 'Deutsch', 'region' => 'Deutschland', 'active' => false],
+        'nl' => ['name' => 'Nederlands', 'region' => 'Nederland', 'active' => false],
+        'fr' => ['name' => 'Français', 'region' => 'France', 'active' => false],
     ],
+
+    /*
+     * The languages the panel's own interface is written in. Every other language is
+     * managed in the panel (Ayarlar › Diller, Ayarlar › Çeviriler, the language tabs of
+     * a record) and read by customers; the staff keep reading the panel in one of these.
+     */
+    'panel_languages' => ['tr', 'en'],
 
     /* Shipping. */
     'free_shipping' => 150000,
@@ -54,11 +68,10 @@ return [
         'mng' => 'https://www.mngkargo.com.tr',
     ],
     'cutoff_hour' => '14:00',
-    /* The courier collects the day's parcels at this hour: until then an order can be cancelled outright. */
+    /* The courier collects the day's parcels at this hour: the cancel page gives it as the last moment. */
+    'pickup_hour' => '16:00',
     /* Provinces (plate codes) no carrier goes to now: closed in the address form, refused at checkout (Ayarlar › Kargo ve Ödeme). */
     'closed_cities' => [],
-
-    'pickup_hour' => '16:00',
 
     /* Payment. */
     'transfer_rate' => 3,
@@ -91,7 +104,8 @@ return [
     ],
 
     /* Gift card, wrapping, personal label, subscription. */
-    'gift_card' => ['min' => 50000, 'max' => 500000, 'years' => 2],
+    /* refund_grace_days: the least a card can be spent after a refund is loaded back onto it. */
+    'gift_card' => ['min' => 50000, 'max' => 500000, 'years' => 2, 'refund_grace_days' => 30],
     'gift_wrap' => ['box_price' => 14900, 'note_chars' => 200, 'exchange_days' => 14],
     'label' => ['price' => 15000, 'days' => 2, 'chars' => 28],
     'subscription' => ['discount' => 10, 'intervals' => [1, 2, 3], 'default' => 2],
@@ -196,11 +210,25 @@ return [
     /* Mega menu (decision 0064): columns | visual | products. */
     'mega' => ['layout' => 'products', 'counts' => true, 'promo' => true],
 
-    /* Currencies shown approximately; payment is always in TRY (decision 0065). */
+    /*
+     * Currencies shown approximately; payment is always in TRY (decision
+     * 0065). All three are on; USD and EUR are offered once a rate is known
+     * (the panel's manual `rate`, else the daily rate of `currency:rates`).
+     */
     'currencies' => [
-        'TRY' => ['label' => 'TL · ₺', 'name' => 'Türk lirası'],
-        'USD' => ['label' => 'USD · $', 'name' => 'ABD doları'],
-        'EUR' => ['label' => 'EUR · €', 'name' => 'Euro'],
+        'TRY' => ['label' => 'TL · ₺', 'name' => 'Türk lirası', 'active' => true],
+        'USD' => ['label' => 'USD · $', 'name' => 'ABD doları', 'active' => true],
+        'EUR' => ['label' => 'EUR · €', 'name' => 'Euro', 'active' => true],
+    ],
+
+    /*
+     * The daily rates' source (the central bank's public table, selling
+     * rate) and how many days a fetched rate is trusted after the last
+     * successful fetch; older than that, the currency is not offered.
+     */
+    'exchange' => [
+        'source' => env('EXCHANGE_RATES_URL', 'https://www.tcmb.gov.tr/kurlar/today.xml'),
+        'max_age_days' => 7,
     ],
 
     /*

@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Aramalar: what visitors searched in the last 90 days, one row per phrase
- * with how often and the most it found. "Sonuç bulunamadı" lists what the
+ * with how often and the most it found. "Sonuç Bulunamadı" lists what the
  * catalog could not answer: new products, synonyms (Ayarlar › Mağaza) or
  * missing notes start there. No visitor data is kept (SearchLog).
  */
@@ -69,8 +69,8 @@ class SearchLogResource extends Resource
                 TernaryFilter::make('found')
                     ->label(__('Sonuç'))
                     ->placeholder(__('Hepsi'))
-                    ->trueLabel(__('Sonuç bulunan'))
-                    ->falseLabel(__('Sonuç bulunamadı'))
+                    ->trueLabel(__('Sonuç Bulunan'))
+                    ->falseLabel(__('Sonuç Bulunamadı'))
                     ->queries(
                         true: fn (Builder $query): Builder => $query->whereIn('phrase', SearchLog::query()->select('phrase')->where('results_count', '>', 0)),
                         false: fn (Builder $query): Builder => $query->whereNotIn('phrase', SearchLog::query()->select('phrase')->where('results_count', '>', 0)),

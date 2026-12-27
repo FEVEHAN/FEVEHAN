@@ -14,6 +14,8 @@
     on delivery is allowed (not for personalised products nor above config('shop.cod_limit')). errors: true
     for the card fields' messages, or ['number' => …, 'holder' => …, 'expiry' => …, 'cvc' => …]; otherwise
     the provider's answer from the error bag (card_number, card_holder, card_expiry, card_cvc).
+    delivery: false when the cart ships nothing: the step is the fourth (no carrier step before it) and
+    cash on delivery is not drawn, there is no door to pay at.
 --}}
 @props([
     'saved' => null,
@@ -29,12 +31,13 @@
     'cod' => null,
     'pointsChecked' => false,
     'subscription' => false,
+    'delivery' => true,
 ])
 @php
     $bag = $errors instanceof \Illuminate\Support\ViewErrorBag ? $errors : view()->shared('errors');
     $cards = collect($cards)->values();
     $saved = (bool) ($saved ?? $cards->isNotEmpty());
-    $methods = ['card', 'bank_transfer', 'cash_on_delivery'];
+    $methods = $delivery ? ['card', 'bank_transfer', 'cash_on_delivery'] : ['card', 'bank_transfer'];
     $method = old('payment_method', $value ?? request()->query('payment_method'));
     $method = in_array($method, $methods, true) ? $method : 'card';
     $rate = (int) config('shop.transfer_rate');
@@ -67,11 +70,14 @@
     $showPoints = $points !== null && $points >= $minRedeem && $pointsValue > 0;
 @endphp
 <section {{ $attributes->whereDoesntStartWith(['wire:model', 'x-model', 'wire:change'])->class(['form-section', 'payment']) }} aria-labelledby="co-payment">
-<div class="form-section__header"><h2 class="form-section__title" id="co-payment">{{ tagged(__('<0>Adım 5: </0>Ödeme Yöntemi'), ['<span class="visually-hidden">']) }}</h2></div>
-@if ($showPoints)
-<x-points-use :points="$points" :value="$pointsValue" :tier="$tier ?? config('loyalty.tiers.member.name')" :checked="(old() ?? []) !== [] ? old('use_points') !== null : (bool) $pointsChecked" />
+<div class="form-section__header"><h2 class="form-section__title" id="co-payment">{{ tagged($delivery ? __('<0>Adım 5: </0>Ödeme Yöntemi') : __('<0>Adım 4: </0>Ödeme Yöntemi'), ['<span class="visually-hidden">']) }}</h2></div>
+@if (filled($methodError = $bag?->first('payment_method') ?: $bag?->first('payment_token') ?: $bag?->first('installments')))
+<x-alert kind="danger" role="alert">{{ $methodError }}</x-alert>
 @endif
-<fieldset class="fieldset"><legend class="visually-hidden">{{ __('Ödeme Yöntemi') }}</legend><div class="option-card-list option-card-list--joined"><x-option-card name="payment_method" value="card" :title="__('Kredi veya Banka Kartı')" :meta="__('Visa, Mastercard, Troy, American Express · 3D Secure')" icon="card" :checked="$method === 'card'" input-class="payment__method" {{ $attributes->whereStartsWith(['wire:model', 'x-model', 'wire:change']) }} /><x-option-card name="payment_method" value="bank_transfer" :title="__('Havale / EFT')" :meta="__(':rate indirim · :days iş günü içinde ödeme', ['rate' => percent($rate), 'days' => config('shop.transfer_days')])" :price="'−'.money($transferOff)" icon="bank" :checked="$method === 'bank_transfer'" :disabled="$subscription" input-class="payment__method" {{ $attributes->whereStartsWith(['wire:model', 'x-model', 'wire:change']) }} /><x-option-card name="payment_method" value="cash_on_delivery" :title="__('Kapıda Ödeme')" :meta="__('Nakit veya kart · Hizmet bedeli :fee', ['fee' => money($codFee)])" :price="'+'.money($codFee)" icon="wallet" :checked="$method === 'cash_on_delivery'" :disabled="! $cod" input-class="payment__method" {{ $attributes->whereStartsWith(['wire:model', 'x-model', 'wire:change']) }} /></div></fieldset>
+@if ($showPoints)
+<x-points-use :points="$points" :value="$pointsValue" :tier="$tier ?? __(config('loyalty.tiers.member.name'))" :checked="\App\View\Components\Support\FormMarkup::sent('payment_method') ? old('use_points') !== null : (bool) $pointsChecked" />
+@endif
+<fieldset class="fieldset"><legend class="visually-hidden">{{ __('Ödeme Yöntemi') }}</legend><div class="option-card-list option-card-list--joined"><x-option-card name="payment_method" value="card" :title="__('Kredi veya Banka Kartı')" :meta="__('Visa, Mastercard, Troy, American Express · 3D Secure')" icon="card" :checked="$method === 'card'" input-class="payment__method" {{ $attributes->whereStartsWith(['wire:model', 'x-model', 'wire:change']) }} /><x-option-card name="payment_method" value="bank_transfer" :title="__('Havale / EFT')" :meta="trans_choice('{1} :rate indirim · :days iş günü içinde ödeme|[0,*] :rate indirim · :days iş günü içinde ödeme', (int) (config('shop.transfer_days')), ['rate' => percent($rate), 'days' => config('shop.transfer_days')])" :price="'−'.money($transferOff)" icon="bank" :checked="$method === 'bank_transfer'" :disabled="$subscription" input-class="payment__method" {{ $attributes->whereStartsWith(['wire:model', 'x-model', 'wire:change']) }} />@if ($delivery)<x-option-card name="payment_method" value="cash_on_delivery" :title="__('Kapıda Ödeme')" :meta="__('Nakit veya kart · Hizmet bedeli :fee', ['fee' => money($codFee)])" :price="'+'.money($codFee)" icon="wallet" :checked="$method === 'cash_on_delivery'" :disabled="! $cod" input-class="payment__method" {{ $attributes->whereStartsWith(['wire:model', 'x-model', 'wire:change']) }} />@endif</div></fieldset>
 <div class="payment-panel payment-panel--card">
 @if ($saved)
 <fieldset class="fieldset"><legend class="fieldset__legend">{{ __('Kart') }}</legend><div class="option-card-list">@foreach ($cards as $card)<x-option-card name="saved_card_id" :value="(string) $card->id" :title="$card->brand.' · •••• '.$card->last4" :meta="__('Son kullanma :date · iyzico’da saklanıyor.', ['date' => sprintf('%02d/%02d', $card->exp_month, $card->exp_year % 100)])" icon="card" :checked="(string) $card->id === $chosenCard" />@endforeach<x-option-card name="saved_card_id" value="new" :title="__('Yeni Kart ile Öde')" :meta="__('Kart bilgilerini bu adımda girin.')" icon="plus" :checked="$chosenCard === 'new'" /></div></fieldset>
@@ -98,6 +104,8 @@
 <ul class="installment-list" role="list">@foreach ($plans as $option)@php($count = (int) $option['count'])<li class="installment"><label class="installment__label"><input class="choice__input" type="radio" name="installments" value="{{ $count }}" data-total="{{ number_format($option['total'] / 100, 2, '.', '') }}" @checked((string) $count === $plan)><span>{{ $count === 1 ? __('Tek Çekim') : __(':count Taksit', ['count' => $count]) }} <span class="installment__monthly">{{ $count > 1 ? $count.' × '.money((int) round($option['total'] / $count)) : '' }}</span></span><span class="installment__total">{{ money($option['total']) }}</span></label></li>@endforeach</ul>
 <p class="text-xs text-secondary">{{ __('2 ve 3 taksit peşin fiyatına. Taksit sayısı yasal sınırlara bağlıdır; yalnızca sepetinize uygun seçenekler gösterilir.') }}</p></fieldset>
 </div>
-<div class="payment-panel payment-panel--transfer"><x-alert kind="info" :title="__('Siparişten Sonra IBAN Bilgileri Gösterilir')">{{ __('Açıklamaya sipariş numaranızı yazın. :days iş günü içinde ödemesi gelmeyen siparişler iptal edilir ve stok serbest bırakılır.', ['days' => config('shop.transfer_days')]) }}</x-alert></div>
+<div class="payment-panel payment-panel--transfer"><x-alert kind="info" :title="__('Siparişten Sonra IBAN Bilgileri Gösterilir')">{{ trans_choice('{1} Açıklamaya sipariş numaranızı yazın. :days iş günü içinde ödemesi gelmeyen siparişler iptal edilir ve stok serbest bırakılır.|[0,*] Açıklamaya sipariş numaranızı yazın. :days iş günü içinde ödemesi gelmeyen siparişler iptal edilir ve stok serbest bırakılır.', (int) (config('shop.transfer_days')), ['days' => config('shop.transfer_days')]) }}</x-alert></div>
+@if ($delivery)
 <div class="payment-panel payment-panel--cod"><x-alert kind="neutral">{{ __('Kapıda ödeme kargo firmasına yapılır; :fee hizmet bedeli toplama eklenir. Kişiye özel ürünlerde ve :limit üzeri siparişlerde kullanılamaz.', ['fee' => money($codFee), 'limit' => money($codLimit, false)]) }}</x-alert></div>
+@endif
 </section>

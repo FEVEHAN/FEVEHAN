@@ -8,6 +8,7 @@
 */
 
 use App\Http\Controllers\Account\LoyaltyController;
+use App\Http\Controllers\Account\OrderGiftCardController;
 use App\Http\Controllers\Account\PaymentMethodController;
 use App\Http\Controllers\Account\StockAlertController;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +20,9 @@ Route::middleware('auth')->prefix(lp('hesabim', 'account'))->group(function (): 
     /* Saved cards: "Varsayılan Yap" on a card (x-pay-card posts here), the gift card code. */
     Route::post(lp('kartlar/{card}/varsayilan', 'cards/{card}/default'), [PaymentMethodController::class, 'makeDefault'])->name('payment-methods.default');
     Route::post(lp('kartlar/hediye-karti', 'cards/gift-card'), [PaymentMethodController::class, 'redeemGiftCard'])->middleware('throttle:discount')->name('payment-methods.gift-card');
+
+    /* An order's gift card that has not gone out yet: the recipient's name, e-mail address and the send day. */
+    Route::post(lp('siparisler/{order}/hediye-karti/{giftCard}', 'orders/{order}/gift-card/{giftCard}'), [OrderGiftCardController::class, 'update'])->whereNumber('giftCard')->name('order-gift-card.update');
 
     /*
      * A stock alert's row form posts "Bildirimi Kaldır" here; its "Sepete

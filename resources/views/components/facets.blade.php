@@ -24,11 +24,7 @@
      * Livewire: 'model' on a group binds its inputs (wire:model.live) and
      * keeps its details open across morphs (wire:ignore.self).
      */
-    $range = function (int $low, int $high): string {
-        return app()->getLocale() !== 'tr'
-            ? 'TRY'."\u{00A0}".number_text($low).'–'.number_text($high)
-            : number_text($low).'–'.number_text($high)."\u{00A0}TL";
-    };
+    $range = fn (int $low, int $high): string => \App\Support\Format::moneyRange($low, $high);
 @endphp
 <div {{ $attributes->class(['facets']) }}>
     @foreach ($facets as $facet)

@@ -13,9 +13,12 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Middleware\FrameGuard;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -34,6 +37,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         /* Markdown mirrors: any public page + index.md (docs/20-architecture/20-seo-geo.md). */
         $middleware->append(MarkdownMirror::class);
+
+        /* No other site may show our pages in a frame (clickjacking), the panel included: the CSP is report-only until it is enforced and the panel has none. */
+        $middleware->append(FrameGuard::class);
 
         $middleware->alias([
             'locale' => SetLocale::class,
@@ -92,6 +98,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->respond(function (Response $response, Throwable $e, Request $request): Response {
             if ($e instanceof AuthenticationException && $response->isRedirection()) {
                 $response->headers->set('Cache-Control', 'private, no-store');
+            }
+
+            /* The framework writes its own sentences in English ("Too Many Attempts.", "Unauthenticated."); lang/tr.json holds their Turkish. */
+            if ($response instanceof JsonResponse && is_array($data = $response->getData(true)) && is_string($data['message'] ?? null) && Lang::hasForLocale($data['message'])) {
+                $response->setData([...$data, 'message' => __($data['message'])]);
             }
 
             return $response;

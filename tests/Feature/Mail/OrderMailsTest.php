@@ -20,8 +20,10 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Support\Facades\File;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Order and payment e-mails (75-emails.md › Sipariş) against the design
@@ -205,6 +207,67 @@ class OrderMailsTest extends MailTestCase
         $this->assertStringContainsString('250,00', $refund->render());
     }
 
+    public function test_order_updated_lists_what_was_taken_out_and_where_its_price_goes(): void
+    {
+        $order = $this->order('ORD-2026-000321');
+        $changes = [
+            'lines' => ['from' => null, 'to' => [['name' => ['tr' => 'Kuru Gül', 'en' => 'Dried Rose'], 'quantity' => 2]], 'reason' => 'Vazgeçtim'],
+            'refund' => ['from' => null, 'to' => 125000, 'gift_card' => 25000],
+            'points' => ['from' => null, 'to' => 40],
+            'grand_total' => ['from' => $order->grand_total + 125000, 'to' => $order->grand_total],
+        ];
+
+        (new OrderUpdated($order, $changes))->assertSeeInOrderInHtml([
+            'Çıkarılan Ürün', 'Kuru Gül × 2', 'Neden', 'Vazgeçtim', 'İade Tutarı', money(125000), money(100000), 'Hediye Kartı', money(25000), 'Yeni Toplam', money($order->grand_total),
+            money(25000).', siparişte kullandığınız hediye kartına geri yüklendi.',
+        ]);
+        (new OrderUpdated($order, $changes))->locale('en')->assertSeeInOrderInHtml([
+            'Item Removed', 'Dried Rose × 2', 'Reason', 'I Changed My Mind', 'Refund Amount', money(125000, true, 'en'), 'New Total', money($order->grand_total, true, 'en'),
+        ]);
+    }
+
+    public function test_order_updated_confirms_an_added_product_with_its_own_contracts(): void
+    {
+        $order = $this->order('ORD-2026-000318');
+        $order->update(['estimated_delivery_from' => '2026-12-17', 'estimated_delivery_to' => '2026-12-18', 'grand_total' => $order->grand_total + 19000]);
+        OrderItem::factory()->for($order)->create(['name' => ['tr' => 'Fitil Makası', 'en' => 'Wick Trimmer'], 'variant_name' => null, 'unit_price' => 19000, 'line_total' => 19000, 'options' => ['add_on' => true]]);
+        $mail = new OrderUpdated($order->fresh(), [
+            'added' => ['from' => null, 'to' => [['name' => ['tr' => 'Fitil Makası', 'en' => 'Wick Trimmer'], 'quantity' => 1]], 'amount' => 19000],
+            'grand_total' => ['from' => $order->grand_total - 19000, 'to' => $order->grand_total],
+        ]);
+
+        $this->assertSame('Siparişinize bir ürün eklendi.', $mail->preheader());
+        $mail->assertSeeInOrderInHtml([
+            'İsteğiniz üzerine', 'Eklenen Ürün', 'Fitil Makası × 1', 'Ödenen Tutar', money(19000), 'Yeni Toplam', money($order->grand_total),
+            'Ürün siparişinizle aynı kutuda gelir. Teslim tarihi aynı: 17–18 Aralık.',
+        ]);
+
+        $files = collect($mail->attachments())->mapWithKeys(fn (Attachment $file): array => [$file->as => $file->attachWith(fn (string $path): string => $path, fn (Closure $data): string => $data())]);
+        $this->assertSame(['on-bilgilendirme-formu-ord-2026-000318.html', 'mesafeli-satis-sozlesmesi-ord-2026-000318.html'], $files->keys()->all());
+        $this->assertStringContainsString('Fitil Makası, 1 adet, '.money(19000).'.', $files->first());
+        $this->assertStringContainsString(money(19000).' (KDV dâhil), kartla tek çekim.', $files->first());
+        $this->assertStringContainsString('Toplam '.money(19000).' (KDV dâhil)', $files->last());
+        $this->assertSame([], (new OrderUpdated($order, ['phone' => ['from' => '1', 'to' => '2']]))->attachments());
+    }
+
+    public function test_a_refund_to_a_card_the_provider_did_not_name_says_your_card(): void
+    {
+        $order = $this->order('ORD-2026-000321');
+        $order->payments()->update(['provider' => 'paytr', 'card_brand' => null, 'card_last4' => null]);
+
+        (new CancelRequestReceived($order->fresh()))->assertSeeInOrderInHtml(['Yöntem', 'Kartınız', 'İptal onaylanınca tutarı kartınıza iade ederiz;']);
+    }
+
+    public function test_order_updated_says_what_an_unpaid_order_costs_now(): void
+    {
+        $order = $this->transferOrder();
+        $changes = ['lines' => ['from' => null, 'to' => [['name' => ['tr' => 'Kuru Gül'], 'quantity' => 1]], 'reason' => 'Vazgeçtim'], 'grand_total' => ['from' => 400000, 'to' => 292455]];
+
+        (new OrderUpdated($order, $changes))
+            ->assertSeeInHtml('Havalede göndereceğiniz yeni tutar: '.money(292455).'.')
+            ->assertDontSeeInHtml('İade Tutarı');
+    }
+
     public function test_cancel_request_received_matches_the_design_system(): void
     {
         $this->assertBothLanguages(fn (): CancelRequestReceived => new CancelRequestReceived($this->order('ORD-2026-000321')));
@@ -241,6 +304,37 @@ class OrderMailsTest extends MailTestCase
         $order->payments()->update(['amount' => $variant->price]);
 
         $this->assertBothLanguages(fn (): OrderCancelled => new OrderCancelled($this->order('ORD-2026-000323')));
+    }
+
+    /** @return array<string, array{string, string, string}> */
+    public static function endedByOthers(): array
+    {
+        return [
+            'the customer asked' => ['customer', 'İsteğiniz üzerine ORD-2026-000321 numaralı siparişinizi iptal ettik.', 'Siparişi Görüntüle'],
+            'the payment never came' => ['payment', 'ORD-2026-000321 numaralı siparişinizin ödemesi alınamadı; siparişinizi iptal ettik.', 'Yeniden Sipariş Ver'],
+            'nobody collected it' => ['pickup_expired', 'mağazada 7 gün bekledi ama teslim alınmadı; süresi dolduğu için iptal ettik.', 'Yeniden Sipariş Ver'],
+        ];
+    }
+
+    #[DataProvider('endedByOthers')]
+    public function test_order_cancelled_does_not_apologise_for_what_the_shop_did_not_do(string $reason, string $sentence, string $action): void
+    {
+        config(['payments.pickup.hold_days' => 7]);
+
+        (new OrderCancelled($this->order('ORD-2026-000321'), $reason))
+            ->assertSeeInHtml($sentence)
+            ->assertSeeInHtml($action)
+            ->assertDontSeeInHtml('Özür dileriz');
+    }
+
+    public function test_order_cancelled_names_each_part_of_the_refund_and_the_gift_card_that_stays(): void
+    {
+        $mail = new OrderCancelled($this->order('ORD-2026-000321'), 'store', ['money' => 100000, 'gift_card' => 25000, 'kept' => 50000]);
+
+        $mail->assertSeeInOrderInHtml(['İade Tutarı', money(125000), money(100000), 'Hediye Kartı', money(25000)])
+            ->assertSeeInHtml('harcama yapıldığı için kartın bedeli iade edilmedi; kart kalan bakiyesiyle geçerli.')
+            ->assertDontSeeInHtml('tutarın tamamını iade ediyoruz');
+        $this->assertSame('Siparişinizi iptal ettik.', $mail->preheader());
     }
 
     public function test_order_cancelled_without_a_written_reason_or_payment(): void

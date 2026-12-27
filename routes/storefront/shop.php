@@ -28,9 +28,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home')->kind('public');
 
-/* The old all-categories page answers 301 to the home page (decision 0133). */
-Route::permanentRedirect(lp('magaza', 'shop'), lp('/', '/en/'));
-
 /* The currency menu (language dialog): stored in the session, 303 back. */
 Route::post(lp('para-birimi', 'currency'), CurrencyController::class)->name('locale.currency');
 

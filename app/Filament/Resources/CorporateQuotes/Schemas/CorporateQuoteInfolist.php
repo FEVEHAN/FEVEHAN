@@ -6,8 +6,8 @@ use App\Filament\Resources\ContactRequests\Support\InboxLinks;
 use App\Filament\Resources\CorporateQuotes\CorporateQuoteResource;
 use App\Filament\Resources\CorporateQuotes\Support\QuoteDetails;
 use App\Filament\Resources\Shared\Display;
+use App\Filament\Support\Fields;
 use App\Models\CorporateQuote;
-use App\Support\Localization\Locales;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -104,7 +104,7 @@ class CorporateQuoteInfolist
                             ->boolean(),
                         TextEntry::make('locale')
                             ->label(__('Dil'))
-                            ->formatStateUsing(fn (?string $state): ?string => filled($state) ? Locales::name($state) : $state),
+                            ->formatStateUsing(fn (?string $state): ?string => filled($state) ? Fields::localeLabel($state) : $state),
                     ]),
             ]);
     }

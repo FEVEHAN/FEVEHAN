@@ -7,6 +7,7 @@ use App\Domain\Notifications\Notifier;
 use App\Events\ExchangeShipped;
 use App\Events\ReturnApproved;
 use App\Events\ReturnArrived;
+use App\Events\ReturnCodeRenewed;
 use App\Events\ReturnRefunded;
 use App\Events\ReturnRejected;
 use App\Events\ReturnRequested;
@@ -44,9 +45,17 @@ class SendReturnEmails implements ShouldQueueAfterCommit
 
     public function handleReturnApproved(ReturnApproved $event): void
     {
-        $return = $event->returnRequest;
+        $this->sendCode($event->returnRequest);
+    }
 
-        $this->notifier->send('return-label', $this->email($return), new ReturnLabel($return), $return->user, 'return-label:'.$return->number.':'.($return->return_code ?? 'pickup'));
+    public function handleReturnCodeRenewed(ReturnCodeRenewed $event): void
+    {
+        $this->sendCode($event->returnRequest, renewed: true);
+    }
+
+    private function sendCode(ReturnRequest $return, bool $renewed = false): void
+    {
+        $this->notifier->send('return-label', $this->email($return), new ReturnLabel($return, $renewed), $return->user, 'return-label:'.$return->number.':'.($return->return_code ?? 'pickup'));
 
         /* The order's phone is the buyer's: a gift's recipient gets the code by e-mail only. */
         if ($this->settings->enabled('returns', 'code_sms') && filled($return->return_code) && ! $return->isFromGiftReceipt()) {

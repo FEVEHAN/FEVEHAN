@@ -197,6 +197,11 @@
   gap: var(--space-2);
 }
 
+/* A rendered legend is no grid item: the fieldset's gap does not reach it. */
+.installments > legend {
+  margin-bottom: var(--space-2);
+}
+
 .installments__program {
   color: var(--color-text-secondary);
   font-size: var(--text-sm-size);
@@ -485,7 +490,8 @@
   display: grid;
 }
 
-/* One-tap add-on on the confirmation page (before dispatch). */
+/* One more product on the confirmation page, until the parcel is closed
+   (decision 0163): its agreements and button take the full width. */
 .addon {
   display: grid;
   grid-template-columns: 4.5rem minmax(0, 1fr);
@@ -495,6 +501,10 @@
 
 .addon__media .media {
   border-radius: var(--radius-md);
+}
+
+.addon__form {
+  grid-column: 1 / -1;
 }
 
 /* ---- Points at cart and checkout (signed in, decision 0112) -------------------

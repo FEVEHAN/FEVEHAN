@@ -52,5 +52,6 @@ class GiftCardPageTest extends ProductPageTestCase
 
         $product = $graphs[array_search('Product', $types, true)];
         $this->assertSame('AggregateOffer', $product['offers']['@type']);
+        $this->assertSame(5, $product['offers']['offerCount']);
     }
 }

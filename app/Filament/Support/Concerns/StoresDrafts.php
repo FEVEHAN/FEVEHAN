@@ -10,6 +10,7 @@ use Filament\Resources\Pages\EditRecord;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Throwable;
 
 /**
@@ -64,7 +65,7 @@ trait StoresDrafts
         $this->form->fill([...$this->form->getRawState(), ...$draft->data]);
 
         Notification::make()
-            ->title(__('Kaydedilmemiş taslağınız geri yüklendi'))
+            ->title(__('Kaydedilmemiş Taslağınız Geri Yüklendi'))
             ->body(__(':time tarihinde yazdıklarınız forma getirildi; kaydedene kadar kayıtta bir şey değişmedi.', ['time' => $draft->updated_at->format('d.m.Y H:i')]))
             ->persistent()
             ->actions([
@@ -99,7 +100,7 @@ trait StoresDrafts
         }
 
         try {
-            $state = collect($this->form->getRawState())->except(static::$draftExcept)->all();
+            $state = self::withoutUploads(collect($this->form->getRawState())->except(static::$draftExcept)->all());
 
             AdminDraft::query()->updateOrCreate(
                 ['user_id' => auth()->id(), 'page' => $this->draftPage],
@@ -110,6 +111,28 @@ trait StoresDrafts
         }
 
         return true;
+    }
+
+    /**
+     * A file that is not saved yet lives only as long as its upload: kept in a
+     * draft it would come back as a broken value that blocks the next save.
+     *
+     * @param  array<mixed>  $state
+     * @return array<mixed>
+     */
+    private static function withoutUploads(array $state): array
+    {
+        $clean = [];
+
+        foreach ($state as $key => $value) {
+            if ($value instanceof TemporaryUploadedFile || (is_string($value) && str_starts_with($value, 'livewire-file:'))) {
+                continue;
+            }
+
+            $clean[$key] = is_array($value) ? self::withoutUploads($value) : $value;
+        }
+
+        return $clean;
     }
 
     protected function forgetDraft(): void

@@ -44,19 +44,22 @@ class ReturnArrived extends ShopMailable
     {
         $return = $this->returnRequest;
         $refund = $return->resolution !== ReturnResolution::Exchange;
+        $to = $refund ? $this->refundDestination($return) : null;
 
         return [
             'lines' => $this->returnLines($return),
-            'refund' => $refund,
-            'rows' => $refund ? [
-                [__('İade Edilecek Tutar'), money($this->returnAmount($return))],
-                [__('Yöntem'), $this->refundMethodText($return)],
+            'rows' => $to !== null && ! $return->isFromGiftReceipt() ? [
+                [__('İade Edilecek Tutar'), money($to->total())],
+                ...$to->rows(),
             ] : [],
             'next' => match (true) {
-                ! $refund => __('Kontrol bitince size e-posta göndeririz.'),
-                $return->refund_to === 'store_credit' => __('Kontrol bitince tutarı hediye kartı bakiyenize ekler, size e-posta göndeririz.'),
+                $to === null => __('Kontrol bitince size e-posta göndeririz.'),
+                $return->isFromGiftReceipt() => __('Kontrol bitince bedelini hediye kartı olarak bu adrese göndeririz.'),
+                $to->storeCredit > 0 => __('Kontrol bitince tutarı hediye kartı bakiyenize ekler, size e-posta göndeririz.'),
+                $to->money === 0 => __('Kontrol bitince tutarı siparişte kullandığınız hediye kartına geri yükler, size e-posta göndeririz.'),
                 default => __('Kontrol bitince ödemenizi, en geç iade bildiriminizden sonraki :days gün içinde iade eder, size e-posta göndeririz.', ['days' => self::REFUND_DAYS]),
             },
+            'detailUrl' => $this->returnUrl($return),
         ];
     }
 }

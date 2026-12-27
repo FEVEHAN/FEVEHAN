@@ -2,15 +2,19 @@
 
 namespace Tests\Feature\Admin\Catalog;
 
+use App\Domain\Loyalty\LoyaltyService;
+use App\Domain\Reviews\ReviewModeration;
 use App\Enums\ReviewStatus;
 use App\Enums\UserRole;
 use App\Events\ReviewPublished;
 use App\Events\ReviewRejected;
+use App\Events\ReviewRemoved;
 use App\Filament\Resources\ProductQuestions\Pages\ListProductQuestions;
 use App\Filament\Resources\ProductQuestions\ProductQuestionResource;
 use App\Filament\Resources\Reviews\Pages\ListReviews;
 use App\Filament\Resources\Reviews\Pages\ViewReview;
 use App\Filament\Resources\Reviews\ReviewResource;
+use App\Mail\ReviewRemoved as ReviewRemovedMail;
 use App\Models\Product;
 use App\Models\ProductQuestion;
 use App\Models\Review;
@@ -18,6 +22,7 @@ use App\Models\User;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Tests\Feature\Admin\Catalog\Concerns\ActsAsPanelUser;
 use Tests\TestCase;
@@ -90,6 +95,56 @@ class ModerationTest extends TestCase
         $this->assertStringStartsWith('Değerlendirme kişisel veri', $review->reject_reason);
         $this->assertStringEndsWith('Telefon numarası yazılmış.', $review->reject_reason);
         Event::assertDispatched(ReviewRejected::class);
+    }
+
+    public function test_removing_a_published_review_needs_a_reason_and_sends_it(): void
+    {
+        Event::fake([ReviewRemoved::class]);
+        $this->actingAsAdmin(UserRole::Support);
+        $review = Review::factory()->create(['status' => ReviewStatus::Published, 'published_at' => now()]);
+
+        Livewire::test(ViewReview::class, ['record' => $review->getRouteKey()])
+            ->callAction('remove', [])
+            ->assertHasActionErrors(['reason' => 'required']);
+        $this->assertSame(ReviewStatus::Published, $review->fresh()->status);
+        Event::assertNotDispatched(ReviewRemoved::class);
+
+        Livewire::test(ViewReview::class, ['record' => $review->getRouteKey()])
+            ->callAction('remove', ['reason' => 'health_claim', 'note' => '“Baş ağrımı geçirdi” ifadesi.'])
+            ->assertHasNoActionErrors();
+
+        $review->refresh();
+
+        $this->assertSame(ReviewStatus::Removed, $review->status);
+        $this->assertStringStartsWith('Değerlendirme bir sağlık iddiası', $review->reject_reason);
+        $this->assertStringEndsWith('“Baş ağrımı geçirdi” ifadesi.', $review->reject_reason);
+        Event::assertDispatched(ReviewRemoved::class, fn (ReviewRemoved $event): bool => $event->review->is($review));
+    }
+
+    public function test_the_author_of_a_removed_review_gets_the_reason_by_e_mail_once(): void
+    {
+        Mail::fake();
+        $customer = User::factory()->create();
+        $review = Review::factory()->create(['user_id' => $customer->getKey(), 'status' => ReviewStatus::Published, 'published_at' => now(), 'locale' => 'en']);
+
+        app(ReviewModeration::class)->remove($review, 'Değerlendirme kişisel veri içeriyor.');
+
+        Mail::assertQueued(ReviewRemovedMail::class, fn (ReviewRemovedMail $mail): bool => $mail->review->is($review)
+            && $mail->hasTo($customer->email)
+            && $mail->locale === 'en'
+            && $mail->review->reject_reason === 'Değerlendirme kişisel veri içeriyor.');
+        Mail::assertQueuedCount(1);
+    }
+
+    public function test_publishing_writes_the_reward_once(): void
+    {
+        $customer = User::factory()->create();
+        $review = Review::factory()->pending()->create(['user_id' => $customer->getKey(), 'photos' => null]);
+        $loyalty = $this->spy(LoyaltyService::class);
+
+        app(ReviewModeration::class)->publish($review);
+
+        $loyalty->shouldHaveReceived('rewardReview')->once();
     }
 
     public function test_a_reason_is_required_and_pending_reviews_are_published_in_bulk(): void

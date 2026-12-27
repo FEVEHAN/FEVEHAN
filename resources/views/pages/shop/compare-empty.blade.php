@@ -14,7 +14,7 @@
   <x-alert kind="warning" role="status">{{ session('warning') }}</x-alert>
 @endif
   <x-empty-state icon="layers" :title="__('Karşılaştıracak Ürün Yok')">
-    {{ __('Ürün sayfasındaki “Karşılaştır” düğmesiyle en çok :max ürün ekleyin; burada yan yana görün.', ['max' => $max]) }}
+    {{ trans_choice('{1} Ürün sayfasındaki “Karşılaştır” düğmesiyle en çok :max ürün ekleyin; burada yan yana görün.|[0,*] Ürün sayfasındaki “Karşılaştır” düğmesiyle en çok :max ürün ekleyin; burada yan yana görün.', (int) $max, ['max' => $max]) }}
     <x-slot:actions><x-button variant="primary" :href="$storefront->listingUrl('best_selling')">{{ __('Çok Satanlara Göz At') }}</x-button><x-button icon-start="compass" :href="route('scent-finder')">{{ __('Koku Bulucuyu Dene') }}</x-button></x-slot:actions>
   </x-empty-state>
 </div>

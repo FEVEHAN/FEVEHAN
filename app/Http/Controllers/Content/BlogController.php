@@ -26,9 +26,10 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * The blog (pages_content.py): the journal, a topic, a tag, the author and
  * an article. Posts, topics and authors share /blog/<slug>/
- * (BlogPost::findInBlog()). A slug in
- * the other language answers with a 301 to the page's own address; the
- * language switch and hreflang follow the record's slug in each language.
+ * (BlogPost::findInBlog()). An address written with the other language's
+ * slug answers 200 in the language of the address (no redirect); the
+ * canonical address, the language switch and hreflang follow the record's
+ * slug in each language.
  */
 class BlogController extends Controller
 {
@@ -39,7 +40,7 @@ class BlogController extends Controller
     /** The journal (decision 0101): the newest large, the most read, the rest in pages. */
     public function index(Request $request): View
     {
-        $page = max(1, $request->integer('page', 1));
+        $page = self::pageNumber($request);
         $lead = $this->blog->posts()->first();
         $rest = $this->blog->posts()->when($lead, fn ($query) => $query->whereKeyNot($lead->getKey()));
         $latest = $this->paginate($rest, $page, route('journal'));
@@ -75,11 +76,7 @@ class BlogController extends Controller
 
         abort_if($model === null, 404);
 
-        if ($model->getRouteKey() !== $slug) {
-            return redirect()->route('blog', $model, 301);
-        }
-
-        /* The language switch and hreflang: the record's slug in each language. */
+        /* The canonical address, the language switch and hreflang: the record's slug in each language, whichever slug the address was written with. */
         $request->route()->setParameter('slug', $model);
 
         $view = match (true) {
@@ -127,7 +124,7 @@ class BlogController extends Controller
 
     private function topic(Request $request, BlogCategory $category): View
     {
-        $page = max(1, $request->integer('page', 1));
+        $page = self::pageNumber($request);
         $query = $this->blog->posts()->where('blog_category_id', $category->getKey());
         $featured = (clone $query)->first();
         $posts = $this->paginate($query->when($featured, fn ($posts) => $posts->whereKeyNot($featured->getKey())), $page, route('blog', $category));
@@ -147,7 +144,7 @@ class BlogController extends Controller
 
     private function author(Request $request, Author $author): View
     {
-        $page = max(1, $request->integer('page', 1));
+        $page = self::pageNumber($request);
         $query = $this->blog->posts()->where('author_id', $author->getKey());
         $all = (clone $query)->toBase()->get(['blog_posts.id', 'blog_category_id', 'reading_minutes']);
         $latest = (clone $query)->first();
@@ -167,6 +164,12 @@ class BlogController extends Controller
             ],
             'robots' => $page > 1 || $latest === null ? 'noindex, follow' : null,
         ]);
+    }
+
+    /** The page asked for; anything unreadable or absurd is kept within bounds. */
+    private static function pageNumber(Request $request): int
+    {
+        return min(100000, max(1, (int) filter_var($request->query('page', 1), FILTER_VALIDATE_INT, ['options' => ['default' => 1]])));
     }
 
     /**

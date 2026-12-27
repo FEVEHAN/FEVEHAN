@@ -105,9 +105,10 @@ class CouponsBlueprintTest extends TestCase
     /** Model (satır 7). */
     public function test_the_model_keeps_the_documented_fields_and_the_redemption_fields(): void
     {
-        foreach (['code', 'type', 'value', 'min_basket', 'max_discount', 'product_types', 'starts_at', 'expires_at', 'usage_limit', 'per_user_limit', 'used_count', 'single_use', 'is_combinable', 'user_id', 'order_id', 'source', 'source_label', 'description', 'is_active'] as $column) {
+        foreach (['code', 'type', 'value', 'min_basket', 'max_discount', 'product_types', 'starts_at', 'expires_at', 'usage_limit', 'per_user_limit', 'used_count', 'single_use', 'user_id', 'order_id', 'source', 'source_label', 'description', 'is_active'] as $column) {
             $this->assertTrue(Schema::hasColumn('coupons', $column), $column);
         }
+        $this->assertFalse(Schema::hasColumn('coupons', 'is_combinable'));
         foreach (['coupon_id', 'order_id', 'user_id', 'amount', 'reverted_at'] as $column) {
             $this->assertTrue(Schema::hasColumn('coupon_redemptions', $column), $column);
         }
@@ -121,7 +122,7 @@ class CouponsBlueprintTest extends TestCase
     public function test_the_view_page_shows_the_coupon_and_its_conditions(): void
     {
         $customer = User::factory()->create(['first_name' => 'Deniz', 'last_name' => 'Kaya']);
-        $coupon = Coupon::factory()->forUser($customer)->create(['code' => 'GORUN10', 'type' => CouponType::Percent, 'value' => 15, 'min_basket' => 50000, 'max_discount' => 20000, 'usage_limit' => 100, 'per_user_limit' => 2, 'single_use' => true, 'is_combinable' => true, 'product_types' => null]);
+        $coupon = Coupon::factory()->forUser($customer)->create(['code' => 'GORUN10', 'type' => CouponType::Percent, 'value' => 15, 'min_basket' => 50000, 'max_discount' => 20000, 'usage_limit' => 100, 'per_user_limit' => 2, 'single_use' => true, 'product_types' => null]);
 
         $this->assertSame('%15', CouponResource::valueText($coupon));
         $this->assertSame(money(30000), CouponResource::valueText(Coupon::factory()->amount(30000)->make()));
@@ -131,7 +132,7 @@ class CouponsBlueprintTest extends TestCase
             ->assertSeeText('GORUN10')->assertSeeText('Tüm ürünler')->assertSeeText('Deniz Kaya')->assertSeeText($customer->customer_number)
             ->assertSeeText('Kupon')->assertSeeText('Koşullar')->assertSeeText('Kullanım Raporu')
             ->assertSeeText('En Az Sepet')->assertSeeText('En Çok İndirim')->assertSeeText('Geçerli Ürün Türleri')->assertSeeText('Başlangıç')->assertSeeText('Bitiş')
-            ->assertSeeText('Toplam Kullanım Sınırı')->assertSeeText('Kişi Başı Sınır')->assertSeeText('Tek Kullanımlık')->assertSeeText('Başka Kuponla Birleşir')->assertSeeText('Kişiye Özel');
+            ->assertSeeText('Toplam Kullanım Sınırı')->assertSeeText('Kişi Başı Sınır')->assertSeeText('Tek Kullanımlık')->assertDontSeeText('Başka Kuponla Birleşir')->assertSeeText('Kişiye Özel');
     }
 
     public function test_the_usage_report_counts_unreverted_uses_and_leaves_out_cancelled_and_unpaid_orders(): void

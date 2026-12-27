@@ -10,7 +10,7 @@
     $points = $order?->pointsToEarn() ?? 0;
     $days = \App\Domain\Auth\AuthLinks::ACTIVATE_DAYS;
     $gains = [
-        ['award', __(':points Puan Sizin', ['points' => number_text($points)]), __('Bu siparişin puanı hesabınıza geçer; iade süresi bitince kullanılır. Bağlantı :days gün geçerli.', ['days' => $days])],
+        ['award', trans_choice('{1} :points Puan Sizin|[0,*] :points Puan Sizin', (int) $points, ['points' => number_text($points)]), trans_choice('{1} Bu siparişin puanı hesabınıza geçer; iade süresi bitince kullanılır. Bağlantı :days gün geçerli.|[0,*] Bu siparişin puanı hesabınıza geçer; iade süresi bitince kullanılır. Bağlantı :days gün geçerli.', (int) $days, ['days' => $days])],
         ['return', __('İki Adımda İade'), __('Faturası ve iade kodu tek yerde; şubeye götürmeniz yeter.')],
         ['truck', __('Bütün Siparişler Tek Yerde'), __('Kargo takibi, fatura ve tekrar satın alma.')],
         ['card', __('Sonraki Ödeme Bir Dakika'), __('Adresiniz kayıtlı; kart numaranız bizde tutulmaz.')],
@@ -44,7 +44,7 @@
       <div class="cluster cluster--between">
         <div class="stack stack--xs">
           <p class="text-semibold">{{ $order->number }}</p>
-          <p class="text-sm text-secondary">{{ __(':date · :count ürün · :total', ['date' => date_text($order->placed_at), 'count' => (int) $order->items->sum('quantity'), 'total' => money((int) $order->grand_total)]) }}</p>
+          <p class="text-sm text-secondary">{{ trans_choice('{1} :date · :count ürün · :total|[0,*] :date · :count ürün · :total', (int) $order->items->sum('quantity'), ['date' => date_text($order->placed_at), 'count' => (int) $order->items->sum('quantity'), 'total' => \App\Domain\Orders\OrderSummary::total($order)]) }}</p>
         </div>
 @if ($status instanceof \App\Enums\OrderStatus)
         <x-badge :variant="$status->badgeVariant()">{{ $status->label() }}</x-badge>

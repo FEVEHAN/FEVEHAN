@@ -10,6 +10,7 @@ use App\Mail\AbandonedCartReminder;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\User;
+use App\Support\Localization\Locales;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -33,9 +34,17 @@ class AbandonedCarts
         private Notifier $notifier,
     ) {}
 
-    /** CheckoutStarted: start the clock, or restart it while no reminder has gone yet. */
-    public function start(Cart $cart): void
+    /**
+     * CheckoutStarted: start the clock, or restart it while no reminder has
+     * gone yet. $locale is the checkout page's language: the cart keeps it,
+     * so the reminders reach the customer in the language they shopped in.
+     */
+    public function start(Cart $cart, ?string $locale = null): void
     {
+        if ($locale !== null && Locales::isActive($locale) && $cart->locale !== $locale) {
+            $cart->forceFill(['locale' => $locale])->save();
+        }
+
         $startedAt = self::startedAt($cart);
         $remindedAt = $cart->reminded_at;
         $restartAfter = now()->subDays($this->settings->integer('abandoned_cart', 'restart_days', 7));

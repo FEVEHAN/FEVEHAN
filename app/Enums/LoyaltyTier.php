@@ -22,6 +22,33 @@ enum LoyaltyTier: string implements HasLabel
         return __($this->config('name'));
     }
 
+    /**
+     * A tier named with the word itself (the first tier, "Üye") is not called
+     * "Üye Üye": only a tier with a name of its own takes the word after it.
+     */
+    public function hasOwnName(): bool
+    {
+        return self::isOwnName($this->label());
+    }
+
+    /** "Gümüş Üye" on a label; the first tier reads "Üye". */
+    public function memberLabel(): string
+    {
+        return self::memberLabelOf($this->label());
+    }
+
+    /** The label from a tier's name, for a component that is handed the name alone. */
+    public static function memberLabelOf(string $name): string
+    {
+        return self::isOwnName($name) ? __(':tier Üye', ['tier' => $name]) : $name;
+    }
+
+    /** "Gümüş üye" inside a sentence; the first tier reads "Üye". */
+    public function memberPhrase(): string
+    {
+        return $this->hasOwnName() ? __(':tier üye', ['tier' => $this->label()]) : $this->label();
+    }
+
     /** Yearly spend (kuruş) that reaches the tier. */
     public function threshold(): int
     {
@@ -71,6 +98,11 @@ enum LoyaltyTier: string implements HasLabel
         }
 
         return $reached;
+    }
+
+    private static function isOwnName(string $name): bool
+    {
+        return $name !== __('Üye');
     }
 
     private function config(string $key): mixed

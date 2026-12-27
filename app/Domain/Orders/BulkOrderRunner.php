@@ -25,7 +25,8 @@ class BulkOrderRunner
     /**
      * Marks the orders as shipped. Either the carrier makes the parcel (a
      * connected carrier: the tracking number comes from it) or the team
-     * typed "ORD-… tracking" per line.
+     * typed "ORD-… tracking" per line. An order the customer wants
+     * cancelled is left for the team to answer on its own page.
      *
      * @param  list<int>  $ids
      * @param  array{carrier: string, create_label?: bool, tracking?: string}  $data
@@ -36,6 +37,10 @@ class BulkOrderRunner
         $typed = $this->typedTracking((string) ($data['tracking'] ?? ''));
 
         return $this->each($ids, function (Order $order) use ($data, $typed, $by): void {
+            if ($order->cancellationRequest() !== null) {
+                throw new DomainException(__('Müşteri iptal istedi; siparişin sayfasından karar verin.'));
+            }
+
             $parcel = null;
             $tracking = $typed[mb_strtoupper($order->number)] ?? null;
 

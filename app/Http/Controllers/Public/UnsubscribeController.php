@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Notifications\MessagePreferences;
+use App\Domain\Notifications\Notifier;
+use App\Domain\Orders\OrderAccess;
 use App\Http\Requests\Public\EmailPreferencesRequest;
 use App\Models\NewsletterSubscriber;
 use App\Models\User;
@@ -21,18 +24,12 @@ use Symfony\Component\HttpFoundation\Response;
  * A customer's choices live on the account (users.marketing_email,
  * notification_preferences), a subscriber's on the subscription
  * (unsubscribed_at, preferences); when the address is both, both change.
- * Order, shipping, invoice and return e-mails are not affected.
+ * Both are read through MessagePreferences, as the e-mails do. Order,
+ * shipping, invoice and return e-mails are not affected.
  */
 class UnsubscribeController
 {
-    /** Preferences before anyone has chosen (the template's defaults). */
-    public const DEFAULTS = [
-        'marketing_frequency' => 'twice',
-        'back_in_stock' => true,
-        'price_drop' => true,
-        'refill' => true,
-        'abandoned_cart' => false,
-    ];
+    public function __construct(private readonly Notifier $notifier) {}
 
     public function show(Request $request): View
     {
@@ -40,9 +37,12 @@ class UnsubscribeController
 
         [$email, $user, $subscriber] = $this->owner($request);
 
+        OrderAccess::keepSignedAcrossLanguages($request, 'unsubscribe', ['t' => (string) $request->query('t')]);
+
         return view('pages.public.unsubscribe', [
             'email' => $email,
-            'preferences' => $this->current($user, $subscriber),
+            'preferences' => ['marketing_email' => $this->notifier->hasMarketingConsent($email, $user)] + MessagePreferences::of($user, $subscriber),
+            'reminders' => $this->reminders($user),
             'action' => NewsletterSubscriber::preferencesUrl($email),
         ]);
     }
@@ -51,12 +51,15 @@ class UnsubscribeController
     {
         [$email, $user, $subscriber] = $this->owner($request);
         $chosen = $request->preferences();
-        $reminders = collect($chosen)->except(['marketing_email'])->all();
+        /* Leaving everything turns every switch off; otherwise only the ones on the page change. */
+        $kept = collect($chosen)
+            ->except(['marketing_email', ...($request->unsubscribesAll() ? [] : array_diff(EmailPreferencesRequest::REMINDERS, $this->reminders($user)))])
+            ->all();
 
-        DB::transaction(function () use ($user, $subscriber, $chosen, $reminders, $request): void {
+        DB::transaction(function () use ($user, $subscriber, $chosen, $kept): void {
             if ($subscriber !== null) {
                 $subscriber->forceFill([
-                    'preferences' => $reminders,
+                    'preferences' => [...(array) ($subscriber->preferences ?? []), ...$kept],
                     'unsubscribed_at' => $chosen['marketing_email'] ? null : ($subscriber->unsubscribed_at ?? now()),
                     'confirmed_at' => $chosen['marketing_email'] ? ($subscriber->confirmed_at ?? now()) : $subscriber->confirmed_at,
                     'consented_at' => $chosen['marketing_email'] && ! $subscriber->isActive() ? now() : $subscriber->consented_at,
@@ -64,16 +67,10 @@ class UnsubscribeController
             }
 
             if ($user !== null) {
-                $stored = (array) ($user->notification_preferences ?? []);
-
-                if ($request->unsubscribesAll()) {
-                    $stored['occasions'] = false;
-                }
-
                 $user->forceFill([
                     'marketing_email' => $chosen['marketing_email'],
                     'marketing_consented_at' => $chosen['marketing_email'] ? ($user->marketing_email ? $user->marketing_consented_at : now()) : $user->marketing_consented_at,
-                    'notification_preferences' => [...$stored, ...$reminders],
+                    'notification_preferences' => [...(array) ($user->notification_preferences ?? []), ...$kept],
                 ])->save();
             }
         });
@@ -107,26 +104,14 @@ class UnsubscribeController
     }
 
     /**
-     * What the switches show now: the account's choices first, then the
-     * subscription's, then the defaults.
+     * The reminder switches on the page: favourites, refills and important
+     * days live on an account; a subscriber without one can only be
+     * reminded of a cart.
      *
-     * @return array{marketing_email: bool, marketing_frequency: string, back_in_stock: bool, price_drop: bool, refill: bool, abandoned_cart: bool}
+     * @return list<string>
      */
-    private function current(?User $user, ?NewsletterSubscriber $subscriber): array
+    private function reminders(?User $user): array
     {
-        $stored = [
-            ...self::DEFAULTS,
-            ...collect((array) ($subscriber?->preferences ?? []))->only(array_keys(self::DEFAULTS))->all(),
-            ...collect((array) ($user?->notification_preferences ?? []))->only(array_keys(self::DEFAULTS))->all(),
-        ];
-
-        return [
-            'marketing_email' => $user !== null ? (bool) $user->marketing_email : (bool) $subscriber?->isActive(),
-            'marketing_frequency' => in_array($stored['marketing_frequency'], EmailPreferencesRequest::FREQUENCIES, true) ? $stored['marketing_frequency'] : self::DEFAULTS['marketing_frequency'],
-            'back_in_stock' => (bool) $stored['back_in_stock'],
-            'price_drop' => (bool) $stored['price_drop'],
-            'refill' => (bool) $stored['refill'],
-            'abandoned_cart' => (bool) $stored['abandoned_cart'],
-        ];
+        return $user !== null ? array_values(EmailPreferencesRequest::REMINDERS) : ['abandoned_cart'];
     }
 }

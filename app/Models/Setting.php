@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * Key–value settings edited in the panel (season, announcement, mega
- * menu, popular searches, gift messages). Values are JSON; translatable
+ * menu, popular searches). Values are JSON; translatable
  * text inside a value is {"tr": …, "en": …}. Read through Setting::get(),
  * cached until the setting is saved.
  */

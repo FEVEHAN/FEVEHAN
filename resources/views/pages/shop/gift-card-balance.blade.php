@@ -47,7 +47,7 @@
         <h2 class="title-sm" id="gcb-form">{{ __('Kodu Girin') }}</h2>
         <x-field :label="__('Hediye Kartı Kodu')" name="code" id="gcb-code" :hint="__('E-postadaki 12 karakterli kod; tireler isteğe bağlı.')"><x-input id="gcb-code" name="code" :value="$code" autocomplete="off" required mono autocapitalize="characters" spellcheck="false" maxlength="14" /></x-field>
         <x-button variant="primary" type="submit" block>{{ __('Bakiyeyi Göster') }}</x-button>
-        <p class="text-xs text-secondary">{{ __('Güvenliğiniz için arka arkaya :count hatalı denemeden sonra sorgulama :minutes dakika durdurulur.', ['count' => \App\Http\Controllers\Shop\GiftCardController::MAX_ATTEMPTS, 'minutes' => \App\Http\Controllers\Shop\GiftCardController::LOCK_MINUTES]) }}</p>
+        <p class="text-xs text-secondary">{{ trans_choice('{1} Güvenliğiniz için arka arkaya :count hatalı denemeden sonra sorgulama :minutes dakika durdurulur.|[0,*] Güvenliğiniz için arka arkaya :count hatalı denemeden sonra sorgulama :minutes dakika durdurulur.', (int) (\App\Http\Controllers\Shop\GiftCardController::LOCK_MINUTES), ['count' => \App\Http\Controllers\Shop\GiftCardController::MAX_ATTEMPTS, 'minutes' => \App\Http\Controllers\Shop\GiftCardController::LOCK_MINUTES]) }}</p>
       </form>
     </div>
 @if ($card)

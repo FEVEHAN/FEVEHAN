@@ -81,7 +81,7 @@ class SendNewsletter implements ShouldQueue
             $figures = Newsletters::figures($newsletter);
             $taken = $figures['sent'] + $figures['queued'];
 
-            self::tell($newsletter, 'success', __('Bülten gönderildi'), $figures['skipped'] > 0
+            self::tell($newsletter, 'success', __('Bülten Gönderildi'), $figures['skipped'] > 0
                 ? __('“:subject” :count kişiye gidiyor, :skipped kişi atlandı.', ['subject' => $newsletter->subject, 'count' => $taken, 'skipped' => $figures['skipped']])
                 : __('“:subject” :count kişiye gidiyor.', ['subject' => $newsletter->subject, 'count' => $taken]));
         }
@@ -96,7 +96,7 @@ class SendNewsletter implements ShouldQueue
         }
 
         app(Newsletters::class)->stop($newsletter);
-        self::tell($newsletter, 'danger', __('Bülten gönderimi durdu'), __('Bir hata oldu. Bülteni açıp “Devam Et” ile kaldığı yerden sürdürün; kimseye iki kez gitmez.'));
+        self::tell($newsletter, 'danger', __('Bülten Gönderimi Durdu'), __('Bir hata oldu. Bülteni açıp “Devam Et” ile kaldığı yerden sürdürün; kimseye iki kez gitmez.'));
     }
 
     /** The bell of the person who sent it. */

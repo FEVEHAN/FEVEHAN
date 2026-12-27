@@ -25,15 +25,35 @@ class GiftWrappingPageTest extends ServicesPageTestCase
     #[Test]
     public function the_delivery_answer_names_the_seeded_season(): void
     {
+        $this->travelTo('2026-12-17 10:00:00');
+
         $this->get('/hediye-paketleme/')
             ->assertOk()
-            ->assertSee('Yılbaşı döneminde 22 Aralık’a kadar verilen siparişler yılbaşından önce teslim edilir.');
+            ->assertSee('Evet. Ödeme adımında hediye paketini seçince teslim gününü de belirlersiniz; paketi o güne göre kargoya veririz. Yılbaşı döneminde 22 Aralık’a kadar verilen siparişler yılbaşından önce teslim edilir.');
+    }
+
+    #[Test]
+    public function the_delivery_answer_leaves_the_season_out_once_its_last_order_day_is_over(): void
+    {
+        $this->travelTo('2026-12-23 10:00:00');
+
+        $this->get('/hediye-paketleme/')
+            ->assertOk()
+            ->assertSee('Evet. Ödeme adımında hediye paketini seçince teslim gününü de belirlersiniz; paketi o güne göre kargoya veririz.')
+            ->assertDontSee('22 Aralık')
+            ->assertDontSee('döneminde');
+
+        $this->get('/en/gift-wrapping/')
+            ->assertOk()
+            ->assertSee('Yes. At checkout, tick gift wrap and choose the delivery day; we ship the parcel to match it.')
+            ->assertDontSee('22 December');
     }
 
     #[Test]
     public function the_delivery_answer_follows_the_season_setting(): void
     {
         Setting::put('season', ['name' => ['tr' => 'Anneler Günü', 'en' => 'Mother’s Day'], 'last_order' => '2027-05-06']);
+        $this->travelTo('2027-04-20 10:00:00');
 
         $this->get('/hediye-paketleme/')
             ->assertOk()

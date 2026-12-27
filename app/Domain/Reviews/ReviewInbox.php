@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Review;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 /**
@@ -32,6 +33,24 @@ class ReviewInbox
     public static function windowDays(): int
     {
         return (int) config('shop.review_days', self::DEFAULT_WINDOW_DAYS);
+    }
+
+    /** The oldest delivery whose products still wait for a first review. */
+    public static function windowStart(): CarbonInterface
+    {
+        return now()->subDays(self::windowDays())->startOfDay();
+    }
+
+    /**
+     * Whether the order's products can still get a first review from the
+     * account: the same window the list uses, so the list, the order page
+     * and the form's own address agree (the e-mail's signed link has its
+     * own life, SignedLinks::REVIEW_DAYS). A review already written stays
+     * editable after it.
+     */
+    public static function isOpenFor(Order $order): bool
+    {
+        return $order->delivered_at !== null && $order->delivered_at->gte(self::windowStart());
     }
 
     /**
@@ -86,8 +105,8 @@ class ReviewInbox
 
     /**
      * The lines of one order the customer can still review (the review
-     * page: every product of a delivered order, reviewed or not, so a
-     * review can be edited).
+     * page: every product of a delivered order they kept, and one already
+     * reviewed, so its review can be edited).
      *
      * @return Collection<int, OrderItem>
      */
@@ -95,7 +114,8 @@ class ReviewInbox
     {
         return $order->items
             ->filter(fn (OrderItem $item): bool => $item->product !== null
-                && $item->product->type !== ProductType::GiftCard)
+                && $item->product->type !== ProductType::GiftCard
+                && ($item->returned_quantity < $item->quantity || $order->reviews->contains('product_id', $item->product_id)))
             ->unique('product_id')
             ->values();
     }
@@ -113,7 +133,7 @@ class ReviewInbox
             ->whereHas('order', fn ($query) => $query
                 ->where('user_id', $user->getKey())
                 ->whereIn('status', [OrderStatus::Delivered, OrderStatus::PartiallyReturned])
-                ->where('delivered_at', '>=', now()->subDays(self::windowDays())->startOfDay()))
+                ->where('delivered_at', '>=', self::windowStart()))
             ->whereHas('product', fn ($query) => $query->where('type', '!=', ProductType::GiftCard))
             ->whereNotIn('product_id', $reviewed)
             ->whereColumn('returned_quantity', '<', 'quantity')

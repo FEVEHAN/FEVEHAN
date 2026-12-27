@@ -11,6 +11,7 @@ use App\Mail\ReturnArrived;
 use App\Mail\ReturnLabel;
 use App\Mail\ReturnReceived;
 use App\Mail\ReturnRejected;
+use App\Models\GiftReceipt;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\ReturnRequest;
@@ -111,6 +112,16 @@ class ReturnMailsTest extends MailTestCase
         $this->assertBothLanguages(fn (): ReturnLabel => new ReturnLabel($this->returnRequest('IAD-2026-000044')));
     }
 
+    public function test_a_renewed_code_does_not_say_the_return_was_just_approved(): void
+    {
+        $return = $this->newReturn('IAD-2026-000047', 'yesil-incir', '100 ml', ['return_code' => 'YK-47 118 220', 'return_code_expires_at' => '2026-12-23']);
+
+        (new ReturnLabel($return, renewed: true))
+            ->assertSeeInHtml('İadeniz için yeni kodunuz hazır.')
+            ->assertSeeInHtml('YK-47 118 220')
+            ->assertDontSeeInHtml('İade talebinizi onayladık.');
+    }
+
     public function test_exchange_shipped_matches_the_design_system(): void
     {
         $return = $this->exchange(['status' => ReturnStatus::Exchanged, 'tracking_number' => '123456789055']);
@@ -159,6 +170,36 @@ class ReturnMailsTest extends MailTestCase
         $this->assertStringContainsString('bedelini hediye kartı bakiyenize ekledik.', $html);
         $this->assertStringContainsString('Hediye Kartı Bakiyesi', $html);
         $this->assertStringNotContainsString('ekstrenize', $html);
+    }
+
+    public function test_refund_of_an_order_given_back_before_names_no_amount(): void
+    {
+        $this->returnRequest('IAD-2026-000045')->update(['status' => ReturnStatus::Refunded, 'refund_amount' => 0, 'gift_card_amount' => 0]);
+        $mail = new Refund($this->returnRequest('IAD-2026-000045'));
+
+        $this->assertSame('Ürününüz bize ulaştı, iadeniz tamamlandı.', $mail->preheader());
+        $mail->assertSeeInHtml('Siparişin tutarı daha önce iade edildi; bu iade için ayrıca ödeme yapılmaz.')
+            ->assertDontSeeInHtml(money(0))
+            ->assertDontSeeInHtml('ekstrenize');
+    }
+
+    public function test_the_gifts_recipient_reads_no_price_and_no_order_number(): void
+    {
+        $receipt = GiftReceipt::factory()->for($this->order())->create();
+        $this->returnRequest('IAD-2026-000045')->update([
+            'gift_receipt_id' => $receipt->id, 'contact_name' => 'Deniz Aksoy', 'contact_email' => 'deniz@example.com',
+            'refund_to' => 'store_credit', 'refund_amount' => 134100, 'status' => ReturnStatus::Refunded,
+        ]);
+        $return = $this->returnRequest('IAD-2026-000045');
+
+        foreach ([new ReturnReceived($return), new ReturnArrived($return), new Refund($return)] as $mail) {
+            $mail->assertTo('deniz@example.com')
+                ->assertSeeInHtml('IAD-2026-000045')
+                ->assertDontSeeInHtml(money(134100))
+                ->assertDontSeeInHtml('ORD-2026-000287');
+        }
+
+        (new Refund($return))->assertSeeInHtml('Bedelini hediye kartı olarak bu adrese ayrı bir e-postayla gönderiyoruz.');
     }
 
     public function test_return_rejected_matches_the_design_system(): void

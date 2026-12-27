@@ -2,7 +2,11 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
+use App\Domain\Content\EditorText;
+use App\Filament\Support\CleansFormData;
+use App\Filament\Support\ContentFields;
 use App\Filament\Support\Fields;
+use App\Filament\Support\RichText;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Subscription;
@@ -11,11 +15,38 @@ use Illuminate\Validation\ValidationException;
 /**
  * What the product form does around the save: the page sections
  * ("details") tidied per language, the note pyramid written to the pivot,
- * one default size, and the checks the fields alone cannot make.
+ * one default size, and the checks the fields alone cannot make. What the
+ * form sends empty is stored as nothing (null), as a translatable value is
+ * (CleansFormData): the rooms, the occasions, the video and a size's burn
+ * time, so a product saved untouched is the row it was.
  */
 final class ProductFormData
 {
     public const TIERS = ['top', 'heart', 'base'];
+
+    /**
+     * The texts as the editors show them: a summary or description written
+     * as plain text in paragraphs, the care lines as one list.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public static function fill(array $data): array
+    {
+        foreach (['summary', 'description'] as $text) {
+            foreach ((array) ($data[$text] ?? []) as $locale => $value) {
+                $data[$text][$locale] = EditorText::html(is_string($value) ? $value : null);
+            }
+        }
+
+        foreach ((array) ($data['details'] ?? []) as $locale => $section) {
+            if (is_array($section)) {
+                $data['details'][$locale]['care'] = EditorText::fromLines($section['care'] ?? [], bullets: true);
+            }
+        }
+
+        return $data;
+    }
 
     /**
      * @param  array<string, mixed>  $data  the dehydrated state
@@ -33,8 +64,40 @@ final class ProductFormData
             self::assertRemovableVariants($product, $raw);
         }
 
+        foreach (['summary', 'description'] as $text) {
+            if (array_key_exists($text, $data)) {
+                $data[$text] = RichText::cleanTranslations(is_array($data[$text]) ? $data[$text] : null);
+            }
+        }
+
         if (array_key_exists('details', $data)) {
             $data['details'] = self::details(is_array($data['details']) ? $data['details'] : null);
+        }
+
+        foreach (['rooms', 'occasions'] as $list) {
+            if (array_key_exists($list, $data)) {
+                $data[$list] = array_values(array_filter((array) $data[$list], 'filled')) ?: null;
+            }
+        }
+
+        if (array_key_exists('video', $data)) {
+            $data['video'] = array_filter((array) $data['video'], 'filled') === [] ? null : $data['video'];
+        }
+
+        return $data;
+    }
+
+    /**
+     * A size as the form sends it: a burn time written in no language is
+     * nothing.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public static function variant(array $data): array
+    {
+        if (array_key_exists('burn_time', $data)) {
+            $data['burn_time'] = CleansFormData::compactTranslations($data['burn_time']);
         }
 
         return $data;
@@ -76,10 +139,7 @@ final class ProductFormData
                 fn (array $row): bool => $row['label'] !== '' && $row['value'] !== '',
             ));
 
-            $section['care'] = array_values(array_filter(
-                array_map(fn (mixed $line): string => trim((string) $line), (array) ($section['care'] ?? [])),
-                fn (string $line): bool => $line !== '',
-            ));
+            $section['care'] = ContentFields::cleanLines($section['care'] ?? null, "details.{$locale}.care", 300);
 
             $section['notes'] = array_values(array_filter(
                 array_map(fn (mixed $row): array => [
@@ -90,7 +150,7 @@ final class ProductFormData
                 fn (array $row): bool => in_array($row['tier'], self::TIERS, true) && $row['value'] !== '',
             ));
 
-            foreach (['warning', 'allergens', 'allergens_note', 'rooms_text', 'safety'] as $key) {
+            foreach (['warning', 'allergens', 'allergens_note', 'rooms_text', 'restock', 'safety'] as $key) {
                 $value = trim((string) self::scalar($section[$key] ?? ''));
                 $section[$key] = $value !== '' ? $value : null;
             }

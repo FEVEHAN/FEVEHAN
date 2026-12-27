@@ -204,6 +204,20 @@ class AddressesPageTest extends AccountMemberTestCase
     }
 
     #[Test]
+    public function a_box_unticked_in_a_refused_form_stays_unticked(): void
+    {
+        $customer = $this->stranger();
+        $form = $this->validAddress(['first_name' => '']);
+
+        $html = $this->actingAs($customer)->from(route('address-form'))->followingRedirects()
+            ->post(route('addresses.store'), $form)->assertOk()->getContent();
+
+        $this->assertDoesNotMatchRegularExpression('/<input[^>]*name="is_default"[^>]* checked/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<input[^>]*name="is_billing"[^>]* checked/', $html);
+        $this->assertMatchesRegularExpression('/<input[^>]*name="is_default"[^>]* checked/', $this->get(route('address-form'))->getContent());
+    }
+
+    #[Test]
     public function an_address_is_changed(): void
     {
         $work = $this->elif->addresses()->where('title', 'İş')->firstOrFail();

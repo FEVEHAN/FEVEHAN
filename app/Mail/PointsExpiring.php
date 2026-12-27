@@ -23,7 +23,7 @@ class PointsExpiring extends ShopMailable
 
     public function subjectLine(): string
     {
-        return __(':count Puanınızın Süresi Doluyor', ['count' => number_text($this->points)]);
+        return trans_choice(':count Puanınızın Süresi Doluyor', $this->points, ['count' => number_text($this->points)]);
     }
 
     public function preheader(): string

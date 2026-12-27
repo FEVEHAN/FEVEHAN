@@ -27,7 +27,7 @@
         'label' => $sizeName($item),
         'meta' => collect([isset($sizeNames[$item->size_code ?? '']) ? $item->name : null, $item->burn_time])->filter()->implode(' · ') ?: null,
         'state' => $item->is_sold_out ? 'unavailable' : null,
-        'variant' => ['price' => money((int) $item->price), 'left' => money(max(0, $freeShipping - (int) $item->price))],
+        'variant' => array_filter(['price' => money((int) $item->price), 'left' => money(max(0, $freeShipping - (int) $item->price)), 'approx' => money_approx((int) $item->price)], fn (?string $text): bool => $text !== null),
     ])->all();
     $checked = max(0, (int) $variants->search(fn ($item): bool => $item->is($variant)));
     $notes = $product->notes->isNotEmpty()
@@ -51,7 +51,7 @@
 @if ($variants->count() > 1)
         <x-options name="size" prefix="qv-size" :legend="__('Boyut')" :legend-value="$sizeName($variant)" :items="$sizeItems" :values="$variants->map(fn ($item) => $item->size_code ?? $item->sku)->all()" :checked="$checked" />
 @endif
-        <div class="buy-box__actions"><x-button variant="primary" type="submit" block icon-start="bag">{{ $state === ProductState::Preorder ? __('Ön Sipariş Ver') : __('Sepete Ekle') }}</x-button><x-stock-alert-link :product="$product" :size="false" class="button--primary button--block buy-box__notify" /></div>
+        <div class="buy-box__actions"><x-button variant="primary" type="submit" block icon-start="bag">{{ $state === ProductState::Preorder ? __('Ön Sipariş Ver') : __('Sepete Ekle') }}</x-button>@if ($variants->count() > 1)<x-stock-alert-link :product="$product" :size="false" href="#stock-alert" class="button--primary button--block buy-box__notify" />@endif</div>
       </form>
       <x-product.delivery-promise :product="$product" :price="$price" :kind="$state === ProductState::Preorder ? 'preorder' : 'default'" :ships-at="$product->available_at" short />
 @elseif (in_array($state, [ProductState::SoldOut, ProductState::Upcoming], true))

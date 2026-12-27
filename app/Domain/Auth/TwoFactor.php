@@ -143,7 +143,7 @@ final class TwoFactor
         return count($user->getAppAuthenticationRecoveryCodes() ?? []);
     }
 
-    /** The customer whose password was right and who owes the second step. */
+    /** The customer who passed the first step (password, e-mailed code, new password) and owes the second. */
     public function hold(Session $session, User $user, bool $remember): void
     {
         $session->put(self::PENDING, ['id' => $user->getKey(), 'remember' => $remember, 'until' => now()->addMinutes(10)->getTimestamp()]);

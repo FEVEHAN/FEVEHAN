@@ -16,7 +16,6 @@
     $promo ??= $mega['promo'];
 
     $categories = $storefront->categories();
-    $season = $storefront->season();
     $picks = array_filter([
         [__('Yeni Gelenler'), $storefront->listingUrl('newest')],
         [__('Çok Satanlar'), $storefront->listingUrl('best_selling')],
@@ -49,12 +48,12 @@
 @php($showcase = $mid.'-'.$storefront->categoryKey($category))
           <section class="mega__showcase" id="{{ $showcase }}" aria-labelledby="{{ $showcase }}-title"{{ $loop->first ? '' : ' hidden' }}>
             <div class="mega__showcase-head">
-              <h2 class="mega__title" id="{{ $showcase }}-title">{{ __(':name: Çok Satanlar', ['name' => $category->name]) }}</h2>
-              <a class="link-arrow" href="{{ route('collection', $category) }}">{{ __(':count Ürünün Tümünü Gör', ['count' => number_text($storefront->productCount($category))]) }}<x-icon name="arrow-right" size="sm" /></a>
+              <h2 class="mega__title" id="{{ $showcase }}-title">{{ $storefront->showcaseTitle($category) }}</h2>
+              <a class="link-arrow" href="{{ route('collection', $category) }}">{{ trans_choice('{1} :count Ürünün Tümünü Gör|[0,*] :count Ürünün Tümünü Gör', (int) ($storefront->productCount($category)), ['count' => number_text($storefront->productCount($category))]) }}<x-icon name="arrow-right" size="sm" /></a>
             </div>
             <ul class="mega__products" role="list">
 @foreach ($storefront->bestSellers($category) as $product)
-              <li><a class="mega-product" href="{{ $product->url }}"><x-media :image="\App\View\Storefront::cover($product)" :shape="$product->shape" :tone="$product->tone" ratio="1x1" place="thumb-80" /><span class="mega-product__name">{{ $product->name }}</span><span class="mega-product__price">{{ money($product->price) }}</span></a></li>
+              <li><a class="mega-product" href="{{ $product->url }}"><x-media :image="\App\View\Storefront::cover($product)" :shape="$product->shape" :tone="$product->tone" ratio="1x1" place="thumb-80" /><span class="mega-product__name">{{ $product->name }}</span><span class="mega-product__price">{{ price_text($product->price) }}</span></a></li>
 @endforeach
             </ul>
           </section>
@@ -70,7 +69,7 @@
           <h2 class="mega__title">{{ __('Kategoriler') }}</h2>
           <ul class="mega__categories" role="list">
 @foreach ($categories as $category)
-            <li><a class="mega-category" href="{{ route('collection', $category) }}"><x-media :shape="$category->shape" :tone="$category->tone" ratio="4x5" /><span class="mega-category__name">{{ $category->name }}</span>@if ($counts)<span class="mega-category__meta">{{ __(':count ürün', ['count' => number_text($storefront->productCount($category))]) }}</span>@endif</a></li>
+            <li><a class="mega-category" href="{{ route('collection', $category) }}"><x-media :shape="$category->shape" :tone="$category->tone" ratio="4x5" /><span class="mega-category__name">{{ $category->name }}</span>@if ($counts)<span class="mega-category__meta">{{ trans_choice('{1} :count ürün|[0,*] :count ürün', $storefront->productCount($category), ['count' => number_text($storefront->productCount($category))]) }}</span>@endif</a></li>
 @endforeach
           </ul>
         </div>

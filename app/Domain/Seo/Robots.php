@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 /**
  * robots.txt (decisions 0025, 0044): search and AI crawlers are welcome;
  * personal pages and flow steps are kept out in both languages; the
- * sitemap index is named. The same text as design-system/robots.txt
+ * sitemap of each language that is on is named. The same text as design-system/robots.txt
  * (tools/build.py › mirrors(), routes.py › disallow()), read from the
  * registered routes.
  */
@@ -24,7 +24,8 @@ final class Robots
             $lines[] = 'Disallow: '.$path;
         }
 
-        $sitemaps = ['Sitemap: '.shop_url('sitemap.xml'), ...array_map(fn (string $locale): string => 'Sitemap: '.shop_url("sitemap-{$locale}.xml"), Locales::all())];
+        /* Each language's own sitemap: /sitemap.xml, /en/sitemap.xml. */
+        $sitemaps = array_map(fn (string $locale): string => 'Sitemap: '.shop_url(Sitemap::indexPath($locale)), Locales::all());
 
         return implode("\n", [...$lines, '', ...$sitemaps, '']);
     }

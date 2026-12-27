@@ -4,6 +4,7 @@ namespace App\Domain\Subscriptions;
 
 use App\Enums\SubscriptionStatus;
 use App\Events\SubscriptionCancelled;
+use App\Models\OrderItem;
 use App\Models\Subscription;
 use Carbon\CarbonImmutable;
 use Illuminate\Validation\ValidationException;
@@ -35,6 +36,20 @@ class SubscriptionManager
         'moving' => 'Taşınıyorum',
         'other' => 'Diğer',
     ];
+
+    /** Kept as the reason when the order that opened the subscription was cancelled. */
+    public const FIRST_ORDER_CANCELLED = 'first_order_cancelled';
+
+    /** Why it was cancelled, as the panel shows it: the reason's name, or the team's own words. */
+    public static function cancelReasonText(?string $reason): ?string
+    {
+        return match (true) {
+            $reason === null => null,
+            $reason === self::FIRST_ORDER_CANCELLED => __('İlk siparişi iptal edildi'),
+            isset(self::CANCEL_REASONS[$reason]) => __(self::CANCEL_REASONS[$reason]),
+            default => $reason,
+        };
+    }
 
     /** The delivery after next: the next one is skipped, the cycle goes on. */
     public function skip(Subscription $subscription): CarbonImmutable
@@ -140,6 +155,23 @@ class SubscriptionManager
         ])->save();
 
         SubscriptionCancelled::dispatch($subscription);
+    }
+
+    /**
+     * The first order of a subscription was cancelled before it left: the
+     * subscription it opened ends with it, so nothing is charged later. A
+     * renewal order cancels its own delivery only.
+     */
+    public function cancelStartedBy(OrderItem $item): void
+    {
+        $subscription = Subscription::query()
+            ->where('first_order_item_id', $item->getKey())
+            ->where('status', '!=', SubscriptionStatus::Cancelled)
+            ->first();
+
+        if ($subscription !== null) {
+            $this->cancel($subscription, self::FIRST_ORDER_CANCELLED);
+        }
     }
 
     public function nextDelivery(Subscription $subscription): CarbonImmutable

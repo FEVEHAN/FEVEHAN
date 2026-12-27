@@ -6,6 +6,7 @@ use App\Filament\Support\ContentFields;
 use App\Filament\Support\Fields;
 use App\Filament\Support\RichText;
 use App\Models\Page;
+use App\Support\Localization\Locales;
 use Carbon\CarbonImmutable;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -50,7 +51,7 @@ class PageForm
                 Section::make(__('Metin'))
                     ->description(__('Başlıklar, listeler, tablolar ve bağlantılar. Kaydederken temizlenir; betik, stil ve dış içerik kalkar, başlıklara çapa verilir.'))
                     ->schema(Fields::localeSections(fn (string $locale): array => [
-                        ContentFields::body("body.{$locale}")->required($locale === 'tr'),
+                        ContentFields::body("body.{$locale}", fn (?Model $record): bool => $locale === 'tr' && self::hasText($record)),
                     ]))
                     ->columnSpanFull(),
                 Section::make(__('Sürüm'))
@@ -59,7 +60,7 @@ class PageForm
                     ->schema([
                         TextInput::make('version')
                             ->label(__('Sürüm'))
-                            ->required()
+                            ->required(fn (?Model $record): bool => self::hasText($record))
                             ->default('1.0')
                             ->maxLength(20)
                             ->regex('/^\d+(\.\d+)*$/')
@@ -78,6 +79,15 @@ class PageForm
     }
 
     /**
+     * The KVKK application page is a form: it has a title and an introduction
+     * but no text and no version, so neither is asked for when it is saved.
+     */
+    private static function hasText(?Model $record): bool
+    {
+        return $record?->getAttribute('key') !== 'kvkk-request';
+    }
+
+    /**
      * Storefront routes a page text can belong to (Turkish route names of
      * the content controllers), without those that already have one: the
      * legal texts' routes for the policies, the others for the pages (not the
@@ -87,7 +97,8 @@ class PageForm
      */
     public static function keyOptions(?Model $record = null, ?bool $legal = null): array
     {
-        $taken = Page::query()->pluck('key')->all();
+        // A trashed page keeps its key (the unique rule counts it): restore it instead.
+        $taken = Page::withTrashed()->pluck('key')->all();
         $options = [];
 
         foreach (Route::getRoutes()->getRoutes() as $route) {
@@ -147,10 +158,7 @@ class PageForm
         }
 
         $effective = filled($data['effective_at'] ?? null) ? CarbonImmutable::parse($data['effective_at']) : null;
-        $dates = $effective !== null ? [
-            'tr' => $effective->locale('tr')->translatedFormat('j F Y'),
-            'en' => $effective->locale('en')->translatedFormat('j F Y'),
-        ] : null;
+        $dates = $effective !== null ? Locales::each(fn (string $locale): string => date_text($effective, 'long', $locale)) : null;
 
         if ($dates !== null && ContentFields::blank($data['updated_label'] ?? null)) {
             $data['updated_label'] = $dates;
@@ -169,8 +177,8 @@ class PageForm
 
             $history[] = array_filter([
                 'version' => $version,
-                'date' => $dates ?? ['tr' => now()->locale('tr')->translatedFormat('j F Y'), 'en' => now()->locale('en')->translatedFormat('j F Y')],
-                'note' => $note ?? ['tr' => $page === null ? __('İlk yayın') : __('Güncellendi')],
+                'date' => $dates ?? Locales::each(fn (string $locale): string => date_text(now(), 'long', $locale)),
+                'note' => $note ?? Locales::each(fn (string $locale): string => $page === null ? __('İlk yayın', [], $locale) : __('Güncellendi', [], $locale)),
             ]);
 
             $data['history'] = $history;

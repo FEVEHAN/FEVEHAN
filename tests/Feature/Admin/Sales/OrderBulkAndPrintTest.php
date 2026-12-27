@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin\Sales;
 
+use App\Domain\Returns\OrderCancellation;
 use App\Enums\OrderStatus;
 use App\Enums\UserRole;
 use App\Filament\Resources\Orders\Pages\ListOrders;
@@ -56,6 +57,20 @@ class OrderBulkAndPrintTest extends TestCase
         $this->assertNotSame(OrderStatus::Shipped, $without->refresh()->status);
     }
 
+    public function test_a_bulk_ship_leaves_an_order_the_customer_wants_cancelled(): void
+    {
+        $this->actingAsAdmin();
+        $order = Order::factory()->has(OrderItem::factory(), 'items')->create();
+        app(OrderCancellation::class)->cancel($order, [$order->items()->sole()->id => 1], 'changed_mind');
+
+        Livewire::test(ListOrders::class)
+            ->callTableBulkAction('bulkShip', [$order], data: ['carrier' => 'aras', 'tracking' => $order->number.' ar123456'])
+            ->assertNotified('0 Sipariş Güncellendi, 1 Sipariş Atlandı');
+
+        $this->assertSame(OrderStatus::Processing, $order->refresh()->status);
+        $this->assertNotNull($order->cancellationRequest());
+    }
+
     public function test_a_long_bulk_move_goes_to_the_queue(): void
     {
         Bus::fake();
@@ -78,7 +93,7 @@ class OrderBulkAndPrintTest extends TestCase
         $this->actingAsAdmin();
         $notice = RunBulkOrders::notification(['done' => 245, 'skipped' => ['ORD-2026-000001' => 'Bu sipariş iptal edilemez.']])->toArray();
 
-        $this->assertSame('245 sipariş güncellendi, 1 sipariş atlandı.', $notice['title']);
+        $this->assertSame('245 Sipariş Güncellendi, 1 Sipariş Atlandı', $notice['title']);
         $this->assertStringContainsString('ORD-2026-000001: Bu sipariş iptal edilemez.', $notice['body']);
         $this->assertNotNull($order);
     }

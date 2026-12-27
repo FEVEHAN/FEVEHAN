@@ -111,7 +111,7 @@ class EventTicketsTable
                     ->icon(Heroicon::OutlinedXCircle)
                     ->color('danger')
                     ->requiresConfirmation()
-                    ->modalDescription(__('Bilet geçersiz olur; ücret iadesi sipariş sayfasından yapılır.'))
+                    ->modalDescription(__('Yalnız bu bilet geçersiz olur: para iade edilmez, koltuk satışa dönmez. Ücreti de iade edecekseniz siparişin sayfasındaki “Siparişten Ürün Çıkar” eylemini kullanın.'))
                     ->visible(fn (EventTicket $record): bool => $record->cancelled_at === null && EventTicketResource::allows('cancel'))
                     ->authorize(fn (): bool => EventTicketResource::allows('cancel'))
                     ->action(function (EventTicket $record): void {

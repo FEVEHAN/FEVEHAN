@@ -21,9 +21,12 @@ use App\Filament\Resources\CorporatePages\Pages\EditCorporatePage;
 use App\Filament\Resources\Pages\Pages\EditSitePage;
 use App\Filament\Resources\ServicePages\Pages\EditServicePage;
 use App\Models\BlogCategory;
+use App\Models\Category;
 use App\Models\City;
+use App\Models\Page;
 use App\Models\Product;
 use App\Models\Setting;
+use App\View\Storefront;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -146,6 +149,50 @@ class SettingsPagesTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertFalse(Setting::get('announcement'), json_encode(Setting::query()->where('key', 'announcement')->value('value')));
+    }
+
+    public function test_the_store_page_keeps_the_showcase_picked_for_a_category_in_its_order(): void
+    {
+        $this->actingAsAdmin();
+        $category = Category::factory()->create(['name' => ['tr' => 'Tütsü', 'en' => 'Incense'], 'slug' => ['tr' => 'tutsu', 'en' => 'incense'], 'parent_id' => null]);
+        $first = Product::factory()->for($category)->create(['slug' => ['tr' => 'sedir-tutsusu', 'en' => 'cedar-incense'], 'status' => 'active', 'availability' => 'available', 'published_at' => now()->subDay()]);
+        $second = Product::factory()->for($category)->create(['slug' => ['tr' => 'amber-tutsusu', 'en' => 'amber-incense'], 'status' => 'active', 'availability' => 'available', 'published_at' => now()->subDay()]);
+        Product::factory()->for($category)->create(['slug' => ['tr' => 'taslak-tutsu', 'en' => 'draft-incense'], 'status' => 'draft']);
+        Setting::put('mega', ['layout' => 'products', 'counts' => false, 'promo' => true, 'products' => ['tutsu' => ['taslak-tutsu', 'hic-olmamis-tutsu']]]);
+
+        Livewire::test(SettingsStore::class)
+            ->assertFormSet(['mega.products.tutsu' => []])
+            ->assertSee('Tütsü Vitrini')
+            ->fillForm(['mega.products.tutsu' => ['amber-tutsusu', 'sedir-tutsusu']])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(['amber-tutsusu', 'sedir-tutsusu', 'taslak-tutsu'], Setting::get('mega')['products']['tutsu']);
+        $this->assertFalse(Setting::get('mega')['counts']);
+
+        app()->forgetScopedInstances();
+        $this->assertSame([$second->id, $first->id], app(Storefront::class)->bestSellers($category->fresh())->modelKeys());
+    }
+
+    public function test_the_season_days_keep_their_order_and_a_passed_last_order_day_is_pointed_out(): void
+    {
+        $this->actingAsAdmin();
+        $this->travelTo('2026-12-25 10:00:00');
+        Setting::put('season', ['name' => ['tr' => 'Yılbaşı', 'en' => 'New Year'], 'last_order' => '2026-12-22', 'day' => '2026-12-31']);
+
+        Livewire::test(SettingsStore::class)
+            ->assertSee('Son sipariş günü geçti')
+            ->fillForm(['season.last_order' => '2027-02-10', 'season.day' => '2027-02-09', 'season.label_last' => '2027-02-11'])
+            ->assertDontSee('Son sipariş günü geçti')
+            ->call('save')
+            ->assertHasFormErrors(['season.day', 'season.label_last'])
+            ->fillForm(['season.day' => '2027-02-14', 'season.label_last' => '2027-02-08'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('2027-02-10', Setting::get('season')['last_order']);
+        $this->assertSame('2027-02-14', Setting::get('season')['day']);
+        $this->assertSame('2027-02-08', Setting::get('season')['label_last']);
     }
 
     public function test_shipping_amounts_are_stored_in_kurus_and_override_the_config(): void
@@ -370,6 +417,66 @@ class SettingsPagesTest extends TestCase
         $this->assertSame('3.5', (string) config('payments.installments.4'));
     }
 
+    public function test_a_second_press_picture_with_the_same_name_does_not_replace_the_first(): void
+    {
+        $this->actingAsAdmin();
+        Storage::fake('public');
+        Storage::disk('public')->put('press/photo.jpg', 'first');
+        $press = Page::factory()->create(['key' => 'press']);
+
+        $component = Livewire::test(EditCorporatePage::class, ['record' => $press->getRouteKey()]);
+        $set = array_key_first($component->get('data.settings.press_sets'));
+        $component->set("data.settings.press_sets.{$set}.files", [UploadedFile::fake()->image('photo.jpg')])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('first', Storage::disk('public')->get('press/photo.jpg'));
+        Storage::disk('public')->assertExists('press/photo-2.jpg');
+    }
+
+    public function test_an_uploaded_logo_is_still_there_when_the_brand_page_is_saved_again(): void
+    {
+        $this->actingAsAdmin();
+        Storage::fake('public');
+        Storage::disk('public')->put('brand/logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
+        Setting::put(ShopSettings::IDENTITY, ['brand' => 'FEVEHAN', 'logo' => ['src' => 'https://eski-adres.test/storage/brand/logo.svg', 'width' => 120, 'height' => 32]]);
+        ShopSettings::forget();
+        ShopSettings::apply();
+
+        Livewire::test(SettingsBrand::class)->call('save')->assertHasNoFormErrors();
+
+        $this->assertStringEndsWith('/storage/brand/logo.svg', Setting::get(ShopSettings::IDENTITY)['logo']['src']);
+    }
+
+    public function test_the_logo_can_be_removed_again(): void
+    {
+        $this->actingAsAdmin();
+        Storage::fake('public');
+        Storage::disk('public')->put('brand/logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
+        $url = 'https://eski-adres.test/storage/brand/logo.svg';
+        Setting::put(ShopSettings::IDENTITY, ['brand' => 'FEVEHAN', 'logo' => ['src' => $url, 'inverse' => $url, 'width' => 120, 'height' => 32]]);
+        ShopSettings::forget();
+        ShopSettings::apply();
+
+        Livewire::test(SettingsBrand::class)
+            ->set('data.identity.logo.src', [])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertArrayNotHasKey('logo', Setting::get(ShopSettings::IDENTITY));
+    }
+
+    public function test_an_extra_logo_without_the_main_one_is_refused_instead_of_being_dropped(): void
+    {
+        $this->actingAsAdmin();
+        Storage::fake('public');
+
+        Livewire::test(SettingsBrand::class)
+            ->fillForm(['identity' => ['logo' => ['email' => UploadedFile::fake()->image('e-posta.png')]]])
+            ->call('save')
+            ->assertHasFormErrors(['identity.logo.src' => 'required']);
+    }
+
     public function test_the_brand_page_changes_the_name_currencies_and_phone_countries(): void
     {
         $this->actingAsAdmin();
@@ -378,7 +485,7 @@ class SettingsPagesTest extends TestCase
             ->fillForm([
                 'identity' => ['brand' => 'FEVEHAN', 'logo' => ['width' => null, 'height' => null]],
                 'regional' => [
-                    'currencies' => [['code' => 'TRY', 'label' => 'TL · ₺', 'name' => 'Türk lirası', 'active' => true], ['code' => 'GBP', 'label' => 'GBP · £', 'name' => 'Sterlin', 'active' => true]],
+                    'currencies' => [['code' => 'TRY', 'label' => 'TL · ₺', 'name' => 'Türk lirası', 'active' => true], ['code' => 'GBP', 'label' => 'GBP · £', 'name' => 'Sterlin', 'rate' => 68.4, 'active' => true]],
                     'phone_countries' => [['country' => 'TR', 'dial' => '+90']],
                     'phone_countries_more' => [['country' => 'DE', 'dial' => '+49']],
                 ],

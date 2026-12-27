@@ -21,6 +21,8 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Field;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
@@ -96,6 +98,11 @@ class BlogCategoryResource extends Resource
                     ContentFields::icon(),
                     TextInput::make('sort')->label(__('Sıralama'))->integer()->minValue(0)->maxValue(65535)->default(0),
                     Fields::translatableTextarea('description', __('Açıklama'), 300, 2),
+                    Fields::translatable('lead', __('Giriş Cümlesi'), fn (string $path): Field => Textarea::make($path)
+                        ->rows(2)
+                        ->maxLength(300)
+                        ->autosize()
+                        ->helperText($path === 'lead.tr' ? __('Konu sayfasının başlığı altında görünür; boşsa açıklama kullanılır.') : null)),
                 ]),
             Fields::seo()->columnSpanFull(),
         ]);
@@ -133,7 +140,7 @@ class BlogCategoryResource extends Resource
                 TextColumn::make('posts_count')->label(__('Yazı'))->numeric()->alignEnd(),
             ])
             ->filters([
-                Filter::make('has_posts')->label(__('Yazısı olanlar'))->toggle()->query(fn (Builder $query): Builder => $query->has('posts')),
+                Filter::make('has_posts')->label(__('Yazısı Olanlar'))->toggle()->query(fn (Builder $query): Builder => $query->has('posts')),
             ])
             ->recordActions([
                 ViewAction::make(),

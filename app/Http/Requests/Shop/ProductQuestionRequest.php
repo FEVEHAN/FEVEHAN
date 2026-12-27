@@ -58,7 +58,7 @@ class ProductQuestionRequest extends FormRequest
             'question.required' => __('Sorunuzu yazın.'),
             'question.min' => __('Sorunuz en az :min karakter olmalı.'),
             'question.max' => __('Sorunuz en fazla :max karakter olabilir.'),
-            'name.required' => __('Adınızı yazın.'),
+            'name.required' => __ctx('full_name', 'Adınızı yazın.'),
             'name.max' => __('Adınız en fazla :max karakter olabilir.'),
             'email.required' => __('E-posta adresinizi kontrol edin. Örnek: ad@fevehan.com'),
             'email.email' => __('E-posta adresinizi kontrol edin. Örnek: ad@fevehan.com'),

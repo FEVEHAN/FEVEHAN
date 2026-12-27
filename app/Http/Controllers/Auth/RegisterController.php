@@ -56,7 +56,7 @@ class RegisterController
         SignInRecorder::method('register');
         Auth::login($user);
 
-        return redirect()->route('account', status: 303)->with('status', __('Hesabınız açıldı. :email adresine doğrulama bağlantısı gönderdik; bağlantı :hours saat geçerlidir.', [
+        return redirect()->route('account', status: 303)->with('status', trans_choice('{1} Hesabınız açıldı. :email adresine doğrulama bağlantısı gönderdik; bağlantı :hours saat geçerlidir.|[0,*] Hesabınız açıldı. :email adresine doğrulama bağlantısı gönderdik; bağlantı :hours saat geçerlidir.', (int) (AuthLinks::VERIFY_HOURS), [
             'email' => $user->email,
             'hours' => AuthLinks::VERIFY_HOURS,
         ]));

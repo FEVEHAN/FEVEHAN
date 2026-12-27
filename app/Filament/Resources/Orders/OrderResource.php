@@ -123,6 +123,7 @@ class OrderResource extends Resource
             'deliver' => PanelRoles::STAFF,
             'sendPaymentLink' => PanelRoles::STAFF,
             'issueInvoice' => PanelRoles::STAFF,
+            'revealIdentity' => PanelRoles::STAFF,
             'updateOrder' => PanelRoles::STAFF,
             'cancel' => PanelRoles::ADMIN,
             'export' => PanelRoles::ADMIN,

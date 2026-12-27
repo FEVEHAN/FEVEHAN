@@ -74,8 +74,8 @@ class SubscriptionsTable
                 Filter::make('next_delivery_at')
                     ->label(__('Sonraki Teslimat'))
                     ->schema([
-                        DatePicker::make('from')->label(__('Sonraki teslimat, başlangıç')),
-                        DatePicker::make('until')->label(__('Sonraki teslimat, bitiş')),
+                        DatePicker::make('from')->label(__('Sonraki Teslimat, Başlangıç')),
+                        DatePicker::make('until')->label(__('Sonraki Teslimat, Bitiş')),
                     ])
                     ->query(fn (Builder $query, array $data): Builder => $query
                         ->when($data['from'] ?? null, fn (Builder $query, string $date) => $query->whereDate('next_delivery_at', '>=', $date))

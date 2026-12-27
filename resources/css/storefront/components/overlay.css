@@ -87,13 +87,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-/* “Aboneliği İptal Et” beside “Vazgeç” at 320px: the label wraps, the
-   button grows from its min-height. */
-.overlay__footer--split > .button {
-  white-space: normal;
-  text-wrap: balance;
-}
-
 /* ---- Dialog: centered, for short decisions --------------------------------- */
 .dialog {
   inset: 0;

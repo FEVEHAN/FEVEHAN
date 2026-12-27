@@ -16,7 +16,7 @@
      */
     $href ??= $family->url ?? null;
     $count ??= (int) ($family->products_count ?? 0);
-    $meta ??= __(':count ürün', ['count' => number_text($count)]);
+    $meta ??= trans_choice('{1} :count ürün|[0,*] :count ürün', (int) $count, ['count' => number_text($count)]);
     $notes = is_iterable($family->notes ?? null) ? collect($family->notes)->implode(', ') : ($family->notes ?? '');
     $key = $family->key instanceof \BackedEnum ? $family->key->value : (string) $family->key;
 @endphp

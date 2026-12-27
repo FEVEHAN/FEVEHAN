@@ -74,6 +74,11 @@ class AppServiceProvider extends ServiceProvider
            the form could not be saved. */
         config(['livewire.payload.max_nesting_depth' => 40]);
 
+        /* The storefront asks for the CSP-safe script (SecurityHeaders; its address ends "-csp"): serve that file. */
+        if (str_ends_with((string) request()->query('id'), '-csp')) {
+            config(['livewire.csp_safe' => true]);
+        }
+
         Model::shouldBeStrict(! $this->app->isProduction());
         Model::automaticallyEagerLoadRelationships();
 

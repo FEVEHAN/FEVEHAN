@@ -16,7 +16,7 @@ class AdminLocaleController
     {
         $user = $request->user();
 
-        abort_unless($user->is_admin && in_array($locale, Locales::all(), true), 403);
+        abort_unless($user->is_admin && Locales::hasPanel($locale), 403);
 
         $user->forceFill(['locale' => $locale])->save();
 

@@ -20,6 +20,6 @@ class TrackAbandonedCheckout implements ShouldQueueAfterCommit
 
     public function handle(CheckoutStarted $event): void
     {
-        $this->carts->start($event->cart);
+        $this->carts->start($event->cart, $event->locale);
     }
 }

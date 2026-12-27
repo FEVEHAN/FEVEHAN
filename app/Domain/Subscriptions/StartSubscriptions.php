@@ -35,6 +35,11 @@ class StartSubscriptions
         foreach ($order->items as $item) {
             $months = (int) ($item->options['subscription'] ?? 0);
 
+            /* A renewal delivery (RenewSubscription) belongs to the subscription that ordered it: it opens no new one. */
+            if (filled($item->options['renewal'] ?? null)) {
+                continue;
+            }
+
             if ($months < 1 || $item->product_variant_id === null || Subscription::query()->where('first_order_item_id', $item->getKey())->exists()) {
                 continue;
             }
@@ -88,11 +93,7 @@ class StartSubscriptions
 
         $found = Address::query()
             ->where('user_id', $order->user_id)
-            ->where('first_name', $snapshot['first_name'] ?? '')
-            ->where('last_name', $snapshot['last_name'] ?? '')
-            ->where('line', $snapshot['line'])
-            ->where('city_id', $snapshot['city_id'])
-            ->where('district_id', $snapshot['district_id'])
+            ->sameAs($snapshot)
             ->first();
 
         if ($found !== null) {

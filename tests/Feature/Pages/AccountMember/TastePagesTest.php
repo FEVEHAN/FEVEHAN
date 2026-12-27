@@ -97,6 +97,25 @@ class TastePagesTest extends AccountMemberTestCase
     }
 
     #[Test]
+    public function the_reminders_page_says_when_no_reminder_would_go(): void
+    {
+        $this->actingAs($this->elif)->get(route('reminders'))->assertOk()
+            ->assertDontSee('E-posta İzniniz Kapalı')
+            ->assertDontSee('Bazı Hatırlatmalar Kapalı');
+
+        $this->elif->forceFill(['notification_preferences' => ['occasions' => false]])->save();
+        $this->actingAs($this->elif)->get(route('reminders'))->assertOk()
+            ->assertSee('Bazı Hatırlatmalar Kapalı')
+            ->assertSee(route('communication').'#cm-remind', false);
+
+        $this->elif->forceFill(['marketing_email' => false])->save();
+        $this->actingAs($this->elif)->get(route('reminders'))->assertOk()
+            ->assertSee('E-posta İzniniz Kapalı')
+            ->assertSee(route('communication').'#cm-promo', false)
+            ->assertDontSee('Bazı Hatırlatmalar Kapalı');
+    }
+
+    #[Test]
     public function a_personal_reminder_is_added_edited_toggled_and_deleted(): void
     {
         $this->actingAs($this->elif)

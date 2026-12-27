@@ -53,7 +53,7 @@ class DocClaimsBlueprintTest extends TestCase
             $this->assertFileExists($this->root().'/design-system/'.$file);
         }
 
-        foreach (['/sitemap.xml', '/en/sitemap-products.xml'] as $path) {
+        foreach (['/sitemap.xml', '/en/sitemap.xml', '/en/sitemap-products.xml'] as $path) {
             $this->assertNotNull(app('router')->getRoutes()->match(Request::create($path)), $path);
         }
     }

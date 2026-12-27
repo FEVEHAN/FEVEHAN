@@ -28,10 +28,11 @@
   <section class="card stack stack--md" aria-labelledby="gcv-code">
     <h2 class="title-sm" id="gcv-code">{{ __('Kodunuz') }}</h2>
     <x-copy-field :value="$card->code" :label="__('Hediye Kartı Kodu')" />
-    <x-kv :items="[
+    <x-kv :items="array_values(array_filter([
         ['label' => __('Tutar'), 'value' => money($amount), 'numeric' => true],
+        $spend < $amount ? ['label' => __('Kalan Bakiye'), 'value' => money($spend), 'numeric' => true] : null,
         [__('Son Kullanma'), date_text($card->expires_at)],
-    ]" />
+    ]))" />
     <x-wallet-buttons :apple="\Illuminate\Support\Facades\URL::signedRoute('wallet.gift-card', ['wallet' => 'apple', 't' => $card->token])" :google="\Illuminate\Support\Facades\URL::signedRoute('wallet.gift-card', ['wallet' => 'google', 't' => $card->token])" />
     <div class="cluster">
       <x-button variant="primary" :href="route('home')">{{ __('Alışverişe Başla') }}</x-button>

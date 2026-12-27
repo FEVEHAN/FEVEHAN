@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Automations;
 
+use App\Domain\Orders\StorePickup;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Mail\AbandonedCart;
 use App\Mail\AbandonedCartReminder;
 use App\Mail\BackInStock;
@@ -11,6 +13,7 @@ use App\Mail\DeliveredReview;
 use App\Mail\FirstBurnCare;
 use App\Mail\GiftCardReceived;
 use App\Mail\LowStockAlert;
+use App\Mail\OrderCancelled as OrderCancelledMail;
 use App\Mail\PointsExpiring;
 use App\Mail\ReorderReminder;
 use App\Mail\ReviewReminder;
@@ -22,15 +25,19 @@ use App\Models\CartItem;
 use App\Models\GiftCard;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Models\PointEntry;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\ProductView;
 use App\Models\Reminder;
 use App\Models\StockAlert;
 use App\Models\Subscription;
 use App\Models\User;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ScheduledCommandsTest extends TestCase
@@ -147,6 +154,38 @@ class ScheduledCommandsTest extends TestCase
 
         $this->assertSame(OrderStatus::Cancelled, $expired->fresh()->status);
         $this->assertSame(OrderStatus::PendingPayment, $open->fresh()->status);
+    }
+
+    public function test_a_store_pickup_nobody_collected_is_cancelled_and_refunded_after_the_hold_days(): void
+    {
+        config(['payments.pickup.hold_days' => 7]);
+        $waiting = fn (string $readyAt, array $attributes = []): Order => Order::factory()->shipped()->create([
+            'shipping_method' => StorePickup::METHOD, 'carrier' => StorePickup::METHOD, 'shipped_at' => $readyAt, ...$attributes,
+        ]);
+        $overdue = $waiting('2026-12-10 16:00');
+        $variant = ProductVariant::factory()->create(['stock' => 3]);
+        OrderItem::factory()->for($overdue)->create(['product_variant_id' => $variant->id, 'quantity' => 2]);
+        $payment = Payment::factory()->for($overdue)->create(['status' => PaymentStatus::Paid, 'amount' => $overdue->grand_total, 'refunded_amount' => 0]);
+        $lastDay = $waiting('2026-12-11 09:00');
+        $byCarrier = Order::factory()->shipped()->create(['shipped_at' => '2026-12-01 09:00']);
+
+        $this->artisan('automations:expire-pickups')->assertSuccessful();
+        $this->artisan('automations:expire-pickups')->assertSuccessful();
+
+        $overdue->refresh();
+        $this->assertSame(OrderStatus::Cancelled, $overdue->status);
+        $this->assertSame(PaymentStatus::Refunded, $overdue->payment_status);
+        $this->assertSame(PaymentStatus::Refunded, $payment->fresh()->status);
+        $this->assertSame($overdue->grand_total, $payment->fresh()->refunded_amount);
+        $this->assertSame(5, $variant->fresh()->stock);
+        $this->assertSame(OrderStatus::Shipped, $lastDay->fresh()->status);
+        $this->assertSame(OrderStatus::Shipped, $byCarrier->fresh()->status);
+        Mail::assertQueued(OrderCancelledMail::class, fn (OrderCancelledMail $mail): bool => $mail->order->is($overdue));
+    }
+
+    public function test_the_pickup_check_is_scheduled(): void
+    {
+        $this->assertTrue(collect(app(Schedule::class)->events())->contains(fn ($event): bool => Str::endsWith((string) $event->command, 'automations:expire-pickups')));
     }
 
     public function test_low_stock_digest_lists_low_variants_for_the_team_once_a_day(): void

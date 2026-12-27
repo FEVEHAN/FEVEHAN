@@ -5,10 +5,12 @@ namespace Tests\Feature\Domain;
 use App\Domain\Orders\DeliveryPlan;
 use App\Models\City;
 use App\Models\District;
+use App\Models\Order;
 use App\Models\Place;
 use Carbon\CarbonImmutable;
 use Database\Seeders\AddressDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /** The delivery window by carrier and province, and the address codes the orders keep. */
@@ -38,6 +40,28 @@ class DeliveryPlanTest extends TestCase
         $this->assertSame(2, DeliveryPlan::extraDays(34));
         $this->assertSame(0, DeliveryPlan::extraDays(65));
         $this->assertSame(0, DeliveryPlan::extraDays(null));
+    }
+
+    /** @return array<string, array{string, string|null, string}> placed, the delivery day chosen, the day it leaves */
+    public static function dispatchDays(): array
+    {
+        return [
+            'before the cut-off' => ['2026-12-17 10:00', null, '2026-12-17'],
+            'Friday after the cut-off' => ['2026-12-18 14:00', null, '2026-12-21'],
+            'a later day chosen' => ['2026-12-17 10:00', '2026-12-24', '2026-12-22'],
+            'a weekend before the chosen day' => ['2026-12-10 10:00', '2026-12-22', '2026-12-18'],
+            'the earliest day chosen' => ['2026-12-17 10:00', '2026-12-18', '2026-12-17'],
+        ];
+    }
+
+    #[DataProvider('dispatchDays')]
+    public function test_an_order_leaves_in_time_for_the_day_the_customer_chose(string $placed, ?string $chosen, string $leaves): void
+    {
+        config(['payments.carriers.yurtici' => ['days' => [1, 2], 'saturday' => false]]);
+        $order = Order::factory()->make(['user_id' => null, 'placed_at' => $placed, 'paid_at' => $placed, 'carrier' => 'yurtici', 'email' => 'elif@example.com']);
+        $order->forceFill(['shipping_method' => 'yurtici', 'delivery_date' => $chosen]);
+
+        $this->assertSame($leaves, DeliveryPlan::dispatchOf($order)->toDateString());
     }
 
     public function test_the_address_tables_hold_the_registry_codes_in_a_chain(): void

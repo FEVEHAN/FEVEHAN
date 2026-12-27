@@ -36,6 +36,6 @@ final readonly class Maintenance
     /** “22 Aralık 2026, 03:00–04:00”. */
     public function when(): string
     {
-        return StatusBoard::span($this->startsAt, $this->endsAt);
+        return __ctx('planned', ':time', ['time' => StatusBoard::span($this->startsAt, $this->endsAt)]);
     }
 }

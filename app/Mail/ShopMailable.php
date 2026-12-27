@@ -2,11 +2,12 @@
 
 namespace App\Mail;
 
+use App\Domain\Orders\OrderStatusTransitions;
 use App\Mail\Support\SignedLinks;
 use App\Models\Order;
-use App\Models\Payment;
 use App\Models\ReturnRequest;
 use App\Models\User;
+use App\Support\Localization\Locales;
 use Illuminate\Bus\Queueable;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -118,6 +119,20 @@ abstract class ShopMailable extends Mailable implements ShouldQueueAfterCommit
         ]);
     }
 
+    /**
+     * A language that was switched off since the record was written (Ayarlar ›
+     * Diller) has no pages: its links would answer 404. The e-mail then
+     * leaves in Turkish, as the site itself now speaks to that customer.
+     */
+    public function send($mailer)
+    {
+        if (is_string($this->locale) && ! Locales::isActive($this->locale)) {
+            $this->locale = Locales::DEFAULT;
+        }
+
+        return parent::send($mailer);
+    }
+
     /** The plain-text part as it is sent (mail preview, tests). */
     public function renderText(): string
     {
@@ -172,23 +187,10 @@ abstract class ShopMailable extends Mailable implements ShouldQueueAfterCommit
             ?? '');
     }
 
-    /** The card that paid the order: "Visa •••• 4242", or null when no card did. */
-    protected static function cardLabel(Order $order): ?string
-    {
-        return $order->payments
-            ->filter(fn (Payment $payment): bool => $payment->card_label !== null)
-            ->sortByDesc('id')
-            ->first()
-            ?->card_label;
-    }
-
     /** How the order was paid: "Visa •••• 4242 · Tek Çekim", "Havale / EFT", "Kapıda Ödeme". */
     protected static function paymentText(Order $order): string
     {
-        $card = $order->payments
-            ->filter(fn (Payment $payment): bool => $payment->card_label !== null)
-            ->sortByDesc('id')
-            ->first();
+        $card = $order->cardPayment();
 
         if ($card === null) {
             return $order->payment_method?->label() ?? '';
@@ -199,9 +201,20 @@ abstract class ShopMailable extends Mailable implements ShouldQueueAfterCommit
             : __('Tek Çekim'));
     }
 
-    /** Where the money goes back: the card, else the payment method ("Havale / EFT"). */
-    protected static function refundMethod(Order $order): string
+    /** Why the order was cancelled or changed, as it was written; null for a bare label ("Mağaza İptali"), which tells the customer nothing. */
+    protected static function reasonText(?string $note): ?string
     {
-        return static::cardLabel($order) ?? $order->payment_method?->label() ?? '';
+        $note = trim((string) $note);
+        $bare = array_map(fn (string $label): string => __($label), OrderStatusTransitions::CANCEL_REASONS);
+
+        return $note === '' || in_array($note, [...OrderStatusTransitions::CANCEL_REASONS, ...$bare], true) ? null : __($note);
+    }
+
+    /** The points the order was paid with come back; null when there are none. */
+    protected static function pointsBackText(Order $order, int $points): ?string
+    {
+        return $points > 0 && $order->user_id !== null
+            ? trans_choice('{1} Siparişte kullandığınız :count puan hesabınıza geri döndü.|[0,*] Siparişte kullandığınız :count puan hesabınıza geri döndü.', $points, ['count' => number_text($points)])
+            : null;
     }
 }

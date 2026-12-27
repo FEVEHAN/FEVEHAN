@@ -4,6 +4,10 @@ namespace Tests\Feature\Pages\Checkout;
 
 use App\Domain\Cart\CartService;
 use App\Domain\Product\WishlistService;
+use App\Models\LoyaltyAccount;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\User;
 
 /**
  * The cart page (pages_shop.py › cart_page, cart_empty): every action
@@ -43,6 +47,50 @@ class CartPageTest extends CheckoutTestCase
             ->assertSee('data-cart', false)
             ->assertSee('Ödemeye Geç')
             ->assertSee(money(250000));
+    }
+
+    public function test_a_cart_below_the_free_delivery_amount_counts_what_is_left(): void
+    {
+        $this->addToCart($this->variant(price: 50000));
+
+        $this->get(route('cart'))
+            ->assertOk()
+            ->assertSee('data-shipping-meter', false)
+            ->assertSee('data-free-shipping="1500"', false)
+            ->assertSee('data-cart-row="shipping"', false)
+            ->assertDontSee('Kargo ücretsiz.');
+    }
+
+    public function test_a_member_whose_tier_ships_free_is_not_asked_to_add_more(): void
+    {
+        $user = User::factory()->create();
+        LoyaltyAccount::factory()->silver()->for($user)->create();
+        $this->actingAs($user);
+        $this->addToCart($this->variant(price: 50000));
+
+        $this->get(route('cart'))
+            ->assertOk()
+            ->assertSee('Kargo ücretsiz.')
+            ->assertSee('data-free-shipping="0"', false)
+            ->assertDontSee('daha ekleyin');
+    }
+
+    public function test_a_cart_of_gift_cards_has_no_delivery_line_and_no_meter(): void
+    {
+        $product = Product::factory()->giftCard()->create(['status' => 'active', 'availability' => 'available', 'published_at' => now()->subMonth()]);
+        ProductVariant::factory()->for($product)->create(['price' => 50000, 'stock' => null, 'is_default' => true]);
+        $this->post(route('cart.add'), [
+            'product' => (string) $product->id, 'amount' => '500', 'delivery' => 'email',
+            'recipient_name' => 'Zeynep Kaya', 'recipient_email' => 'zeynep@example.com', 'recipient_phone' => '0533 444 55 66', 'recipient_phone_country' => 'TR',
+        ])->assertSessionHasNoErrors();
+
+        $this->get(route('cart'))
+            ->assertOk()
+            ->assertSee(money(50000))
+            ->assertSee('data-free-shipping="0"', false)
+            ->assertDontSee('data-shipping-meter', false)
+            ->assertDontSee('data-cart-row="shipping"', false)
+            ->assertDontSee('kargo süresi ödeme adımında kesinleşir');
     }
 
     public function test_a_quantity_changes_and_the_page_comes_back(): void
@@ -96,6 +144,15 @@ class CartPageTest extends CheckoutTestCase
         $this->from(route('cart'))->post(route('cart.discount'), ['coupon_code' => 'YOKBOYLE'])
             ->assertRedirect(route('cart'))
             ->assertSessionHasErrors('coupon_code');
+    }
+
+    public function test_a_refused_code_is_shown_in_an_open_box(): void
+    {
+        $this->addToCart($this->variant());
+
+        $response = $this->followingRedirects()->from(route('cart'))->post(route('cart.discount'), ['coupon_code' => 'YOKBOYLE']);
+
+        $this->assertMatchesRegularExpression('/<details class="discount"\s+open\b/', $response->getContent());
     }
 
     public function test_checkout_from_the_cart_saves_the_form_first(): void

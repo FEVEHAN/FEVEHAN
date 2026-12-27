@@ -45,7 +45,7 @@
     <div class="gallery__viewport">
         <ul class="gallery__track" role="list" tabindex="0" aria-label="{{ $multi ? __('Görseller, kaydırarak gezin') : __('Görsel') }}">
             @foreach ($slides as $slide)
-                <li class="gallery__slide" id="{{ $id }}-slide-{{ $loop->iteration }}"><button class="gallery__zoom" type="button" command="show-modal" commandfor="{{ $id }}" data-gallery-index="{{ $loop->index }}" aria-label="{{ __('Görsel :n, büyüt', ['n' => $loop->iteration]) }}"><x-media :image="$slide['image']" :shape="$product->shape" :tone="$slide['tone']" :lit="$slide['lit']" :place="$place($loop->index)" :priority="$loop->first" alt="" /><x-icon name="expand" size="sm" class="gallery__expand" /></button></li>
+                <li class="gallery__slide" id="{{ $id }}-slide-{{ $loop->iteration }}"><button class="gallery__zoom" type="button" command="show-modal" commandfor="{{ $id }}" data-gallery-index="{{ $loop->index }}" aria-label="{{ __('Görsel :n, büyüt', ['n' => $loop->iteration]) }}"><x-media :image="$slide['image']" :shape="$product->shape" :tone="$slide['tone']" :lit="$slide['lit']" :place="$place($loop->index)" :priority="$loop->first" /><x-icon name="expand" size="sm" class="gallery__expand" /></button></li>
             @endforeach
             @if ($video)
                 <li class="gallery__slide" id="{{ $id }}-slide-{{ $count }}"><button class="gallery__zoom gallery__zoom--video" type="button" command="show-modal" commandfor="{{ $id }}" data-gallery-index="{{ $pictures }}" aria-label="{{ __('Videoyu oynat') }}"><x-gallery-still :video="$video" /></button></li>

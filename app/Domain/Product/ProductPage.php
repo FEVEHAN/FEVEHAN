@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 
 /**
  * Everything a product page shows besides the product itself
@@ -204,14 +205,16 @@ class ProductPage
         $notes = trim((string) $product->notes_summary);
 
         if ($notes === '' || $product->type === ProductType::GiftSet || $product->type === ProductType::Accessory) {
-            return (string) (filled($product->seo_description) ? $product->seo_description : $product->summary);
+            $own = (string) (filled($product->seo_description) ? $product->seo_description : $product->summary_text);
+
+            return $own !== '' ? $own : $this->plainDescription($product);
         }
 
         $kind = (string) $product->kind_label;
 
         if (app()->getLocale() !== 'tr') {
-            $notes = mb_strtolower($notes);
-            $kind = mb_strtoupper(mb_substr($kind, 0, 1)).mb_strtolower(mb_substr($kind, 1));
+            $notes = in_sentence($notes);
+            $kind = mb_strtoupper(mb_substr($kind, 0, 1)).in_sentence(mb_substr($kind, 1));
         }
 
         $size = $product->size_label;
@@ -219,6 +222,23 @@ class ProductPage
         return filled($size)
             ? __(':name: :notes. :kind, :size.', ['name' => $product->name, 'notes' => $notes, 'kind' => $kind, 'size' => $size])
             : __(':name: :notes. :kind.', ['name' => $product->name, 'notes' => $notes, 'kind' => $kind]);
+    }
+
+    /**
+     * A product with nothing written yet still tells the search engine what
+     * it is: the start of its description, else its name, kind and size.
+     */
+    private function plainDescription(Product $product): string
+    {
+        $paragraph = (string) ($product->description_paragraphs[0] ?? '');
+
+        if ($paragraph !== '') {
+            return Str::limit($paragraph, 155, '…', preserveWords: true);
+        }
+
+        $facts = implode(', ', array_filter([(string) $product->kind_label, (string) $product->size_label]));
+
+        return implode(' ', array_map(fn (string $part): string => $part.'.', array_filter([(string) $product->name, $facts])));
     }
 
     /**
@@ -254,7 +274,7 @@ class ProductPage
     {
         $sort = in_array($request->query('sort'), self::SORTS, true) ? (string) $request->query('sort') : 'newest';
         $rating = filter_var($request->query('rating'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 5]]);
-        $page = filter_var($request->query('yorum-sayfasi'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 100]]) ?: 1;
+        $page = filter_var($request->query('review_page'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 100]]) ?: 1;
 
         $published = fn (): Builder => Review::query()
             ->where('product_id', $product->getKey())
@@ -293,7 +313,7 @@ class ProductPage
             ? $product->url.'?'.http_build_query(array_filter([
                 'sort' => $sort !== 'newest' ? $sort : null,
                 'rating' => $rating !== false ? $rating : null,
-                'yorum-sayfasi' => $page + 1,
+                'review_page' => $page + 1,
             ])).'#reviews-title'
             : null;
 

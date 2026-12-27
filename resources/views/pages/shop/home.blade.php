@@ -15,7 +15,7 @@
     $site = rtrim(shop_url('/'), '/');
     $values = [
         ['sparkle', __('Her Siparişe 2 Deneme Boyu'), __('Sepette istediğiniz iki kokuyu seçin.')],
-        ['award', __('Her Alışverişte Puan'), __('Her 10 TL’ye 1 puan; :min puandan itibaren indirim olarak kullanın.', ['min' => number_text(config('loyalty.min_redeem'))])],
+        ['award', __('Her Alışverişte Puan'), trans_choice('{1} Her 10 TL’ye 1 puan; :min puandan itibaren indirim olarak kullanın.|[0,*] Her 10 TL’ye 1 puan; :min puandan itibaren indirim olarak kullanın.', (int) (config('loyalty.min_redeem')), ['min' => number_text(config('loyalty.min_redeem'))])],
         ['flame', __('Atölyede Elle Dökülür'), __('İstanbul’daki atölyemizde, küçük partiler hâlinde.')],
     ];
     $structured = [

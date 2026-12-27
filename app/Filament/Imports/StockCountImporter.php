@@ -60,7 +60,7 @@ class StockCountImporter extends Importer
 
     public static function getCompletedNotificationTitle(Import $import): string
     {
-        return __('Stok sayımı bitti');
+        return __('Stok Sayımı Bitti');
     }
 
     public static function getCompletedNotificationBody(Import $import): string

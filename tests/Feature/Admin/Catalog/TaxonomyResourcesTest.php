@@ -80,13 +80,10 @@ class TaxonomyResourcesTest extends TestCase
                 'guide' => [
                     'tr' => [
                         'title' => 'Mum Rehberi',
-                        'intro' => '<p>Giriş <script>alert(1)</script></p>',
-                        'sections' => [
-                            ['title' => 'İlk Yakış', 'id' => '', 'html' => '<p>Yüzey eriyene kadar yakın.</p>'],
-                        ],
+                        'text' => '<p>Giriş <script>alert(1)</script></p><h2>İlk Yakış</h2><p>Yüzey eriyene kadar yakın.</p>',
                     ],
                 ],
-                'faq' => ['tr' => [['question' => 'Ne kadar yanar?', 'answer' => '<p>45 saat.</p>']]],
+                'faq' => ['tr' => '<h2>Ne kadar yanar?</h2><p>45 saat.</p>'],
             ])
             ->call('create')
             ->assertHasNoFormErrors();
@@ -148,13 +145,13 @@ class TaxonomyResourcesTest extends TestCase
             ->fillForm([
                 'content' => [
                     'tr' => [
-                        'smell' => [['paragraph' => 'Parlak ve ekşimsi.']],
+                        'smell' => '<p>Parlak ve ekşimsi.</p>',
                         'character' => 'Taze',
                         'profile' => ['warmth' => 2, 'sweetness' => null, 'lasting' => 3],
                         'sources' => [['name' => 'Bergamot', 'botanical' => 'Citrus bergamia', 'origin' => 'İtalya', 'smell' => '']],
                         'pairs' => [],
                         'home' => [],
-                        'faq' => [['question' => 'Uçucu mudur?', 'answer' => 'Evet, üst notadır.']],
+                        'faq' => '<h2>Uçucu mudur?</h2><p>Evet, üst notadır.</p>',
                     ],
                     'en' => [],
                 ],
@@ -181,8 +178,8 @@ class TaxonomyResourcesTest extends TestCase
             ->fillForm([
                 'pairs' => ['beyaz-ada-cayi'],
                 'content' => [
-                    'tr' => ['journey_intro' => 'Notalar zamanla açılır.', 'rooms' => [['icon' => 'home', 'title' => 'Salon', 'text' => 'Akşam için.']], 'story' => '<p>Hikâye</p>', 'faq' => []],
-                    'en' => ['journey_intro' => 'The notes open in time.', 'rooms' => [], 'story' => null, 'faq' => []],
+                    'tr' => ['journey_intro' => 'Notalar zamanla açılır.', 'rooms' => [['icon' => 'home', 'title' => 'Salon', 'text' => 'Akşam için.']], 'story' => '<p>Hikâye</p>', 'faq' => null],
+                    'en' => ['journey_intro' => 'The notes open in time.', 'rooms' => [], 'story' => null, 'faq' => null],
                 ],
             ])
             ->call('save')

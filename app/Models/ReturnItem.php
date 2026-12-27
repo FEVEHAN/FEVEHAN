@@ -8,8 +8,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** A line of a return: which order line, how many, the exchange size if any. */
-#[Fillable(['return_id', 'order_item_id', 'quantity', 'reason', 'exchange_variant_id', 'refund_amount'])]
+/**
+ * A line of a return: which order line, how many, the exchange size if
+ * any. unopened: the customer stated the packaging was not opened (asked
+ * for a room spray; an opened one is outside the right of withdrawal).
+ */
+#[Fillable(['return_id', 'order_item_id', 'quantity', 'unopened', 'reason', 'exchange_variant_id', 'refund_amount'])]
 class ReturnItem extends Model
 {
     /** @use HasFactory<ReturnItemFactory> */
@@ -19,6 +23,7 @@ class ReturnItem extends Model
     {
         return [
             'quantity' => 'integer',
+            'unopened' => 'boolean',
             'refund_amount' => 'integer',
         ];
     }

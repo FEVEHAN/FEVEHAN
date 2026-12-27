@@ -85,6 +85,13 @@ class SettingsPageTexts extends SettingsPage
 
     protected static ?string $slug = 'page-texts';
 
+    /**
+     * The fields as they were filled (language => sentence hash => text): a save writes only what differs from this.
+     *
+     * @var array<string, array<string, string>>
+     */
+    public array $loaded = [];
+
     public static function getNavigationLabel(): string
     {
         return __('Sayfa Metinleri');
@@ -198,7 +205,13 @@ class SettingsPageTexts extends SettingsPage
         foreach (TextOverrides::sentences($view) as $source) {
             $hash = TextOverrides::hash($source);
             $fields[] = Grid::make(['default' => 1, 'lg' => 2])->schema(array_map(
-                fn (string $locale): Textarea => Textarea::make($locale.'.'.$hash)->label(Fields::localeLabel($locale))->rows(2)->autosize()->helperText(self::tokenHint($source)),
+                fn (string $locale): Textarea => Textarea::make($locale.'.'.$hash)
+                    ->label(Fields::localeLabel($locale))
+                    ->rows(2)
+                    ->autosize()
+                    ->hint(isset(TextOverrides::for($locale)[$source]) ? __('Panelde değiştirildi') : null)
+                    ->hintColor('warning')
+                    ->helperText(self::tokenHint($source, $locale)),
                 Locales::all(),
             ));
         }
@@ -210,17 +223,33 @@ class SettingsPageTexts extends SettingsPage
         return $fields;
     }
 
-    private static function tokenHint(string $source): ?string
+    /** What a field says under it: the placeholders to keep, how a counted sentence is written, the template's own line when the panel changed it. */
+    private static function tokenHint(string $source, string $locale): ?string
     {
         $tokens = TextOverrides::tokens($source);
+        $base = self::base($locale, $source);
 
-        return $tokens === [] ? null : __('Korunacak: :tokens', ['tokens' => implode(' ', $tokens)]);
+        $help = array_filter([
+            $tokens === [] ? null : __('Korunacak: :tokens', ['tokens' => implode(' ', $tokens)]),
+            self::counted($source, $locale) ? SettingsTranslations::choiceHint() : null,
+            isset(TextOverrides::for($locale)[$source]) ? __('Şablondaki cümle: :text', ['text' => $base]) : null,
+        ]);
+
+        return $help === [] ? null : implode(' · ', $help);
+    }
+
+    /** A sentence chosen by a number in a language: the Turkish key says so, or the language's (else the English) line has several forms. */
+    private static function counted(string $source, string $locale): bool
+    {
+        return TextOverrides::isChoice($source)
+            || ($locale !== Locales::DEFAULT && (str_contains(self::base($locale, $source), '|') || str_contains(self::base('en', $source), '|')));
     }
 
     /** The fields of a page as they are now: the override, else the template's sentence and the English one. */
     private function fillTexts(string $view): void
     {
         $state = ['page' => $view !== '' ? $view : null, ...array_fill_keys(Locales::all(), [])];
+        $this->loaded = [];
 
         if ($view !== '') {
             foreach (TextOverrides::sentences($view) as $source) {
@@ -228,6 +257,7 @@ class SettingsPageTexts extends SettingsPage
 
                 foreach (Locales::all() as $locale) {
                     $state[$locale][$hash] = TextOverrides::for($locale)[$source] ?? self::base($locale, $source);
+                    $this->loaded[$locale][$hash] = (string) $state[$locale][$hash];
                 }
             }
         }
@@ -250,10 +280,18 @@ class SettingsPageTexts extends SettingsPage
             foreach (Locales::all() as $locale) {
                 $base = self::base($locale, $source);
                 $value = trim((string) ($state[$locale][$hash] ?? ''));
-                $missing = array_diff(TextOverrides::tokens($source), TextOverrides::tokens($value));
 
-                if ($value !== '' && $value !== $base && $missing !== []) {
-                    $errors['data.'.$locale.'.'.$hash] = __('Cümlede şunlar kalmalı: :tokens', ['tokens' => implode(' ', $missing)]);
+                /* Only what was edited on this screen is written: a field nobody touched keeps what another person saved meanwhile. */
+                if (! isset($this->loaded[$locale][$hash]) || $value === trim($this->loaded[$locale][$hash])) {
+                    continue;
+                }
+
+                $problems = $value !== '' && $value !== $base
+                    ? TextOverrides::problems($source, $value, $locale, $locale === Locales::DEFAULT ? null : $base, $locale !== Locales::DEFAULT && str_contains(self::base('en', $source), '|'))
+                    : [];
+
+                if ($problems !== []) {
+                    $errors['data.'.$locale.'.'.$hash] = implode(' ', $problems);
                 }
 
                 $changes[] = [$locale, $hash, $source, $value === '' || $value === $base ? null : $value];
@@ -266,21 +304,17 @@ class SettingsPageTexts extends SettingsPage
 
         DB::transaction(function () use ($changes): void {
             foreach ($changes as [$locale, $hash, $source, $value]) {
-                $row = TextOverride::query()->where('locale', $locale)->where('source_hash', $hash)->first();
-
                 if ($value === null) {
-                    $row?->delete();
-                } elseif ($row === null) {
-                    TextOverride::query()->create(['locale' => $locale, 'source_hash' => $hash, 'source' => $source, 'value' => $value]);
-                } elseif ($row->value !== $value) {
-                    $row->update(['value' => $value]);
+                    TextOverride::query()->where('locale', $locale)->where('source_hash', $hash)->get()->each->delete();
+                } else {
+                    TextOverride::query()->updateOrCreate(['locale' => $locale, 'source_hash' => $hash], ['source' => $source, 'value' => $value]);
                 }
             }
         });
 
         TextOverrides::forget();
 
-        Notification::make()->success()->title(__('Sayfa metinleri kaydedildi'))->send();
+        Notification::make()->success()->title(__('Sayfa metinleri kaydedildi.'))->send();
 
         $this->fillTexts($view);
     }

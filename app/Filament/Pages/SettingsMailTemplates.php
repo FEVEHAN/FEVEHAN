@@ -26,7 +26,7 @@ use Throwable;
 
 /**
  * Ayarlar › E-posta Şablonları: what the panel may change in the frame of
- * the 72 e-mails (docs/40-blueprints/pages.md › E-posta Şablonları): the
+ * the 74 e-mails (docs/40-blueprints/pages.md › E-posta Şablonları): the
  * colour of the button, where the brand mark sits, a note under the footer
  * text of every e-mail and a note under the body of one. The sentences of
  * an e-mail are edited in Sayfa Metinleri › E-postalar. A preview draws the
@@ -76,7 +76,7 @@ class SettingsMailTemplates extends SettingsPage
                 ->action(function (): void {
                     Setting::put(self::DRAFT_KEY, $this->layoutState($this->form->getRawState()));
 
-                    Notification::make()->success()->title(__('Taslak kaydedildi'))->body(__('Yayınlamak için Kaydet’e basın.'))->send();
+                    Notification::make()->success()->title(__('Taslak Kaydedildi'))->body(__('Yayınlamak için Kaydet’e basın.'))->send();
                 }),
             Action::make('openDraft')
                 ->label(__('Taslağı Aç'))
@@ -111,7 +111,7 @@ class SettingsMailTemplates extends SettingsPage
                 ->description(__('Bütün e-postaların çerçevesi. Genişlik, yazı, renkler ve yasal alt bilgi değişmez.'))
                 ->schema([
                     Select::make(MailLayout::KEY.'.button')->label(__('Düğme Rengi'))
-                        ->options(['ink' => __('Koyu (mürekkep)'), 'accent' => __('Orman yeşili')])->default('ink')->selectablePlaceholder(false)->live(onBlur: true),
+                        ->options(['ink' => __('Koyu (mürekkep)'), 'accent' => __('Orman Yeşili')])->default('ink')->selectablePlaceholder(false)->live(onBlur: true),
                     Select::make(MailLayout::KEY.'.align')->label(__('Marka Konumu'))
                         ->options(['left' => __('Solda'), 'center' => __('Ortada')])->default('left')->selectablePlaceholder(false)->live(onBlur: true),
                     Textarea::make(MailLayout::KEY.'.note.tr')->label(__('Alt Not (Türkçe)'))->rows(2)->maxLength(300)->live(onBlur: true)
@@ -238,13 +238,13 @@ class SettingsMailTemplates extends SettingsPage
             $mail = (new MailPreviewController)->mailable((string) data_get($state, 'preview.mail'));
             $subject = $mail->subjectLine();
         } catch (Throwable) {
-            Notification::make()->warning()->title(__('Deneme e-postası gönderilemedi'))->body(__('Bu e-posta için örnek kayıt yok.'))->send();
+            Notification::make()->warning()->title(__('Deneme E-postası Gönderilemedi'))->body(__('Bu e-posta için örnek kayıt yok.'))->send();
 
             return;
         }
 
         Mail::html($html, fn ($message) => $message->to($address)->subject('['.__('Deneme').'] '.$subject));
 
-        Notification::make()->success()->title(__('Deneme e-postası gönderildi'))->body($address)->send();
+        Notification::make()->success()->title(__('Deneme E-postası Gönderildi'))->body($address)->send();
     }
 }

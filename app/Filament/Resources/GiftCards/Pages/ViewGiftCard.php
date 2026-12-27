@@ -15,6 +15,8 @@ class ViewGiftCard extends ViewRecord
     {
         return [
             GiftCardActions::resend(),
+            GiftCardActions::reissue(),
+            GiftCardActions::refund(),
             GiftCardActions::toggle(),
             EditAction::make(),
         ];

@@ -6,6 +6,7 @@ use App\Domain\Auth\AuthLinks;
 use App\Domain\Auth\ExpiredLink;
 use App\Domain\Auth\SignInRecorder;
 use App\Domain\Auth\WelcomeCoupon;
+use App\Domain\Orders\OrderAccess;
 use App\Enums\CouponSource;
 use App\Events\EmailVerificationRequested;
 use App\Events\PasswordResetRequested;
@@ -24,7 +25,8 @@ use Symfony\Component\HttpFoundation\Response;
  * E-mail links (pages_account.email_verified, link_expired). The
  * verification link (signed, 24 hours, AuthLinks::verifyEmail) verifies
  * the address once and signs the customer in when no one is signed in on
- * this device; a new member gets the welcome code then (WelcomeCoupon). A
+ * this device (not an account with two-step verification or a panel user,
+ * decision 0190); a new member gets the welcome code then (WelcomeCoupon). A
  * link that fails shows link-expired, whose form sends the right fresh
  * link for the account's state: a password link for an account without a
  * password (it verifies too), a verification link for an unverified
@@ -47,10 +49,12 @@ class EmailVerificationController
             app(WelcomeCoupon::class)->grant($user);
         }
 
-        if (! Auth::check()) {
+        if (! Auth::check() && ! $user->hasTwoFactor() && ! $user->is_admin) {
             SignInRecorder::method('verification');
             Auth::login($user);
         }
+
+        OrderAccess::keepSignedAcrossLanguages($request, 'email-verified', ['t' => (string) $request->query('t')]);
 
         return view('pages.auth.email-verified', [
             'email' => $user->email,
@@ -92,7 +96,7 @@ class EmailVerificationController
 
         EmailVerificationRequested::dispatch($user);
 
-        return back(303)->with('status', __(':email adresine doğrulama bağlantısı gönderdik; bağlantı :hours saat geçerlidir.', [
+        return back(303)->with('status', trans_choice('{1} :email adresine doğrulama bağlantısı gönderdik; bağlantı :hours saat geçerlidir.|[0,*] :email adresine doğrulama bağlantısı gönderdik; bağlantı :hours saat geçerlidir.', (int) (AuthLinks::VERIFY_HOURS), [
             'email' => $user->email,
             'hours' => AuthLinks::VERIFY_HOURS,
         ]));

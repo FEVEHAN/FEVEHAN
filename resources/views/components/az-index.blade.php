@@ -14,7 +14,7 @@
     $locale = app()->getLocale();
     $turkish = $locale === 'tr';
     $alphabet = mb_str_split($turkish ? 'abcçdefgğhıijklmnoöprsştuüvyz' : 'abcdefghijklmnopqrstuvwxyz');
-    $collator = new \Collator($turkish ? 'tr_TR' : 'en_GB');
+    $collator = new \Collator(\App\Support\Localization\Locales::collation($locale));
     $letterOf = fn (string $name): string => $turkish
         ? tr_lower(mb_substr($name, 0, 1))
         : mb_strtolower(\Illuminate\Support\Str::ascii(mb_substr($name, 0, 1)));

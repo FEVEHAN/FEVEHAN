@@ -74,6 +74,26 @@ final class Tickets
             ->update(['cancelled_at' => now()]);
     }
 
+    /** Seats of the line nobody has come in with yet: what can still be cancelled. */
+    public function openSeats(OrderItem $item): int
+    {
+        return EventTicket::query()->where('order_item_id', $item->getKey())->whereNull('cancelled_at')->whereNull('checked_in_at')->count();
+    }
+
+    /** Closes some of a line's tickets (the last ones first): seats taken out of an order that stays. */
+    public function cancelSeats(OrderItem $item, int $seats): int
+    {
+        $ids = EventTicket::query()
+            ->where('order_item_id', $item->getKey())
+            ->whereNull('cancelled_at')
+            ->whereNull('checked_in_at')
+            ->latest('id')
+            ->limit($seats)
+            ->pluck('id');
+
+        return EventTicket::query()->whereKey($ids)->update(['cancelled_at' => now()]);
+    }
+
     /** @return array{result: 'ok'|'used'|'cancelled'|'unpaid'|'unknown', ticket: ?EventTicket} */
     public function checkIn(string $typed, ?User $by = null): array
     {

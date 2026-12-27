@@ -25,7 +25,7 @@
     <x-field :label="__('Doğrulama Kodu')" name="code" id="otp" class="field--center"><x-code-input id="otp" :length="6" /></x-field>
     <x-button variant="primary" type="submit" block>{{ __('Doğrula ve Giriş Yap') }}</x-button>
   </form>
-  <p class="form-alt">{{ __('Telefonunuza ulaşamıyor musunuz?') }} <a class="text-link" href="{{ route('two-factor', ['kurtarma' => 1]) }}">{{ __('Kurtarma Kodu Kullanın') }}</a></p>
+  <p class="form-alt">{{ __('Telefonunuza ulaşamıyor musunuz?') }} <a class="text-link" href="{{ route('two-factor', ['recovery' => 1]) }}">{{ __('Kurtarma Kodu Kullanın') }}</a></p>
 @endif
   <p class="form-alt"><a class="text-link" href="{{ route('login') }}">{{ __('Girişe Dön') }}</a></p>
 </x-layouts.auth>

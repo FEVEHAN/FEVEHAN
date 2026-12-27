@@ -9,6 +9,7 @@ use App\Events\CouponAssigned;
 use App\Models\Coupon;
 use App\Models\Referral;
 use App\Models\User;
+use App\Support\Localization\Locales;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -118,12 +119,8 @@ class Referrals
             'usage_limit' => 1,
             'per_user_limit' => 1,
             'single_use' => true,
-            'is_combinable' => false,
             'source' => CouponSource::Referral,
-            'description' => [
-                'tr' => 'Arkadaşınızın davetiyle ilk siparişinize özel indirim.',
-                'en' => 'A first-order discount from your friend’s invitation.',
-            ],
+            'description' => Locales::each(fn (string $locale): string => __('Arkadaşınızın davetiyle ilk siparişinize özel indirim.', [], $locale)),
             'is_active' => true,
         ]);
 

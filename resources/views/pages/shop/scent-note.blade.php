@@ -73,7 +73,7 @@
         ->values();
 
     if ($count > 0) {
-        $words = $count <= 10 ? ucfirst((string) (new \NumberFormatter('en', \NumberFormatter::SPELLOUT))->format($count)) : number_text($count);
+        $words = $count <= 10 ? tr_ucfirst((string) (new \NumberFormatter(app()->getLocale(), \NumberFormatter::SPELLOUT))->format($count)) : number_text($count);
         $faqs->push([
             __('Hangi ürünlerde :lower var?', ['name' => $name, 'lower' => $lower]),
             trans_choice('Şu an :count üründe: :products. Hepsi bu sayfada ve aramada; yeni ürünler eklendikçe liste kendiliğinden güncellenir.', $count, ['count' => number_text($count), 'words' => $words, 'products' => $productList]),

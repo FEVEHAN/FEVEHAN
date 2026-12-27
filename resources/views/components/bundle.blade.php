@@ -27,9 +27,9 @@
         <ul class="bundle__list" role="list">
             @foreach ($products as $product)
                 <li class="bundle__item"><label class="bundle__row"><input class="choice__input" type="checkbox" name="bundle[]" value="{{ $product->slug }}" checked data-price="{{ number_format((int) $product->price / 100, 2, '.', '') }}"@if ($control->isNotEmpty()) {{ $control }}@endif><span class="bundle__media"><x-media :image="collect($product->images ?? [])->first()" :shape="$product->shape" :tone="$product->tone" ratio="1x1" place="thumb-80" alt="" /></span><span class="bundle__text"><span class="bundle__name">{{ $product->name }}</span>@if (filled($product->reason ?? null))<span class="bundle__why">{{ $product->reason }}</span>@endif
-</span><span class="bundle__price">{{ money((int) $product->price) }}</span></label></li>
+</span><span class="bundle__price">{{ price_text((int) $product->price) }}</span></label></li>
             @endforeach
         </ul>
-        <div class="bundle__total"><span>{{ tagged(__('Toplam <0>:amount</0>', ['amount' => money((int) $total)]), ['<strong data-bundle-total>']) }}</span><x-button type="submit" data-bundle-submit>{{ $count > 1 ? __(':count Ürünü Sepete Ekle', ['count' => $count]) : __('Sepete Ekle') }}</x-button></div>
+        <div class="bundle__total"><span>{{ tagged(__('Toplam <0>:amount</0>', ['amount' => money((int) $total)]), ['<strong data-bundle-total>']) }}@if (money_approx((int) $total) !== null) <span class="text-secondary" data-bundle-approx>({{ money_approx((int) $total) }})</span>@endif</span><x-button type="submit" data-bundle-submit>{{ $count > 1 ? trans_choice('{1} :count Ürünü Sepete Ekle|[0,*] :count Ürünü Sepete Ekle', (int) $count, ['count' => $count]) : __('Sepete Ekle') }}</x-button></div>
     </form>
 </section>

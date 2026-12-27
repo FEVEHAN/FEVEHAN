@@ -97,6 +97,7 @@ class ReturnRequestResource extends Resource
             'viewAny' => PanelRoles::STAFF,
             'view' => PanelRoles::STAFF,
             'approve' => PanelRoles::STAFF,
+            'renewCode' => PanelRoles::STAFF,
             'markArrived' => PanelRoles::STAFF,
             'shipExchange' => PanelRoles::STAFF,
             'reject' => PanelRoles::STAFF,

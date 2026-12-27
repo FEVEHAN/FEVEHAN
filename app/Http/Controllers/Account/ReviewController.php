@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
+use App\Support\Localization\Locales;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -47,7 +48,13 @@ class ReviewController extends Controller
             return null;
         }
 
-        $product = Product::query()->visible()->whereSlug($slug)->first();
+        /* The language menu keeps the query: the slug may be the other language's. */
+        $product = Product::query()->visible()->whereSlug($slug)->first()
+            ?? Product::query()->visible()->where(function (Builder $products) use ($slug): void {
+                foreach (Locales::known() as $code) {
+                    $products->orWhere('slug->'.$code, $slug);
+                }
+            })->first();
 
         if ($product === null) {
             return null;
@@ -55,6 +62,7 @@ class ReviewController extends Controller
 
         $bought = OrderItem::query()
             ->where('product_id', $product->getKey())
+            ->where('quantity', '>', 0)
             ->whereHas('order', fn (Builder $orders) => $orders->where('user_id', $user->getKey())->whereNotNull('delivered_at'))
             ->exists();
 

@@ -7,6 +7,7 @@ use App\Enums\CouponType;
 use App\Events\CouponAssigned;
 use App\Models\Coupon;
 use App\Models\User;
+use App\Support\Localization\Locales;
 use Illuminate\Support\Str;
 
 /**
@@ -67,12 +68,8 @@ final class WelcomeCoupon
             'usage_limit' => 1,
             'per_user_limit' => 1,
             'single_use' => true,
-            'is_combinable' => (bool) $offer->is_combinable,
             'source' => CouponSource::Welcome,
-            'description' => [
-                'tr' => 'Hesabınızı doğruladığınız için ilk siparişe özel indirim.',
-                'en' => 'A first-order discount for verifying your account.',
-            ],
+            'description' => Locales::each(fn (string $locale): string => __('Hesabınızı doğruladığınız için ilk siparişe özel indirim.', [], $locale)),
             'is_active' => true,
         ]);
 
